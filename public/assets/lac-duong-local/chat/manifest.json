@@ -1,0 +1,1123 @@
+{
+  "layout": [],
+  "look": [],
+  "font": {
+    "codePage": 1258,
+    "size": 14
+  },
+  "chrome": {
+    "input-normal": {
+      "image": "BtnE_Normal",
+      "crop": [
+        108,
+        54,
+        17,
+        17
+      ]
+    },
+    "input-hover": {
+      "image": "BtnE_Hover",
+      "crop": [
+        108,
+        36,
+        17,
+        17
+      ]
+    },
+    "input-pushed": {
+      "image": "BtnE_Pushed",
+      "crop": [
+        108,
+        18,
+        17,
+        17
+      ]
+    },
+    "color-normal": {
+      "image": "BtnA_Normal",
+      "crop": [
+        126,
+        54,
+        17,
+        17
+      ]
+    },
+    "color-hover": {
+      "image": "BtnA_Hover",
+      "crop": [
+        126,
+        36,
+        17,
+        17
+      ]
+    },
+    "color-pushed": {
+      "image": "BtnA_Pushed",
+      "crop": [
+        126,
+        18,
+        17,
+        17
+      ]
+    },
+    "face-normal": {
+      "image": "BtnFace_Normal",
+      "crop": [
+        144,
+        54,
+        17,
+        17
+      ]
+    },
+    "face-hover": {
+      "image": "BtnFace_Hover",
+      "crop": [
+        144,
+        36,
+        17,
+        17
+      ]
+    },
+    "face-pushed": {
+      "image": "BtnFace_Pushed",
+      "crop": [
+        144,
+        18,
+        17,
+        17
+      ]
+    },
+    "action-normal": {
+      "image": "BtnRun_Normal",
+      "crop": [
+        162,
+        54,
+        17,
+        17
+      ]
+    },
+    "action-hover": {
+      "image": "BtnRun_Hover",
+      "crop": [
+        162,
+        36,
+        17,
+        17
+      ]
+    },
+    "action-pushed": {
+      "image": "BtnRun_Pushed",
+      "crop": [
+        162,
+        18,
+        17,
+        17
+      ]
+    },
+    "save-normal": {
+      "image": "BtnSave_Normal",
+      "crop": [
+        90,
+        54,
+        17,
+        17
+      ]
+    },
+    "save-hover": {
+      "image": "BtnSave_Hover",
+      "crop": [
+        90,
+        36,
+        17,
+        17
+      ]
+    },
+    "save-pushed": {
+      "image": "BtnSave_Pushed",
+      "crop": [
+        90,
+        18,
+        17,
+        17
+      ]
+    },
+    "ignore-normal": {
+      "image": "BtnClose_Normal",
+      "crop": [
+        180,
+        54,
+        17,
+        17
+      ]
+    },
+    "ignore-hover": {
+      "image": "BtnClose_Hover",
+      "crop": [
+        180,
+        36,
+        17,
+        17
+      ]
+    },
+    "ignore-pushed": {
+      "image": "BtnClose_Pushed",
+      "crop": [
+        180,
+        18,
+        17,
+        17
+      ]
+    },
+    "new-normal": {
+      "image": "BtnEdit_Normal",
+      "crop": [
+        18,
+        54,
+        17,
+        17
+      ]
+    },
+    "new-hover": {
+      "image": "BtnEdit_Hover",
+      "crop": [
+        18,
+        36,
+        17,
+        17
+      ]
+    },
+    "new-pushed": {
+      "image": "BtnEdit_Pushed",
+      "crop": [
+        18,
+        18,
+        17,
+        17
+      ]
+    },
+    "settings-normal": {
+      "image": "BtnRepair_Normal",
+      "crop": [
+        36,
+        54,
+        17,
+        17
+      ]
+    },
+    "settings-hover": {
+      "image": "BtnRepair_Hover",
+      "crop": [
+        36,
+        36,
+        17,
+        17
+      ]
+    },
+    "settings-pushed": {
+      "image": "BtnRepair_Pushed",
+      "crop": [
+        36,
+        18,
+        17,
+        17
+      ]
+    },
+    "larger-normal": {
+      "image": "BtnAdd_Normal",
+      "crop": [
+        54,
+        54,
+        17,
+        17
+      ]
+    },
+    "larger-hover": {
+      "image": "BtnAdd_Hover",
+      "crop": [
+        54,
+        36,
+        17,
+        17
+      ]
+    },
+    "larger-pushed": {
+      "image": "BtnAdd_Pushed",
+      "crop": [
+        54,
+        18,
+        17,
+        17
+      ]
+    },
+    "smaller-normal": {
+      "image": "BtnSub_Normal",
+      "crop": [
+        72,
+        54,
+        17,
+        17
+      ]
+    },
+    "smaller-hover": {
+      "image": "BtnSub_Hover",
+      "crop": [
+        72,
+        36,
+        17,
+        17
+      ]
+    },
+    "smaller-pushed": {
+      "image": "BtnSub_Pushed",
+      "crop": [
+        72,
+        18,
+        17,
+        17
+      ]
+    },
+    "wider-normal": {
+      "image": "BtnAddWidth_Normal",
+      "crop": [
+        51,
+        124,
+        17,
+        17
+      ]
+    },
+    "wider-hover": {
+      "image": "BtnAddWidth_Hover",
+      "crop": [
+        34,
+        124,
+        17,
+        17
+      ]
+    },
+    "wider-pushed": {
+      "image": "BtnAddWidth_Pushed",
+      "crop": [
+        17,
+        124,
+        17,
+        17
+      ]
+    },
+    "narrower-normal": {
+      "image": "BtnSubWidth_Normal",
+      "crop": [
+        51,
+        141,
+        17,
+        17
+      ]
+    },
+    "narrower-hover": {
+      "image": "BtnSubWidth_Hover",
+      "crop": [
+        34,
+        141,
+        17,
+        17
+      ]
+    },
+    "narrower-pushed": {
+      "image": "BtnSubWidth_Pushed",
+      "crop": [
+        17,
+        141,
+        17,
+        17
+      ]
+    },
+    "send-normal": {
+      "image": "BtnBack_Normal",
+      "crop": [
+        0,
+        54,
+        17,
+        17
+      ]
+    },
+    "send-hover": {
+      "image": "BtnBack_Hover",
+      "crop": [
+        0,
+        36,
+        17,
+        17
+      ]
+    },
+    "send-pushed": {
+      "image": "BtnBack_Pushed",
+      "crop": [
+        0,
+        18,
+        17,
+        17
+      ]
+    },
+    "speaker-normal": {
+      "image": "Xiaolaba_Normal",
+      "crop": [
+        199,
+        99,
+        18,
+        17
+      ]
+    },
+    "speaker-hover": {
+      "image": "Xiaolaba_Hover",
+      "crop": [
+        199,
+        118,
+        18,
+        17
+      ]
+    },
+    "speaker-pushed": {
+      "image": "Xiaolaba_Pushed",
+      "crop": [
+        199,
+        136,
+        18,
+        17
+      ]
+    },
+    "resize-normal": {
+      "image": "ChatFramBtn_Normal",
+      "crop": [
+        240,
+        206,
+        12,
+        12
+      ]
+    },
+    "resize-hover": {
+      "image": "ChatFramBtn_Hover",
+      "crop": [
+        240,
+        222,
+        12,
+        12
+      ]
+    },
+    "resize-pushed": {
+      "image": "ChatFramBtn_Pushed",
+      "crop": [
+        240,
+        237,
+        12,
+        12
+      ]
+    },
+    "near-normal": {
+      "image": "Channelvicinity_Normal",
+      "crop": [
+        68,
+        51,
+        17,
+        17
+      ]
+    },
+    "near-hover": {
+      "image": "ChannelVicinity_Hover",
+      "crop": [
+        68,
+        34,
+        17,
+        17
+      ]
+    },
+    "near-pushed": {
+      "image": "ChannelVicinity_Pushed",
+      "crop": [
+        68,
+        17,
+        17,
+        17
+      ]
+    },
+    "scene-normal": {
+      "image": "ChannelWorld_Normal",
+      "crop": [
+        17,
+        51,
+        17,
+        17
+      ]
+    },
+    "scene-hover": {
+      "image": "ChannelWorld_Hover",
+      "crop": [
+        17,
+        34,
+        17,
+        17
+      ]
+    },
+    "scene-pushed": {
+      "image": "ChannelWorld_Pushed",
+      "crop": [
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    "private-normal": {
+      "image": "ChannelPersonal_Normal",
+      "crop": [
+        51,
+        51,
+        17,
+        17
+      ]
+    },
+    "private-hover": {
+      "image": "ChannelPersonal_Hover",
+      "crop": [
+        51,
+        34,
+        17,
+        17
+      ]
+    },
+    "private-pushed": {
+      "image": "ChannelPersonal_Pushed",
+      "crop": [
+        51,
+        17,
+        17,
+        17
+      ]
+    },
+    "menpai-normal": {
+      "image": "ChannelMenpai_Normal",
+      "crop": [
+        34,
+        51,
+        17,
+        17
+      ]
+    },
+    "menpai-hover": {
+      "image": "ChannelMenpai_Hover",
+      "crop": [
+        34,
+        34,
+        17,
+        17
+      ]
+    },
+    "menpai-pushed": {
+      "image": "ChannelMenpai_Pushed",
+      "crop": [
+        34,
+        17,
+        17,
+        17
+      ]
+    },
+    "close-normal": {
+      "image": "BtnClose_Normal",
+      "crop": [
+        95,
+        71,
+        14,
+        14
+      ]
+    },
+    "close-hover": {
+      "image": "BtnClose_Hover",
+      "crop": [
+        95,
+        41,
+        14,
+        14
+      ]
+    },
+    "close-pushed": {
+      "image": "BtnClose_Pushed",
+      "crop": [
+        95,
+        56,
+        14,
+        14
+      ]
+    },
+    "help-normal": {
+      "image": "BtnHelp_Normal",
+      "crop": [
+        80,
+        71,
+        14,
+        14
+      ]
+    },
+    "help-hover": {
+      "image": "BtnHelp_Hover",
+      "crop": [
+        80,
+        41,
+        14,
+        14
+      ]
+    },
+    "help-pushed": {
+      "image": "BtnHelp_Pushed",
+      "crop": [
+        80,
+        56,
+        14,
+        14
+      ]
+    },
+    "page-normal": {
+      "image": "BtnPage_Up_Normal",
+      "crop": [
+        0,
+        168,
+        42,
+        24
+      ]
+    },
+    "page-hover": {
+      "image": "BtnPage_Up_Hover",
+      "crop": [
+        0,
+        120,
+        42,
+        24
+      ]
+    },
+    "page-pushed": {
+      "image": "BtnPage_Up_Pushed",
+      "crop": [
+        0,
+        143,
+        42,
+        24
+      ]
+    },
+    "up-normal": {
+      "image": "ScrollBar_Up_Normal",
+      "crop": [
+        240,
+        154,
+        16,
+        18
+      ]
+    },
+    "up-hover": {
+      "image": "ScrollBar_Up_Hover",
+      "crop": [
+        240,
+        173,
+        16,
+        18
+      ]
+    },
+    "up-pushed": {
+      "image": "ScrollBar_Up_Pushed",
+      "crop": [
+        240,
+        135,
+        16,
+        18
+      ]
+    },
+    "down-normal": {
+      "image": "ScrollBar_Down_Normal",
+      "crop": [
+        0,
+        208,
+        16,
+        18
+      ]
+    },
+    "down-hover": {
+      "image": "ScrollBar_Down_Hover",
+      "crop": [
+        0,
+        189,
+        16,
+        18
+      ]
+    },
+    "down-pushed": {
+      "image": "ScrollBar_Down_Pushed",
+      "crop": [
+        0,
+        227,
+        16,
+        18
+      ]
+    },
+    "end-normal": {
+      "image": "ImmediacyScrollBar_Down_Normal",
+      "crop": [
+        34,
+        237,
+        16,
+        18
+      ]
+    },
+    "end-hover": {
+      "image": "ImmediacyScrollBar_Down_Hover",
+      "crop": [
+        17,
+        237,
+        16,
+        18
+      ]
+    },
+    "end-pushed": {
+      "image": "ImmediacyScrollBar_Down_Pushed",
+      "crop": [
+        51,
+        237,
+        16,
+        18
+      ]
+    },
+    "thumb-normal": {
+      "image": "ScrollBar_Thumb_Normal",
+      "crop": [
+        0,
+        149,
+        14,
+        14
+      ]
+    },
+    "thumb-hover": {
+      "image": "ScrollBar_Thumb_Hover",
+      "crop": [
+        0,
+        149,
+        14,
+        14
+      ]
+    },
+    "thumb-pushed": {
+      "image": "ScrollBar_Thumb_Pushed",
+      "crop": [
+        0,
+        149,
+        14,
+        14
+      ]
+    },
+    "tab-normal": [
+      {
+        "image": "BtnCommon2_Left_Normal",
+        "crop": [
+          74,
+          227,
+          10,
+          25
+        ]
+      },
+      {
+        "image": "BtnCommon2_Right_Normal",
+        "crop": [
+          137,
+          227,
+          10,
+          25
+        ]
+      },
+      {
+        "image": "BtnCommon2_Mid_Normal",
+        "crop": [
+          84,
+          227,
+          53,
+          25
+        ]
+      }
+    ],
+    "tab-hover": [
+      {
+        "image": "BtnCommon2_Left_Hover",
+        "crop": [
+          0,
+          174,
+          10,
+          25
+        ]
+      },
+      {
+        "image": "BtnCommon2_Right_Hover",
+        "crop": [
+          63,
+          174,
+          10,
+          25
+        ]
+      },
+      {
+        "image": "BtnCommon2_Mid_Hover",
+        "crop": [
+          10,
+          174,
+          53,
+          25
+        ]
+      }
+    ],
+    "toolbar": [
+      {
+        "image": "ChatFramToolBar_L",
+        "crop": [
+          189,
+          54,
+          2,
+          19
+        ]
+      },
+      {
+        "image": "ChatFramToolBar_M",
+        "crop": [
+          193,
+          54,
+          10,
+          19
+        ]
+      },
+      {
+        "image": "ChatFramToolBar_R",
+        "crop": [
+          238,
+          54,
+          18,
+          19
+        ]
+      }
+    ],
+    "edit": [
+      {
+        "image": "MainMenuBar_InputL",
+        "crop": [
+          164,
+          38,
+          10,
+          18
+        ]
+      },
+      {
+        "image": "MainMenuBar_InputM",
+        "crop": [
+          174,
+          38,
+          10,
+          18
+        ]
+      },
+      {
+        "image": "MainMenuBar_InputR",
+        "crop": [
+          182,
+          38,
+          10,
+          18
+        ]
+      }
+    ],
+    "face-panel": [
+      {
+        "image": "View",
+        "crop": [
+          0,
+          0,
+          256,
+          256
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_LT",
+        "crop": [
+          97,
+          0,
+          28,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_RT",
+        "crop": [
+          158,
+          0,
+          28,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_LB",
+        "crop": [
+          97,
+          56,
+          15,
+          10
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_RB",
+        "crop": [
+          140,
+          56,
+          46,
+          10
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_L",
+        "crop": [
+          97,
+          30,
+          15,
+          25
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_R",
+        "crop": [
+          140,
+          30,
+          46,
+          25
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_T",
+        "crop": [
+          125,
+          0,
+          33,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_B",
+        "crop": [
+          108,
+          56,
+          70,
+          10
+        ]
+      },
+      {
+        "image": "Line_L",
+        "crop": [
+          1,
+          251,
+          4,
+          4
+        ]
+      },
+      {
+        "image": "Line_R",
+        "crop": [
+          28,
+          251,
+          4,
+          4
+        ]
+      },
+      {
+        "image": "Line_M",
+        "crop": [
+          8,
+          251,
+          20,
+          4
+        ]
+      }
+    ],
+    "color-panel": [
+      {
+        "image": "View",
+        "crop": [
+          0,
+          0,
+          256,
+          256
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_LT",
+        "crop": [
+          97,
+          0,
+          28,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_RT",
+        "crop": [
+          158,
+          0,
+          28,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_LB",
+        "crop": [
+          97,
+          56,
+          15,
+          10
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_RB",
+        "crop": [
+          140,
+          56,
+          46,
+          10
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_L",
+        "crop": [
+          97,
+          30,
+          15,
+          25
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_R",
+        "crop": [
+          140,
+          30,
+          46,
+          25
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_T",
+        "crop": [
+          125,
+          0,
+          33,
+          30
+        ]
+      },
+      {
+        "image": "CommonMainFrame2_B",
+        "crop": [
+          108,
+          56,
+          70,
+          10
+        ]
+      }
+    ],
+    "existingHistoryBackground": {
+      "image": "CommonMainFrame1_BK",
+      "crop": [
+        193,
+        76,
+        35,
+        20
+      ]
+    },
+    "existingScrollTrack": {
+      "image": "ScrollBar_Bar",
+      "crop": [
+        16,
+        134,
+        16,
+        30
+      ]
+    },
+    "channel": [
+      {
+        "image": "View",
+        "crop": [
+          0,
+          0,
+          256,
+          256
+        ]
+      },
+      {
+        "image": "Lace_Frame3_LT",
+        "crop": [
+          178,
+          55,
+          7,
+          7
+        ]
+      },
+      {
+        "image": "Lace_Frame3_RT",
+        "crop": [
+          197,
+          55,
+          7,
+          7
+        ]
+      },
+      {
+        "image": "Lace_Frame3_LB",
+        "crop": [
+          178,
+          74,
+          7,
+          7
+        ]
+      },
+      {
+        "image": "Lace_Frame3_RB",
+        "crop": [
+          197,
+          74,
+          7,
+          7
+        ]
+      },
+      {
+        "image": "Lace_Frame3_L",
+        "crop": [
+          178,
+          63,
+          6,
+          10
+        ]
+      },
+      {
+        "image": "Lace_Frame3_R",
+        "crop": [
+          198,
+          63,
+          6,
+          10
+        ]
+      },
+      {
+        "image": "Lace_Frame3_T",
+        "crop": [
+          186,
+          55,
+          10,
+          6
+        ]
+      },
+      {
+        "image": "Lace_Frame3_B",
+        "crop": [
+          186,
+          75,
+          10,
+          6
+        ]
+      }
+    ]
+  },
+  "faceTextures": {}
+}

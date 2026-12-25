@@ -1,0 +1,390 @@
+{
+  "layouts": {
+    "study": {
+      "rects": {
+        "Frame": [
+          0,
+          0,
+          256,
+          280
+        ],
+        "DragTitle": [
+          25,
+          11,
+          206,
+          20
+        ],
+        "SkillType_Text": [
+          1055,
+          11,
+          206,
+          20
+        ],
+        "Close": [
+          237,
+          14,
+          14,
+          14
+        ],
+        "Help": [
+          5,
+          14,
+          14,
+          14
+        ],
+        "Function_Frame": [
+          6,
+          36,
+          244,
+          225
+        ],
+        "PetModel_Frame": [
+          6,
+          36,
+          244,
+          127
+        ],
+        "PetModel": [
+          30,
+          49,
+          196,
+          108
+        ],
+        "Function_Frame_PetHead": [
+          91,
+          36,
+          68,
+          26
+        ],
+        "Model_TurnLeft": [
+          30,
+          132,
+          25,
+          25
+        ],
+        "Model_TurnRight": [
+          199,
+          132,
+          25,
+          25
+        ],
+        "Skill1": [
+          186,
+          176,
+          34,
+          34
+        ],
+        "Text1": [
+          36,
+          176,
+          150,
+          34
+        ],
+        "MultiIMEEditBox": [
+          6,
+          163,
+          244,
+          53
+        ],
+        "Static3": [
+          18,
+          216,
+          220,
+          22
+        ],
+        "Money": [
+          18,
+          216,
+          220,
+          20
+        ],
+        "Blank": [
+          6,
+          241,
+          164,
+          20
+        ],
+        "Accept": [
+          170,
+          241,
+          40,
+          20
+        ],
+        "Cancel": [
+          210,
+          241,
+          40,
+          20
+        ]
+      }
+    },
+    "learn": {
+      "rects": {
+        "Frame": [
+          0,
+          0,
+          256,
+          352
+        ],
+        "DragTitle": [
+          25,
+          11,
+          206,
+          20
+        ],
+        "SkillType_Text": [
+          1055,
+          11,
+          206,
+          20
+        ],
+        "Close": [
+          237,
+          14,
+          14,
+          14
+        ],
+        "Help": [
+          5,
+          14,
+          14,
+          14
+        ],
+        "Function_Frame": [
+          6,
+          36,
+          244,
+          297
+        ],
+        "PetModel_Frame": [
+          6,
+          36,
+          244,
+          127
+        ],
+        "PetModel": [
+          30,
+          49,
+          196,
+          108
+        ],
+        "Function_Frame_PetHead": [
+          91,
+          36,
+          68,
+          26
+        ],
+        "Model_TurnLeft": [
+          30,
+          132,
+          25,
+          25
+        ],
+        "Model_TurnRight": [
+          199,
+          132,
+          25,
+          25
+        ],
+        "Skill_Frame": [
+          15,
+          164,
+          228,
+          72
+        ],
+        "Skill01": [
+          15,
+          164,
+          34,
+          34
+        ],
+        "Skill02": [
+          53,
+          164,
+          34,
+          34
+        ],
+        "Skill03": [
+          91,
+          164,
+          34,
+          34
+        ],
+        "Skill04": [
+          129,
+          164,
+          34,
+          34
+        ],
+        "Skill05": [
+          167,
+          164,
+          34,
+          34
+        ],
+        "Skill06": [
+          205,
+          164,
+          34,
+          34
+        ],
+        "Skill07": [
+          15,
+          199,
+          34,
+          34
+        ],
+        "Skill08": [
+          53,
+          199,
+          34,
+          34
+        ],
+        "Skill09": [
+          91,
+          199,
+          34,
+          34
+        ],
+        "Skill10": [
+          129,
+          199,
+          34,
+          34
+        ],
+        "Skill11": [
+          167,
+          199,
+          34,
+          34
+        ],
+        "Skill12": [
+          205,
+          199,
+          34,
+          34
+        ],
+        "Skill1": [
+          186,
+          248,
+          34,
+          34
+        ],
+        "Text1": [
+          36,
+          248,
+          150,
+          34
+        ],
+        "Static3": [
+          18,
+          288,
+          220,
+          22
+        ],
+        "Money": [
+          18,
+          288,
+          220,
+          20
+        ],
+        "Blank": [
+          6,
+          313,
+          164,
+          20
+        ],
+        "Accept": [
+          170,
+          313,
+          40,
+          20
+        ],
+        "Cancel": [
+          210,
+          313,
+          40,
+          20
+        ]
+      }
+    },
+    "list": {
+      "rects": {
+        "Frame": [
+          0,
+          0,
+          210,
+          200
+        ],
+        "DragTitle": [
+          25,
+          11,
+          160,
+          20
+        ],
+        "Help": [
+          5,
+          14,
+          14,
+          14
+        ],
+        "Close": [
+          191,
+          14,
+          14,
+          14
+        ],
+        "Frame_Client": [
+          6,
+          36,
+          198,
+          145
+        ],
+        "List": [
+          6,
+          36,
+          198,
+          121
+        ],
+        "Choose_Blank": [
+          6,
+          161,
+          118,
+          20
+        ],
+        "Choose_Button": [
+          124,
+          161,
+          40,
+          20
+        ],
+        "Refuse_Button": [
+          164,
+          161,
+          40,
+          20
+        ]
+      }
+    }
+  },
+  "labels": {
+    "greeting": "Trân Thú các hạ đói rồi phải không? Tâm trạng nó thế nào? Lương thực của ta là loại tinh chế, Trân Thú các hạ nhất định sẽ thích. Ở đây ta còn có đồ chơi cho Trân Thú có thể nâng cao độ vui vẻ của Trân Thú, bảo đảm Trân Thú của các hạ sẽ khỏe mạnh, linh hoạt đáng yêu. Mang Trân Thú và Linh Thú Đan thì còn có thể đến chỗ ta nâng cấp kỹ năng Trân Thú!",
+    "learn": "Luyện kỹ năng trân thú",
+    "reset": "Hoàn đồng",
+    "checkGrowth": "Kiểm tra mức tăng trưởng",
+    "accept": "Duyệt",
+    "cancel": "Huỷ",
+    "choose": "Chọn",
+    "slot": "Đặt đạo cụ muốn sử dụng vào ô đạo cụ bên tay phải",
+    "fee": "Phí cần thiết:",
+    "learnFee": "Cần ngân lượng",
+    "list": "#gFF0FA0Bảng tên trân thú",
+    "learnSuccess": "Trân Thú %s của các hạ đã học tập được kỹ năng %s.",
+    "growthActive": "Trân Thú của ngươi đang ở trạng thái xuất chiến",
+    "resetSlot": "Mời các hạ đẩy những đạo cụ cần dùng vào trong khung đạo cụ trước mặt.",
+    "growthTitle": "Kiểm tra tăng trưởng",
+    "growthPrompt": "Kiểm tra tỷ lệ trưởng thành của Trân Thú",
+    "growthAccept": "Kiểm",
+    "growthResult": "Sự trưởng thành của trân thú này "
+  }
+}

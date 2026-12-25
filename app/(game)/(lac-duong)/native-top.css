@@ -1,0 +1,369 @@
+.ld-native-player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 191px;
+  height: 63px;
+  color: #ded784;
+  background: url("/assets/lac-duong-local/ui-player-frame.png") 0 0 / 191px 63px no-repeat;
+  font-family: var(--ld-font, Tahoma, sans-serif);
+  pointer-events: none;
+}
+
+.ld-native-player-portrait {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: url("/assets/lac-duong-local/ui-player-portrait.png") center / cover no-repeat;
+}
+
+.ld-native-player-name, .ld-native-player-level {
+  position: absolute;
+  font-family: var(--ld-font, Tahoma, sans-serif);
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ld-native-player-name {
+  top: 10px;
+  left: 62px;
+  width: 129px;
+  height: 18px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ld-native-player-level {
+  top: 48px;
+  left: 60px;
+  width: 38px;
+  height: 14px;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.ld-native-player-gauges {
+  position: absolute;
+  top: 29px;
+  left: 64px;
+  display: grid;
+  width: 124px;
+  grid-template-rows: repeat(3, 5px);
+  gap: 1px;
+  pointer-events: auto;
+}
+
+.ld-native-hp, .ld-native-mp, .ld-native-sp {
+  display: block;
+  height: 5px;
+  background-position: 0 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+
+.ld-native-hp { background-image: url("/assets/lac-duong-local/ui-player-hp.png"); }
+.ld-native-mp { background-image: url("/assets/lac-duong-local/ui-player-mp.png"); }
+.ld-native-sp {
+  background-color: #ffe300;
+  mask: url("/assets/lac-duong-local/ui-player-sp.png") 0 0 / auto 100% repeat-x;
+}
+
+.ld-native-player[data-low-health] .ld-native-hp { position: relative; }
+
+.ld-native-player[data-low-health] :is(.ld-native-player-portrait, .ld-native-hp)::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.ld-native-player[data-low-health] .ld-native-player-portrait::after {
+  background: url("/assets/lac-duong-local/ui-player-low-hp-mask.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-native-player[data-low-health] .ld-native-hp::after {
+  background: url("/assets/lac-duong-local/ui-player-hp-flash.png") 0 0 / 100% 100% no-repeat;
+
+  animation: ld-native-hp-flash 800ms linear infinite;
+}
+
+@keyframes ld-native-hp-flash {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+.ld-native-pet {
+  position: absolute;
+  top: 62px;
+  left: 18px;
+  width: 148px;
+  height: 37px;
+  background: url("/assets/lac-duong-local/ui-player-pet-frame.png") 0 0 / 148px 37px no-repeat;
+  color: #ded784;
+  pointer-events: none;
+}
+
+.ld-native-pet-select {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.ld-native-pet-portrait { position: absolute; top: 3px; left: 11px; width: 31px; height: 31px; }
+.ld-native-pet-level { position: absolute; top: 20px; left: 45px; width: 34px; height: 15px; text-align: center; }
+.ld-native-pet-gauges {
+  position: absolute;
+  top: 6px;
+  left: 45px;
+  display: grid;
+  width: 100px;
+  height: 12px;
+  grid-template-rows: 5px 5px;
+  gap: 1px;
+  pointer-events: auto;
+}
+.ld-native-pet-exp { height: 5px; background: url("/assets/lac-duong-local/pets/ui/hud-exp.png") 0 0 / auto 100% repeat-x; }
+.ld-native-pet[data-low-health] .ld-native-pet-health { position: relative; }
+.ld-native-pet[data-low-health] .ld-native-pet-health::after {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/lac-duong-local/ui-player-hp-flash.png") 0 0 / 100% 100% no-repeat;
+  animation: ld-native-hp-flash 800ms linear infinite;
+  content: "";
+}
+
+.ld-native-pet .ld-native-pet-buffs {
+  position: absolute;
+  top: 22px;
+  left: 94px;
+  display: grid;
+  grid-template-columns: repeat(3, 13px);
+  gap: 0 2px;
+  margin-top: 0;
+}
+
+.ld-native-pet-buffs .ld-combat-status { width: 13px; height: 13px; }
+
+.ld-native-pet-menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 76px;
+  height: 72px;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  background: url("/assets/lac-duong-local/pets/ui/hud-menu.png") 0 0 / 100% 100% no-repeat;
+  color: #fff;
+  pointer-events: auto;
+}
+
+.ld-native-pet-menu:popover-open { display: grid; grid-template-rows: repeat(3, 22px); }
+
+.ld-native-pet-menu button {
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  font: 400 14px / 1 var(--ld-font, Tahoma, sans-serif);
+}
+
+.ld-native-pet-menu button[data-recall] { color: #0f0; }
+.ld-native-pet-menu button:is(:hover, :focus-visible) {
+  background: url("/assets/lac-duong-local/pets/ui/hud-menu-hover.png") 0 0 / 100% 100% no-repeat;
+}
+.ld-native-pet-menu button:active {
+  background: url("/assets/lac-duong-local/pets/ui/hud-menu-pushed.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-native-map {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 195px;
+  height: 246px;
+  color: #e5de9e;
+  font-family: var(--ld-font, Tahoma, sans-serif);
+  pointer-events: none;
+}
+
+.ld-native-map :is(.ld-native-map-clock, .ld-native-map-title, .ld-native-map-chrome),
+.ld-native-map-clock i {
+  position: absolute;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+.ld-native-map .ld-native-map-clock {
+  top: 0;
+  left: 0;
+  width: 51px;
+  height: 42px;
+  background-image: url("/assets/lac-duong-local/ui-map-time.png");
+  pointer-events: auto;
+}
+
+.ld-native-map-clock .ld-native-map-clock-hour {
+  top: 10px;
+  left: 21px;
+  width: 20px;
+  height: 20px;
+  background-image: url("/assets/lac-duong-local/ui-map-clock-hours.png");
+  background-size: 120px 40px;
+}
+
+.ld-native-map-clock-face {
+  top: 5px;
+  left: 15px;
+  width: 31px;
+  height: 30px;
+  background-image: url("/assets/lac-duong-local/ui-map-clock-face.png");
+}
+
+.ld-native-map-clock-dot {
+  width: 9px;
+  height: 9px;
+  background-image: url("/assets/lac-duong-local/ui-map-clock-dot.png");
+}
+
+.ld-native-map-title {
+  top: 0;
+  right: 0;
+  width: 144px;
+  height: 42px;
+  background-image: url("/assets/lac-duong-local/ui-map-title.png");
+}
+
+.ld-native-map-place, .ld-native-map-coordinates {
+  position: absolute;
+  text-align: center;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ld-native-map-place {
+  --ld-title-ink-height: 14px;
+  top: 8px;
+  left: 53px;
+  width: 100px;
+  font-size: 10pt;
+  line-height: 18px;
+}
+
+.ld-native-map-coordinates {
+  top: 25px;
+  right: 0;
+  width: 144px;
+  height: 16px;
+  color: #fdff73;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre;
+}
+
+.ld-native-map-button {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% 300%;
+  pointer-events: auto;
+}
+
+.ld-native-map-button:disabled { opacity: 1; }
+.ld-native-map-button:enabled:is(:hover, :focus-visible) { background-position-y: 50%; }
+.ld-native-map-button:enabled:active { background-position-y: 100%; }
+.ld-native-map-button--mode { background-size: 100% 100%; }
+:is(.ld-native-map-button--lock, .ld-native-map-button--mode):enabled:is(:hover, :focus-visible):not(:active) {
+  filter: brightness(1.22);
+}
+.ld-native-map-button--mode:enabled:active { filter: brightness(.85); }
+
+.ld-native-map-help, .ld-native-map-toggle {
+  top: 6px;
+  width: 14px;
+  height: 14px;
+}
+
+.ld-native-map-help { right: 21px; }
+.ld-native-map-toggle { right: 6px; }
+
+.ld-native-map-plot {
+  left: 32px;
+  top: 97px;
+  width: 20px;
+  height: 22px;
+}
+
+.ld-native-map-feed {
+  --ld-map-x: 50%;
+  --ld-map-z: 76.5625%;
+  position: absolute;
+  inset: 0;
+}
+
+.ld-native-map-viewport {
+  position: absolute;
+  top: 52px;
+  left: 49px;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #29261c;
+}
+
+.ld-native-map-image {
+  display: block;
+  background: #252419 var(--ld-map-image) 0 0 / 100% 100% no-repeat;
+}
+
+.ld-native-map-image--small {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2048px;
+  height: 2048px;
+  transform: translate(calc(0% - var(--ld-map-x)), calc(0% - var(--ld-map-z)));
+}
+
+.ld-native-map-chrome {
+  top: 42px;
+  right: 0;
+  width: 154px;
+  height: 184px;
+  background-image: url("/assets/lac-duong-local/ui-map-frame.png");
+}
+
+.ld-native-map-marker {
+  position: absolute;
+  z-index: 1;
+  top: var(--ld-map-z);
+  left: var(--ld-map-x);
+  width: 32px;
+  height: 32px;
+  background: url("/assets/lac-duong-local/ui-map-arrow.png") center / 100% 100% no-repeat;
+  rotate: var(--ld-map-heading, 0rad);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.ld-native-map-marker--tracked { top: 50%; left: 50%; }
+
+

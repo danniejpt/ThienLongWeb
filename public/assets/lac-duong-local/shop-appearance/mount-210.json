@@ -1,0 +1,31 @@
+{
+  "name": "Đạp Tuyết Ô Chu",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 210,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    1.7895200512760127e-7,
+    2.4849779619827386,
+    -0.25577791655701804
+  ],
+  "seatBone": "Bone13",
+  "seatOffset": [
+    21.405411,
+    -0.000008,
+    0.000031
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 20,
+  "unportedEffects": [],
+  "auraLight": {
+    "color": 16664104,
+    "intensity": 0.54,
+    "range": 5
+  }
+}

@@ -1,0 +1,176 @@
+.ld-native-action {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 862px;
+  height: 102px;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.ld-native-action-base {
+  position: absolute;
+  inset: auto 0 0;
+  height: 71px;
+}
+
+.ld-native-action :is(button, button:disabled) {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  opacity: 1;
+  filter: none;
+  color: inherit;
+  background-color: transparent;
+  background-repeat: no-repeat;
+}
+
+.ld-native-action-wing, .ld-native-action-strip, .ld-native-action-center {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+
+.ld-native-action-wing { bottom: 0; width: 31px; height: 40px; }
+.ld-native-action-wing--left { left: 0; background-image: url("/assets/lac-duong-local/ui-hotbar-wing-left.png"); }
+.ld-native-action-wing--right { right: 0; background-image: url("/assets/lac-duong-local/ui-hotbar-wing-right.png"); }
+.ld-native-action-strip { top: 29px; width: 246px; height: 28px; }
+.ld-native-action-strip--left { left: 31px; background-image: url("/assets/lac-duong-local/ui-action-left.png"); }
+.ld-native-action-strip--right { right: 31px; background-image: url("/assets/lac-duong-local/ui-action-right.png"); }
+
+.ld-native-action-exp {
+  position: absolute;
+  inset: auto 31px 0;
+  height: 14px;
+  background: url("/assets/lac-duong-local/ui-hotbar-exp.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-native-action-center {
+  top: 6px;
+  left: 174px;
+  width: 514px;
+  height: 51px;
+  background-image: url("/assets/lac-duong-local/ui-hotbar-center.png");
+}
+
+.ld-native-action-keys, .ld-native-action-menu, .ld-native-action-secondary, .ld-native-action-tertiary {
+  position: absolute;
+  display: flex;
+}
+
+.ld-native-action-keys { top: 7px; left: 77px; }
+.ld-native-action-key {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  pointer-events: auto;
+  background-image: url("/assets/lac-duong-local/ui-hotbar-keys.png");
+}
+
+.ld-native-action-skill {
+  position: absolute;
+  inset: 1px;
+  background: url("/assets/lac-duong-local/ui-hotbar-lower-art.png") 0 0 / 340px 34px no-repeat;
+}
+
+.ld-native-action-keycap {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  color: #fff;
+  font: 400 12px/12px var(--ld-font, Tahoma, sans-serif);
+}
+
+.ld-native-action-arrow, .ld-native-action-page { position: absolute; left: 438px; }
+.ld-native-action-arrow {
+  width: 15px;
+  height: 15px;
+  pointer-events: auto;
+  background-image: url("/assets/lac-duong-local/ui-hotbar-arrows.png");
+}
+
+.ld-native-action-arrow--extend { top: 21px; left: 61px; background-position: -15px 0; }
+.ld-native-action-arrow--previous { top: 7px; }
+.ld-native-action-arrow--next { top: 37px; background-position: -15px 0; }
+.ld-native-action-page {
+  top: 22px;
+  left: 437px;
+  width: 16px;
+  height: 15px;
+  color: #fff;
+  font: 400 10px/15px var(--ld-font, Tahoma, sans-serif);
+  text-align: center;
+}
+.ld-native-action-page.ld-native-bitmap-text { align-items: flex-start; }
+
+.ld-native-action-menu--left { top: 8px; left: 31px; }
+.ld-native-action-menu--right { top: 7px; right: 31px; }
+.ld-native-action-menu-button {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  pointer-events: auto;
+  background-image: url("/assets/lac-duong-local/ui-hotbar-icons.png");
+  background-size: 400px 80px;
+}
+
+.ld-native-action-menu-button:enabled:is(:hover, :focus-visible, :active)::after {
+  position: absolute;
+  inset: 2px;
+  background: url("/assets/lac-duong-local/ui-slot-hover.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+  content: "";
+}
+
+.ld-native-action-menu-button:enabled:active { background-position-y: -40px; }
+.ld-native-action-menu-button:enabled:active::after { background-image: url("/assets/lac-duong-local/ui-slot-pressed.png"); }
+
+.ld-native-action-secondary { top: 0; left: 253px; gap: 4px; }
+.ld-native-action-tertiary { top: 0; left: 613px; }
+.ld-native-action-upper-key {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  pointer-events: auto;
+  background-image: url("/assets/lac-duong-local/ui-hotbar-upper-art.png");
+}
+
+.ld-native-action-upper-key.ld-combat-key { background-image: none; }
+
+.ld-native-pet-action { background-image: url("/assets/lac-duong-local/ui-slot.png"); }
+
+.ld-native-pet-action-icon {
+  position: absolute;
+  inset: 2px;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.ld-native-pet-action .ld-slot-cooldown { inset: 2px; }
+
+/* The pressed state uses the ActionArea inset from TLBB_Look_ActionButtonNULL. */
+.ld-native-action-upper-key:enabled:hover::after,
+.ld-native-action :is(.ld-combat-key, .ld-native-action-upper-key):enabled:is(:active, [data-key-pressed])::after {
+  position: absolute;
+  z-index: 2;
+  inset: 2px;
+  background: url("/assets/lac-duong-local/ui-slot-hover.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+  content: "";
+}
+
+.ld-native-action :is(.ld-combat-key, .ld-native-action-upper-key):enabled:is(:active, [data-key-pressed])::after {
+  background-image: url("/assets/lac-duong-local/ui-slot-pressed.png");
+}
+.ld-slot-cooldown {
+  position: absolute;
+  z-index: 2;
+  inset: 1px;
+  display: grid;
+  place-items: center;
+  background: #16100bbd;
+  color: #fff263;
+  pointer-events: none;
+}
+

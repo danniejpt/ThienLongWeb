@@ -1,0 +1,67 @@
+{
+  "bounds": {
+    "minX": -256,
+    "maxX": 256,
+    "minZ": -300,
+    "maxZ": 212
+  },
+  "spawn": {
+    "x": -75.0404,
+    "z": -5.7079
+  },
+  "heading": 3.141592653589793,
+  "groundY": 0,
+  "fog": {
+    "color": [
+      0.603922,
+      0.584314,
+      1
+    ],
+    "near": 30,
+    "far": 60
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/city-nav.bin",
+    "columns": 1024,
+    "rows": 1024,
+    "minX": -256,
+    "minZ": -300,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/city-height.bin",
+    "columns": 513,
+    "rows": 513,
+    "minX": -256,
+    "minZ": -300,
+    "cellSize": 1
+  },
+  "exportStats": {
+    "meshes": 404,
+    "instances": 7393,
+    "textures": 566,
+    "terrainChunks": 256,
+    "waterBodies": 17,
+    "waterTiles": [
+      160,
+      1854,
+      1685,
+      1807,
+      136,
+      282,
+      2398,
+      5483,
+      687,
+      829,
+      542,
+      153,
+      121,
+      2256,
+      24,
+      308,
+      559
+    ],
+    "unresolvedMeshes": [],
+    "unresolvedMaterials": []
+  }
+}

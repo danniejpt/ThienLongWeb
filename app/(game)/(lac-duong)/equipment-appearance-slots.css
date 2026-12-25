@@ -1,0 +1,42 @@
+.ld-equip-gear-grid [data-slot="8"] {
+  --slot-x: 276px;
+  --slot-y: 69px;
+  --equip-empty: url("/assets/lac-duong-local/hud-mount.png");
+}
+
+.ld-equip-panel .ld-equip-point-buttons button {
+  display: block;
+  padding: 0;
+  border: 0;
+  width: 14px;
+  height: 14px;
+  background: url("/assets/lac-duong-local/equipment-ui/stat-add.png") center / 100% 100% no-repeat;
+}
+.ld-equip-panel :is(.ld-equip-point-buttons, .ld-character-preview-controls) button {
+  touch-action: none;
+  user-select: none;
+}
+.ld-equip-panel .ld-equip-point-buttons button:disabled {
+  background-image: url("/assets/lac-duong-local/equipment-ui/stat-add-disabled.png");
+}
+.ld-equip-panel .ld-equip-point-buttons button:nth-child(2) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/stat-sub.png");
+}
+.ld-equip-panel .ld-equip-point-buttons button:nth-child(2):disabled {
+  background-image: url("/assets/lac-duong-local/equipment-ui/stat-sub-disabled.png");
+}
+.ld-equip-panel .ld-equip-point-buttons button:focus-visible {
+  outline: 1px solid #fff263;
+  outline-offset: 1px;
+}
+
+.ld-equip-buy-description {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  line-height: 18px;
+}
+.ld-equip-buy-description .ld-native-bitmap-text {
+  display: inline-flex;
+  vertical-align: top;
+}
+

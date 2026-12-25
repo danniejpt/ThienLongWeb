@@ -1,0 +1,548 @@
+{
+  "variants": {
+    "rabbit": 0,
+    "tortoise": 1,
+    "hedgehog": 2
+  },
+  "castNames": [
+    658,
+    659,
+    662,
+    663,
+    668,
+    669,
+    670,
+    671,
+    688,
+    689,
+    690,
+    691,
+    702,
+    703,
+    704,
+    705,
+    710,
+    711,
+    726,
+    727,
+    728,
+    729,
+    737,
+    742,
+    743,
+    744,
+    745
+  ],
+  "skills": {
+    "658": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "659": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "662": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "663": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "668": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "669": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "670": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "671": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "688": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "689": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "690": {
+      "actions": {
+        "rabbit": {
+          "clip": "idle",
+          "durationMs": 1600
+        },
+        "tortoise": {
+          "clip": "idle",
+          "durationMs": 1160
+        },
+        "hedgehog": {
+          "clip": "idle",
+          "durationMs": 3200
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "691": {
+      "actions": {
+        "rabbit": {
+          "clip": "idle",
+          "durationMs": 1600
+        },
+        "tortoise": {
+          "clip": "idle",
+          "durationMs": 1160
+        },
+        "hedgehog": {
+          "clip": "idle",
+          "durationMs": 3200
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "702": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": true
+    },
+    "703": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": true
+    },
+    "704": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": true
+    },
+    "705": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": true
+    },
+    "710": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "711": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "726": {
+      "actions": {
+        "rabbit": {
+          "clip": "attack",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "attack",
+          "durationMs": 600
+        },
+        "hedgehog": {
+          "clip": "attack",
+          "durationMs": 600
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "727": {
+      "actions": {
+        "rabbit": {
+          "clip": "attack",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "attack",
+          "durationMs": 600
+        },
+        "hedgehog": {
+          "clip": "attack",
+          "durationMs": 600
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "728": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "729": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "737": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": false,
+      "hasProjectile": false
+    },
+    "742": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": true,
+      "hasProjectile": false
+    },
+    "743": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": true,
+      "hasProjectile": false
+    },
+    "744": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": true,
+      "hasProjectile": false
+    },
+    "745": {
+      "actions": {
+        "rabbit": {
+          "clip": "skill",
+          "durationMs": 1000
+        },
+        "tortoise": {
+          "clip": "skill",
+          "durationMs": 960
+        },
+        "hedgehog": {
+          "clip": "skill",
+          "durationMs": 800
+        }
+      },
+      "hasHit": true,
+      "hasProjectile": false
+    }
+  },
+  "omitted": {
+    "cw_danbing_zdo/cw_danbing_03": "affector ScaleInterpolator,ColourFading,Rotator,Rotator",
+    "cw_danbing_zdo/cw_danbing_04": "affector ScaleInterpolator,ColourFading,Rotator,Rotator",
+    "cw_danhuo_zdo/cw_danhuo_03": "affector Rotator,ScaleInterpolator,ColourFading,Rotator",
+    "cw_danhuo_zdo/cw_danhuo_04": "affector ColourFading,ScaleInterpolator,Rotator,ScaleInterpolator",
+    "cw_danxuan_zdo/cw_danxuan_05": "emitter",
+    "cw_danxuan_zdo/cw_danxuan_06": "emitter",
+    "cw_danxuan_zdo/cw_danxuan_08": "emitter",
+    "npc_all_jinghua/npc_all_jinghua_01": "resetting polar emitter",
+    "npc_all_jinghua/npc_all_jinghua_02": "resetting polar emitter",
+    "npc_all_jinghua": "Template không có lớp dựng được.",
+    "npc_all_zhiliao/npc_all_zhiliao_01": "resetting polar emitter"
+  },
+  "effectCount": 26,
+  "ownerStatusPresentations": [
+    372,
+    373,
+    402,
+    403,
+    408,
+    409,
+    410,
+    411
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "Địa Hỏa Ly Viêm Thú",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 225,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    3.670063441764792e-8,
+    1.7464446023749622,
+    -0.14266747453517709
+  ],
+  "seatBone": "Bone02",
+  "seatOffset": [
+    13.499512,
+    0.025261,
+    -0.000021
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 9,
+  "unportedEffects": [],
+  "auraLight": {
+    "color": 16747303,
+    "intensity": 0.59,
+    "range": 5.3
+  }
+}

@@ -1,0 +1,17 @@
+.ld-service-menu {
+  top: 50%;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 36px);
+  transform: translateY(-50%);
+}
+
+.ld-service-menu .ld-equip-npc-content { overflow: auto; }
+.ld-service-menu .ld-equip-npc-greeting { margin-bottom: 10px; }
+
+.ld-service-menu .ld-service-menu-back {
+  --ep-button: url("/assets/lac-duong-local/equipment-ui/quest-farewell.png");
+  --ep-button-hot: url("/assets/lac-duong-local/equipment-ui/quest-farewell-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/equipment-ui/quest-farewell-pushed.png");
+  grid-column: 1 / 3;
+}

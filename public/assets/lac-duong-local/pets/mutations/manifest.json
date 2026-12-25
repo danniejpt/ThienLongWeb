@@ -1,0 +1,2115 @@
+{
+  "egg": {
+    "url": "/assets/lac-duong-local/pets/mutations/egg.png",
+    "itemRows": [
+      30311603,
+      30311618
+    ],
+    "sprite": {
+      "image": "taiwanzhuanyong8_10",
+      "crop": [
+        64,
+        128,
+        64,
+        64
+      ]
+    }
+  },
+  "models": {
+    "huyen-lang-nguyen-quan-7": {
+      "name": "Huyền Lăng Nguyên Quân",
+      "variant": "pet_2022PTliuheE",
+      "previewSlot": 7,
+      "modelRow": 4852,
+      "actionSetId": 6748,
+      "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-7.glb",
+      "height": 3.8114,
+      "sourceBaseY": -0.2617,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 6.24,
+          "action": "cw_pet_2022ptliuhea_休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4.52,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.56,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.8,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 1.6,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.4,
+          "action": "cw_pet_2022ptliuhea_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.44,
+          "action": "cw_pet_2022ptliuhea_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.8,
+          "action": "cw_pet_2022ptliuhea_远程攻击"
+        }
+      },
+      "rig": "rig-6",
+      "particleLayers": 108,
+      "unportedEffects": [
+        "cw_pet_2022ptliuhea_休闲1_6_1 (affectors: ColourFading, MeshAnimationAffector, ScaleInterpolator)",
+        "cw_pet_2022ptliuhea_攻击2_5 (emitter: Cylinder)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-7.glb.gz",
+      "runtimeBytes": 4622935,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan.png",
+        "sprite": "PetHeader10_CY_20",
+        "crop": [
+          192,
+          144,
+          48,
+          48
+        ],
+        "bytes": 8679,
+        "monsterRows": [
+          28167,
+          28177,
+          28178
+        ]
+      }
+    },
+    "huyen-lang-nguyen-quan-8": {
+      "name": "Huyền Lăng Nguyên Quân",
+      "variant": "pet_2022PTliuheE01",
+      "previewSlot": 8,
+      "modelRow": 4853,
+      "actionSetId": 6748,
+      "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-8.glb",
+      "height": 3.8114,
+      "sourceBaseY": -0.2617,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 6.24,
+          "action": "cw_pet_2022ptliuhea_休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4.52,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.56,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.8,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 1.6,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.4,
+          "action": "cw_pet_2022ptliuhea_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.44,
+          "action": "cw_pet_2022ptliuhea_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.8,
+          "action": "cw_pet_2022ptliuhea_远程攻击"
+        }
+      },
+      "rig": "rig-6",
+      "particleLayers": 108,
+      "unportedEffects": [
+        "cw_pet_2022ptliuhea_休闲1_6_1 (affectors: ColourFading, MeshAnimationAffector, ScaleInterpolator)",
+        "cw_pet_2022ptliuhea_攻击2_5 (emitter: Cylinder)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-8.glb.gz",
+      "runtimeBytes": 4599604,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan.png",
+        "sprite": "PetHeader10_CY_20",
+        "crop": [
+          192,
+          144,
+          48,
+          48
+        ],
+        "bytes": 8679,
+        "monsterRows": [
+          28167,
+          28177,
+          28178
+        ]
+      }
+    },
+    "thien-phong-chien-hat-7": {
+      "name": "Thiên Phong Chiến Hạt",
+      "variant": "pet_2024极地蝎子",
+      "previewSlot": 7,
+      "modelRow": 8890,
+      "actionSetId": 1315,
+      "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-7.glb",
+      "height": 2.5006,
+      "sourceBaseY": 0.0008,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 5.6,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 6.4,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 1.12,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 1,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 2.8,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.2,
+          "action": "cw_pet_2024蝎子_攻击_冷色"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.2,
+          "action": "cw_pet_2024蝎子_攻击2_冷色"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.4,
+          "action": "cw_pet_2024蝎子_远程攻击_冷色"
+        }
+      },
+      "rig": "rig-7",
+      "particleLayers": 83,
+      "unportedEffects": [
+        "cw_pet_2024蝎子_攻击2_冷色_范围攻击_1 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_攻击_冷色_受击_1 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_攻击_冷色_受击_4 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_5 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_石堆_4 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_石堆_6 (LinearForce: average)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-7.glb.gz",
+      "runtimeBytes": 5163862,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat.png",
+        "sprite": "PetHeader11_24",
+        "crop": [
+          144,
+          192,
+          48,
+          48
+        ],
+        "bytes": 8670,
+        "monsterRows": [
+          30997,
+          31007,
+          31008
+        ]
+      }
+    },
+    "thien-phong-chien-hat-8": {
+      "name": "Thiên Phong Chiến Hạt",
+      "variant": "pet_2024极地蝎子01",
+      "previewSlot": 8,
+      "modelRow": 8891,
+      "actionSetId": 1315,
+      "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-8.glb",
+      "height": 2.5006,
+      "sourceBaseY": 0.0008,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 5.6,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 6.4,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 1.12,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 1,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 2.8,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.2,
+          "action": "cw_pet_2024蝎子_攻击_冷色"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.2,
+          "action": "cw_pet_2024蝎子_攻击2_冷色"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.4,
+          "action": "cw_pet_2024蝎子_远程攻击_冷色"
+        }
+      },
+      "rig": "rig-7",
+      "particleLayers": 83,
+      "unportedEffects": [
+        "cw_pet_2024蝎子_攻击2_冷色_范围攻击_1 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_攻击_冷色_受击_1 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_攻击_冷色_受击_4 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_5 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_石堆_4 (emitter: Ellipsoid)",
+        "cw_pet_2024蝎子_远程攻击_冷色_石堆_6 (LinearForce: average)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-8.glb.gz",
+      "runtimeBytes": 5230685,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat.png",
+        "sprite": "PetHeader11_24",
+        "crop": [
+          144,
+          192,
+          48,
+          48
+        ],
+        "bytes": 8670,
+        "monsterRows": [
+          30997,
+          31007,
+          31008
+        ]
+      }
+    },
+    "luyen-ai-thien-su-7": {
+      "name": "Luyến Ái Thiên Sứ",
+      "variant": "pet_2026情人节丘比特五级",
+      "previewSlot": 7,
+      "modelRow": 8553,
+      "actionSetId": 6777,
+      "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-7.glb",
+      "height": 4.4876,
+      "sourceBaseY": -0.9568,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 4,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 1.2,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.6,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 1.6,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1,
+          "action": "cw_2026情人节丘比特_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.6,
+          "action": "cw_2026情人节丘比特_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.2,
+          "action": "cw_2026情人节丘比特_远程攻击"
+        }
+      },
+      "rig": "rig-8",
+      "particleLayers": 43,
+      "unportedEffects": [
+        "cw_2026情人节丘比特_攻击2B_7 (emitter: Ellipsoid)",
+        "cw_2026情人节丘比特_攻击2_6 (atlas dimensions not declared)",
+        "cw_2026情人节丘比特_远程攻击B_2 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特_远程攻击B_3 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特_远程攻击C_1 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特五级_B武器尖_3 (mesh orientation: oriented_common)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-7.glb.gz",
+      "runtimeBytes": 4075414,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su.png",
+        "sprite": "PetHeader12_CY_7",
+        "crop": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "bytes": 8063,
+        "monsterRows": [
+          28397,
+          28407,
+          28408
+        ]
+      }
+    },
+    "luyen-ai-thien-su-8": {
+      "name": "Luyến Ái Thiên Sứ",
+      "variant": "pet_2026情人节丘比特五级02",
+      "previewSlot": 8,
+      "modelRow": 8554,
+      "actionSetId": 6777,
+      "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-8.glb",
+      "height": 4.4876,
+      "sourceBaseY": -0.9568,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 4,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 1.2,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.6,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 1.6,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1,
+          "action": "cw_2026情人节丘比特_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.6,
+          "action": "cw_2026情人节丘比特_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.2,
+          "action": "cw_2026情人节丘比特_远程攻击"
+        }
+      },
+      "rig": "rig-8",
+      "particleLayers": 43,
+      "unportedEffects": [
+        "cw_2026情人节丘比特_攻击2B_7 (emitter: Ellipsoid)",
+        "cw_2026情人节丘比特_攻击2_6 (atlas dimensions not declared)",
+        "cw_2026情人节丘比特_远程攻击B_2 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特_远程攻击B_3 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特_远程攻击C_1 (mesh orientation: oriented_camera)",
+        "cw_2026情人节丘比特五级02_B武器尖_2 (mesh orientation: oriented_common)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-8.glb.gz",
+      "runtimeBytes": 4141211,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su.png",
+        "sprite": "PetHeader12_CY_7",
+        "crop": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "bytes": 8063,
+        "monsterRows": [
+          28397,
+          28407,
+          28408
+        ]
+      }
+    },
+    "nam-minh-long-quy-7": {
+      "name": "Nam Minh Long Quy",
+      "variant": "pet_2025龙龟五级",
+      "previewSlot": 7,
+      "modelRow": 8542,
+      "actionSetId": 6776,
+      "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-7.glb",
+      "height": 3.6006,
+      "sourceBaseY": -0.0319,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 5.6,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4.8,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.8,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 1.76,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 4.4,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.44,
+          "action": "pet_2025龙龟_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.24,
+          "action": "pet_2025龙龟_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.4,
+          "action": "pet_2025龙龟_远程攻击"
+        }
+      },
+      "rig": "rig-9",
+      "particleLayers": 42,
+      "unportedEffects": [
+        "pet_2025龙龟_攻击2A_13 (LinearForce: average)",
+        "pet_2025龙龟_攻击2A_15 (affectors: ColourFading, ScaleInterpolator, Dissolve)",
+        "pet_2025龙龟_攻击2A_5 (mesh orientation: oriented_camera)",
+        "pet_2025龙龟_远程攻击A_12 (affectors: ColourFading, ScaleInterpolator, Dissolve)",
+        "pet_2025龙龟_远程攻击A_3 (atlas dimensions not declared)",
+        "pet_2025龙龟五级_自身A_4 (mesh orientation: oriented_camera)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-7.glb.gz",
+      "runtimeBytes": 4979767,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy.png",
+        "sprite": "PetHeader12_CY_6",
+        "crop": [
+          0,
+          48,
+          48,
+          48
+        ],
+        "bytes": 7791,
+        "monsterRows": [
+          28327,
+          28337,
+          28347,
+          28357,
+          28338,
+          28348,
+          28358
+        ]
+      }
+    },
+    "nam-minh-long-quy-8": {
+      "name": "Nam Minh Long Quy",
+      "variant": "pet_2025龙龟五级01",
+      "previewSlot": 8,
+      "modelRow": 8543,
+      "actionSetId": 6776,
+      "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-8.glb",
+      "height": 3.6006,
+      "sourceBaseY": -0.0319,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 5.6,
+          "action": "休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 4.8,
+          "action": "休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.8,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 3.2,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 1.76,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 4.4,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1.44,
+          "action": "pet_2025龙龟_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.24,
+          "action": "pet_2025龙龟_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 1.4,
+          "action": "pet_2025龙龟_远程攻击"
+        }
+      },
+      "rig": "rig-9",
+      "particleLayers": 42,
+      "unportedEffects": [
+        "pet_2025龙龟_攻击2A_13 (LinearForce: average)",
+        "pet_2025龙龟_攻击2A_15 (affectors: ColourFading, ScaleInterpolator, Dissolve)",
+        "pet_2025龙龟_攻击2A_5 (mesh orientation: oriented_camera)",
+        "pet_2025龙龟_远程攻击A_12 (affectors: ColourFading, ScaleInterpolator, Dissolve)",
+        "pet_2025龙龟_远程攻击A_3 (atlas dimensions not declared)",
+        "pet_2025龙龟五级01_自身A_3 (mesh orientation: oriented_camera)"
+      ],
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-8.glb.gz",
+      "runtimeBytes": 4972727,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy.png",
+        "sprite": "PetHeader12_CY_6",
+        "crop": [
+          0,
+          48,
+          48,
+          48
+        ],
+        "bytes": 7791,
+        "monsterRows": [
+          28327,
+          28337,
+          28347,
+          28357,
+          28338,
+          28348,
+          28358
+        ]
+      }
+    },
+    "luc-nhi-my-hau-7": {
+      "name": "Lục Nhĩ Mỹ Hầu · Biến dị 7",
+      "variant": "pet_2025混世魔猿五级",
+      "previewSlot": 7,
+      "modelRow": 8563,
+      "actionSetId": 6779,
+      "url": "/assets/lac-duong-local/pets/variants/luc-nhi-my-hau/luc-nhi-my-hau-7.glb",
+      "height": 4.5005,
+      "sourceBaseY": -0.2533,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 11.04,
+          "action": "pet_2025混世魔猿_休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 6.04,
+          "action": "pet_2025混世魔猿_休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.8,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.8,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 2.52,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1,
+          "action": "pet_2025混世魔猿_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.8,
+          "action": "pet_2025混世魔猿_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 2,
+          "action": "pet_2025混世魔猿_远程攻击"
+        }
+      },
+      "rig": "rig-10",
+      "particleLayers": 63,
+      "unportedEffects": [],
+      "rank": 7,
+      "petRow": 28447,
+      "carryLevel": 95,
+      "light": {
+        "color": "#ff571f",
+        "height": 1.05,
+        "range": 5.6,
+        "intensity": 16
+      },
+      "actionBindings": {
+        "ambient": [
+          {
+            "effect": "pet_2025混世魔猿五级_云",
+            "locator": "筋斗云特效点"
+          },
+          {
+            "effect": "pet_2025混世魔猿五级_自身A",
+            "locator": "武器特效点"
+          },
+          {
+            "effect": "pet_2025混世魔猿五级_自身B",
+            "locator": "左臂特效点"
+          }
+        ],
+        "idle-special": [
+          {
+            "effect": "pet_2025混世魔猿_休闲F",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.112319
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲G",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.775362
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲E",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.876812
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲H",
+            "locator": "武器特效点",
+            "timeFraction": 0
+          }
+        ],
+        "idle-special-2": [
+          {
+            "effect": "pet_2025混世魔猿_休闲A",
+            "locator": "武器特效点",
+            "timeFraction": 0.4375
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.13245
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲C",
+            "locator": "眼睛特效点",
+            "timeFraction": 0.112583
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲D",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.456954
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲E",
+            "locator": "武器特效点",
+            "timeFraction": 0.298013
+          }
+        ],
+        "attack": [
+          {
+            "effect": "pet_2025混世魔猿_攻击A",
+            "locator": "武器特效点",
+            "timeFraction": 0.2
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.28
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击C",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.2
+          }
+        ],
+        "attack-2": [
+          {
+            "effect": "pet_2025混世魔猿_攻击2A",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.234043
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击2B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.222222
+          }
+        ],
+        "skill": [
+          {
+            "effect": "pet_2025混世魔猿_远程攻击",
+            "locator": "武器特效点",
+            "timeFraction": 0.0909091
+          },
+          {
+            "effect": "pet_2025混世魔猿_远程攻击C",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.56
+          },
+          {
+            "effect": "pet_2025混世魔猿_远程攻击D",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.54
+          }
+        ]
+      },
+      "materials": [
+        "pet_2025混世魔猿五级",
+        "pet_2025混世魔猿五级半透",
+        "pet_2025混世魔猿五级特效片亮",
+        "pet_2025混世魔猿五级特效片暗",
+        "pet_2025混世魔猿五级特效片飘带",
+        "pet_2025混世魔猿武器五级",
+        "pet_2025混世魔猿武器五级半透"
+      ],
+      "nativeAttacks": true,
+      "textureEncoding": "EXT_texture_webp lossless, verified against original RGBA pixels",
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau-7.glb.gz",
+      "runtimeBytes": 5350873,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/variants/luc-nhi-my-hau/luc-nhi-my-hau.png",
+        "sprite": "PetHeader12_6",
+        "crop": [
+          0,
+          48,
+          48,
+          48
+        ],
+        "bytes": 8603,
+        "monsterRows": [
+          28437,
+          28447,
+          28448
+        ]
+      }
+    },
+    "luc-nhi-my-hau-8": {
+      "name": "Lục Nhĩ Mỹ Hầu · Biến dị 8",
+      "variant": "pet_2025混世魔猿五级01",
+      "previewSlot": 8,
+      "modelRow": 8564,
+      "actionSetId": 6779,
+      "url": "/assets/lac-duong-local/pets/variants/luc-nhi-my-hau/luc-nhi-my-hau-8.glb",
+      "height": 4.5005,
+      "sourceBaseY": -0.2533,
+      "idle": "idle",
+      "actions": {
+        "idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "idle-special": {
+          "clip": "休闲",
+          "seconds": 11.04,
+          "action": "pet_2025混世魔猿_休闲"
+        },
+        "idle-special-2": {
+          "clip": "休闲2",
+          "seconds": 6.04,
+          "action": "pet_2025混世魔猿_休闲2"
+        },
+        "run": {
+          "clip": "跑步",
+          "seconds": 0.8,
+          "action": "跑步"
+        },
+        "battle-idle": {
+          "clip": "站立",
+          "seconds": 2.4,
+          "action": "站立"
+        },
+        "hit": {
+          "clip": "受击",
+          "seconds": 0.8,
+          "action": "受击"
+        },
+        "death": {
+          "clip": "倒地",
+          "seconds": 2.52,
+          "action": "倒地"
+        },
+        "attack": {
+          "clip": "攻击",
+          "seconds": 1,
+          "action": "pet_2025混世魔猿_攻击"
+        },
+        "attack-2": {
+          "clip": "攻击2",
+          "seconds": 1.8,
+          "action": "pet_2025混世魔猿_攻击2"
+        },
+        "skill": {
+          "clip": "远程攻击",
+          "seconds": 2,
+          "action": "pet_2025混世魔猿_远程攻击"
+        }
+      },
+      "rig": "rig-10",
+      "particleLayers": 63,
+      "unportedEffects": [],
+      "rank": 8,
+      "petRow": 28448,
+      "carryLevel": 95,
+      "light": {
+        "color": "#74c6ff",
+        "height": 1.05,
+        "range": 5.6,
+        "intensity": 14
+      },
+      "actionBindings": {
+        "ambient": [
+          {
+            "effect": "pet_2025混世魔猿五级01_云",
+            "locator": "筋斗云特效点"
+          },
+          {
+            "effect": "pet_2025混世魔猿五级01_自身A",
+            "locator": "武器特效点"
+          },
+          {
+            "effect": "pet_2025混世魔猿五级01_自身B",
+            "locator": "左臂特效点"
+          }
+        ],
+        "idle-special": [
+          {
+            "effect": "pet_2025混世魔猿_休闲F",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.112319
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲G",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.775362
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲E",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.876812
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲H",
+            "locator": "武器特效点",
+            "timeFraction": 0
+          }
+        ],
+        "idle-special-2": [
+          {
+            "effect": "pet_2025混世魔猿_休闲A",
+            "locator": "武器特效点",
+            "timeFraction": 0.4375
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.13245
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲C",
+            "locator": "眼睛特效点",
+            "timeFraction": 0.112583
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲D",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.456954
+          },
+          {
+            "effect": "pet_2025混世魔猿_休闲E",
+            "locator": "武器特效点",
+            "timeFraction": 0.298013
+          }
+        ],
+        "attack": [
+          {
+            "effect": "pet_2025混世魔猿_攻击A",
+            "locator": "武器特效点",
+            "timeFraction": 0.2
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.28
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击C",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.2
+          }
+        ],
+        "attack-2": [
+          {
+            "effect": "pet_2025混世魔猿_攻击2A",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.234043
+          },
+          {
+            "effect": "pet_2025混世魔猿_攻击2B",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.222222
+          }
+        ],
+        "skill": [
+          {
+            "effect": "pet_2025混世魔猿_远程攻击",
+            "locator": "武器特效点",
+            "timeFraction": 0.0909091
+          },
+          {
+            "effect": "pet_2025混世魔猿_远程攻击C",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.56
+          },
+          {
+            "effect": "pet_2025混世魔猿_远程攻击D",
+            "locator": "脚下光圈点",
+            "timeFraction": 0.54
+          }
+        ]
+      },
+      "materials": [
+        "pet_2025混世魔猿武器五级01",
+        "pet_2025混世魔猿武器五级01半透",
+        "pet_2025混世魔猿五级01特效片亮",
+        "pet_2025混世魔猿五级01特效片暗",
+        "pet_2025混世魔猿五级01特效片飘带",
+        "pet_2025混世魔猿五级01",
+        "pet_2025混世魔猿五级01半透"
+      ],
+      "nativeAttacks": true,
+      "textureEncoding": "EXT_texture_webp lossless, verified against original RGBA pixels",
+      "runtimeUrl": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau-8.glb.gz",
+      "runtimeBytes": 5337052,
+      "portrait": {
+        "url": "/assets/lac-duong-local/pets/variants/luc-nhi-my-hau/luc-nhi-my-hau.png",
+        "sprite": "PetHeader12_6",
+        "crop": [
+          0,
+          48,
+          48,
+          48
+        ],
+        "bytes": 8603,
+        "monsterRows": [
+          28437,
+          28447,
+          28448
+        ]
+      }
+    }
+  },
+  "unverified": [
+    "Differences between the realtime game and the promotional compositor."
+  ],
+  "idleGestures": {
+    "families": {
+      "huyen-lang-nguyen-quan": {
+        "name": "Huyền Lăng Nguyên Quân",
+        "models": {
+          "7": {
+            "modelRow": 4852,
+            "actionSetId": 6748,
+            "actions": {
+              "0": {
+                "row": 271574,
+                "line": 7157,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 271575,
+                "line": 7297,
+                "symbol": "cw_pet_2022ptliuhea_休闲"
+              },
+              "2": {
+                "row": 271576,
+                "line": 7223,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 271578,
+                "line": 7159,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 271582,
+                "line": 7157,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 271585,
+                "line": 7161,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 271586,
+                "line": 7162,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 271587,
+                "line": 7222,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 271628,
+                "line": 7298,
+                "symbol": "cw_pet_2022ptliuhea_攻击"
+              },
+              "163": {
+                "row": 271629,
+                "line": 7299,
+                "symbol": "cw_pet_2022ptliuhea_攻击2"
+              },
+              "164": {
+                "row": 271630,
+                "line": 7300,
+                "symbol": "cw_pet_2022ptliuhea_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28167,
+              28177
+            ],
+            "carryLevels": {
+              "28167": 85,
+              "28177": 95
+            }
+          },
+          "8": {
+            "modelRow": 4853,
+            "actionSetId": 6748,
+            "actions": {
+              "0": {
+                "row": 271574,
+                "line": 7157,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 271575,
+                "line": 7297,
+                "symbol": "cw_pet_2022ptliuhea_休闲"
+              },
+              "2": {
+                "row": 271576,
+                "line": 7223,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 271578,
+                "line": 7159,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 271582,
+                "line": 7157,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 271585,
+                "line": 7161,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 271586,
+                "line": 7162,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 271587,
+                "line": 7222,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 271628,
+                "line": 7298,
+                "symbol": "cw_pet_2022ptliuhea_攻击"
+              },
+              "163": {
+                "row": 271629,
+                "line": 7299,
+                "symbol": "cw_pet_2022ptliuhea_攻击2"
+              },
+              "164": {
+                "row": 271630,
+                "line": 7300,
+                "symbol": "cw_pet_2022ptliuhea_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28178
+            ],
+            "carryLevels": {
+              "28178": 95
+            }
+          }
+        },
+        "intervalMs": 10000,
+        "intervalRows": [
+          28167,
+          28177,
+          28178
+        ],
+        "portrait": {
+          "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan.png",
+          "sprite": "PetHeader10_CY_20",
+          "crop": [
+            192,
+            144,
+            48,
+            48
+          ],
+          "bytes": 8679,
+          "monsterRows": [
+            28167,
+            28177,
+            28178
+          ]
+        },
+        "egg": {
+          "id": 30310137,
+          "name": "Trứng Trân Thú: Huyền Lăng Nguyên Quân",
+          "carryRequirement": 65,
+          "attackType": "balanced"
+        }
+      },
+      "thien-phong-chien-hat": {
+        "name": "Thiên Phong Chiến Hạt",
+        "models": {
+          "7": {
+            "modelRow": 8890,
+            "actionSetId": 1315,
+            "actions": {
+              "0": {
+                "row": 221746,
+                "line": 4,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 221747,
+                "line": 233,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 221748,
+                "line": 843,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 221750,
+                "line": 6,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 221754,
+                "line": 4,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 221757,
+                "line": 214,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 221758,
+                "line": 149,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 221759,
+                "line": 9,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 221800,
+                "line": 5572,
+                "symbol": "cw_pet_2024蝎子_攻击_冷色"
+              },
+              "163": {
+                "row": 221801,
+                "line": 5573,
+                "symbol": "cw_pet_2024蝎子_攻击2_冷色"
+              },
+              "164": {
+                "row": 221802,
+                "line": 5574,
+                "symbol": "cw_pet_2024蝎子_远程攻击_冷色"
+              }
+            },
+            "monsterRows": [
+              30997,
+              31007
+            ],
+            "carryLevels": {
+              "30997": 85,
+              "31007": 95
+            }
+          },
+          "8": {
+            "modelRow": 8891,
+            "actionSetId": 1315,
+            "actions": {
+              "0": {
+                "row": 221746,
+                "line": 4,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 221747,
+                "line": 233,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 221748,
+                "line": 843,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 221750,
+                "line": 6,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 221754,
+                "line": 4,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 221757,
+                "line": 214,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 221758,
+                "line": 149,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 221759,
+                "line": 9,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 221800,
+                "line": 5572,
+                "symbol": "cw_pet_2024蝎子_攻击_冷色"
+              },
+              "163": {
+                "row": 221801,
+                "line": 5573,
+                "symbol": "cw_pet_2024蝎子_攻击2_冷色"
+              },
+              "164": {
+                "row": 221802,
+                "line": 5574,
+                "symbol": "cw_pet_2024蝎子_远程攻击_冷色"
+              }
+            },
+            "monsterRows": [
+              31008
+            ],
+            "carryLevels": {
+              "31008": 95
+            }
+          }
+        },
+        "intervalMs": 10000,
+        "intervalRows": [
+          30997,
+          31007,
+          31008
+        ],
+        "portrait": {
+          "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat.png",
+          "sprite": "PetHeader11_24",
+          "crop": [
+            144,
+            192,
+            48,
+            48
+          ],
+          "bytes": 8670,
+          "monsterRows": [
+            30997,
+            31007,
+            31008
+          ]
+        },
+        "egg": {
+          "id": 30310080,
+          "name": "Trứng Trân Thú: Thiên Phong Chiến Hạt",
+          "carryRequirement": 5,
+          "attackType": "balanced"
+        }
+      },
+      "luyen-ai-thien-su": {
+        "name": "Luyến Ái Thiên Sứ",
+        "models": {
+          "7": {
+            "modelRow": 8553,
+            "actionSetId": 6777,
+            "actions": {
+              "0": {
+                "row": 276008,
+                "line": 7415,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 276009,
+                "line": 7416,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 276010,
+                "line": 7479,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 276012,
+                "line": 7417,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 276016,
+                "line": 7415,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 276019,
+                "line": 7419,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 276020,
+                "line": 7420,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 276021,
+                "line": 7420,
+                "symbol": "倒地"
+              },
+              "162": {
+                "row": 276062,
+                "line": 7480,
+                "symbol": "cw_2026情人节丘比特_攻击"
+              },
+              "163": {
+                "row": 276063,
+                "line": 7481,
+                "symbol": "cw_2026情人节丘比特_攻击2"
+              },
+              "164": {
+                "row": 276064,
+                "line": 7482,
+                "symbol": "cw_2026情人节丘比特_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28397,
+              28407
+            ],
+            "carryLevels": {
+              "28397": 85,
+              "28407": 95
+            }
+          },
+          "8": {
+            "modelRow": 8554,
+            "actionSetId": 6777,
+            "actions": {
+              "0": {
+                "row": 276008,
+                "line": 7415,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 276009,
+                "line": 7416,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 276010,
+                "line": 7479,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 276012,
+                "line": 7417,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 276016,
+                "line": 7415,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 276019,
+                "line": 7419,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 276020,
+                "line": 7420,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 276021,
+                "line": 7420,
+                "symbol": "倒地"
+              },
+              "162": {
+                "row": 276062,
+                "line": 7480,
+                "symbol": "cw_2026情人节丘比特_攻击"
+              },
+              "163": {
+                "row": 276063,
+                "line": 7481,
+                "symbol": "cw_2026情人节丘比特_攻击2"
+              },
+              "164": {
+                "row": 276064,
+                "line": 7482,
+                "symbol": "cw_2026情人节丘比特_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28408
+            ],
+            "carryLevels": {
+              "28408": 95
+            }
+          }
+        },
+        "intervalMs": 10000,
+        "intervalRows": [
+          28397,
+          28407,
+          28408
+        ],
+        "portrait": {
+          "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su.png",
+          "sprite": "PetHeader12_CY_7",
+          "crop": [
+            48,
+            48,
+            48,
+            48
+          ],
+          "bytes": 8063,
+          "monsterRows": [
+            28397,
+            28407,
+            28408
+          ]
+        },
+        "egg": {
+          "id": 30310142,
+          "name": "Trứng Trân Thú: Luyến Ái Thiên Sứ",
+          "carryRequirement": 65,
+          "attackType": "balanced"
+        }
+      },
+      "nam-minh-long-quy": {
+        "name": "Nam Minh Long Quy",
+        "models": {
+          "7": {
+            "modelRow": 8542,
+            "actionSetId": 6776,
+            "actions": {
+              "0": {
+                "row": 275740,
+                "line": 7314,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 275741,
+                "line": 7379,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 275742,
+                "line": 7378,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 275744,
+                "line": 7316,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 275748,
+                "line": 7314,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 275751,
+                "line": 7318,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 275752,
+                "line": 7319,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 275753,
+                "line": 7319,
+                "symbol": "倒地"
+              },
+              "162": {
+                "row": 275794,
+                "line": 7411,
+                "symbol": "pet_2025龙龟_攻击"
+              },
+              "163": {
+                "row": 275795,
+                "line": 7412,
+                "symbol": "pet_2025龙龟_攻击2"
+              },
+              "164": {
+                "row": 275796,
+                "line": 7413,
+                "symbol": "pet_2025龙龟_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28327,
+              28337,
+              28347,
+              28357
+            ],
+            "carryLevels": {
+              "28327": 85,
+              "28337": 95,
+              "28347": 95,
+              "28357": 95
+            }
+          },
+          "8": {
+            "modelRow": 8543,
+            "actionSetId": 6776,
+            "actions": {
+              "0": {
+                "row": 275740,
+                "line": 7314,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 275741,
+                "line": 7379,
+                "symbol": "休闲"
+              },
+              "2": {
+                "row": 275742,
+                "line": 7378,
+                "symbol": "休闲2"
+              },
+              "4": {
+                "row": 275744,
+                "line": 7316,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 275748,
+                "line": 7314,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 275751,
+                "line": 7318,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 275752,
+                "line": 7319,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 275753,
+                "line": 7319,
+                "symbol": "倒地"
+              },
+              "162": {
+                "row": 275794,
+                "line": 7411,
+                "symbol": "pet_2025龙龟_攻击"
+              },
+              "163": {
+                "row": 275795,
+                "line": 7412,
+                "symbol": "pet_2025龙龟_攻击2"
+              },
+              "164": {
+                "row": 275796,
+                "line": 7413,
+                "symbol": "pet_2025龙龟_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28338,
+              28348,
+              28358
+            ],
+            "carryLevels": {
+              "28338": 95,
+              "28348": 95,
+              "28358": 95
+            }
+          }
+        },
+        "intervalMs": 10000,
+        "intervalRows": [
+          28327,
+          28337,
+          28347,
+          28357,
+          28338,
+          28348,
+          28358
+        ],
+        "portrait": {
+          "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy.png",
+          "sprite": "PetHeader12_CY_6",
+          "crop": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "bytes": 7791,
+          "monsterRows": [
+            28327,
+            28337,
+            28347,
+            28357,
+            28338,
+            28348,
+            28358
+          ]
+        },
+        "egg": {
+          "id": 30310141,
+          "name": "Trứng Trân Thú: Nam Minh Long Quy",
+          "carryRequirement": 65,
+          "attackType": "balanced"
+        }
+      },
+      "luc-nhi-my-hau": {
+        "name": "Lục Nhĩ Mỹ Hầu",
+        "models": {
+          "7": {
+            "modelRow": 8563,
+            "actionSetId": 6779,
+            "actions": {
+              "0": {
+                "row": 276544,
+                "line": 7486,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 276545,
+                "line": 7623,
+                "symbol": "pet_2025混世魔猿_休闲"
+              },
+              "2": {
+                "row": 276546,
+                "line": 7624,
+                "symbol": "pet_2025混世魔猿_休闲2"
+              },
+              "4": {
+                "row": 276548,
+                "line": 7488,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 276549,
+                "line": 7489,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 276552,
+                "line": 7491,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 276553,
+                "line": 7617,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 276554,
+                "line": 7492,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 276595,
+                "line": 7625,
+                "symbol": "pet_2025混世魔猿_攻击"
+              },
+              "163": {
+                "row": 276596,
+                "line": 7626,
+                "symbol": "pet_2025混世魔猿_攻击2"
+              },
+              "164": {
+                "row": 276597,
+                "line": 7627,
+                "symbol": "pet_2025混世魔猿_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28437,
+              28447
+            ],
+            "carryLevels": {
+              "28437": 85,
+              "28447": 95
+            }
+          },
+          "8": {
+            "modelRow": 8564,
+            "actionSetId": 6779,
+            "actions": {
+              "0": {
+                "row": 276544,
+                "line": 7486,
+                "symbol": "站立"
+              },
+              "1": {
+                "row": 276545,
+                "line": 7623,
+                "symbol": "pet_2025混世魔猿_休闲"
+              },
+              "2": {
+                "row": 276546,
+                "line": 7624,
+                "symbol": "pet_2025混世魔猿_休闲2"
+              },
+              "4": {
+                "row": 276548,
+                "line": 7488,
+                "symbol": "跑步"
+              },
+              "14": {
+                "row": 276549,
+                "line": 7489,
+                "symbol": "站立"
+              },
+              "23": {
+                "row": 276552,
+                "line": 7491,
+                "symbol": "受击"
+              },
+              "24": {
+                "row": 276553,
+                "line": 7617,
+                "symbol": "倒地"
+              },
+              "25": {
+                "row": 276554,
+                "line": 7492,
+                "symbol": "死亡"
+              },
+              "162": {
+                "row": 276595,
+                "line": 7625,
+                "symbol": "pet_2025混世魔猿_攻击"
+              },
+              "163": {
+                "row": 276596,
+                "line": 7626,
+                "symbol": "pet_2025混世魔猿_攻击2"
+              },
+              "164": {
+                "row": 276597,
+                "line": 7627,
+                "symbol": "pet_2025混世魔猿_远程攻击"
+              }
+            },
+            "monsterRows": [
+              28448
+            ],
+            "carryLevels": {
+              "28448": 95
+            }
+          }
+        },
+        "intervalMs": 10000,
+        "intervalRows": [
+          28437,
+          28447,
+          28448
+        ],
+        "portrait": {
+          "url": "/assets/lac-duong-local/pets/variants/luc-nhi-my-hau/luc-nhi-my-hau.png",
+          "sprite": "PetHeader12_6",
+          "crop": [
+            0,
+            48,
+            48,
+            48
+          ],
+          "bytes": 8603,
+          "monsterRows": [
+            28437,
+            28447,
+            28448
+          ]
+        },
+        "egg": {
+          "id": 30310143,
+          "name": "Trứng Trân Thú: Lục Nhĩ Mỹ Hầu",
+          "carryRequirement": 65,
+          "attackType": "balanced"
+        }
+      }
+    }
+  },
+  "particleMotion": {
+    "Revolution": {
+      "defaultsRva": "0xA8D0",
+      "updateRva": "0xB560"
+    },
+    "RevoluMove": {
+      "defaultsRva": "0x8940",
+      "updateRva": "0x9CC0"
+    },
+    "Movement": {
+      "defaultsRva": "0x3D00",
+      "initializeRva": "0x46B0",
+      "updateRva": "0x4570"
+    },
+    "ScaleInterpolator": {
+      "defaultsRva": "0xBE44",
+      "interpolatedDimensionsRva": "0xD3FC",
+      "layers": []
+    },
+    "particleSystemRvas": {
+      "attributes": "0x11EB70",
+      "step": "0x120EA0",
+      "initializeAffectors": "0x120E29",
+      "applyMotion": "0x120460",
+      "defaultDimensions": "0x11EC2A",
+      "speedRelativeBillboard": "0x4E4C5",
+      "billboardAxes": "0x52F4A"
+    },
+    "iterationSetup": {
+      "setterCallRva": "0x139AA",
+      "intervalRva": "0x29C3B4",
+      "seconds": 0.033
+    }
+  },
+  "textureAliasRepairs": [
+    {
+      "alias": "baseTexture",
+      "removedGb18030Bytes": [
+        {
+          "offset": 9,
+          "byte": "0x8B"
+        },
+        {
+          "offset": 16,
+          "byte": "0xAF"
+        }
+      ]
+    },
+    {
+      "alias": "baseTexture",
+      "removedGb18030Bytes": [
+        {
+          "offset": 9,
+          "byte": "0x8B"
+        },
+        {
+          "offset": 16,
+          "byte": "0xAF"
+        }
+      ]
+    }
+  ],
+  "rendering": {
+    "selectionTexture": {
+      "webAsset": "npc-selection-ring.png",
+      "webPlaneSizeMax": 1.65,
+      "nativeFootprintVerified": false
+    }
+  }
+}

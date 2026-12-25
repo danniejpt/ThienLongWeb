@@ -1,0 +1,65 @@
+:root {
+  --game-cursor-point: url("/assets/game-cursors/cursor-point.png") 0 0, none;
+  --game-cursor-button: url("/assets/game-cursors/cursor-button.png") 0 0, var(--game-cursor-point);
+  --game-cursor-orbit: url("/assets/game-cursors/cursor-orbit.png") 0 0, var(--game-cursor-point);
+  --game-cursor-attack: url("/assets/game-cursors/cursor-attack.png") 0 0, var(--game-cursor-point);
+  --game-cursor-talk: url("/assets/game-cursors/cursor-talk.png") 0 0, var(--game-cursor-point);
+  --game-cursor-loot: url("/assets/game-cursors/cursor-loot.png") 0 0, var(--game-cursor-point);
+  --game-cursor-blocked: url("/assets/game-cursors/cursor-blocked.png") 0 0, var(--game-cursor-point);
+  cursor: var(--game-cursor-point);
+}
+
+:where(input, textarea, label, [contenteditable], :disabled, [aria-disabled="true"]),
+dialog::backdrop {
+  cursor: var(--game-cursor-point);
+}
+
+:where(
+  a[href], button, select, option, summary, [role="button"], [role="tab"],
+  label:has(input:is([type="checkbox"], [type="radio"])),
+  input:is([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"])
+):where(:not(:disabled, [aria-disabled="true"])) {
+  cursor: var(--game-cursor-button);
+}
+
+.ld-game [role="dialog"],
+.ld-game [role="dialog"] :where(input, textarea, label, [contenteditable], :disabled, [aria-disabled="true"]) {
+  cursor: var(--game-cursor-point);
+}
+
+.ld-game [role="dialog"] :where(
+  a[href], button, select, option, summary, [role="button"], [role="tab"],
+  label:has(input:is([type="checkbox"], [type="radio"])),
+  input:is([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="reset"], [type="submit"])
+):where(:not(:disabled, [aria-disabled="true"])) {
+  cursor: var(--game-cursor-button);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  /* Keep the standard properties from overriding the cursor-aware scrollbar parts. */
+  :root { --game-scrollbar-native: auto; }
+
+  ::-webkit-scrollbar {
+    width: var(--game-scrollbar-size, auto);
+    height: var(--game-scrollbar-size, auto);
+    background: var(--game-scrollbar-track, Canvas);
+    cursor: var(--game-cursor-point);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: var(--game-scrollbar-thumb, GrayText);
+    cursor: var(--game-cursor-orbit);
+  }
+}
+
+@supports (appearance: base-select) {
+  :where(select:not([multiple], [size])),
+  :where(select:not([multiple], [size]))::picker(select) {
+    appearance: base-select;
+  }
+
+  :where(select)::picker(select) {
+    cursor: var(--game-cursor-point);
+  }
+}

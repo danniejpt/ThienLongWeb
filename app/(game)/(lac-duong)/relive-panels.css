@@ -1,0 +1,152 @@
+.ld-relive-dialog, .ld-healer-dialog {
+  position: absolute;
+  box-sizing: border-box;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: #fff;
+  background: transparent none no-repeat 0 0;
+  box-shadow: none;
+  font: 400 12px / 16px var(--ld-font);
+}
+
+.ld-relive-dialog {
+  overflow: clip;
+  background-image: url("/assets/lac-duong-local/relive/frame.png");
+}
+
+.ld-relive-dialog::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.ld-relive-dialog[aria-busy="true"] { visibility: hidden; }
+
+.ld-healer-dialog {
+  left: 0;
+  background-image: url("/assets/lac-duong-local/equipment-ui/quest-dialog.png");
+}
+
+@media (max-width: 350px) {
+  .ld-healer-dialog {
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+}
+
+.ld-client-dialog-title {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 400 16px / 1 var(--ld-font);
+  touch-action: none;
+}
+
+.ld-client-dialog-title > span {
+  color: transparent;
+  background-clip: text;
+}
+
+.ld-relive-dialog > :is(button, span, div, p),
+.ld-healer-dialog > :is(button, span, div) { position: absolute; }
+
+.ld-client-dialog-button, .ld-relive-help, .ld-relive-close, .ld-healer-help, .ld-healer-close, .ld-healer-option {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  background: transparent none no-repeat 0 0;
+  font: inherit;
+  color: inherit;
+}
+
+.ld-client-dialog-button, .ld-healer-option { color: #fdeb78; }
+.ld-client-dialog-button:focus-visible, .ld-relive-close:focus-visible, .ld-healer-close:focus-visible, .ld-healer-option:focus-visible {
+  outline: 1px solid #fff9a2;
+  outline-offset: -2px;
+}
+.ld-client-dialog-button:hover:not(:disabled), .ld-client-dialog-button:focus-visible { color: #ff0; }
+.ld-client-dialog-button:active:not(:disabled) { color: #968b47; }
+.ld-client-dialog-button:disabled { color: #bbb; }
+
+.ld-client-dialog-title:active { cursor: var(--game-cursor-orbit); }
+
+.ld-dialog-words { margin: 0; white-space: pre-wrap; }
+.ld-dialog-words .ld-dialog-word { display: inline-flex; vertical-align: top; }
+.ld-relive-clock { display: grid; place-items: center; }
+.ld-relive-help { background-image: url("/assets/lac-duong-local/relive/help-disabled.png"); }
+.ld-relive-text-frame { background-image: url("/assets/lac-duong-local/relive/text-frame.png"); }
+.ld-relive-blank { background-image: url("/assets/lac-duong-local/relive/blank.png"); }
+.ld-relive-novice { background-image: url("/assets/lac-duong-local/relive/novice-disabled.png"); }
+.ld-relive-revive { background-image: url("/assets/lac-duong-local/relive/revive-disabled.png"); }
+.ld-relive-release { background-image: url("/assets/lac-duong-local/relive/release-normal.png"); }
+.ld-relive-release:is(:hover, :focus-visible) { background-image: url("/assets/lac-duong-local/relive/release-hover.png"); }
+.ld-relive-release:active { background-image: url("/assets/lac-duong-local/relive/release-pushed.png"); }
+.ld-relive-release:disabled { background-image: url("/assets/lac-duong-local/relive/release-disabled.png"); }
+.ld-relive-reopen {
+  position: absolute;
+  z-index: 8;
+  bottom: 108px;
+  left: 50%;
+  width: 59px;
+  height: 20px;
+  translate: -50% 0;
+}
+
+.ld-healer-help { background-image: url("/assets/lac-duong-local/equipment-ui/help.png"); }
+:is(.ld-relive-close, .ld-healer-close) { background-image: url("/assets/lac-duong-local/equipment-ui/close.png"); }
+:is(.ld-relive-close, .ld-healer-close):is(:hover, :focus-visible) { background-image: url("/assets/lac-duong-local/equipment-ui/close-hover.png"); }
+.ld-healer-content { background-image: url("/assets/lac-duong-local/equipment-ui/quest-dialog-content.png"); }
+.ld-healer-blank { background-image: url("/assets/lac-duong-local/equipment-ui/quest-dialog-footer.png"); }
+.ld-healer-disabled { background-image: url("/assets/lac-duong-local/equipment-ui/button-disabled.png"); }
+.ld-healer-farewell { background-image: url("/assets/lac-duong-local/equipment-ui/quest-farewell.png"); }
+.ld-healer-farewell:is(:hover, :focus-visible) { background-image: url("/assets/lac-duong-local/equipment-ui/quest-farewell-hover.png"); }
+.ld-healer-farewell:active { background-image: url("/assets/lac-duong-local/equipment-ui/quest-farewell-pushed.png"); }
+
+.ld-healer-body { box-sizing: border-box; padding: 5px 9px 0 5px; line-height: 19px; }
+.ld-healer-body p { margin-bottom: 19px; }
+.ld-healer-fee { display: inline-block; margin-inline: 3px; color: #00ff00; }
+
+.ld-healer-option {
+  position: relative;
+  width: calc(100% - 27.2px);
+  height: 27.2px;
+  margin: 0 0 2.176px 27.2px;
+  padding-left: 10px;
+  justify-items: start;
+  background-size: 100% 100%;
+}
+
+.ld-healer-option::before {
+  position: absolute;
+  content: "";
+  inset: 0 100% 0 auto;
+  width: 27.2px;
+  background: url("/assets/lac-duong-local/equipment-ui/quest-service-icon.png") center / contain no-repeat;
+}
+
+.ld-healer-confirm::before { background-image: url("/assets/lac-duong-local/relive/quest-confirm.png"); }
+.ld-healer-option:is(:hover, :focus-visible):not(:disabled) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/quest-option-hover.png");
+}
+.ld-healer-option:active:not(:disabled) { background-image: url("/assets/lac-duong-local/equipment-ui/quest-option-pushed.png"); }
+.ld-thien-tu-ranking {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.ld-healer-body:has(.ld-thien-tu-ranking) { overflow: auto; }
+
+.ld-thien-tu-ranking th,
+.ld-thien-tu-ranking td {
+  padding: 2px;
+  overflow-wrap: anywhere;
+}

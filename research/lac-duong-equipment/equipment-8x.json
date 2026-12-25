@@ -1,0 +1,2023 @@
+{
+  "attributeDefinitions": {
+    "maxHp": {
+      "label": "Giới hạn huyết",
+      "equipBaseColumn": 32,
+      "equipBaseHeader": "增加HP的上限",
+      "itemSegValueColumn": 1,
+      "itemSegValueHeader": "增加HP的上限"
+    },
+    "maxMp": {
+      "label": "Giới hạn khí",
+      "equipBaseColumn": 35,
+      "equipBaseHeader": "增加MP的上限",
+      "itemSegValueColumn": 4,
+      "itemSegValueHeader": "增加MP的上限"
+    },
+    "iceAttack": {
+      "label": "Băng công",
+      "equipBaseColumn": 38,
+      "equipBaseHeader": "冰攻击",
+      "itemSegValueColumn": 7,
+      "itemSegValueHeader": "冰攻击"
+    },
+    "iceResistance": {
+      "label": "Kháng băng",
+      "equipBaseColumn": 39,
+      "equipBaseHeader": "冰抵抗",
+      "itemSegValueColumn": 8,
+      "itemSegValueHeader": "冰抵抗"
+    },
+    "fireAttack": {
+      "label": "Hỏa công",
+      "equipBaseColumn": 41,
+      "equipBaseHeader": "火攻击",
+      "itemSegValueColumn": 10,
+      "itemSegValueHeader": "火攻击"
+    },
+    "fireResistance": {
+      "label": "Kháng hỏa",
+      "equipBaseColumn": 42,
+      "equipBaseHeader": "火抵抗",
+      "itemSegValueColumn": 11,
+      "itemSegValueHeader": "火抵抗"
+    },
+    "mysticAttack": {
+      "label": "Huyền công",
+      "equipBaseColumn": 44,
+      "equipBaseHeader": "玄攻击",
+      "itemSegValueColumn": 13,
+      "itemSegValueHeader": "玄攻击"
+    },
+    "mysticResistance": {
+      "label": "Kháng huyền",
+      "equipBaseColumn": 45,
+      "equipBaseHeader": "玄抵抗",
+      "itemSegValueColumn": 14,
+      "itemSegValueHeader": "玄抵抗"
+    },
+    "poisonAttack": {
+      "label": "Độc công",
+      "equipBaseColumn": 47,
+      "equipBaseHeader": "毒攻击",
+      "itemSegValueColumn": 16,
+      "itemSegValueHeader": "毒攻击"
+    },
+    "poisonResistance": {
+      "label": "Kháng độc",
+      "equipBaseColumn": 48,
+      "equipBaseHeader": "毒抵抗",
+      "itemSegValueColumn": 17,
+      "itemSegValueHeader": "毒抵抗"
+    },
+    "externalAttack": {
+      "label": "Ngoại công",
+      "equipBaseColumn": 51,
+      "equipBaseHeader": "外攻攻击",
+      "itemSegValueColumn": 20,
+      "itemSegValueHeader": "物理攻击"
+    },
+    "externalDefense": {
+      "label": "Ngoại thủ",
+      "equipBaseColumn": 54,
+      "equipBaseHeader": "外攻防御",
+      "itemSegValueColumn": 23,
+      "itemSegValueHeader": "物理防御"
+    },
+    "internalAttack": {
+      "label": "Nội công",
+      "equipBaseColumn": 58,
+      "equipBaseHeader": "内攻攻击",
+      "itemSegValueColumn": 27,
+      "itemSegValueHeader": "魔法攻击"
+    },
+    "internalDefense": {
+      "label": "Nội thủ",
+      "equipBaseColumn": 61,
+      "equipBaseHeader": "内攻防御",
+      "itemSegValueColumn": 30,
+      "itemSegValueHeader": "魔法防御"
+    },
+    "accuracy": {
+      "label": "Chính xác",
+      "equipBaseColumn": 67,
+      "equipBaseHeader": "命中",
+      "itemSegValueColumn": 36,
+      "itemSegValueHeader": "命中"
+    },
+    "evasion": {
+      "label": "Né tránh",
+      "equipBaseColumn": 68,
+      "equipBaseHeader": "闪避",
+      "itemSegValueColumn": 37,
+      "itemSegValueHeader": "闪避"
+    },
+    "criticalAttack": {
+      "label": "Hội công",
+      "equipBaseColumn": 69,
+      "equipBaseHeader": "会心",
+      "itemSegValueColumn": 38,
+      "itemSegValueHeader": "会心一击（双倍攻击）的百分比"
+    },
+    "strength": {
+      "label": "Cường lực",
+      "equipBaseColumn": 74,
+      "equipBaseHeader": "力量",
+      "itemSegValueColumn": 43,
+      "itemSegValueHeader": "力量"
+    },
+    "spirit": {
+      "label": "Nội lực",
+      "equipBaseColumn": 75,
+      "equipBaseHeader": "灵气",
+      "itemSegValueColumn": 44,
+      "itemSegValueHeader": "灵气"
+    },
+    "vitality": {
+      "label": "Thể lực",
+      "equipBaseColumn": 76,
+      "equipBaseHeader": "体力",
+      "itemSegValueColumn": 45,
+      "itemSegValueHeader": "体质"
+    },
+    "willpower": {
+      "label": "Trí lực",
+      "equipBaseColumn": 77,
+      "equipBaseHeader": "定力",
+      "itemSegValueColumn": 46,
+      "itemSegValueHeader": "定力"
+    },
+    "agility": {
+      "label": "Thân pháp",
+      "equipBaseColumn": 78,
+      "equipBaseHeader": "身法",
+      "itemSegValueColumn": 47,
+      "itemSegValueHeader": "身法"
+    },
+    "criticalDefense": {
+      "label": "Hội thủ",
+      "equipBaseColumn": 79,
+      "equipBaseHeader": "会心防御",
+      "itemSegValueColumn": 48,
+      "itemSegValueHeader": "会心防御"
+    },
+    "allPrimaryAttributes": {
+      "label": "Tất cả thuộc tính cơ bản",
+      "equipBaseColumn": 80,
+      "equipBaseHeader": "增加所有的人物一级属性",
+      "itemSegValueColumn": 49,
+      "itemSegValueHeader": "增加所有的人物一级属性"
+    }
+  },
+  "icons": {
+    "Amulet1_15": {
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 64
+    },
+    "Amulet1_16": {
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 64
+    },
+    "Amulet3_3": {
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Annulus3_1": {
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Arm_10": {
+      "x": 64,
+      "y": 128,
+      "width": 64,
+      "height": 64
+    },
+    "BothHands3_1": {
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Broadsword3_1": {
+      "x": 0,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Cuff4_2": {
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Fan2_15": {
+      "x": 128,
+      "y": 192,
+      "width": 64,
+      "height": 64
+    },
+    "Girdle2_3": {
+      "x": 128,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Hat4_2": {
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Necklace3_8": {
+      "x": 192,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    "NewCloth1_9": {
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64
+    },
+    "NewCloth2_9": {
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64
+    },
+    "NewCloth3_9": {
+      "x": 0,
+      "y": 128,
+      "width": 64,
+      "height": 64
+    },
+    "Ring3_7": {
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    "Ring4_2": {
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Ring4_5": {
+      "x": 0,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    "Shoes4_7": {
+      "x": 128,
+      "y": 64,
+      "width": 64,
+      "height": 64
+    },
+    "Shoulder_13": {
+      "x": 0,
+      "y": 192,
+      "width": 64,
+      "height": 64
+    },
+    "Spear3_2": {
+      "x": 64,
+      "y": 0,
+      "width": 64,
+      "height": 64
+    },
+    "Sword2_16": {
+      "x": 192,
+      "y": 192,
+      "width": 64,
+      "height": 64
+    }
+  },
+  "valueSegments": [
+    {
+      "segmentId": 1080,
+      "values": {
+        "maxHp": 10110,
+        "maxMp": 5203,
+        "iceAttack": 76,
+        "iceResistance": 9,
+        "fireAttack": 76,
+        "fireResistance": 9,
+        "mysticAttack": 76,
+        "mysticResistance": 9,
+        "poisonAttack": 76,
+        "poisonResistance": 9,
+        "externalAttack": 893,
+        "externalDefense": 888,
+        "internalAttack": 893,
+        "internalDefense": 888,
+        "accuracy": 990,
+        "evasion": 330,
+        "criticalAttack": 8,
+        "strength": 93,
+        "spirit": 93,
+        "vitality": 92,
+        "willpower": 92,
+        "agility": 50,
+        "criticalDefense": 8,
+        "allPrimaryAttributes": 17
+      }
+    },
+    {
+      "segmentId": 1082,
+      "values": {
+        "maxHp": 10351,
+        "maxMp": 5327,
+        "iceAttack": 78,
+        "iceResistance": 10,
+        "fireAttack": 78,
+        "fireResistance": 10,
+        "mysticAttack": 78,
+        "mysticResistance": 10,
+        "poisonAttack": 78,
+        "poisonResistance": 10,
+        "externalAttack": 914,
+        "externalDefense": 909,
+        "internalAttack": 914,
+        "internalDefense": 909,
+        "accuracy": 1014,
+        "evasion": 338,
+        "criticalAttack": 8,
+        "strength": 96,
+        "spirit": 96,
+        "vitality": 95,
+        "willpower": 95,
+        "agility": 52,
+        "criticalDefense": 8,
+        "allPrimaryAttributes": 18
+      }
+    },
+    {
+      "segmentId": 1084,
+      "values": {
+        "maxHp": 10592,
+        "maxMp": 5451,
+        "iceAttack": 81,
+        "iceResistance": 10,
+        "fireAttack": 81,
+        "fireResistance": 10,
+        "mysticAttack": 81,
+        "mysticResistance": 10,
+        "poisonAttack": 81,
+        "poisonResistance": 10,
+        "externalAttack": 935,
+        "externalDefense": 930,
+        "internalAttack": 935,
+        "internalDefense": 930,
+        "accuracy": 1038,
+        "evasion": 346,
+        "criticalAttack": 8,
+        "strength": 98,
+        "spirit": 98,
+        "vitality": 97,
+        "willpower": 97,
+        "agility": 53,
+        "criticalDefense": 8,
+        "allPrimaryAttributes": 18
+      }
+    },
+    {
+      "segmentId": 1085,
+      "values": {
+        "maxHp": 10713,
+        "maxMp": 5513,
+        "iceAttack": 82,
+        "iceResistance": 10,
+        "fireAttack": 82,
+        "fireResistance": 10,
+        "mysticAttack": 82,
+        "mysticResistance": 10,
+        "poisonAttack": 82,
+        "poisonResistance": 10,
+        "externalAttack": 946,
+        "externalDefense": 941,
+        "internalAttack": 946,
+        "internalDefense": 941,
+        "accuracy": 1050,
+        "evasion": 350,
+        "criticalAttack": 8,
+        "strength": 99,
+        "spirit": 99,
+        "vitality": 98,
+        "willpower": 98,
+        "agility": 53,
+        "criticalDefense": 8,
+        "allPrimaryAttributes": 18
+      }
+    },
+    {
+      "segmentId": 1086,
+      "values": {
+        "maxHp": 10833,
+        "maxMp": 5575,
+        "iceAttack": 83,
+        "iceResistance": 10,
+        "fireAttack": 83,
+        "fireResistance": 10,
+        "mysticAttack": 83,
+        "mysticResistance": 10,
+        "poisonAttack": 83,
+        "poisonResistance": 10,
+        "externalAttack": 957,
+        "externalDefense": 952,
+        "internalAttack": 957,
+        "internalDefense": 952,
+        "accuracy": 1062,
+        "evasion": 354,
+        "criticalAttack": 8,
+        "strength": 100,
+        "spirit": 100,
+        "vitality": 99,
+        "willpower": 99,
+        "agility": 54,
+        "criticalDefense": 8,
+        "allPrimaryAttributes": 18
+      }
+    },
+    {
+      "segmentId": 1088,
+      "values": {
+        "maxHp": 11074,
+        "maxMp": 5699,
+        "iceAttack": 86,
+        "iceResistance": 10,
+        "fireAttack": 86,
+        "fireResistance": 10,
+        "mysticAttack": 86,
+        "mysticResistance": 10,
+        "poisonAttack": 86,
+        "poisonResistance": 10,
+        "externalAttack": 978,
+        "externalDefense": 973,
+        "internalAttack": 978,
+        "internalDefense": 973,
+        "accuracy": 1086,
+        "evasion": 362,
+        "criticalAttack": 9,
+        "strength": 102,
+        "spirit": 102,
+        "vitality": 101,
+        "willpower": 101,
+        "agility": 55,
+        "criticalDefense": 9,
+        "allPrimaryAttributes": 19
+      }
+    }
+  ],
+  "templates": [
+    {
+      "itemId": 10200018,
+      "name": "Thử Ly",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 0,
+      "equipmentTypeName": "Đao Búa",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "Broadsword3_1",
+      "visualId": 446,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 2,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 8,
+          "name": "Thủ Ly Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 651,
+          "name": "Thủ Ly Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10201018,
+      "name": "Xiết Tinh Xuyên Thiên",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 1,
+      "equipmentTypeName": "Thương Bổng",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "Spear3_2",
+      "visualId": 398,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 2,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 18,
+          "name": "Xiết Tinh Xuyên Thiên Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 661,
+          "name": "Xiết Tinh Xuyên Thiên Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10202018,
+      "name": "Xích Tiêu Bạch Đế",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 2,
+      "equipmentTypeName": "Đơn Đoản",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "Sword2_16",
+      "visualId": 481,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 2,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "internalAttack": 2,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 28,
+          "name": "Xích Tiêu Bạch Đế Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 671,
+          "name": "Xích Tiêu Bạch Đế Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10203018,
+      "name": "Sương Thiên Hiểu Giác",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 3,
+      "equipmentTypeName": "Song Đoản",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "BothHands3_1",
+      "visualId": 622,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 2,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "internalAttack": 2,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 38,
+          "name": "Sương Thiên Hiểu Giác Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 681,
+          "name": "Sương Thiên Hiểu Giác Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10204018,
+      "name": "Phong Bài Tông Lư",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 4,
+      "equipmentTypeName": "Phiến",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "Fan2_15",
+      "visualId": 578,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 1,
+        "internalAttack": 1,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 48,
+          "name": "Phong Bãi Tông Lư Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 691,
+          "name": "Phong Bãi Tông Lư Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10205018,
+      "name": "Vận Mệnh",
+      "requiredLevel": 80,
+      "equipPoint": 0,
+      "equipmentType": 5,
+      "equipmentTypeName": "Khuyên",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 212,
+      "clientSocketLimit": 3,
+      "icon": "Annulus3_1",
+      "visualId": 532,
+      "baseStats": {
+        "externalAttack": 713,
+        "internalAttack": 713
+      },
+      "qualityRule": 17,
+      "initialValueSegment": 1080,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 1,
+        "internalAttack": 1,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 58,
+          "name": "Mệnh Vận Đồ Tường",
+          "skillId": 4,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 701,
+          "name": "Mệnh Vận Đồ Tường",
+          "skillId": 46,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 0
+        }
+      ]
+    },
+    {
+      "itemId": 10210018,
+      "name": "Mộc Thủy Thiên Quán",
+      "requiredLevel": 82,
+      "equipPoint": 1,
+      "equipmentType": 10,
+      "equipmentTypeName": "Mão",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 215,
+      "clientSocketLimit": 3,
+      "icon": "Hat4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1082,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 69,
+          "name": "Mộc Thủy Thiên Quán Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 712,
+          "name": "Mộc Thủy Thiên Quán Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10210038,
+      "name": "Huyền Phách Vũ Mão",
+      "requiredLevel": 82,
+      "equipPoint": 1,
+      "equipmentType": 10,
+      "equipmentTypeName": "Mão",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 215,
+      "clientSocketLimit": 3,
+      "icon": "Hat4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1082,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 572,
+          "name": "Huyền Phách Vũ Mạo Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 812,
+          "name": "Huyền Phách Vũ Mạo Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10210058,
+      "name": "Ai Hoàng Thiên Khôi",
+      "requiredLevel": 82,
+      "equipPoint": 1,
+      "equipmentType": 10,
+      "equipmentTypeName": "Mão",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 215,
+      "clientSocketLimit": 3,
+      "icon": "Hat4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1082,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 612,
+          "name": "Ai Phụng Thiên Khôi Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 852,
+          "name": "Ai Phụng Thiên Khôi Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10211018,
+      "name": "Mộc Thủy Thiên Ngoa Hài",
+      "requiredLevel": 84,
+      "equipPoint": 4,
+      "equipmentType": 11,
+      "equipmentTypeName": "Hài",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 217,
+      "clientSocketLimit": 3,
+      "icon": "Shoes4_7",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1084,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 79,
+          "name": "Mộc Thủy Thiên Ngoa Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 722,
+          "name": "Mộc Thủy Thiên Ngoa Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10211038,
+      "name": "Huyền Phách Tiên Lý",
+      "requiredLevel": 84,
+      "equipPoint": 4,
+      "equipmentType": 11,
+      "equipmentTypeName": "Hài",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 217,
+      "clientSocketLimit": 3,
+      "icon": "Shoes4_7",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1084,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 582,
+          "name": "Huyền Phách Tiên Lý Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 822,
+          "name": "Huyền Phách Tiên Lý Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10211058,
+      "name": "Ai Hoàng Thiên Ngoa",
+      "requiredLevel": 84,
+      "equipPoint": 4,
+      "equipmentType": 11,
+      "equipmentTypeName": "Hài",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 217,
+      "clientSocketLimit": 3,
+      "icon": "Shoes4_7",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1084,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 622,
+          "name": "Ai Phụng Thiên Ngoa Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 862,
+          "name": "Ai Phụng Thiên Ngoa Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10212018,
+      "name": "Mộc Thủy Hộ Thủ",
+      "requiredLevel": 86,
+      "equipPoint": 3,
+      "equipmentType": 12,
+      "equipmentTypeName": "Hộ Thủ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 220,
+      "clientSocketLimit": 3,
+      "icon": "Cuff4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1086,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 89,
+          "name": "Mộc Thủy Hộ Thủ Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 732,
+          "name": "Mộc Thủy Hộ Thủ Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10212038,
+      "name": "Huyền Phách Lân Thủ",
+      "requiredLevel": 86,
+      "equipPoint": 3,
+      "equipmentType": 12,
+      "equipmentTypeName": "Hộ Thủ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 220,
+      "clientSocketLimit": 3,
+      "icon": "Cuff4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1086,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 592,
+          "name": "Huyền Phách Lân Thủ Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 832,
+          "name": "Huyền Phách Lân Thủ Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10212058,
+      "name": "Ai Hoàng Thiên Chưởng",
+      "requiredLevel": 86,
+      "equipPoint": 3,
+      "equipmentType": 12,
+      "equipmentTypeName": "Hộ Thủ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 220,
+      "clientSocketLimit": 3,
+      "icon": "Cuff4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1086,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 632,
+          "name": "Ai Phụng Thiên Chưởng Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 872,
+          "name": "Ai Phụng Thiên Chưởng Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10213018,
+      "name": "Mộc Thủy Thiên Y",
+      "requiredLevel": 88,
+      "equipPoint": 16,
+      "equipmentType": 13,
+      "equipmentTypeName": "Y Phục",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "NewCloth1_9",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 709,
+        "internalDefense": 709
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1088,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxHp": 1,
+        "iceResistance": 1,
+        "fireResistance": 1,
+        "mysticResistance": 1,
+        "poisonResistance": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "spirit": 2,
+        "vitality": 1,
+        "willpower": 2,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 99,
+          "name": "Mộc Thủy Thiên Y Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 742,
+          "name": "Mộc Thủy Thiên Y Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10213038,
+      "name": "Huyền Phách Thiên Cầu",
+      "requiredLevel": 88,
+      "equipPoint": 16,
+      "equipmentType": 13,
+      "equipmentTypeName": "Y Phục",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "NewCloth3_9",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 709,
+        "internalDefense": 709
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1088,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxHp": 1,
+        "iceResistance": 1,
+        "fireResistance": 1,
+        "mysticResistance": 1,
+        "poisonResistance": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 2,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 602,
+          "name": "Huyền Phách Thiên Cầu Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 842,
+          "name": "Huyền Phách Thiên Cầu Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10213058,
+      "name": "Ai Hoàng Thiên Khải",
+      "requiredLevel": 88,
+      "equipPoint": 16,
+      "equipmentType": 13,
+      "equipmentTypeName": "Y Phục",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "NewCloth2_9",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 709,
+        "internalDefense": 709
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1088,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxHp": 2,
+        "iceResistance": 1,
+        "fireResistance": 1,
+        "mysticResistance": 1,
+        "poisonResistance": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 2,
+        "vitality": 2,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 642,
+          "name": "Ai Phụng Thiên Khải Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 882,
+          "name": "Ai Phụng Thiên Khải Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10214018,
+      "name": "Mộc Thủy Thiên Uyển",
+      "requiredLevel": 86,
+      "equipPoint": 14,
+      "equipmentType": 14,
+      "equipmentTypeName": "Hộ Uyển",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "Arm_10",
+      "visualId": null,
+      "baseStats": {
+        "accuracy": 660
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1086,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalAttack": 1,
+        "internalAttack": 1,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 109,
+          "name": "Mộc Thủy Thiên Uyển Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 752,
+          "name": "Mộc Thủy Thiên Uyển Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10215018,
+      "name": "Mộc Thủy Thiên Kiên",
+      "requiredLevel": 88,
+      "equipPoint": 15,
+      "equipmentType": 15,
+      "equipmentTypeName": "Hộ Kiên",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "Shoulder_13",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 266,
+        "internalDefense": 266
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1088,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 119,
+          "name": "Mộc Thủy Thiên Kiên Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 762,
+          "name": "Mộc Thủy Thiên Kiên Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10220019,
+      "name": "Liệt Nhật",
+      "requiredLevel": 88,
+      "equipPoint": 7,
+      "equipmentType": 20,
+      "equipmentTypeName": "Hạng Liên",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 222,
+      "clientSocketLimit": 3,
+      "icon": "Necklace3_8",
+      "visualId": null,
+      "baseStats": {
+        "accuracy": 330,
+        "evasion": 110
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1088,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 1,
+        "externalDefense": 1,
+        "internalAttack": 1,
+        "internalDefense": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 139,
+          "name": "Liệt Nhật Đồ Tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 782,
+          "name": "Liệt Nhật Đồ Tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10221019,
+      "name": "Thôi Tuyết",
+      "requiredLevel": 82,
+      "equipPoint": 5,
+      "equipmentType": 21,
+      "equipmentTypeName": "Yêu Đai",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 215,
+      "clientSocketLimit": 3,
+      "icon": "Girdle2_3",
+      "visualId": null,
+      "baseStats": {
+        "evasion": 220
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1082,
+      "minimumAttributeCount": 3,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 129,
+          "name": "Thôi Tuyết Đồ Tường",
+          "skillId": 5,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 772,
+          "name": "Thôi Tuyết Đồ Tường",
+          "skillId": 47,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 1
+        }
+      ]
+    },
+    {
+      "itemId": 10222019,
+      "name": "Yêu Ngôn",
+      "requiredLevel": 85,
+      "equipPoint": 6,
+      "equipmentType": 22,
+      "equipmentTypeName": "Giới Chỉ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 219,
+      "clientSocketLimit": 3,
+      "icon": "Ring3_7",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 1,
+        "internalAttack": 1,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 149,
+          "name": "Yêu Ngôn Đồ Tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 792,
+          "name": "Yêu Ngôn Đồ Tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10222033,
+      "name": "Phá Thiên",
+      "requiredLevel": 85,
+      "equipPoint": 6,
+      "equipmentType": 22,
+      "equipmentTypeName": "Giới Chỉ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 210,
+      "clientSocketLimit": 3,
+      "icon": "Ring4_2",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 3,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 3,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 1054,
+          "name": "Phá Thiên đồ tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 1066,
+          "name": "Phá Thiên đồ tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10222034,
+      "name": "Sương Hiểu",
+      "requiredLevel": 85,
+      "equipPoint": 6,
+      "equipmentType": 22,
+      "equipmentTypeName": "Giới Chỉ",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 210,
+      "clientSocketLimit": 3,
+      "icon": "Ring4_5",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "internalAttack": 3,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "spirit": 3,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 1055,
+          "name": "Sương Hiểu đồ tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 1067,
+          "name": "Sương Hiểu đồ tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10223019,
+      "name": "Xuyên Mộ",
+      "requiredLevel": 85,
+      "equipPoint": 12,
+      "equipmentType": 23,
+      "equipmentTypeName": "Hộ Phù",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 219,
+      "clientSocketLimit": 3,
+      "icon": "Amulet3_3",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 1,
+        "internalAttack": 1,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 1,
+        "spirit": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 159,
+          "name": "Xuyên Mộ Đồ Tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 802,
+          "name": "Xuyên Mộ Đồ Tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10223033,
+      "name": "Kinh Hàn",
+      "requiredLevel": 85,
+      "equipPoint": 12,
+      "equipmentType": 23,
+      "equipmentTypeName": "Hộ Phù",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 210,
+      "clientSocketLimit": 3,
+      "icon": "Amulet1_15",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "externalAttack": 3,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "strength": 3,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 1060,
+          "name": "Khinh Hàn đồ tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 1072,
+          "name": "Khinh Hàn đồ tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    },
+    {
+      "itemId": 10223034,
+      "name": "Túy Vũ",
+      "requiredLevel": 85,
+      "equipPoint": 12,
+      "equipmentType": 23,
+      "equipmentTypeName": "Hộ Phù",
+      "itemRule": 22,
+      "qualityCode": 2,
+      "durability": 210,
+      "clientSocketLimit": 3,
+      "icon": "Amulet1_16",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 267,
+        "internalAttack": 267
+      },
+      "qualityRule": 18,
+      "initialValueSegment": 1085,
+      "minimumAttributeCount": 5,
+      "maximumAttributeCount": 7,
+      "valueFloatRange": 1,
+      "rollOptions": {
+        "maxMp": 1,
+        "iceAttack": 1,
+        "fireAttack": 1,
+        "mysticAttack": 1,
+        "poisonAttack": 1,
+        "internalAttack": 3,
+        "accuracy": 1,
+        "criticalAttack": 1,
+        "spirit": 3,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      },
+      "recipes": [
+        {
+          "recipeId": 1061,
+          "name": "Túy Vũ đồ tường",
+          "skillId": 6,
+          "requiredSkillLevel": 8,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": null
+        },
+        {
+          "recipeId": 1073,
+          "name": "Túy Vũ đồ tường",
+          "skillId": 48,
+          "requiredSkillLevel": 1,
+          "qualityRule": 7,
+          "requiredMaterialSubclass": 2
+        }
+      ]
+    }
+  ]
+}

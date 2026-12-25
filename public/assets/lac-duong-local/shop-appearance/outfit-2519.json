@@ -1,0 +1,59 @@
+{
+  "name": "Hoàng Vũ Tiên Âm",
+  "gender": "male",
+  "partCount": 1,
+  "rig": "rig-1",
+  "detailRig": "rig-5",
+  "clientMaterials": {
+    "materials": {
+      "M_cloth_2024凤凰陵墓": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "M_cloth_2024凤凰陵墓半透": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "M_cloth_2024凤凰陵墓特效片": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "scroll": {
+          "offset": [
+            0.4,
+            0
+          ],
+          "speed": [
+            0.4,
+            0.02
+          ],
+          "blend": "zero one_minus_src_colour",
+          "colorScale": 4,
+          "emissive": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    "faceEmission": {
+      "rgb": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

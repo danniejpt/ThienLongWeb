@@ -1,0 +1,31 @@
+{
+  "name": "Liệt Diễm Truy Phong",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 251,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    -2.8174195593235387e-7,
+    1.69663654933045,
+    -0.14546709545971662
+  ],
+  "seatBone": "Bone_attach1",
+  "seatOffset": [
+    6.831497,
+    -0.311825,
+    0.000009
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 14,
+  "unportedEffects": [],
+  "auraLight": {
+    "color": 16729632,
+    "intensity": 0.64,
+    "range": 5.5
+  }
+}

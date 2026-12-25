@@ -1,0 +1,155 @@
+.ld-loot-window {
+  position: absolute;
+  width: 225px;
+  height: 250px;
+  transform-origin: top left;
+  background:
+    url("/assets/lac-duong-local/songshan/loot/frame.png") center / 100% 100% no-repeat,
+    linear-gradient(#18110a, #18110a) center / calc(100% - 8px) calc(100% - 20px) no-repeat;
+  color: #fff263;
+  font: 400 12px / 1.15 var(--ld-font, Tahoma, sans-serif);
+  pointer-events: auto;
+  user-select: none;
+}
+
+.ld-loot-window button {
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.ld-loot-window button:focus-visible { outline: 1px solid #fff9a2; outline-offset: 1px; }
+
+.ld-loot-titlebar {
+  position: relative;
+  height: 36px;
+  touch-action: none;
+}
+
+.ld-loot-titlebar:active { cursor: var(--game-cursor-orbit); }
+
+.ld-loot-titlebar h2 {
+  position: absolute;
+  inset: 11px 25px auto;
+  height: 20px;
+  margin: 0;
+  color: #fff263;
+  font: inherit;
+  font-size: 12pt;
+  line-height: 20px;
+  text-align: center;
+  text-shadow: 0 1px #38200c, 0 0 2px #f3a300;
+}
+
+.ld-loot-help, .ld-loot-close {
+  position: absolute;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  background: center / contain no-repeat;
+}
+
+.ld-loot-help { left: 5px; background-image: url("/assets/lac-duong-local/songshan/loot/help.png"); }
+.ld-loot-help:hover { background-image: url("/assets/lac-duong-local/songshan/loot/help-hover.png"); }
+.ld-loot-close { right: 5px; background-image: url("/assets/lac-duong-local/songshan/loot/close.png"); }
+.ld-loot-close:hover { background-image: url("/assets/lac-duong-local/songshan/loot/close-hover.png"); }
+
+.ld-loot-window .ld-loot-action {
+  height: 20px;
+  border: solid transparent;
+  border-width: 0 10px;
+  border-image: url("/assets/lac-duong-local/songshan/loot/button-normal.png") 0 10 fill;
+  background: none;
+}
+
+.ld-loot-action:hover:not(:disabled) { border-image-source: url("/assets/lac-duong-local/songshan/loot/button-hover.png"); }
+.ld-loot-action:active:not(:disabled) { border-image-source: url("/assets/lac-duong-local/songshan/loot/button-pushed.png"); }
+.ld-loot-action:disabled { border-image-source: url("/assets/lac-duong-local/songshan/loot/button-disabled.png"); color: #ac9f73; }
+
+.ld-loot-collect {
+  position: absolute;
+  top: 38px;
+  left: 39px;
+  width: 148px;
+}
+
+.ld-loot-items {
+  position: absolute;
+  top: 61px;
+  left: 14px;
+  display: grid;
+  grid-auto-rows: 34px;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ld-loot-item {
+  display: grid;
+  grid-template-columns: 34px 160px;
+  gap: 2px;
+  align-items: center;
+  background: none;
+}
+
+.ld-loot-icon, .ld-loot-empty-slot {
+  width: 34px;
+  height: 34px;
+  background: url("/assets/lac-duong-local/songshan/loot/slot.png") center / 100% 100% no-repeat;
+}
+
+.ld-loot-icon { position: relative; display: grid; place-items: center; }
+.ld-loot-icon .ld-equip-icon { width: 32px; height: 32px; }
+.ld-loot-item:hover:not(:disabled) .ld-loot-icon { background-image: url("/assets/lac-duong-local/songshan/loot/slot-hover.png"); }
+.ld-loot-item:active:not(:disabled) .ld-loot-icon { background-image: url("/assets/lac-duong-local/songshan/loot/slot-pushed.png"); }
+
+.ld-loot-quantity {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  color: white;
+  text-shadow: 0 1px #000, 1px 0 #000, -1px 0 #000;
+}
+
+.ld-loot-item-name {
+  display: grid;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 2px 7px;
+  place-items: center;
+  background: url("/assets/lac-duong-local/songshan/loot/row.png") center / 100% 100% no-repeat;
+  font-size: 10pt;
+  text-align: center;
+  line-height: 14px;
+}
+
+.ld-loot-footer {
+  position: absolute;
+  inset: 211px 6px auto 7px;
+  height: 20px;
+  background: url("/assets/lac-duong-local/songshan/loot/footer.png") center / 100% 100% no-repeat;
+}
+
+.ld-loot-footer nav {
+  display: grid;
+  grid-template-columns: 50px 1fr 50px;
+  margin: 0 7px;
+  align-items: center;
+  text-align: center;
+}
+
+.ld-loot-status {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  left: 6px;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid #9f7b41;
+  border-radius: 2px;
+  background: #2e2119;
+  color: #ffe0a1;
+  line-height: 15px;
+}

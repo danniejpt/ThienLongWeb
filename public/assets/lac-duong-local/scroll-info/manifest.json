@@ -1,0 +1,117 @@
+{
+  "event": "SET_SCROLLINFO",
+  "look": [],
+  "windows": {
+    "ScrollInfo_FrameBak": {
+      "UnifiedPosition": "{{0,170},{0.0,95}}",
+      "UnifiedSize": "{{1,-370},{0.0,100}}",
+      "RiseOnClick": "False",
+      "MouseHollow": "True",
+      "MouseMoveHollow": "True",
+      "AlwaysOnTop": "true"
+    },
+    "ScrollInfo_FrameBak1": {
+      "UnifiedPosition": "{{0,0},{0.0,0}}",
+      "UnifiedSize": "{{1,0},{0.0,31}}",
+      "MouseHollow": "True",
+      "MouseMoveHollow": "True"
+    },
+    "ScrollInfo_Frame": {
+      "UnifiedPosition": "{{0,28},{0,9}}",
+      "UnifiedSize": "{{1,-52},{1,1}}",
+      "CoolDown": "2",
+      "MoveSpeed": "32",
+      "ScrollTime": "1",
+      "MouseHollow": "True",
+      "MouseMoveHollow": "True"
+    },
+    "ScrollInfo_Background_RedLine1": {
+      "AbsolutePosition": "x:3.000000 y:14.000000",
+      "AbsoluteSize": "w:7.000000 h:31.000000",
+      "Image": "set:ScrollInfo_1 image:ScrollInfo_xuzileft",
+      "RiseOnClick": "False",
+      "MouseHollow": "True",
+      "MouseMoveHollow": "True"
+    },
+    "ScrollInfo_Background_RedLine2": {
+      "UnifiedPosition": "{{1,-9},{0,14}}",
+      "AbsoluteSize": "w:7.000000 h:31.000000",
+      "Image": "set:ScrollInfo_1 image:ScrollInfo_xuziright",
+      "RiseOnClick": "False",
+      "MouseHollow": "True",
+      "MouseMoveHollow": "True"
+    }
+  },
+  "font": {
+    "name": "YouYuan11.25",
+    "codePage": 1258,
+    "sizePt": 12,
+    "nativeResolution": [
+      1024,
+      768
+    ],
+    "rendererDpi": 96,
+    "autoScaled": false,
+    "asset": "/assets/lac-duong-local/hud-font-tahoma.ttf"
+  },
+  "scroll": {
+    "direction": "left",
+    "startX": "clip width",
+    "exitPaddingPx": 20
+  },
+  "textColor": {
+    "defaultSecondArgument": "0",
+    "gradientTag": "0xd0ff00ff",
+    "gradient": [
+      "#ffff00",
+      "#00ffff"
+    ]
+  },
+  "artwork": {
+    "left.png": {
+      "image": "ScrollInfo_left",
+      "crop": [
+        11,
+        9,
+        36,
+        31
+      ]
+    },
+    "middle.png": {
+      "image": "ScrollInfo_middle",
+      "crop": [
+        47,
+        9,
+        23,
+        31
+      ]
+    },
+    "right.png": {
+      "image": "ScrollInfo_right",
+      "crop": [
+        70,
+        9,
+        35,
+        31
+      ]
+    },
+    "ribbon-left.png": {
+      "image": "ScrollInfo_xuzileft",
+      "crop": [
+        16,
+        47,
+        9,
+        32
+      ]
+    },
+    "ribbon-right.png": {
+      "image": "ScrollInfo_xuziright",
+      "crop": [
+        31,
+        47,
+        9,
+        32
+      ]
+    }
+  }
+}

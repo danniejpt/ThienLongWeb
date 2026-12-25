@@ -1,0 +1,112 @@
+{
+  "npc": {
+    "name": "Trương Minh Cảnh",
+    "greeting": [
+      "Muốn học tập và nâng cao kỹ năng chế dược thì phải chăm tới đây mà xem, muốn sống được trong giang hồ thì không thể thiếu một số phương thuốc tốt",
+      "Bấm vào học chế dược, các hạ có thể tự làm một số thuốc dùng khi cần kíp, hãy thử nhiều lần, các hạ sẽ phát hiện ra càng nhiều phương pháp chế đan dược"
+    ],
+    "menuLabel": "Mua bán"
+  },
+  "items": [
+    {
+      "id": 30005033,
+      "icon": "Medicine2_4",
+      "name": "Băng Long Đan",
+      "description": "Tăng công kích Băng 500 điểm, duy trì 1 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "type": "Dược Phẩm",
+      "level": 30,
+      "price": 5000000,
+      "sellPrice": 720,
+      "maxStack": 20,
+      "cooldownGroup": 77,
+      "cooldownMs": 10000,
+      "effect": {
+        "kind": "element",
+        "element": "ice",
+        "amount": 500,
+        "durationMs": 60000,
+        "impactId": 4082,
+        "presentationId": 64,
+        "icon": "Buff2_16",
+        "nativeAmount": 72,
+        "nativeDurationMs": 1800000,
+        "removable": true
+      }
+    },
+    {
+      "id": 30005034,
+      "icon": "Medicine2_15",
+      "name": "Quy Giáp Tán",
+      "description": "Tăng công kích Huyền 500 điểm, duy trì 1 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "type": "Dược Phẩm",
+      "level": 30,
+      "price": 5000000,
+      "sellPrice": 720,
+      "maxStack": 20,
+      "cooldownGroup": 77,
+      "cooldownMs": 10000,
+      "effect": {
+        "kind": "element",
+        "element": "mystic",
+        "amount": 500,
+        "durationMs": 60000,
+        "impactId": 4083,
+        "presentationId": 67,
+        "icon": "Buff3_3",
+        "nativeAmount": 72,
+        "nativeDurationMs": 1800000,
+        "removable": true
+      }
+    },
+    {
+      "id": 30005035,
+      "icon": "Medicine2_10",
+      "name": "Kim Lôi Hoàn",
+      "description": "Tăng công kích Hỏa 500 điểm, duy trì 1 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "type": "Dược Phẩm",
+      "level": 30,
+      "price": 5000000,
+      "sellPrice": 720,
+      "maxStack": 20,
+      "cooldownGroup": 77,
+      "cooldownMs": 10000,
+      "effect": {
+        "kind": "element",
+        "element": "fire",
+        "amount": 500,
+        "durationMs": 60000,
+        "impactId": 4084,
+        "presentationId": 65,
+        "icon": "Buff3_1",
+        "nativeAmount": 72,
+        "nativeDurationMs": 1800000,
+        "removable": true
+      }
+    },
+    {
+      "id": 30005036,
+      "icon": "Medicine2_11",
+      "name": "Ngũ Độc Tán",
+      "description": "Tăng công kích Độc 500 điểm, duy trì 1 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "type": "Dược Phẩm",
+      "level": 30,
+      "price": 5000000,
+      "sellPrice": 720,
+      "maxStack": 20,
+      "cooldownGroup": 77,
+      "cooldownMs": 10000,
+      "effect": {
+        "kind": "element",
+        "element": "poison",
+        "amount": 500,
+        "durationMs": 60000,
+        "impactId": 4085,
+        "presentationId": 66,
+        "icon": "Buff3_2",
+        "nativeAmount": 72,
+        "nativeDurationMs": 1800000,
+        "removable": true
+      }
+    }
+  ]
+}

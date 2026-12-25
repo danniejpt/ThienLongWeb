@@ -1,0 +1,229 @@
+.ld-travel-guide {
+  position: absolute;
+  right: 0;
+  transform: scale(var(--ld-hud-scale, 1));
+  transform-origin: top right;
+  color: #fff;
+  background: url("/assets/lac-duong-local/travel-guide/frame.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: auto;
+}
+
+.ld-travel-guide :is(button, input) { font: inherit; color: inherit; }
+.ld-travel-guide :is(button, input):focus-visible { outline: 1px solid #ffe680; outline-offset: -1px; }
+.ld-travel-guide button { padding: 0; border: 0; background-color: transparent; }
+
+.ld-travel-guide-title {
+  position: absolute;
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(#fff400, #ffaf00) center / 100% 16px no-repeat;
+  background-clip: text;
+  font: 400 16px/20px var(--ld-font);
+  text-align: center;
+  pointer-events: none;
+}
+
+.ld-travel-guide :is(.ld-travel-guide-help, .ld-travel-guide-close, .ld-travel-guide-tab, .ld-travel-guide-move) {
+  position: absolute;
+  background: var(--ld-guide-normal) 0 0 / 100% 100% no-repeat;
+}
+
+.ld-travel-guide :is(.ld-travel-guide-help, .ld-travel-guide-close, .ld-travel-guide-tab, .ld-travel-guide-move,
+  .ld-travel-guide-scroll-up, .ld-travel-guide-scroll-down):not(:disabled):hover {
+  background-image: var(--ld-guide-hover);
+}
+
+.ld-travel-guide :is(.ld-travel-guide-help, .ld-travel-guide-close, .ld-travel-guide-tab, .ld-travel-guide-move,
+  .ld-travel-guide-scroll-up, .ld-travel-guide-scroll-down):active,
+.ld-travel-guide .ld-travel-guide-tab[aria-pressed="true"] {
+  background-image: var(--ld-guide-pushed);
+}
+
+.ld-travel-guide-help {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/help-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/help-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/help-pushed.png");
+}
+
+.ld-travel-guide-close {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/close-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/close-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/close-pushed.png");
+}
+
+.ld-travel-guide .ld-travel-guide-tab {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/tab-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/tab-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/tab-pushed.png");
+  color: #f0dca6;
+}
+
+.ld-travel-guide .ld-travel-guide-tab[aria-pressed="true"] { color: #fff263; }
+
+.ld-travel-guide-move {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/move-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/move-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/move-pushed.png");
+}
+
+.ld-travel-guide-list {
+  position: absolute;
+  background: url("/assets/lac-duong-local/travel-guide/list.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-travel-guide-columns,
+.ld-travel-guide .ld-travel-guide-destinations button {
+  display: grid;
+  grid-template-columns: var(--ld-guide-column) minmax(0, 1fr);
+  width: 100%;
+  text-align: left;
+}
+
+.ld-travel-guide-columns {
+  height: var(--ld-guide-header);
+}
+
+.ld-travel-guide-columns > :first-child {
+  background: url("/assets/lac-duong-local/travel-guide/column-1.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-travel-guide-columns > :last-child {
+  background: url("/assets/lac-duong-local/travel-guide/column-2.png") 0 0 / 100% 100% no-repeat;
+}
+
+.ld-travel-guide-destinations {
+  position: absolute;
+  inset: var(--ld-guide-header) var(--ld-guide-scroll) 1px 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.ld-travel-guide-destinations::-webkit-scrollbar { display: none; }
+
+.ld-travel-guide .ld-travel-guide-destinations button { height: var(--ld-guide-row); }
+
+.ld-travel-guide .ld-travel-guide-destinations button:hover,
+.ld-travel-guide .ld-travel-guide-destinations button[aria-pressed="true"] {
+  background: url("/assets/lac-duong-local/travel-guide/row-selected.png") 0 0 / 100% 100% no-repeat;
+  color: #fff263;
+}
+
+.ld-travel-guide-list .ld-travel-guide-text {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-inline: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ld-travel-guide-empty { padding: 5px; }
+
+.ld-travel-guide-scroll {
+  position: absolute;
+  inset: var(--ld-guide-header) 0 1px auto;
+  width: var(--ld-guide-scroll);
+  background: url("/assets/lac-duong-local/travel-guide/scroll-track.png") 0 0 / 16px 100% no-repeat;
+}
+
+.ld-travel-guide :is(.ld-travel-guide-scroll-up, .ld-travel-guide-scroll-down) {
+  position: absolute;
+  left: 0;
+  width: 16px;
+  height: var(--ld-guide-arrow);
+  background: var(--ld-guide-normal) 0 0 / 100% 100% no-repeat;
+}
+
+.ld-travel-guide-scroll-up {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/scroll-up-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/scroll-up-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/scroll-up-pushed.png");
+  top: 0;
+}
+
+.ld-travel-guide-scroll-down {
+  --ld-guide-normal: url("/assets/lac-duong-local/travel-guide/scroll-down-normal.png");
+  --ld-guide-hover: url("/assets/lac-duong-local/travel-guide/scroll-down-hover.png");
+  --ld-guide-pushed: url("/assets/lac-duong-local/travel-guide/scroll-down-pushed.png");
+  bottom: 0;
+}
+
+.ld-travel-guide-scroll input {
+  position: absolute;
+  inset: var(--ld-guide-arrow) auto var(--ld-guide-arrow) 0;
+  width: 14px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  direction: ltr;
+  writing-mode: vertical-lr;
+}
+
+.ld-travel-guide-scroll input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-thumb.png");
+  appearance: none;
+}
+
+.ld-travel-guide-scroll input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-thumb.png");
+}
+
+.ld-travel-guide-coordinate-label,
+.ld-travel-guide-coordinate,
+.ld-travel-guide-footer { position: absolute; }
+
+.ld-travel-guide-coordinate-label {
+  display: flex;
+  align-items: center;
+  color: #fff263;
+  pointer-events: none;
+}
+
+.ld-travel-guide-coordinate input {
+  width: 100%;
+  height: 100%;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 0;
+  background: url("/assets/lac-duong-local/travel-guide/coordinate-input.png") 0 0 / 100% 100% no-repeat;
+  text-align: center;
+}
+
+.ld-travel-guide-coordinate input:not(:focus) { color: transparent; }
+.ld-travel-guide-coordinate input:focus + span { visibility: hidden; }
+
+.ld-travel-guide-coordinate-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ld-travel-guide-footer {
+  background: url("/assets/lac-duong-local/travel-guide/footer.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.ld-travel-guide-status {
+  position: absolute;
+  inset: 100% 0 auto;
+  margin: 2px 0 0;
+  padding: 4px 6px;
+  color: #fff263;
+  background: #1c150fe8;
+}
+
+.ld-travel-guide-status:empty { display: none; }

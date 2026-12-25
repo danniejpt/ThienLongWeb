@@ -1,0 +1,109 @@
+{
+  "outfitVisual": 2463,
+  "models": {
+    "thien-y.glb": {
+      "outfitVisual": 2463,
+      "visualId": 2463,
+      "rig": "rig-2",
+      "animations": {
+        "idle": [
+          "单短站立01"
+        ],
+        "walk": [
+          "单短跑步"
+        ],
+        "rideIdle": [
+          "空手双人骑乘站立_犀牛"
+        ],
+        "rideRun": [
+          "空手双人骑乘站立_犀牛"
+        ],
+        "lightStep6a": [
+          "轻功6a"
+        ],
+        "lightStep6b": [
+          "轻功6b"
+        ],
+        "lightStep6c": [
+          "轻功6c"
+        ],
+        "playerFall": [
+          "倒地"
+        ]
+      },
+      "skillAnimations": {}
+    },
+    "thien-dao.glb": {
+      "outfitVisual": 2463,
+      "visualId": 2463,
+      "rig": "rig-1",
+      "animations": {
+        "idle": [
+          "单短站立01"
+        ],
+        "walk": [
+          "单短跑步"
+        ],
+        "rideIdle": [
+          "空手双人骑乘站立_犀牛"
+        ],
+        "rideRun": [
+          "空手双人骑乘站立_犀牛"
+        ]
+      },
+      "skillAnimations": {}
+    },
+    "thien-nhat.glb": {
+      "outfitVisual": 2520,
+      "visualId": 2520,
+      "rig": "rig-1",
+      "animations": {
+        "idle": [
+          "单短站立01"
+        ],
+        "walk": [
+          "单短跑步"
+        ],
+        "rideIdle": [
+          "空手双人骑乘站立_犀牛"
+        ],
+        "rideRun": [
+          "空手双人骑乘站立_犀牛"
+        ]
+      },
+      "skillAnimations": {}
+    },
+    "thien-tam.glb": {
+      "outfitVisual": 2470,
+      "visualId": 2470,
+      "rig": "rig-1",
+      "animations": {
+        "idle": [
+          "单短站立01"
+        ],
+        "walk": [
+          "单短跑步"
+        ],
+        "rideIdle": [
+          "空手双人骑乘站立_犀牛"
+        ],
+        "rideRun": [
+          "空手双人骑乘站立_犀牛"
+        ]
+      },
+      "skillAnimations": {}
+    },
+    "thien-tu-weapon.glb": {
+      "approvedPreview": "enchant-1387.glb",
+      "visualId": 1387
+    },
+    "retainer-weapon.glb": {
+      "approvedPreview": "team-sword-1367.glb",
+      "visualId": 1367
+    },
+    "huyen-vu.glb": {
+      "approvedPreview": "xuanwu-10066.glb",
+      "visualId": 10066
+    }
+  }
+}

@@ -1,0 +1,644 @@
+{
+  "windows": {
+    "SoundSetup_Frame": {
+      "rect": [
+        0,
+        0,
+        384,
+        256
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_MainFrame1",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_DragTitle": {
+      "rect": [
+        25,
+        11,
+        334,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_DragTitle",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_PageHeader": {
+      "rect": [
+        25,
+        11,
+        334,
+        20
+      ],
+      "label": "Cài đặt âm thanh",
+      "text": "#gFF0FA0Cài đặt âm thanh",
+      "type": "TLBB_SimpleText",
+      "font": "YouYuan11.25",
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Help": {
+      "rect": [
+        5,
+        14,
+        14,
+        14
+      ],
+      "label": "TLBB_ButtonHelp",
+      "text": "TLBB_ButtonHelp",
+      "type": "TLBB_ButtonHelp",
+      "font": null,
+      "visible": true,
+      "events": {
+        "Clicked": "Helper:GotoHelper(\"*SoundSetup\");"
+      }
+    },
+    "SoundSetup_Close": {
+      "rect": [
+        365,
+        14,
+        14,
+        14
+      ],
+      "label": "TLBB_ButtonClose",
+      "text": "TLBB_ButtonClose",
+      "type": "TLBB_ButtonClose",
+      "font": null,
+      "visible": true,
+      "events": {
+        "Clicked": "this:Hide();"
+      }
+    },
+    "SoundSetup_Frame_Client": {
+      "rect": [
+        6,
+        36,
+        372,
+        201
+      ],
+      "label": "",
+      "text": "",
+      "type": "DefaultWindow",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Bk": {
+      "rect": [
+        6,
+        86.25,
+        372,
+        126.75
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Frame_Lace3",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item1": {
+      "rect": [
+        21.984375,
+        56.1,
+        12,
+        12
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_ButtonCheck",
+      "font": null,
+      "visible": true,
+      "events": {
+        "MouseButtonUp": "SoundSetup_Check_Clicked(1);"
+      }
+    },
+    "SoundSetup_Item2": {
+      "rect": [
+        21.984375,
+        106.31859375,
+        12,
+        12
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_ButtonCheck",
+      "font": null,
+      "visible": true,
+      "events": {
+        "MouseButtonUp": "SoundSetup_Check_Clicked(2);"
+      }
+    },
+    "SoundSetup_Item3": {
+      "rect": [
+        21.984375,
+        131.44359375,
+        12,
+        12
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_ButtonCheck",
+      "font": null,
+      "visible": true,
+      "events": {
+        "MouseButtonUp": "SoundSetup_Check_Clicked(3);"
+      }
+    },
+    "SoundSetup_Item4": {
+      "rect": [
+        21.984375,
+        156.56859375,
+        12,
+        12
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_ButtonCheck",
+      "font": null,
+      "visible": true,
+      "events": {
+        "MouseButtonUp": "SoundSetup_Check_Clicked(4);"
+      }
+    },
+    "SoundSetup_Item5": {
+      "rect": [
+        21.984375,
+        181.69359375,
+        12,
+        12
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_ButtonCheck",
+      "font": null,
+      "visible": true,
+      "events": {
+        "MouseButtonUp": "SoundSetup_Check_Clicked(5);"
+      }
+    },
+    "SoundSetup_Item1_Text": {
+      "rect": [
+        49.59375,
+        52.08,
+        332,
+        20
+      ],
+      "label": "Tắt âm thanh",
+      "text": "Tắt âm thanh",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item2_Text": {
+      "rect": [
+        49.59375,
+        102.73828125,
+        110,
+        20
+      ],
+      "label": "Nhạc nền",
+      "text": "Nhạc nền",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item3_Text": {
+      "rect": [
+        49.59375,
+        127.86328125,
+        110,
+        20
+      ],
+      "label": "Âm hiệu hoàn cảnh",
+      "text": "Âm hiệu hoàn cảnh",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item4_Text": {
+      "rect": [
+        49.59375,
+        152.98828125,
+        110,
+        20
+      ],
+      "label": "Âm hiệu kỹ năng",
+      "text": "Âm hiệu kỹ năng",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item5_Text": {
+      "rect": [
+        49.59375,
+        178.11328125,
+        110,
+        20
+      ],
+      "label": "Âm hiệu sự kiện",
+      "text": "Âm hiệu sự kiện",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item2_Control_Frame": {
+      "rect": [
+        173.4,
+        103.5234375,
+        140,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "DefaultWindow",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item2_Control_Text2": {
+      "rect": [
+        173.4,
+        103.5234375,
+        28,
+        20
+      ],
+      "label": "Thấp",
+      "text": "Thấp",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item2_Control_Text3": {
+      "rect": [
+        278.4,
+        103.5234375,
+        35,
+        20
+      ],
+      "label": "Cao",
+      "text": "Cao",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item2_Control": {
+      "rect": [
+        204.20000000000002,
+        106.380580356,
+        80,
+        14
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Slider",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item3_Control_Frame": {
+      "rect": [
+        173.4,
+        128.6484375,
+        140,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "DefaultWindow",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item3_Control_Text2": {
+      "rect": [
+        173.4,
+        128.6484375,
+        28,
+        20
+      ],
+      "label": "Thấp",
+      "text": "Thấp",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item3_Control_Text3": {
+      "rect": [
+        278.4,
+        128.6484375,
+        35,
+        20
+      ],
+      "label": "Cao",
+      "text": "Cao",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item3_Control": {
+      "rect": [
+        204.20000000000002,
+        131.505580356,
+        80,
+        14
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Slider",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item4_Control_Frame": {
+      "rect": [
+        173.4,
+        153.7734375,
+        140,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "DefaultWindow",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item4_Control_Text2": {
+      "rect": [
+        173.4,
+        153.7734375,
+        28,
+        20
+      ],
+      "label": "Thấp",
+      "text": "Thấp",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item4_Control_Text3": {
+      "rect": [
+        278.4,
+        153.7734375,
+        35,
+        20
+      ],
+      "label": "Cao",
+      "text": "Cao",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item4_Control": {
+      "rect": [
+        204.20000000000002,
+        156.630580356,
+        80,
+        14
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Slider",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item5_Control_Frame": {
+      "rect": [
+        173.4,
+        178.8984375,
+        140,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "DefaultWindow",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item5_Control_Text2": {
+      "rect": [
+        173.4,
+        178.8984375,
+        28,
+        20
+      ],
+      "label": "Thấp",
+      "text": "Thấp",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item5_Control_Text3": {
+      "rect": [
+        278.4,
+        178.8984375,
+        35,
+        20
+      ],
+      "label": "Cao",
+      "text": "Cao",
+      "type": "TLBB_SimpleText",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Item5_Control": {
+      "rect": [
+        204.20000000000002,
+        181.755580356,
+        80,
+        14
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Slider",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_DefaultSetting": {
+      "rect": [
+        6,
+        217,
+        80,
+        20
+      ],
+      "label": "Mặc định",
+      "text": "Mặc định",
+      "type": "TLBB_ButtonCommon",
+      "font": null,
+      "visible": true,
+      "events": {
+        "Clicked": "SoundSetup_Default_Clicked()"
+      }
+    },
+    "SoundSetup_Blank": {
+      "rect": [
+        86,
+        217,
+        212,
+        20
+      ],
+      "label": "",
+      "text": "",
+      "type": "TLBB_Frame_Lace5",
+      "font": null,
+      "visible": true,
+      "events": {}
+    },
+    "SoundSetup_Accept": {
+      "rect": [
+        298,
+        217,
+        40,
+        20
+      ],
+      "label": "Duyệt",
+      "text": "Duyệt",
+      "type": "TLBB_ButtonCommon",
+      "font": null,
+      "visible": true,
+      "events": {
+        "Clicked": "SoundSetup_IDOK_Clicked()"
+      }
+    },
+    "SoundSetup_Cancel": {
+      "rect": [
+        338,
+        217,
+        40,
+        20
+      ],
+      "label": "Huỷ",
+      "text": "Huỷ",
+      "type": "TLBB_ButtonCommon",
+      "font": null,
+      "visible": true,
+      "events": {
+        "Clicked": "this:Hide()"
+      }
+    }
+  },
+  "files": {
+    "backdrop.png": {
+      "width": 384,
+      "height": 256
+    },
+    "default-normal.png": {
+      "width": 80,
+      "height": 20,
+      "window": "SoundSetup_DefaultSetting"
+    },
+    "default-hover.png": {
+      "width": 80,
+      "height": 20,
+      "window": "SoundSetup_DefaultSetting"
+    },
+    "default-pushed.png": {
+      "width": 80,
+      "height": 20,
+      "window": "SoundSetup_DefaultSetting"
+    },
+    "accept-normal.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Accept"
+    },
+    "accept-hover.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Accept"
+    },
+    "accept-pushed.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Accept"
+    },
+    "cancel-normal.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Cancel"
+    },
+    "cancel-hover.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Cancel"
+    },
+    "cancel-pushed.png": {
+      "width": 40,
+      "height": 20,
+      "window": "SoundSetup_Cancel"
+    },
+    "system-sound-normal.png": {
+      "width": 148,
+      "height": 20,
+      "window": "Operation_Sound"
+    },
+    "system-sound-hover.png": {
+      "width": 148,
+      "height": 20,
+      "window": "Operation_Sound"
+    },
+    "system-sound-pushed.png": {
+      "width": 148,
+      "height": 20,
+      "window": "Operation_Sound"
+    },
+    "checkbox.png": {
+      "width": 12,
+      "height": 12
+    },
+    "checkbox-checked.png": {
+      "width": 12,
+      "height": 12
+    },
+    "close.png": {
+      "width": 14,
+      "height": 14
+    },
+    "close-hover.png": {
+      "width": 14,
+      "height": 14
+    },
+    "help.png": {
+      "width": 14,
+      "height": 14
+    },
+    "help-hover.png": {
+      "width": 14,
+      "height": 14
+    },
+    "thumb.png": {
+      "width": 10,
+      "height": 14
+    },
+    "thumb-pushed.png": {
+      "width": 10,
+      "height": 14
+    },
+    "track.png": {
+      "width": 12,
+      "height": 4
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Mặc Ngọc Kỳ Lân",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 271,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    3.858420818452742e-7,
+    1.9874516910688718,
+    -0.19382715382793958
+  ],
+  "seatBone": "Bone002",
+  "seatOffset": [
+    0,
+    0.000004,
+    0
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 14,
+  "unportedEffects": []
+}

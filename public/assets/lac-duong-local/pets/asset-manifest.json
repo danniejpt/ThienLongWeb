@@ -1,0 +1,575 @@
+{
+  "models": {
+    "rabbit": {
+      "url": "/assets/lac-duong-local/pets/rabbit.glb",
+      "height": 0.871468276977539,
+      "sourceBaseY": -0.00007706999778747558,
+      "meshes": [],
+      "rigs": [],
+      "clips": {
+        "idle": "idle",
+        "run": "run",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death",
+        "skill": "skill"
+      },
+      "portrait": "/assets/lac-duong-local/pets/rabbit.png",
+      "name": "Thố Tử Bảo Bảo",
+      "petRow": 3009,
+      "eggItemId": 30309002,
+      "textures": [],
+      "camera": {
+        "height": 0.4,
+        "distance": 3.25
+      },
+      "actionRows": {
+        "idle": 0,
+        "run": 4,
+        "attack": 129,
+        "hit": 23,
+        "death": 24,
+        "skill": 618
+      },
+      "clipDurations": {
+        "站立": 1.600000023841858,
+        "跑步": 0.4285709857940674,
+        "攻击": 1,
+        "受击": 0.47999998927116394,
+        "倒地": 0.4000000059604645,
+        "远程攻击": 1
+      }
+    },
+    "tortoise": {
+      "url": "/assets/lac-duong-local/pets/tortoise.glb",
+      "height": 0.7321381378173828,
+      "sourceBaseY": -0.004809100031852722,
+      "meshes": [],
+      "rigs": [],
+      "clips": {
+        "idle": "idle",
+        "run": "run",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death",
+        "skill": "skill"
+      },
+      "portrait": "/assets/lac-duong-local/pets/tortoise.png",
+      "name": "Quy Bảo Bảo",
+      "petRow": 3029,
+      "eggItemId": 30309004,
+      "textures": [],
+      "camera": {
+        "height": 0.3,
+        "distance": 3.6
+      },
+      "actionRows": {
+        "idle": 0,
+        "run": 4,
+        "attack": 129,
+        "hit": 23,
+        "death": 24,
+        "skill": 618
+      },
+      "clipDurations": {
+        "站立": 1.159999966621399,
+        "跑步": 0.14285700023174286,
+        "攻击": 0.6000000238418579,
+        "受击": 0.6000000238418579,
+        "倒地": 1.2000000476837158,
+        "远程攻击": 0.9599999785423279
+      }
+    },
+    "hedgehog": {
+      "url": "/assets/lac-duong-local/pets/hedgehog.glb",
+      "height": 1.3513578796386718,
+      "sourceBaseY": -0.0007029999792575836,
+      "meshes": [],
+      "rigs": [],
+      "clips": {
+        "idle": "idle",
+        "run": "run",
+        "attack": "attack",
+        "hit": "hit",
+        "death": "death",
+        "skill": "skill"
+      },
+      "portrait": "/assets/lac-duong-local/pets/hedgehog.png",
+      "name": "Nhím Bảo Bảo",
+      "petRow": 3049,
+      "eggItemId": 30309006,
+      "textures": [],
+      "camera": {
+        "height": 0.5,
+        "distance": 5
+      },
+      "actionRows": {
+        "idle": 0,
+        "run": 4,
+        "attack": 129,
+        "hit": 23,
+        "death": 24,
+        "skill": 618
+      },
+      "clipDurations": {
+        "站立": 3.200000047683716,
+        "跑步": 0.6399999856948853,
+        "攻击": 0.6000000238418579,
+        "受击": 0.6399999856948853,
+        "倒地": 0.6399999856948853,
+        "远程攻击": 0.800000011920929
+      }
+    }
+  },
+  "items": {
+    "30309002": {
+      "name": "Trứng Trân Thú: Thỏ",
+      "url": "/assets/lac-duong-local/pets/items/Cloth2_12.png",
+      "description": "Trứng Trân Thú quý hiếm, có thể nở ra Trân Thú bảo bảo: Thố Tử #Yloại hình Nội#W. #r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "sprite": {
+        "image": "Cloth2_12",
+        "crop": [
+          192,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30309004": {
+      "name": "Trứng Trân Thú: Ô Quy",
+      "url": "/assets/lac-duong-local/pets/items/Cloth2_12.png",
+      "description": "Trứng Trân Thú quý hiếm, có thể nở ra Trân Thú bảo bảo: Ô Quy #Y loại hình Ngoại#W. #r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "sprite": {
+        "image": "Cloth2_12",
+        "crop": [
+          192,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30309006": {
+      "name": "Trứng Trân Thú: Nhím",
+      "url": "/assets/lac-duong-local/pets/items/Cloth2_12.png",
+      "description": "Trứng Trân Thú quý hiếm, có thể nở ra Trân Thú bảo bảo: Nhím#Yloại hình Bình#W. #r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "sprite": {
+        "image": "Cloth2_12",
+        "crop": [
+          192,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402007": {
+      "name": "Bí Kíp Mộc Mạc",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_7.png",
+      "description": "Đặc tính, tăng nội phòng và ngoại phòng bản thân, giảm tấn công chí mạng. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Phong (Cấp 1) #Wđể thăng cấp.",
+      "sprite": {
+        "image": "PetSkill3_7",
+        "crop": [
+          128,
+          64,
+          64,
+          64
+        ]
+      }
+    },
+    "30402008": {
+      "name": "Bí Kíp Bính Mệnh",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_5.png",
+      "description": "Đặc tính, tăng tấn công chí mạng của Trân Thú, giảm sinh lực tối đa. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Phong (Cấp 1) #Wđể thăng cấp.",
+      "sprite": {
+        "image": "PetSkill3_5",
+        "crop": [
+          0,
+          64,
+          64,
+          64
+        ]
+      }
+    },
+    "30402011": {
+      "name": "Bí Kíp Tá Lực",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_13.png",
+      "description": "Gia tăng Cường lực cho chủ nhân, làm cho Ngoại công công kích của chủ nhân gia tăng.",
+      "sprite": {
+        "image": "PetSkill3_13",
+        "crop": [
+          0,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402012": {
+      "name": "Bí Kíp Cao Tá Lực",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_14.png",
+      "description": "Cường hóa sức mạnh lớn cho chủ nhân, tăng Tấn Công Ngoại Công cho chủ nhân. #rMượn sức cao cấp tốt hơn mượn sức. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chấn (Cấp 1) #Wđể thăng cấp.",
+      "sprite": {
+        "image": "PetSkill3_14",
+        "crop": [
+          64,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402017": {
+      "name": "Bí Kíp Cường Thân",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill1_3.png",
+      "description": "Gia tăng Thể lực cho chủ nhân, làm cho phòng thủ ngoại công và máu lên giới hạn gia tăng cho chủ nhân.",
+      "sprite": {
+        "image": "PetSkill1_3",
+        "crop": [
+          128,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402018": {
+      "name": "Bí Kíp Cao Cường Thân",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill1_4.png",
+      "description": "Tăng thể lực chủ nhân, tăng ngoại phòng và sinh lực tối đa. #rCường thân cao cấp tốt hơn cường thân.#rĐến #GLạc Dương (275,295) #RVân Diêu Diêu#W sử dụng #YLinh Thú Đan-Chấn (Cấp 1) #Wđể thăng cấp.",
+      "sprite": {
+        "image": "PetSkill1_4",
+        "crop": [
+          192,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402019": {
+      "name": "Bí Kíp Ngưng Thần",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_1.png",
+      "description": "Tăng Nội Lực cho chủ nhân, làm cho tấn công nội công của chủ nhân gia tăng.",
+      "sprite": {
+        "image": "PetSkill3_1",
+        "crop": [
+          0,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402020": {
+      "name": "Bí Kíp Cao Ngưng Thần",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill3_2.png",
+      "description": "Cường hóa nội lực chủ nhân, tăng tấn công nội công. #rNgưng thần cao cấp tốt hơn ngưng thần. #rKỹ năng này tại #GLạc Dương (275,295) #RVân Diêu Diêu#W, sử dụng #YLinh Thú Đan-Chấn (Cấp 1) #Wđể thăng cấp.",
+      "sprite": {
+        "image": "PetSkill3_2",
+        "crop": [
+          64,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402037": {
+      "name": "Bí Kíp Trị Liệu",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill4_11.png",
+      "description": "Kỹ năng dùng tay, sau khi sử dụngcó thể khôi phục một lượng nhất định máu của Trân Thú. #r#GLoại kỹ năng Khai Dương (kỹ năng điều khiển bằng tay cùng loại không thể đồng thời tồn tại)",
+      "sprite": {
+        "image": "PetSkill4_11",
+        "crop": [
+          128,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402038": {
+      "name": "Bí Kíp Cao Trị Liệu",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill4_12.png",
+      "description": "Kỹ năng dùng tay, sau khi sử dụng có thể khôi phục một lượng lớn máu của Trân Thú. #rCao Cấp Trị Liệu hiệu quả hơn Trị Liệu rất nhiều. #r#GLoại kỹ năng Khai Dương (kỹ năng điều khiển bằng tay cùng loại không thể đồng thời tồn tại)",
+      "sprite": {
+        "image": "PetSkill4_12",
+        "crop": [
+          192,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402039": {
+      "name": "Bí Kíp Nhục Tường",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill2_9.png",
+      "description": "Kỹ năng dùng tay, sau khi sử dụng Trân Thú có thể nhận sát thương thay chủ nhân trong thời gian nhất định. #r#GLoại kỹ năng Khai Dương (kỹ năng điều khiển bằng tay cùng loại không thể đồng thời tồn tại)",
+      "sprite": {
+        "image": "PetSkill2_9",
+        "crop": [
+          0,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402040": {
+      "name": "Bí Kíp Cao Nhục Tường",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill2_10.png",
+      "description": "Kỹ năng dùng tay, sau khi sử dụng Trân Thú có thể nhận nhiều sát thương thay chủ nhân trong thời gian dài. #rCao Cấp Nhục Tường hiệu quả hơn Nhục Tường. #r#GLoại kỹ năng Khai Dương (kỹ năng điều khiển bằng tay cùng loại không thể đồng thời tồn tại)",
+      "sprite": {
+        "image": "PetSkill2_10",
+        "crop": [
+          64,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402051": {
+      "name": "Bí Kíp Hàn Băng Chú",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill5_9.png",
+      "description": "Tự động thi triển, kỹ năng Băng Công đơn. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chú (Cấp 1) #Wđể thăng cấp. #r(Trân Thú#GNhát Gan #Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill5_9",
+        "crop": [
+          0,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402052": {
+      "name": "Bí Kíp Liệt Hỏa Chú",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill5_10.png",
+      "description": "Tự động thi triển, kỹ năng Hỏa Công đơn. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chú (Cấp 1) #Wđể thăng cấp. #r(Trân Thú#GNhát Gan #Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill5_10",
+        "crop": [
+          64,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402053": {
+      "name": "Bí Kíp Huyết Độc Chú",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill5_11.png",
+      "description": "Tự động thi triển, kỹ năng Độc Công đơn. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chú (Cấp 1) #Wđể thăng cấp. #r(Trân Thú#GNhát Gan #Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill5_11",
+        "crop": [
+          128,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402054": {
+      "name": "Bí Kíp Huyền Lôi Chú",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill5_12.png",
+      "description": "Tự động thi triển, kỹ năng Huyền Công đơn. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chú (Cấp 1) #Wđể thăng cấp. #r(Trân Thú#GNhát Gan #Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill5_12",
+        "crop": [
+          192,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402059": {
+      "name": "Bí Kíp Phản Chấn",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill1_13.png",
+      "description": "Tự động thi triển, sau khi sử dụng Trân Thú có thể phản đàn sát thương tỉ lệ cao. #r (Trân Thú tính cách #Gnhanh nhẹn#W hiệu quả thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill1_13",
+        "crop": [
+          0,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402060": {
+      "name": "Bí Kíp Cao Phản Chấn",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill1_14.png",
+      "description": "Tự động thi triển, sau khi sử dụng Trân Thú có thể phản đàn sát thương tỉ lệ cao. #rCao Cấp Phản Chấn hiệu quả hơn Phản Chấn rất nhiều. #r (Trân Thú tính cách #Gnhanh nhẹn#W hiệu quả thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill1_14",
+        "crop": [
+          64,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402082": {
+      "name": "Thanh Tỉnh",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill6_11.png",
+      "description": "Kỹ năng dùng tay, sau khi sử dụng có thể giải trừ trạng thái hôn mê. #r#GLoại kỹ năng Khai Dương (kỹ năng điều khiển bằng tay cùng loại không thể đồng thời tồn tại)",
+      "sprite": {
+        "image": "PetSkill6_11",
+        "crop": [
+          128,
+          128,
+          64,
+          64
+        ]
+      }
+    },
+    "30402087": {
+      "name": "Bí Kíp Băng Thiên Tuyết Địa",
+      "url": "/assets/lac-duong-local/pets/items/MenpaiLiveSkill2_14.png",
+      "description": "Cần chủ nhân dùng tay sử dụng, kỹ năng tấn công quần thể hệ Băng. #r#GKỹ năng Phá quân (Cùng 1 loại kỹ năng thi triển thủ công không thể tồn tại cùng 1 lúc)",
+      "sprite": {
+        "image": "MenpaiLiveSkill2_14",
+        "crop": [
+          64,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402088": {
+      "name": "Bí Kíp Liệt Hỏa Liệu Nguyên",
+      "url": "/assets/lac-duong-local/pets/items/MenpaiLiveSkill2_13.png",
+      "description": "Cần chủ nhân dùng tay sử dụng, kỹ năng tấn công quần thể hệ Hỏa. #r#GKỹ năng Phá quân (Cùng 1 loại kỹ năng thi triển thủ công không thể tồn tại cùng 1 lúc)",
+      "sprite": {
+        "image": "MenpaiLiveSkill2_13",
+        "crop": [
+          0,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402089": {
+      "name": "Bí Kíp Huyết Độc Vạn Lý",
+      "url": "/assets/lac-duong-local/pets/items/MenpaiLiveSkill2_16.png",
+      "description": "Cần chủ nhân dùng tay sử dụng, kỹ năng tấn công quần thể hệ Độc. #r#GKỹ năng Phá quân (Cùng 1 loại kỹ năng thi triển thủ công không thể tồn tại cùng 1 lúc)",
+      "sprite": {
+        "image": "MenpaiLiveSkill2_16",
+        "crop": [
+          192,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402090": {
+      "name": "Bí Kíp Ngũ Lôi Hoành Đỉnh",
+      "url": "/assets/lac-duong-local/pets/items/MenpaiLiveSkill2_15.png",
+      "description": "Cần chủ nhân dùng tay sử dụng, kỹ năng tấn công quần thể hệ huyền. #r#GKỹ năng Phá quân (Cùng 1 loại kỹ năng thi triển thủ công không thể tồn tại cùng 1 lúc)",
+      "sprite": {
+        "image": "MenpaiLiveSkill2_15",
+        "crop": [
+          128,
+          192,
+          64,
+          64
+        ]
+      }
+    },
+    "30402091": {
+      "name": "Bí Kíp Liên Kích",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill6_1.png",
+      "description": "Tự động thi triển, trong chiến đấu có xác suất liên tục tấn công kẻ địch 2 lần. #r(Trân Thú#GDũng Mãnh#Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill6_1",
+        "crop": [
+          0,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402092": {
+      "name": "Bí Kíp Cao Liên Kích",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill6_2.png",
+      "description": "Tự động thi triển, trong chiến đấu có xác suất lớn liên tục tấn công kẻ địch 2 lần. #rLiên kích cao cấp tốt hơn liên kích. #r(Trân Thú#GDũng Mãnh#Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill6_2",
+        "crop": [
+          64,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402093": {
+      "name": "Bí Kíp Thống Kích",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill6_3.png",
+      "description": "Tự động thi triển, có thể tăng nội công của Trân Thú với tỉ lệ nhất định. #r (Trân Thú tính cách#G nhát gan#W hiệu quả thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill6_3",
+        "crop": [
+          128,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30402094": {
+      "name": "Bí Kíp Cao Thống Kích",
+      "url": "/assets/lac-duong-local/pets/items/PetSkill6_4.png",
+      "description": "Tự động thi triển, trong chiến đấu có xác suất tăng Tấn Công Nội Công trân thứ. #rThống kích cao cấp tốt hơn thống kích. #rKỹ năng này Đến #GLạc Dương(275,295) #RVân Diêu Diêu#W, sử dụng#YLinh Thú Đan-Chú (Cấp 1) #Wđể thăng cấp. #r(Trân Thú#GNhát Gan #Wcó xác suất thi triển cao nhất)",
+      "sprite": {
+        "image": "PetSkill6_4",
+        "crop": [
+          192,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30503018": {
+      "name": "Trung Cấp Trân Thú Hoàn Đồng Thiên Thư",
+      "url": "/assets/lac-duong-local/pets/items/Cloth11_3.png",
+      "description": "Có thể hoàn đồng Trân Thú trưởng thành hay bảo bảo dưới #GCấp65#, sau khi hoàn đồng sẽ có tỉ lệ nhận được tư chất cao hơn. #r có thể đến #GLạc Dương (275,295) #RChủ Tiệm Trân Thú Vân Diêu Diêu #W để tiến hành hoàn đồng.",
+      "sprite": {
+        "image": "Cloth11_3",
+        "crop": [
+          128,
+          0,
+          64,
+          64
+        ]
+      }
+    },
+    "30607001": {
+      "name": "Trân Thú Hồi Xuân Đan",
+      "url": "/assets/lac-duong-local/pets/items/PetFood_16.png",
+      "description": "Hồi phục #G10000 sinh lực Trân Thú #W, #G1 điểm hoan hỷ#W. #rThức ăn thích hợp với tất cả Trân Thú. #r#G (Nhấn chuột phải để sử dụng, số lần sử dụng 100 lần)",
+      "sprite": {
+        "image": "PetFood_16",
+        "crop": [
+          192,
+          192,
+          64,
+          64
+        ]
+      }
+    }
+  },
+  "skillTooltips": []
+}

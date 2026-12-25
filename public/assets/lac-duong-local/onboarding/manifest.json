@@ -1,0 +1,1298 @@
+{
+  "layout": [],
+  "widgetLogic": [],
+  "tables": [],
+  "images": {
+    "login.webp": {
+      "rect": [
+        0,
+        0,
+        1448,
+        1086
+      ]
+    },
+    "dragon.png": {
+      "region": "Dragon_Head",
+      "rect": [
+        145,
+        194,
+        114,
+        62
+      ]
+    },
+    "button-normal.png": [
+      {
+        "region": "BtnCommon_Left_Normal",
+        "rect": [
+          1,
+          44,
+          10,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Mid_Normal",
+        "rect": [
+          11,
+          44,
+          19,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Right_Normal",
+        "rect": [
+          30,
+          44,
+          10,
+          21
+        ]
+      }
+    ],
+    "button-hover.png": [
+      {
+        "region": "BtnCommon_Left_Hover",
+        "rect": [
+          1,
+          88,
+          10,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Mid_Hover",
+        "rect": [
+          11,
+          88,
+          19,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Right_Hover",
+        "rect": [
+          30,
+          88,
+          10,
+          21
+        ]
+      }
+    ],
+    "button-pushed.png": [
+      {
+        "region": "BtnCommon_Left_Pushed",
+        "rect": [
+          1,
+          66,
+          10,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Mid_Pushed",
+        "rect": [
+          11,
+          66,
+          19,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Right_Pushed",
+        "rect": [
+          30,
+          66,
+          10,
+          21
+        ]
+      }
+    ],
+    "button-disable.png": [
+      {
+        "region": "BtnCommon_Left_Disable",
+        "rect": [
+          1,
+          110,
+          10,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Mid_Disable",
+        "rect": [
+          11,
+          110,
+          19,
+          21
+        ]
+      },
+      {
+        "region": "BtnCommon_Right_Disable",
+        "rect": [
+          30,
+          110,
+          10,
+          21
+        ]
+      }
+    ],
+    "create-banner.png": {
+      "region": "CreateReleHead",
+      "rect": [
+        0,
+        0,
+        165,
+        189
+      ]
+    },
+    "select-banner.png": [
+      {
+        "region": "CreateReleHead",
+        "rect": [
+          0,
+          0,
+          165,
+          189
+        ]
+      },
+      {
+        "region": "SelectRoleHead",
+        "rect": [
+          171,
+          0,
+          31,
+          103
+        ]
+      }
+    ],
+    "create-frame-top.png": {
+      "region": "CreateRoleBarT",
+      "rect": [
+        0,
+        0,
+        186,
+        66
+      ],
+      "window": "CreateRole_Info_Frame_Back1",
+      "property": "TopFrameImage"
+    },
+    "create-frame-middle.png": {
+      "region": "CreateRoleBarM",
+      "rect": [
+        0,
+        60,
+        186,
+        38
+      ],
+      "window": "CreateRole_Info_Frame_Back1",
+      "property": "BackgroundImage"
+    },
+    "create-frame-cap.png": {
+      "region": "CreateRoleBarB",
+      "rect": [
+        0,
+        96,
+        186,
+        38
+      ],
+      "window": "CreateRole_Info_Frame_Back1",
+      "property": "BottomFrameImage"
+    },
+    "create-portraits.png": {
+      "region": "CreateRoleBarBottom",
+      "rect": [
+        0,
+        0,
+        191,
+        199
+      ],
+      "window": "CreateRole_Info_Frame_Back2",
+      "property": "Image"
+    },
+    "create-frame-bottom.png": {
+      "region": "CreateRoleBarBottom",
+      "rect": [
+        0,
+        139,
+        142,
+        92
+      ],
+      "window": "CreateRole_Info_Frame_Back3",
+      "property": "Image"
+    },
+    "select-actions-top.png": {
+      "region": "SelectRoleButtnBackT",
+      "rect": [
+        0,
+        190,
+        139,
+        25
+      ],
+      "window": "SelectRole_TargetButton_Frame",
+      "property": "TopFrameImage"
+    },
+    "select-actions-middle.png": {
+      "region": "SelectRoleButtnBackM",
+      "rect": [
+        0,
+        217,
+        139,
+        15
+      ],
+      "window": "SelectRole_TargetButton_Frame",
+      "property": "BackgroundImage"
+    },
+    "select-actions-bottom.png": {
+      "region": "SelectRoleButtnBackB",
+      "rect": [
+        0,
+        231,
+        139,
+        25
+      ],
+      "window": "SelectRole_TargetButton_Frame",
+      "property": "BottomFrameImage"
+    },
+    "select-information.png": {
+      "widget": "TLBB_Look_MainFrameWindow4",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "regions": [
+        {
+          "image": "PaoPao_BK",
+          "crop": [
+            192,
+            80,
+            37,
+            20
+          ]
+        },
+        {
+          "image": "Frame1_LT",
+          "crop": [
+            0,
+            75,
+            15,
+            20
+          ]
+        },
+        {
+          "image": "Frame1_RT",
+          "crop": [
+            58,
+            75,
+            15,
+            20
+          ]
+        },
+        {
+          "image": "Frame1_LB",
+          "crop": [
+            0,
+            101,
+            25,
+            33
+          ]
+        },
+        {
+          "image": "Frame1_RB",
+          "crop": [
+            49,
+            101,
+            25,
+            33
+          ]
+        },
+        {
+          "image": "Frame1_L",
+          "crop": [
+            0,
+            95,
+            11,
+            8
+          ]
+        },
+        {
+          "image": "Frame1_R",
+          "crop": [
+            62,
+            95,
+            11,
+            8
+          ]
+        },
+        {
+          "image": "Frame1_T",
+          "crop": [
+            20,
+            75,
+            30,
+            15
+          ]
+        },
+        {
+          "image": "Frame1_B",
+          "crop": [
+            25,
+            116,
+            20,
+            18
+          ]
+        }
+      ]
+    },
+    "select-inset.png": {
+      "widget": "TLBB_Look_Frame_Lace3",
+      "states": [
+        "EnabledFrame"
+      ],
+      "regions": [
+        {
+          "image": "Lace_Frame3_LT",
+          "crop": [
+            178,
+            55,
+            7,
+            7
+          ]
+        },
+        {
+          "image": "Lace_Frame3_RT",
+          "crop": [
+            197,
+            55,
+            7,
+            7
+          ]
+        },
+        {
+          "image": "Lace_Frame3_LB",
+          "crop": [
+            178,
+            74,
+            7,
+            7
+          ]
+        },
+        {
+          "image": "Lace_Frame3_RB",
+          "crop": [
+            197,
+            74,
+            7,
+            7
+          ]
+        },
+        {
+          "image": "Lace_Frame3_L",
+          "crop": [
+            178,
+            63,
+            6,
+            10
+          ]
+        },
+        {
+          "image": "Lace_Frame3_R",
+          "crop": [
+            198,
+            63,
+            6,
+            10
+          ]
+        },
+        {
+          "image": "Lace_Frame3_T",
+          "crop": [
+            186,
+            55,
+            10,
+            6
+          ]
+        },
+        {
+          "image": "Lace_Frame3_B",
+          "crop": [
+            186,
+            75,
+            10,
+            6
+          ]
+        }
+      ]
+    },
+    "role-edit.png": {
+      "widget": "TLBB_Look_EditBoxNormal",
+      "states": [
+        "Normal"
+      ],
+      "regions": [
+        {
+          "image": "EditBox_L",
+          "crop": [
+            218,
+            36,
+            6,
+            18
+          ]
+        },
+        {
+          "image": "EditBox_R",
+          "crop": [
+            236,
+            36,
+            6,
+            18
+          ]
+        },
+        {
+          "image": "EditBox_M",
+          "crop": [
+            225,
+            36,
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "role-combo.png": {
+      "widget": "TLBB_Look_ComboEditbox",
+      "states": [
+        "ReadOnly"
+      ],
+      "regions": [
+        {
+          "image": "EditBox_L",
+          "crop": [
+            218,
+            36,
+            6,
+            18
+          ]
+        },
+        {
+          "image": "EditBox_R",
+          "crop": [
+            236,
+            36,
+            6,
+            18
+          ]
+        },
+        {
+          "image": "EditBox_M",
+          "crop": [
+            225,
+            36,
+            10,
+            18
+          ]
+        }
+      ]
+    },
+    "loading-track.png": {
+      "widget": "TLBB_Look_ProgressSkill",
+      "states": [
+        "Background"
+      ],
+      "regions": [
+        {
+          "image": "ProgressBarL",
+          "crop": [
+            1,
+            0,
+            30,
+            33
+          ]
+        },
+        {
+          "image": "ProgressBarR",
+          "crop": [
+            182,
+            0,
+            30,
+            33
+          ]
+        },
+        {
+          "image": "ProgressBarM",
+          "crop": [
+            30,
+            0,
+            30,
+            33
+          ]
+        }
+      ]
+    },
+    "loading-fill.png": {
+      "widget": "TLBB_Look_ProgressSkill",
+      "states": [
+        "Enabled"
+      ],
+      "regions": [
+        {
+          "image": "ProgressSkillL",
+          "crop": [
+            164,
+            63,
+            4,
+            18
+          ]
+        },
+        {
+          "image": "ProgressSkillR",
+          "crop": [
+            186,
+            63,
+            4,
+            18
+          ]
+        },
+        {
+          "image": "ProgressSkillM",
+          "crop": [
+            172,
+            63,
+            1,
+            18
+          ]
+        }
+      ]
+    },
+    "gender-normal.png": {
+      "widget": "TLBB_Look_ButtonCommon3",
+      "states": [
+        "Normal"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon_Left_Normal",
+          "crop": [
+            1,
+            44,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Right_Normal",
+          "crop": [
+            30,
+            44,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Mid_Normal",
+          "crop": [
+            11,
+            44,
+            19,
+            21
+          ]
+        }
+      ]
+    },
+    "select-button-normal.png": {
+      "widget": "TLBB_Look_ButtonExp1",
+      "states": [
+        "Normal"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon4_Left_Normal",
+          "crop": [
+            125,
+            112,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Right_Normal",
+          "crop": [
+            214,
+            112,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Mid_Normal",
+          "crop": [
+            142,
+            112,
+            72,
+            46
+          ]
+        }
+      ]
+    },
+    "combo-normal.png": {
+      "region": "ComboListButton_Normal",
+      "rect": [
+        218,
+        0,
+        19,
+        18
+      ]
+    },
+    "portrait-normal.png": {
+      "widget": "TLBB_Look_CheckHead",
+      "states": [
+        "Normal"
+      ],
+      "regions": []
+    },
+    "view-left-normal.png": {
+      "region": "BtnLeft_Normal",
+      "rect": [
+        1,
+        190,
+        41,
+        25
+      ]
+    },
+    "view-right-normal.png": {
+      "region": "BtnRight_Normal",
+      "rect": [
+        75,
+        189,
+        41,
+        25
+      ]
+    },
+    "view-up-normal.png": {
+      "region": "BtnUp_Normal",
+      "rect": [
+        45,
+        173,
+        27,
+        17
+      ]
+    },
+    "view-down-normal.png": {
+      "region": "BtnDown_Normal",
+      "rect": [
+        36,
+        212,
+        46,
+        41
+      ]
+    },
+    "gender-hover.png": {
+      "widget": "TLBB_Look_ButtonCommon3",
+      "states": [
+        "Hover"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon_Left_Hover",
+          "crop": [
+            1,
+            88,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Right_Hover",
+          "crop": [
+            30,
+            88,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Mid_Hover",
+          "crop": [
+            11,
+            88,
+            19,
+            21
+          ]
+        }
+      ]
+    },
+    "select-button-hover.png": {
+      "widget": "TLBB_Look_ButtonExp1",
+      "states": [
+        "Hover"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon4_Left_Hover",
+          "crop": [
+            125,
+            159,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Right_Hover",
+          "crop": [
+            214,
+            159,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Mid_Hover",
+          "crop": [
+            142,
+            159,
+            72,
+            46
+          ]
+        }
+      ]
+    },
+    "combo-hover.png": {
+      "region": "ComboListButton_Hover",
+      "rect": [
+        237,
+        18,
+        19,
+        18
+      ]
+    },
+    "portrait-hover.png": {
+      "widget": "TLBB_Look_CheckHead",
+      "states": [
+        "Hover"
+      ],
+      "regions": [
+        {
+          "image": "ActionButtonHover",
+          "crop": [
+            183,
+            156,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    "view-left-hover.png": {
+      "region": "BtnLeft_Hover",
+      "rect": [
+        1,
+        108,
+        41,
+        25
+      ]
+    },
+    "view-right-hover.png": {
+      "region": "BtnRight_Hover",
+      "rect": [
+        75,
+        107,
+        41,
+        25
+      ]
+    },
+    "view-up-hover.png": {
+      "region": "BtnUp_Hover",
+      "rect": [
+        45,
+        91,
+        27,
+        17
+      ]
+    },
+    "view-down-hover.png": {
+      "region": "BtnDown_Hover",
+      "rect": [
+        36,
+        130,
+        46,
+        41
+      ]
+    },
+    "gender-pushed.png": {
+      "widget": "TLBB_Look_ButtonCommon3",
+      "states": [
+        "Pushed"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon_Left_Hover",
+          "crop": [
+            1,
+            88,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Right_Hover",
+          "crop": [
+            30,
+            88,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Mid_Hover",
+          "crop": [
+            11,
+            88,
+            19,
+            21
+          ]
+        }
+      ]
+    },
+    "select-button-pushed.png": {
+      "widget": "TLBB_Look_ButtonExp1",
+      "states": [
+        "Pushed"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon4_Left_Pushed",
+          "crop": [
+            18,
+            206,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Right_Pushed",
+          "crop": [
+            107,
+            206,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Mid_Pushed",
+          "crop": [
+            35,
+            206,
+            72,
+            46
+          ]
+        }
+      ]
+    },
+    "combo-pushed.png": {
+      "region": "ComboListButton_Pushed",
+      "rect": [
+        237,
+        0,
+        19,
+        18
+      ]
+    },
+    "portrait-pushed.png": {
+      "widget": "TLBB_Look_CheckHead",
+      "states": [
+        "Pushed"
+      ],
+      "regions": [
+        {
+          "image": "ActionButtonPushed",
+          "crop": [
+            183,
+            121,
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    "view-left-pushed.png": {
+      "region": "BtnLeft_Pushed",
+      "rect": [
+        118,
+        189,
+        41,
+        25
+      ]
+    },
+    "view-right-pushed.png": {
+      "region": "BtnRight_Pushed",
+      "rect": [
+        192,
+        188,
+        41,
+        25
+      ]
+    },
+    "view-up-pushed.png": {
+      "region": "BtnUp_Pushed",
+      "rect": [
+        162,
+        172,
+        27,
+        17
+      ]
+    },
+    "view-down-pushed.png": {
+      "region": "BtnDown_Pushed",
+      "rect": [
+        153,
+        211,
+        46,
+        41
+      ]
+    },
+    "gender-disabled.png": {
+      "widget": "TLBB_Look_ButtonCommon3",
+      "states": [
+        "Disabled"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon_Left_Disable",
+          "crop": [
+            1,
+            110,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Right_Disable",
+          "crop": [
+            30,
+            110,
+            10,
+            21
+          ]
+        },
+        {
+          "image": "BtnCommon_Mid_Disable",
+          "crop": [
+            11,
+            110,
+            19,
+            21
+          ]
+        }
+      ]
+    },
+    "select-button-disabled.png": {
+      "widget": "TLBB_Look_ButtonExp1",
+      "states": [
+        "Disabled"
+      ],
+      "regions": [
+        {
+          "image": "BtnCommon4_Left_Disable",
+          "crop": [
+            125,
+            206,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Right_Disable",
+          "crop": [
+            214,
+            206,
+            17,
+            46
+          ]
+        },
+        {
+          "image": "BtnCommon4_Mid_Disable",
+          "crop": [
+            142,
+            206,
+            72,
+            46
+          ]
+        }
+      ]
+    },
+    "avatar-13.png": {
+      "region": "ManProtagonist_1",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-14.png": {
+      "region": "ManProtagonist_2",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-15.png": {
+      "region": "ManProtagonist_3",
+      "rect": [
+        96,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-16.png": {
+      "region": "ManProtagonist_4",
+      "rect": [
+        144,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-17.png": {
+      "region": "ManProtagonist_5",
+      "rect": [
+        192,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-18.png": {
+      "region": "ManProtagonist_6",
+      "rect": [
+        0,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-19.png": {
+      "region": "ManProtagonist_7",
+      "rect": [
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-20.png": {
+      "region": "ManProtagonist_8",
+      "rect": [
+        96,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-21.png": {
+      "region": "ManProtagonist_9",
+      "rect": [
+        144,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-22.png": {
+      "region": "ManProtagonist_10",
+      "rect": [
+        192,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-23.png": {
+      "region": "ManProtagonist_11",
+      "rect": [
+        0,
+        96,
+        48,
+        48
+      ]
+    },
+    "avatar-24.png": {
+      "region": "ManProtagonist_12",
+      "rect": [
+        48,
+        96,
+        48,
+        48
+      ]
+    },
+    "avatar-52.png": {
+      "region": "ManProtagonist_25",
+      "rect": [
+        192,
+        192,
+        48,
+        48
+      ]
+    },
+    "avatar-53.png": {
+      "region": "ManProtagonist1_1",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-54.png": {
+      "region": "ManProtagonist1_2",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-1.png": {
+      "region": "GirlProtagonist_1",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-2.png": {
+      "region": "GirlProtagonist_2",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-3.png": {
+      "region": "GirlProtagonist_3",
+      "rect": [
+        96,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-4.png": {
+      "region": "GirlProtagonist_4",
+      "rect": [
+        144,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-5.png": {
+      "region": "GirlProtagonist_5",
+      "rect": [
+        192,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-6.png": {
+      "region": "GirlProtagonist_6",
+      "rect": [
+        0,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-7.png": {
+      "region": "GirlProtagonist_7",
+      "rect": [
+        48,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-8.png": {
+      "region": "GirlProtagonist_8",
+      "rect": [
+        96,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-9.png": {
+      "region": "GirlProtagonist_9",
+      "rect": [
+        144,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-10.png": {
+      "region": "GirlProtagonist_10",
+      "rect": [
+        192,
+        48,
+        48,
+        48
+      ]
+    },
+    "avatar-11.png": {
+      "region": "GirlProtagonist_11",
+      "rect": [
+        0,
+        96,
+        48,
+        48
+      ]
+    },
+    "avatar-12.png": {
+      "region": "GirlProtagonist_12",
+      "rect": [
+        48,
+        96,
+        48,
+        48
+      ]
+    },
+    "avatar-49.png": {
+      "region": "GirlProtagonist_25",
+      "rect": [
+        192,
+        192,
+        48,
+        48
+      ]
+    },
+    "avatar-50.png": {
+      "region": "GirlProtagonist1_1",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ]
+    },
+    "avatar-51.png": {
+      "region": "GirlProtagonist1_2",
+      "rect": [
+        48,
+        0,
+        48,
+        48
+      ]
+    }
+  },
+  "models": [
+    "body-male.json",
+    "body-female.json"
+  ],
+  "parts": "parts.json"
+}

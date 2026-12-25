@@ -1,0 +1,40 @@
+{
+  "name": "Khiếu Nguyệt Thiên Lang",
+  "headingOffset": 0,
+  "scale": 1,
+  "groundOffset": 0,
+  "seat": [
+    0.016537,
+    2.159441,
+    0.227126
+  ],
+  "seatBone": "Bone16",
+  "seatOffset": [
+    23.900406,
+    0.000004,
+    -0.000037
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "relaxEffect": {
+    "name": "qc_2024天狼啸月01_休闲A",
+    "at": 3.359998472826004
+  },
+  "runEffect": {
+    "action": "qc_2024天狼啸月_跑步",
+    "templates": [
+      "qc_2024天狼啸月_跑步A",
+      "qc_2024天狼啸月_跑步B",
+      "qc_2024天狼啸月_跑步D"
+    ],
+    "textures": []
+  },
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "rideId": 273,
+  "riderWeapon": "stowed",
+  "modelId": 9047,
+  "rig": "rig-3",
+  "textures": []
+}

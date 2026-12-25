@@ -1,0 +1,38 @@
+.ld-equip-panel.ld-equip-discard.ld-pet-release-dialog {
+  inset: max(4px, calc(50% - 118px)) auto auto clamp(4px, calc(50% - 128px), calc(100% - 324px));
+  width: min(320px, calc(100vw - 8px));
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  background: none;
+  color: #fff263;
+  color-scheme: only light;
+  white-space: normal;
+  pointer-events: auto;
+}
+
+/* Preserve the MessageBox_Self frame corners while its text changes the height. */
+.ld-pet-release-dialog::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: solid transparent;
+  border-width: 36px 6px 19px 7px;
+  border-image: url("/assets/lac-duong-local/equipment-ui/discard-dialog.png") 36 6 19 7 fill stretch;
+  content: "";
+}
+
+.ld-pet-release-dialog .ld-equip-header h2 { top: 11px; text-align: center; }
+.ld-pet-release-dialog > form { padding: 36px 6px 75px 7px; }
+
+.ld-pet-release-prompt {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+  max-width: 300px;
+  margin: 0;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.ld-pet-release-prompt .ld-native-bitmap-text { display: inline-flex; vertical-align: top; }

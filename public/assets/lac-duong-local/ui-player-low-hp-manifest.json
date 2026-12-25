@@ -1,0 +1,24 @@
+{
+  "durationMs": 800,
+  "alphaType": 1,
+  "sprites": {
+    "ui-player-low-hp-mask.png": {
+      "image": "Remind3_Bak",
+      "crop": [
+        66,
+        186,
+        32,
+        32
+      ]
+    },
+    "ui-player-hp-flash.png": {
+      "image": "ProgressWhiteM",
+      "crop": [
+        4,
+        79,
+        5,
+        5
+      ]
+    }
+  }
+}

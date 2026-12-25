@@ -1,0 +1,34 @@
+{
+  "hammer.png": {
+    "image": "CircularTaskTool18_3",
+    "itemId": 38000077,
+    "itemName": "Chùy Gỗ",
+    "rect": [
+      128,
+      0,
+      192,
+      64
+    ]
+  },
+  "protection.png": {
+    "image": "Charm_10",
+    "rect": [
+      64,
+      128,
+      128,
+      192
+    ]
+  },
+  "lantern.png": {
+    "image": "DaoCuNew_1",
+    "rect": [
+      0,
+      0,
+      64,
+      64
+    ]
+  },
+  "lantern.glb": {
+    "textures": []
+  }
+}

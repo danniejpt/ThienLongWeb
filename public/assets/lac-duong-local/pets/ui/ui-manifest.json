@@ -1,0 +1,437 @@
+{
+  "images": {
+    "panel.png": {
+      "width": 588,
+      "height": 430,
+      "widget": "Pet_Frame",
+      "look": "TLBB_Look_MainFrameWindow3",
+      "nativeSize": [
+        588,
+        453
+      ],
+      "visibleCrop": [
+        0,
+        0,
+        588,
+        430
+      ]
+    },
+    "inspect.png": {
+      "width": 655,
+      "height": 412,
+      "widget": "OtherPet_Frame",
+      "look": "TLBB_Look_MainFrameWindow3",
+      "nativeSize": [
+        750,
+        435
+      ],
+      "visibleCrop": [
+        0,
+        0,
+        655,
+        412
+      ]
+    },
+    "stage.png": {
+      "width": 223,
+      "height": 159,
+      "widget": "Pet_FakeObject_Frame",
+      "look": "TLBB_Look_FramePet",
+      "nativeSize": [
+        223,
+        159
+      ]
+    },
+    "inspect-stage.png": {
+      "width": 400,
+      "height": 137,
+      "widget": "OtherPet_FakeObject_Frame",
+      "look": "TLBB_Look_FramePet",
+      "nativeSize": [
+        400,
+        137
+      ]
+    },
+    "lace.png": {
+      "width": 255,
+      "height": 96,
+      "widget": "Pet_Bk2",
+      "look": "TLBB_Look_Frame_Lace2",
+      "nativeSize": [
+        255,
+        96
+      ]
+    },
+    "inspect-menu.png": {
+      "width": 146,
+      "height": 26,
+      "widget": "ContexMenu_OtherPetMenu",
+      "look": "TLBB_Look_PopupMenu",
+      "action": "ContexMenu_PetHandle(4)"
+    },
+    "hud-menu.png": {
+      "width": 76,
+      "height": 72,
+      "widget": "ContexMenu_MyPetMenuFromPetFrame",
+      "look": "TLBB_Look_PopupMenu",
+      "itemInsets": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "autoResizeReference": "PetFrame 100px gauges"
+    },
+    "hud-menu-hover.png": {
+      "width": 70,
+      "height": 22,
+      "widget": "ContexMenu_MyPetMenuFromPetFrame",
+      "look": "TLBB_Look_MenuItem",
+      "state": "EnabledHover"
+    },
+    "hud-menu-pushed.png": {
+      "width": 70,
+      "height": 22,
+      "widget": "ContexMenu_MyPetMenuFromPetFrame",
+      "look": "TLBB_Look_MenuItem",
+      "state": "EnabledPushed"
+    },
+    "skill-slot.png": {
+      "width": 34,
+      "height": 34,
+      "widget": "Pet_Skill1",
+      "look": "TLBB_Look_ActionButton",
+      "state": "BackgroundImage"
+    },
+    "skill-hover.png": {
+      "width": 34,
+      "height": 34,
+      "widget": "Pet_Skill1",
+      "look": "TLBB_Look_ActionButton",
+      "state": "Hover"
+    },
+    "skill-pressed.png": {
+      "width": 34,
+      "height": 34,
+      "widget": "Pet_Skill1",
+      "look": "TLBB_Look_ActionButton",
+      "state": "Pushed"
+    },
+    "roster.png": {
+      "width": 152,
+      "height": 104,
+      "widget": "Pet_List",
+      "look": "TLBB_Look_ListBoxCommon",
+      "states": [
+        "Enabled"
+      ]
+    },
+    "hud-exp.png": {
+      "width": 5,
+      "height": 5,
+      "widget": "PetFrame_Exp",
+      "look": "TLBB_Look_ProgressPropertyGreen"
+    },
+    "stage-head.png": {
+      "width": 68,
+      "height": 26
+    },
+    "type-1.png": {
+      "width": 24,
+      "height": 23
+    },
+    "type-2.png": {
+      "width": 24,
+      "height": 23
+    },
+    "type-3.png": {
+      "width": 24,
+      "height": 23
+    },
+    "skill-658.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 658,
+      "iconColumn": 4
+    },
+    "skill-659.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 659,
+      "iconColumn": 4
+    },
+    "skill-662.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 662,
+      "iconColumn": 4
+    },
+    "skill-663.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 663,
+      "iconColumn": 4
+    },
+    "skill-668.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 668,
+      "iconColumn": 4
+    },
+    "skill-669.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 669,
+      "iconColumn": 4
+    },
+    "skill-670.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 670,
+      "iconColumn": 4
+    },
+    "skill-671.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 671,
+      "iconColumn": 4
+    },
+    "skill-688.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 688,
+      "iconColumn": 4
+    },
+    "skill-689.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 689,
+      "iconColumn": 4
+    },
+    "skill-690.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 690,
+      "iconColumn": 4
+    },
+    "skill-691.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 691,
+      "iconColumn": 4
+    },
+    "skill-702.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 702,
+      "iconColumn": 4
+    },
+    "skill-703.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 703,
+      "iconColumn": 4
+    },
+    "skill-704.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 704,
+      "iconColumn": 4
+    },
+    "skill-705.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 705,
+      "iconColumn": 4
+    },
+    "skill-710.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 710,
+      "iconColumn": 4
+    },
+    "skill-711.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 711,
+      "iconColumn": 4
+    },
+    "skill-726.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 726,
+      "iconColumn": 4
+    },
+    "skill-727.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 727,
+      "iconColumn": 4
+    },
+    "skill-728.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 728,
+      "iconColumn": 4
+    },
+    "skill-729.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 729,
+      "iconColumn": 4
+    },
+    "skill-737.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 737,
+      "iconColumn": 4
+    },
+    "skill-742.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 742,
+      "iconColumn": 4
+    },
+    "skill-743.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 743,
+      "iconColumn": 4
+    },
+    "skill-744.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 744,
+      "iconColumn": 4
+    },
+    "skill-745.png": {
+      "width": 64,
+      "height": 64,
+      "skillTemplateId": 745,
+      "iconColumn": 4
+    }
+  },
+  "hud": {
+    "anchor": [
+      18,
+      62
+    ],
+    "size": [
+      148,
+      37
+    ],
+    "frame": {
+      "rect": [
+        0,
+        0,
+        148,
+        37
+      ],
+      "file": "ui-player-pet-frame.png"
+    },
+    "portrait": [
+      11,
+      3,
+      31,
+      31
+    ],
+    "level": [
+      45,
+      20,
+      34,
+      15
+    ],
+    "health": {
+      "rect": [
+        45,
+        6,
+        100,
+        5
+      ],
+      "file": "ui-player-hp.png"
+    },
+    "experience": [
+      45,
+      12,
+      100,
+      5
+    ],
+    "healthFlash": {
+      "file": "ui-player-hp-flash.png",
+      "threshold": 0.3
+    },
+    "tooltip": {
+      "gauges": [
+        "PetFrame_HP",
+        "PetFrame_Exp"
+      ]
+    },
+    "careMenu": {
+      "labels": [],
+      "actions": [
+        "feed",
+        "dome",
+        "relax"
+      ]
+    }
+  },
+  "release": {
+    "anchor": [
+      0.5,
+      -128,
+      0.5,
+      -118
+    ],
+    "font": {
+      "title": "YouYuan11.25",
+      "body": "SongTiBmp12"
+    },
+    "labels": [],
+    "speciesNameFallback": [
+      "huyen-lang-nguyen-quan",
+      "thien-phong-chien-hat"
+    ]
+  },
+  "reused": {
+    "equipment-ui/manifest.json": [
+      "stat-field.png",
+      "button.png",
+      "button-hover.png",
+      "button-pushed.png",
+      "button-disabled.png",
+      "close.png",
+      "close-hover.png",
+      "help.png",
+      "stat-add.png",
+      "stat-add-disabled.png",
+      "stat-sub.png",
+      "stat-sub-disabled.png",
+      "small-tooltip.png",
+      "turn-left.png",
+      "turn-left-hover.png",
+      "turn-right.png",
+      "turn-right-hover.png",
+      "discard-dialog.png",
+      "discard-dialog-footer.png"
+    ],
+    "hud-font": [
+      "hud-font-tahoma.ttf",
+      "hud-font-songti.json",
+      "hud-font-songti.png"
+    ],
+    "npc-pharmacy/manifest.json": [
+      "edit-field.png"
+    ],
+    "combat/ground-target/manifest.json": [
+      "aura-rune-0.png"
+    ]
+  },
+  "unverified": {
+    "petNameColor": {
+      "sample": "Ảnh người dùng gửi có menu Xem thông tin cụ thể",
+      "fill": "#8455a6",
+      "outline": "#ffffff"
+    },
+    "petAimRune": "Dùng ảnh chỉ vùng đã có trong client. Chưa xác minh chỉ số rune dành riêng cho kỹ năng trân thú."
+  }
+}

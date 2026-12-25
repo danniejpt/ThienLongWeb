@@ -1,0 +1,63 @@
+{
+  "bag": {
+    "url": "/assets/lac-duong-local/songshan/loot/bag.glb"
+  },
+  "cursor": {
+    "url": "/assets/lac-duong-local/songshan/loot/cursor-loot.png",
+    "hotspot": [
+      0,
+      0
+    ],
+    "resourceId": 137
+  },
+  "star": {
+    "url": "/assets/lac-duong-local/songshan/loot/star.png",
+    "size": [
+      0.1,
+      0.3
+    ],
+    "emissionRate": 20,
+    "lifetime": 1,
+    "box": [
+      0.6,
+      0.6,
+      0.6
+    ],
+    "speed": [
+      0.05,
+      1
+    ],
+    "angle": 120,
+    "color": [
+      1,
+      0.843137,
+      0.356863
+    ],
+    "opacity": 1,
+    "peakAt": 0.4,
+    "gain": 2
+  },
+  "items": {
+    "30001000": {
+      "name": "Ngân Phiếu",
+      "description": "Đây là 1 tấm ngân phiếu.#r#RKhông thể giao dịch#r#c00FF00Ấn chuột phải để sử dụng: Gia tăng số lượng tiền vàng nhất định.",
+      "stackLimit": 1,
+      "iconName": "Merchandise4_16",
+      "icon": "/assets/lac-duong-local/songshan/loot/item-30001000.png"
+    },
+    "30501036": {
+      "name": "Phiếu Kim Nguyên Bảo",
+      "description": "Sau khi sử dụng sẽ có thể đổi thành Kim Nguyên Bảo. #r#c00FF00 (Nhấn chuột phải sử dụng)",
+      "stackLimit": 1,
+      "iconName": "CircularTaskTool6_7",
+      "icon": "/assets/lac-duong-local/songshan/loot/item-30501036.png"
+    },
+    "30900016": {
+      "name": "Cao Cấp Bảo Thạch Hợp Thành Phù",
+      "description": "Tăng tỉ lệ hợp thành thành công Bảo Thạch cấp 5, 6, 7.#r#cFFCC00Tỉ lệ hợp thành thành công tăng 25%",
+      "stackLimit": 1,
+      "iconName": "Cloth3_8",
+      "icon": "/assets/lac-duong-local/songshan/loot/item-30900016.png"
+    }
+  }
+}

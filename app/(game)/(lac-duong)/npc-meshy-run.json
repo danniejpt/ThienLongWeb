@@ -1,0 +1,19 @@
+{
+  "model": {
+    "url": "/assets/lac-duong-local/npc-meshy-run.glb",
+    "idle": "idle",
+    "run": "Armature|running|baselayer",
+    "height": 1.83,
+    "scale": 1.728
+  },
+  "placement": {
+    "id": "meshy-runner",
+    "model": "meshy-runner",
+    "name": "Bạch Lâm Hy",
+    "title": "Đại Sứ Auto Rồng Việt",
+    "titleAnimation": 900001,
+    "x": -76,
+    "z": 25,
+    "heading": -2.08
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Lạc Đà Dị Vực",
+  "scale": 1,
+  "groundOffset": 0.01,
+  "nightLightColor": "#b7a8ff",
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seatBone": "Dummy03",
+  "seatOffset": [
+    17.18418456411234,
+    52.39498424926674,
+    -1.2550389493501766
+  ],
+  "seat": [
+    0,
+    2.57,
+    0
+  ],
+  "run": "run",
+  "jump": "jump",
+  "relax": "relax",
+  "relax2": "relax2",
+  "idle": "idle",
+  "rideId": 302419,
+  "riderPack": true
+}

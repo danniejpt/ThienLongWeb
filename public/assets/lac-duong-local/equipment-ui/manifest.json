@@ -1,0 +1,515 @@
+{
+  "slot.png": {
+    "width": 34,
+    "height": 34
+  },
+  "slot-hover.png": {
+    "width": 30,
+    "height": 30
+  },
+  "slot-pushed.png": {
+    "width": 30,
+    "height": 30
+  },
+  "slot-disabled.png": {
+    "width": 32,
+    "height": 32
+  },
+  "close.png": {
+    "width": 14,
+    "height": 14
+  },
+  "close-hover.png": {
+    "width": 14,
+    "height": 14
+  },
+  "help.png": {
+    "width": 14,
+    "height": 14
+  },
+  "help-hover.png": {
+    "width": 14,
+    "height": 14
+  },
+  "turn-left.png": {
+    "width": 26,
+    "height": 25
+  },
+  "turn-left-hover.png": {
+    "width": 26,
+    "height": 25
+  },
+  "turn-right.png": {
+    "width": 26,
+    "height": 25
+  },
+  "turn-right-hover.png": {
+    "width": 26,
+    "height": 25
+  },
+  "stat-add.png": {
+    "width": 14,
+    "height": 14
+  },
+  "stat-add-disabled.png": {
+    "width": 14,
+    "height": 14
+  },
+  "stat-sub.png": {
+    "width": 14,
+    "height": 14
+  },
+  "stat-sub-disabled.png": {
+    "width": 14,
+    "height": 14
+  },
+  "bag-icon.png": {
+    "width": 48,
+    "height": 44
+  },
+  "gold.png": {
+    "width": 16,
+    "height": 16
+  },
+  "silver.png": {
+    "width": 16,
+    "height": 16
+  },
+  "copper.png": {
+    "width": 16,
+    "height": 16
+  },
+  "quest-option-hover.png": {
+    "width": 124,
+    "height": 25
+  },
+  "quest-option-pushed.png": {
+    "width": 124,
+    "height": 25
+  },
+  "quest-service-icon.png": {
+    "width": 25,
+    "height": 25
+  },
+  "gem-socket.png": {
+    "width": 20,
+    "height": 20
+  },
+  "star.png": {
+    "width": 10,
+    "height": 10
+  },
+  "star-dark.png": {
+    "width": 10,
+    "height": 10
+  },
+  "tooltip-icon.png": {
+    "width": 66,
+    "height": 66
+  },
+  "tooltip-lock.png": {
+    "width": 18,
+    "height": 14
+  },
+  "tooltip-bound.png": {
+    "width": 18,
+    "height": 14
+  },
+  "equip-cap.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-weapon.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-armor.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-necklace.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-shoulder.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-hand.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-wrist.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-sash.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-amulet.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-ring.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-foot.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-cloth.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-hidden.png": {
+    "width": 36,
+    "height": 36
+  },
+  "equip-dragon.png": {
+    "width": 34,
+    "height": 34
+  },
+  "element-ice.png": {
+    "width": 16,
+    "height": 16
+  },
+  "element-fire.png": {
+    "width": 16,
+    "height": 16
+  },
+  "element-mystic.png": {
+    "width": 16,
+    "height": 16
+  },
+  "element-poison.png": {
+    "width": 16,
+    "height": 16
+  },
+  "background.png": {
+    "width": 256,
+    "height": 256
+  },
+  "background-dark.png": {
+    "width": 256,
+    "height": 256
+  },
+  "gem-title-gold.png": {
+    "width": 38,
+    "height": 16,
+    "subcrop": [
+      0,
+      15,
+      38,
+      31
+    ]
+  },
+  "character-mesh-back.png": {
+    "width": 246,
+    "height": 246,
+    "look": "TLBB_Look_MeshWindow"
+  },
+  "packet.png": {
+    "width": 300,
+    "height": 441,
+    "window": "Packet_MainFrame",
+    "look": "TLBB_Look_MainFrameWindow0"
+  },
+  "packet-compact.png": {
+    "width": 300,
+    "height": 377,
+    "window": "Packet_MainFrame",
+    "look": "TLBB_Look_MainFrameWindow0"
+  },
+  "character.png": {
+    "width": 600,
+    "height": 402,
+    "window": "SelfEquip_MainFrame",
+    "look": "TLBB_Look_MainFrameWindow3"
+  },
+  "shop.png": {
+    "width": 800,
+    "height": 460,
+    "window": "ShopCustom_Frame",
+    "look": "TLBB_Look_MainFrameWindow0"
+  },
+  "enchase.png": {
+    "width": 256,
+    "height": 362,
+    "window": "Enchase_Frame",
+    "look": "TLBB_Look_MainFrameWindow1"
+  },
+  "split-gem.png": {
+    "width": 310,
+    "height": 256,
+    "window": "SplitGem_Frame",
+    "look": "TLBB_Look_MainFrameWindow1"
+  },
+  "quest-dialog.png": {
+    "width": 351,
+    "height": 379,
+    "window": "Quest_Frame",
+    "look": "TLBB_Look_MainFrameWindow1"
+  },
+  "discard-dialog.png": {
+    "width": 320,
+    "height": 154,
+    "window": "MessageBox_Self_Frame",
+    "look": "TLBB_Look_MainFrameWindow1"
+  },
+  "button.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal"
+  },
+  "button-hover.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover"
+  },
+  "button-pushed.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed"
+  },
+  "button-disabled.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Disabled"
+  },
+  "shop-pager.png": {
+    "width": 50,
+    "height": 26,
+    "look": "TLBB_Look_ButtonCommon2",
+    "state": "Normal"
+  },
+  "shop-pager-disabled.png": {
+    "width": 50,
+    "height": 26,
+    "look": "TLBB_Look_ButtonCommon2",
+    "state": "Disabled"
+  },
+  "quest-farewell.png": {
+    "width": 80,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal"
+  },
+  "quest-farewell-hover.png": {
+    "width": 80,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover"
+  },
+  "quest-farewell-pushed.png": {
+    "width": 80,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed"
+  },
+  "check.png": {
+    "width": 12,
+    "height": 13,
+    "look": "TLBB_Look_ButtonRadio",
+    "state": "Normal"
+  },
+  "check-selected.png": {
+    "width": 12,
+    "height": 13,
+    "look": "TLBB_Look_ButtonRadio",
+    "state": "Pushed"
+  },
+  "shop-category.png": {
+    "width": 160,
+    "height": 22,
+    "look": "TLBB_Look_ButtonCheckRMBShop",
+    "state": "Normal"
+  },
+  "shop-category-selected.png": {
+    "width": 160,
+    "height": 22,
+    "look": "TLBB_Look_ButtonCheckRMBShop",
+    "state": "Pushed"
+  },
+  "shop-category-hover.png": {
+    "width": 160,
+    "height": 22,
+    "look": "TLBB_Look_ButtonCheckRMBShop",
+    "state": "Hover"
+  },
+  "bag-tab.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "state": "Normal"
+  },
+  "bag-tab-selected.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "state": "Pushed"
+  },
+  "bag-tab-hover.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "state": "Hover"
+  },
+  "shop-tab.png": {
+    "width": 220,
+    "height": 25,
+    "look": "TLBB_Look_ButtonFenYe2",
+    "state": "Normal"
+  },
+  "shop-tab-selected.png": {
+    "width": 220,
+    "height": 25,
+    "look": "TLBB_Look_ButtonFenYe2",
+    "state": "Pushed"
+  },
+  "character-tab.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageDown",
+    "state": "Normal"
+  },
+  "character-tab-selected.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageDown",
+    "state": "Pushed"
+  },
+  "character-tab-hover.png": {
+    "width": 42,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageDown",
+    "state": "Hover"
+  },
+  "character-stage.png": {
+    "width": 263,
+    "height": 267,
+    "look": "TLBB_Look_FramePlayer"
+  },
+  "wallet-field.png": {
+    "width": 288,
+    "height": 24,
+    "look": "TLBB_Look_Frame_Lace1"
+  },
+  "shop-category-frame.png": {
+    "width": 787,
+    "height": 77,
+    "look": "TLBB_Look_Frame_Lace2"
+  },
+  "shop-sidebar-frame.png": {
+    "width": 180,
+    "height": 252,
+    "look": "TLBB_Look_Frame_Lace2"
+  },
+  "shop-list-frame.png": {
+    "width": 603,
+    "height": 271,
+    "look": "TLBB_Look_Frame_Lace2"
+  },
+  "quest-dialog-content.png": {
+    "width": 344,
+    "height": 305,
+    "look": "TLBB_Look_Frame_Lace4"
+  },
+  "quest-dialog-footer.png": {
+    "width": 175,
+    "height": 20,
+    "look": "TLBB_Look_Frame_Lace5"
+  },
+  "discard-dialog-footer.png": {
+    "width": 227,
+    "height": 20,
+    "look": "TLBB_Look_Frame_Lace5"
+  },
+  "stat-field.png": {
+    "width": 146,
+    "height": 20,
+    "look": "TLBB_Look_MuliteTextFrame"
+  },
+  "shop-item.png": {
+    "width": 160,
+    "height": 36,
+    "look": "TLBB_Look_MuliteTextFrame"
+  },
+  "tooltip.png": {
+    "width": 360,
+    "height": 411,
+    "look": "TLBB_Look_SuperTooltip"
+  },
+  "tooltip-title.png": {
+    "width": 356,
+    "height": 25,
+    "look": "TLBB_Look_MuliteTextFrame"
+  },
+  "tooltip-header.png": {
+    "width": 356,
+    "height": 106,
+    "look": "TLBB_Look_Frame_Lace3"
+  },
+  "tooltip-icon-frame.png": {
+    "width": 66,
+    "height": 66,
+    "look": "TLBB_Look_ImageWithFrame"
+  },
+  "tooltip-socket.png": {
+    "width": 18,
+    "height": 18,
+    "look": "TLBB_Look_ImageWithFrame"
+  },
+  "tooltip-socket-fourth.png": {
+    "width": 18,
+    "height": 18,
+    "look": "TLBB_Look_ImageWithFrame2"
+  },
+  "tooltip-border.png": {
+    "width": 31,
+    "height": 31,
+    "look": "TLBB_Look_SuperTooltip",
+    "borderImageSlice": 7
+  },
+  "tooltip-text-border.png": {
+    "width": 24,
+    "height": 24,
+    "look": "TLBB_Look_ResizeTextFrame",
+    "borderImageSlice": 7
+  },
+  "small-tooltip.png": {
+    "width": 31,
+    "height": 31,
+    "look": "TLBB_Look_Tooltip",
+    "borderImageSlice": 7
+  },
+  "skill-book.png": {
+    "width": 325,
+    "height": 377,
+    "window": "Packet_MainFrame",
+    "look": "TLBB_Look_MainFrameWindow0"
+  },
+  "discard-dialog-gold.png": {
+    "width": 320,
+    "height": 154,
+    "window": "MessageBox_Self_Frame",
+    "look": "TLBB_Look_MainFrameWindow1",
+    "titleRect": [
+      28,
+      15,
+      292,
+      31
+    ],
+    "titleSubcrop": [
+      0,
+      15,
+      38,
+      31
+    ]
+  }
+}

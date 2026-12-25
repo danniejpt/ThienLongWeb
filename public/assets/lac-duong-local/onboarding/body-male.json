@@ -1,0 +1,12 @@
+{
+  "scale": 1,
+  "groundOffset": 0,
+  "rideAnchor": [
+    0,
+    -0.12,
+    -0.04
+  ],
+  "gender": "male",
+  "rig": "rig-1",
+  "detailRig": "rig-5"
+}

@@ -1,0 +1,116 @@
+.ld-equip-panel[data-window="pharmacy"] {
+  --ep-frame: url("/assets/lac-duong-local/npc-pharmacy/shop-frame.png");
+  width: 550px;
+  height: 425px;
+}
+
+.ld-equip-panel[data-window="pharmacy"] .ld-equip-header h2,
+.ld-equip-panel.ld-pharmacy-bulk[data-mode="menu"] .ld-equip-header h2 {
+  top: 11px;
+  font-size: 12pt;
+  text-shadow: none;
+
+  background: linear-gradient(#ff0, #fa0);
+  background-clip: text;
+  color: transparent;
+}
+
+.ld-equip-panel[data-window="pharmacy"] :is(.ld-pharmacy-slot, .ld-pharmacy-slot-empty),
+.ld-pharmacy-item-info,
+.ld-pharmacy-item-name,
+.ld-pharmacy-money,
+.ld-pharmacy-bulk-label,
+.ld-pharmacy-money-field,
+.ld-equip-panel .ld-pharmacy-quantity,
+.ld-equip-panel .ld-pharmacy-button {
+  position: absolute;
+}
+
+.ld-pharmacy-slot-empty {
+  background: var(--ep-slot) center / 100% 100% no-repeat;
+}
+
+.ld-equip-panel .ld-pharmacy-slot:disabled { background-image: var(--ep-slot); }
+.ld-equip-panel .ld-pharmacy-slot .ld-equip-icon { width: 32px; height: 32px; }
+
+.ld-pharmacy-item-info {
+  background: url("/assets/lac-duong-local/npc-pharmacy/item-info.png") center / 100% 100% no-repeat;
+}
+
+.ld-pharmacy-item-name,
+.ld-pharmacy-money,
+.ld-pharmacy-bulk-label {
+  display: flex;
+  align-items: center;
+  color: #fff263;
+  white-space: nowrap;
+}
+
+.ld-pharmacy-money { justify-content: end; }
+.ld-pharmacy-money[data-exceed="true"] { color: #f00; }
+
+.ld-equip-panel .ld-pharmacy-button[data-art="trade"] {
+  --pharmacy-button-normal: url("/assets/lac-duong-local/npc-pharmacy/trade-normal.png");
+  --pharmacy-button-hover: url("/assets/lac-duong-local/npc-pharmacy/trade-hover.png");
+  --pharmacy-button-pushed: url("/assets/lac-duong-local/npc-pharmacy/trade-pushed.png");
+  --pharmacy-button-disabled: url("/assets/lac-duong-local/npc-pharmacy/trade-disabled.png");
+}
+
+.ld-equip-panel .ld-pharmacy-button[data-art="accept"] {
+  --pharmacy-button-normal: url("/assets/lac-duong-local/npc-pharmacy/accept-normal.png");
+  --pharmacy-button-hover: url("/assets/lac-duong-local/npc-pharmacy/accept-hover.png");
+  --pharmacy-button-pushed: url("/assets/lac-duong-local/npc-pharmacy/accept-pushed.png");
+  --pharmacy-button-disabled: url("/assets/lac-duong-local/npc-pharmacy/accept-disabled.png");
+}
+
+.ld-equip-panel .ld-pharmacy-button[data-art="cancel"] {
+  --pharmacy-button-normal: url("/assets/lac-duong-local/npc-pharmacy/cancel-normal.png");
+  --pharmacy-button-hover: url("/assets/lac-duong-local/npc-pharmacy/cancel-hover.png");
+  --pharmacy-button-pushed: url("/assets/lac-duong-local/npc-pharmacy/cancel-pushed.png");
+  --pharmacy-button-disabled: url("/assets/lac-duong-local/npc-pharmacy/cancel-disabled.png");
+}
+
+.ld-equip-panel button.ld-pharmacy-button {
+  color: #fff263;
+  padding: 0;
+  background: var(--pharmacy-button-normal) center / 100% 100% no-repeat;
+  white-space: nowrap;
+}
+
+.ld-equip-panel button.ld-pharmacy-button:hover:not(:disabled) { background-image: var(--pharmacy-button-hover); }
+.ld-equip-panel button.ld-pharmacy-button:active:not(:disabled),
+.ld-equip-panel button.ld-pharmacy-button[aria-pressed="true"]:not(:disabled) {
+  background-image: var(--pharmacy-button-pushed);
+}
+.ld-equip-panel button.ld-pharmacy-button:disabled { background-image: var(--pharmacy-button-disabled); }
+
+.ld-pharmacy-bulk-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ld-pharmacy-bulk.ld-equip-panel[data-window="gem"][data-mode="menu"] {
+  --ep-frame: url("/assets/lac-duong-local/npc-pharmacy/bulk-frame.png");
+  width: var(--shop-bulk-width);
+  height: var(--shop-bulk-height);
+  top: min(var(--shop-bulk-y), calc(100% - var(--shop-bulk-height)));
+  left: min(var(--shop-bulk-x), calc(100% - var(--shop-bulk-width)));
+}
+
+.ld-pharmacy-bulk.ld-equip-panel[data-window="gem"] .ld-equip-header::before { content: none; }
+.ld-equip-panel.ld-pharmacy-bulk[data-mode="menu"] .ld-equip-header h2 { top: 2px; left: 26px; right: 26px; }
+.ld-pharmacy-bulk .ld-equip-header { height: 25px; }
+.ld-pharmacy-bulk .ld-equip-close { top: 5px; }
+.ld-pharmacy-bulk .ld-equip-help { z-index: 5; }
+
+.ld-pharmacy-money-field {
+  background: url("/assets/lac-duong-local/npc-pharmacy/money-field.png") center / 100% 100% no-repeat;
+}
+
+.ld-equip-panel input.ld-pharmacy-quantity {
+  color: #fff263;
+  border: 0;
+  padding: 0 5px;
+  background: url("/assets/lac-duong-local/npc-pharmacy/edit-field.png") center / 100% 100% no-repeat;
+}

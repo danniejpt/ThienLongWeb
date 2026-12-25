@@ -1,0 +1,497 @@
+{
+  "layouts": {
+    "hair": {
+      "titleKey": "INTERFACE_XML_80",
+      "font": "YouYuan11.25",
+      "guideKey": "function_help_060"
+    },
+    "face": {
+      "titleKey": "INTERFACE_XML_981",
+      "font": "YouYuan11.25",
+      "guideKey": "function_help_088"
+    },
+    "hairstyle": {
+      "titleKey": "INTERFACE_XML_79",
+      "font": "YouYuan11.25",
+      "guideKey": "function_help_061"
+    }
+  },
+  "options": [],
+  "icons": {
+    "hair-frame.png": {
+      "size": [
+        365,
+        260
+      ],
+      "widget": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairColor_Frame"
+    },
+    "hair-model_frame.png": {
+      "size": [
+        176,
+        100
+      ],
+      "widget": "TLBB_Look_FramePlayerOther",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairColor_Model_Frame"
+    },
+    "hair-warningtext.png": {
+      "size": [
+        352,
+        80
+      ],
+      "widget": "TLBB_Look_StaticText",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairColor_WarningText"
+    },
+    "hair-blank.png": {
+      "size": [
+        272,
+        20
+      ],
+      "widget": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairColor_Blank"
+    },
+    "color-input.png": {
+      "size": [
+        35,
+        20
+      ],
+      "widget": "TLBB_Look_EditBoxNormal",
+      "states": [
+        "Normal"
+      ],
+      "element": "SelectHairColor_Red_NumericalValue"
+    },
+    "face-frame.png": {
+      "size": [
+        365,
+        292
+      ],
+      "widget": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectFacestyle_Frame"
+    },
+    "face-model_frame.png": {
+      "size": [
+        176,
+        130
+      ],
+      "widget": "TLBB_Look_FramePlayerOther",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectFacestyle_Model_Frame"
+    },
+    "face-warningtext.png": {
+      "size": [
+        352,
+        85
+      ],
+      "widget": "TLBB_Look_StaticText",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectFacestyle_WarningText"
+    },
+    "face-blank.png": {
+      "size": [
+        252,
+        20
+      ],
+      "widget": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectFacestyle_Blank"
+    },
+    "Cloth8_8.png": {
+      "size": [
+        64,
+        64
+      ],
+      "image": "Cloth8_8",
+      "crop": [
+        192,
+        64,
+        64,
+        64
+      ]
+    },
+    "hairstyle-frame.png": {
+      "size": [
+        365,
+        292
+      ],
+      "widget": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairstyle_Frame"
+    },
+    "hairstyle-model_frame.png": {
+      "size": [
+        176,
+        130
+      ],
+      "widget": "TLBB_Look_FramePlayerOther",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairstyle_Model_Frame"
+    },
+    "hairstyle-warningtext.png": {
+      "size": [
+        352,
+        85
+      ],
+      "widget": "TLBB_Look_StaticText",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairstyle_WarningText"
+    },
+    "hairstyle-blank.png": {
+      "size": [
+        252,
+        20
+      ],
+      "widget": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ],
+      "element": "SelectHairstyle_Blank"
+    },
+    "PeiFang_5.png": {
+      "size": [
+        64,
+        64
+      ],
+      "image": "PeiFang_5",
+      "crop": [
+        0,
+        64,
+        64,
+        64
+      ]
+    },
+    "page-up-normal.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageUp_Btn_Normal",
+      "crop": [
+        0,
+        219,
+        20,
+        26
+      ]
+    },
+    "page-up-hover.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageUp_Btn_Hover",
+      "crop": [
+        21,
+        219,
+        20,
+        26
+      ]
+    },
+    "page-up-pushed.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageUp_Btn_Pushed",
+      "crop": [
+        42,
+        219,
+        20,
+        26
+      ]
+    },
+    "page-up-disabled.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageUp_Btn_Disabled",
+      "crop": [
+        63,
+        219,
+        20,
+        26
+      ]
+    },
+    "page-down-normal.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageDown_Btn_Normal",
+      "crop": [
+        173,
+        228,
+        20,
+        26
+      ]
+    },
+    "page-down-hover.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageDown_Btn_Hover",
+      "crop": [
+        194,
+        228,
+        20,
+        26
+      ]
+    },
+    "page-down-pushed.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageDown_Btn_Pushed",
+      "crop": [
+        215,
+        228,
+        20,
+        26
+      ]
+    },
+    "page-down-disabled.png": {
+      "size": [
+        20,
+        26
+      ],
+      "image": "PageDown_Btn_Disabled",
+      "crop": [
+        236,
+        228,
+        20,
+        26
+      ]
+    },
+    "slider-left-normal.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderLeft_Normal",
+      "crop": [
+        212,
+        230,
+        20,
+        14
+      ]
+    },
+    "slider-left-hover.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderLeft_Hover",
+      "crop": [
+        212,
+        188,
+        20,
+        14
+      ]
+    },
+    "slider-left-pushed.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderLeft_Pushed",
+      "crop": [
+        212,
+        216,
+        20,
+        14
+      ]
+    },
+    "turn-left-pushed.png": {
+      "size": [
+        26,
+        25
+      ],
+      "image": "BtnTrunLeft_Pushed",
+      "crop": [
+        221,
+        26,
+        26,
+        25
+      ]
+    },
+    "slider-right-normal.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderRight_Normal",
+      "crop": [
+        232,
+        230,
+        20,
+        14
+      ]
+    },
+    "slider-right-hover.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderRight_Hover",
+      "crop": [
+        232,
+        188,
+        20,
+        14
+      ]
+    },
+    "slider-right-pushed.png": {
+      "size": [
+        20,
+        14
+      ],
+      "image": "SliderRight_Pushed",
+      "crop": [
+        232,
+        216,
+        20,
+        14
+      ]
+    },
+    "turn-right-pushed.png": {
+      "size": [
+        26,
+        25
+      ],
+      "image": "BtnTrunRight_Pushed",
+      "crop": [
+        99,
+        176,
+        26,
+        25
+      ]
+    },
+    "slider-track.png": {
+      "size": [
+        12,
+        4
+      ],
+      "image": "Slider_Bar",
+      "crop": [
+        239,
+        248,
+        12,
+        4
+      ]
+    },
+    "slider-thumb.png": {
+      "size": [
+        10,
+        14
+      ],
+      "image": "Slider_Thumb_Normal",
+      "crop": [
+        239,
+        212,
+        10,
+        14
+      ]
+    },
+    "slider-thumb-pushed.png": {
+      "size": [
+        10,
+        14
+      ],
+      "image": "Slider_Thumb_Pushed",
+      "crop": [
+        239,
+        226,
+        10,
+        14
+      ]
+    },
+    "wide-button-normal.png": {
+      "size": [
+        50,
+        20
+      ],
+      "widget": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "wide-button-hover.png": {
+      "size": [
+        50,
+        20
+      ],
+      "widget": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "wide-button-pushed.png": {
+      "size": [
+        50,
+        20
+      ],
+      "widget": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "wide-button-disabled.png": {
+      "size": [
+        50,
+        20
+      ],
+      "widget": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    }
+  },
+  "models": "../onboarding/parts.json",
+  "headPreview": {
+    "rotation": []
+  },
+  "hairDye": {
+    "lumination": []
+  }
+}

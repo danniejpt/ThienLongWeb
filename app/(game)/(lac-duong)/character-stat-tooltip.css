@@ -1,0 +1,32 @@
+.ld-character-stat-tooltip {
+  position: fixed;
+  z-index: var(--ld-tooltip-layer);
+  visibility: hidden;
+  width: max-content;
+  max-width: calc(100vw - 8px);
+  box-sizing: border-box;
+  padding: 6px;
+  pointer-events: none;
+  color: #ffff00;
+  font: 400 14px / 16px "LD Tahoma", Tahoma, Arial, sans-serif;
+}
+
+.ld-character-stat-tooltip::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 7px solid transparent;
+  border-image: url("/assets/lac-duong-local/equipment-ui/small-tooltip.png") 7 fill stretch;
+  content: "";
+}
+
+.ld-character-stat-tooltip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 3px;
+  min-height: 16px;
+}
+
+.ld-character-stat-tooltip-line + .ld-character-stat-tooltip-line { margin-top: 3px; }
+.ld-character-stat-tooltip-word { white-space: pre; }

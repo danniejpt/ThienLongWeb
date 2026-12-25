@@ -1,0 +1,39 @@
+{
+  "name": "Băng Di Hoa Thường Hoành Ba",
+  "headingOffset": 0,
+  "scale": 1,
+  "groundOffset": 0,
+  "rideAnchor": [
+    0,
+    -0.12,
+    -0.04
+  ],
+  "idle": "idle",
+  "walk": "walk",
+  "jump": "jump",
+  "moveJump": "moveJump",
+  "spearIdle": "spearIdle",
+  "spearWalk": "spearWalk",
+  "swordIdle": "swordIdle",
+  "swordWalk": "swordWalk",
+  "pairIdle": "pairIdle",
+  "pairWalk": "pairWalk",
+  "fanIdle": "fanIdle",
+  "fanWalk": "fanWalk",
+  "ringIdle": "ringIdle",
+  "ringWalk": "ringWalk",
+  "rideIdle": "rideIdle",
+  "rideRun": "rideRun",
+  "parts": [
+    {
+      "textures": []
+    },
+    {
+      "textures": []
+    },
+    {
+      "textures": []
+    }
+  ],
+  "rig": "rig-1"
+}

@@ -1,0 +1,15 @@
+.ld-world:not([data-orbiting="true"])[data-combat-cursor="attack"] {
+  cursor: var(--game-cursor-attack);
+}
+
+.ld-world:not([data-orbiting="true"])[data-combat-cursor="talk"] {
+  cursor: var(--game-cursor-talk);
+}
+
+.ld-world:not([data-orbiting="true"])[data-combat-cursor="loot"] {
+  cursor: var(--game-cursor-loot);
+}
+
+.ld-world:not([data-orbiting="true"])[data-ground-aim="true"] {
+  cursor: var(--game-cursor-attack);
+}

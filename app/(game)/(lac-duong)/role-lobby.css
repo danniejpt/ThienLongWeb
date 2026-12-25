@@ -1,0 +1,489 @@
+.ld-role-screen {
+  --role-gold: #f6df9c;
+  --role-inlay: #cab88b;
+  --role-stage-height: clamp(420px, 76dvh, 720px);
+  --role-scene-x: 50%;
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: 24px 14px;
+  background: #151b1d;
+  color: var(--role-gold);
+  font: 400 14px/1.35 "LD Tahoma", Tahoma, Arial, sans-serif;
+  color-scheme: dark;
+}
+
+.ld-role-screen[data-screen="create"] {
+  --role-create-column: min(280px, 58vw);
+  --role-scene: url("/assets/lac-duong-local/onboarding/role-create-male.webp");
+  min-height: 0;
+  height: 100dvh;
+  padding-block: min(14px, 2dvh);
+  overflow: clip;
+}
+
+.ld-role-screen[data-screen="create"][data-gender="female"] {
+  --role-scene: url("/assets/lac-duong-local/onboarding/role-create-female.webp");
+}
+
+.ld-role-screen[data-screen="select"] {
+  --role-scene: url("/assets/lac-duong-local/onboarding/role-select.webp");
+  --role-scene-x: 74%;
+}
+
+.ld-role-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0a121a28, #0a121a12 62%, #0a121a67),
+    var(--role-scene) var(--role-scene-x) 74% / cover no-repeat;
+  pointer-events: none;
+}
+
+.ld-role-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(355px, 400px);
+  width: min(100%, 1130px);
+  margin: 0 auto;
+  align-items: center;
+}
+
+.ld-role-screen[data-screen="create"] .ld-role-layout {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) var(--role-create-column);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.ld-role-heading {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: clamp(100px, 13vw, 165px);
+  margin: 0;
+  pointer-events: none;
+}
+
+.ld-role-heading img { display: block; width: 100%; height: auto; }
+.ld-role-text { text-shadow: 0 1px 2px #000; }
+.ld-role-screen :focus-visible { outline: 2px solid #ffe392; outline-offset: 2px; }
+
+.ld-role-stage {
+  display: grid;
+  min-width: 0;
+  height: var(--role-stage-height);
+}
+
+.ld-role-screen[data-screen="create"] .ld-role-stage {
+  height: min(100%, var(--role-stage-height));
+  min-height: 0;
+}
+
+.ld-role-stage .ld-character-preview {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: none;
+  color: var(--role-gold);
+  border: 0;
+  border-radius: 0;
+}
+
+.ld-role-stage .ld-character-preview-stage { min-height: 0; }
+.ld-role-stage .ld-character-preview-stage::before { display: none; }
+.ld-role-stage-loading { display: grid; place-content: center; text-shadow: 0 2px 5px #000; }
+
+.ld-role-view-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding: 4px 0 10px;
+}
+
+.ld-role-view-buttons button {
+  width: 43px;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: var(--view-normal) center / contain no-repeat;
+}
+
+.ld-role-view-buttons button:hover { background-image: var(--view-hover); }
+.ld-role-view-buttons button:active { background-image: var(--view-pushed); }
+.ld-role-view-buttons button:disabled { opacity: 0.6; }
+.ld-role-view-buttons [data-view="left"] {
+  --view-normal: url("/assets/lac-duong-local/onboarding/view-left-normal.png");
+  --view-hover: url("/assets/lac-duong-local/onboarding/view-left-hover.png");
+  --view-pushed: url("/assets/lac-duong-local/onboarding/view-left-pushed.png");
+}
+.ld-role-view-buttons [data-view="right"] {
+  --view-normal: url("/assets/lac-duong-local/onboarding/view-right-normal.png");
+  --view-hover: url("/assets/lac-duong-local/onboarding/view-right-hover.png");
+  --view-pushed: url("/assets/lac-duong-local/onboarding/view-right-pushed.png");
+}
+.ld-role-view-buttons [data-view="up"] {
+  --view-normal: url("/assets/lac-duong-local/onboarding/view-up-normal.png");
+  --view-hover: url("/assets/lac-duong-local/onboarding/view-up-hover.png");
+  --view-pushed: url("/assets/lac-duong-local/onboarding/view-up-pushed.png");
+}
+.ld-role-view-buttons [data-view="down"] {
+  --view-normal: url("/assets/lac-duong-local/onboarding/view-down-normal.png");
+  --view-hover: url("/assets/lac-duong-local/onboarding/view-down-hover.png");
+  --view-pushed: url("/assets/lac-duong-local/onboarding/view-down-pushed.png");
+}
+
+.ld-role-create, .ld-role-selection { min-width: 0; }
+
+.ld-role-create-slot {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+}
+
+.ld-role-create {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 236px;
+  transform: translate(-50%, -50%) scale(var(--role-create-scale, 1));
+}
+
+.ld-role-create-crest {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ld-role-fields {
+  display: grid;
+  gap: 7px;
+  padding: 3px 14.5% 9px;
+  background: url("/assets/lac-duong-local/onboarding/create-frame-middle.png") center top / 100% auto repeat-y;
+}
+
+.ld-role-screen fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.ld-role-screen legend { padding: 0 0 4px; }
+.ld-role-control { display: grid; gap: 3px; min-width: 0; }
+.ld-role-control label .ld-role-text { justify-content: flex-start; }
+
+.ld-role-field-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  width: 100%;
+}
+
+.ld-role-hint { color: var(--role-inlay); font-size: 10px; }
+
+.ld-role-control input, .ld-role-choice {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  border: 4px solid transparent;
+  border-radius: 0;
+  padding: 0 3px;
+  color: #faedca;
+  border-image: url("/assets/lac-duong-local/onboarding/role-edit.png") 4 fill stretch;
+  background: #131412;
+}
+
+.ld-role-control input {
+  font: 400 16px/1.2 "LD Tahoma", Tahoma, Arial, sans-serif;
+}
+
+.ld-role-choice {
+  position: relative;
+  display: grid;
+  align-items: center;
+  padding-right: 19px;
+  border-image-source: url("/assets/lac-duong-local/onboarding/role-combo.png");
+}
+
+.ld-role-choice::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 16px;
+  pointer-events: none;
+  background: url("/assets/lac-duong-local/onboarding/combo-normal.png") center / contain no-repeat;
+}
+
+.ld-role-choice:hover::after { background-image: url("/assets/lac-duong-local/onboarding/combo-hover.png"); }
+.ld-role-choice:active::after { background-image: url("/assets/lac-duong-local/onboarding/combo-pushed.png"); }
+.ld-role-choice:has(select:focus-visible) { outline: 2px solid #ffe392; outline-offset: 2px; }
+.ld-role-choice-copy { overflow-wrap: anywhere; }
+.ld-role-choice-copy .ld-native-bitmap-text { display: inline-flex; vertical-align: middle; }
+
+.ld-role-choice select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: var(--game-cursor-button, pointer);
+  font: 400 16px "LD Tahoma", Tahoma, Arial, sans-serif;
+}
+
+.ld-role-genders { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ld-role-colors { display: grid; grid-template-columns: repeat(6, minmax(0, 22px)); gap: 4px; }
+.ld-role-screen label:has(input[type="radio"]) { position: relative; cursor: var(--game-cursor-button, pointer); }
+.ld-role-screen input[type="radio"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ld-role-screen label:has(input:focus-visible) { outline: 2px solid #ffe392; outline-offset: 2px; }
+
+.ld-role-gender-face {
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 26px;
+  background: url("/assets/lac-duong-local/onboarding/gender-normal.png") center / 100% 100% no-repeat;
+}
+
+.ld-role-genders label:hover .ld-role-gender-face { background-image: url("/assets/lac-duong-local/onboarding/gender-hover.png"); }
+.ld-role-genders input:checked + .ld-role-gender-face { background-image: url("/assets/lac-duong-local/onboarding/gender-pushed.png"); }
+.ld-role-genders input:disabled + .ld-role-gender-face { background-image: url("/assets/lac-duong-local/onboarding/gender-disabled.png"); }
+
+.ld-role-colors label {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 3px;
+  background: url("/assets/lac-duong-local/onboarding/role-edit.png") center / 100% 100% no-repeat;
+}
+
+.ld-role-colors label:has(input:checked) { outline: 1px solid #f5d590; }
+
+.ld-role-portraits > legend {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  width: 100%;
+  aspect-ratio: 186 / 38;
+  padding: 0 0 7px;
+  background: url("/assets/lac-duong-local/onboarding/create-frame-cap.png") center / contain no-repeat;
+}
+
+.ld-role-portrait-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 191 / 199;
+  background: url("/assets/lac-duong-local/onboarding/create-portraits.png") center / contain no-repeat;
+}
+
+.ld-role-portrait-grid {
+  position: absolute;
+  inset: 6.03% 10.99% 19.6% 10.47%;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  gap: 3.38% 3%;
+}
+
+.ld-role-portrait-grid label { display: block; }
+.ld-role-portrait-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ld-role-portrait-grid label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/assets/lac-duong-local/onboarding/portrait-normal.png") center / 100% 100% no-repeat;
+}
+.ld-role-portrait-grid label:hover::after { background-image: url("/assets/lac-duong-local/onboarding/portrait-hover.png"); }
+.ld-role-portrait-grid label:has(input:checked)::after { background-image: url("/assets/lac-duong-local/onboarding/portrait-pushed.png"); }
+
+.ld-role-portrait-pager {
+  position: absolute;
+  inset: 86.43% 17.8% 5.53% 17.28%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12.9%;
+}
+
+.ld-role-portrait-pager button { padding: 0; border: 0; background: none; color: inherit; text-align: center; }
+.ld-role-portrait-pager button:hover { color: #fff1bc; }
+.ld-role-portrait-pager button:disabled { opacity: 0.45; }
+
+.ld-role-button {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 2px 6px;
+  border: 0;
+  color: inherit;
+  background: url("/assets/lac-duong-local/onboarding/button-normal.png") center / 100% 100% no-repeat;
+  text-align: center;
+  font: inherit;
+}
+
+.ld-role-button:hover { background-image: url("/assets/lac-duong-local/onboarding/button-hover.png"); }
+.ld-role-button:active { background-image: url("/assets/lac-duong-local/onboarding/button-pushed.png"); }
+.ld-role-button:disabled { background-image: url("/assets/lac-duong-local/onboarding/button-disable.png"); }
+
+.ld-role-create-actions {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 142 / 92;
+  margin-inline: auto;
+  background: url("/assets/lac-duong-local/onboarding/create-frame-bottom.png") center / contain no-repeat;
+}
+
+.ld-role-create-buttons {
+  position: absolute;
+  inset: 13.04% 18.31% 31.52%;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 13.73%;
+}
+
+.ld-role-create-buttons .ld-role-button { height: 100%; min-height: 0; padding: 0; }
+
+.ld-role-back { position: relative; }
+.ld-role-back button { width: 100%; }
+.ld-role-back .ld-lobby-error { position: absolute; z-index: 1; right: 0; top: 100%; width: 205px; }
+
+.ld-role-selection {
+  display: grid;
+  justify-items: center;
+  gap: 19px;
+  padding-block: 50px 16px;
+}
+
+.ld-role-information {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 305px);
+  min-height: 165px;
+  padding: 26px 24px 20px;
+  background: url("/assets/lac-duong-local/onboarding/select-information.png") center / 100% 100% no-repeat;
+}
+
+.ld-role-information-dragon {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ld-role-information-inset {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 95px;
+  padding: 13px 12px;
+  background: url("/assets/lac-duong-local/onboarding/select-inset.png") center / 100% 100% no-repeat;
+}
+.ld-role-information-inset p { margin: 4px 0; }
+.ld-role-selection-name { overflow-wrap: anywhere; color: #fff1c3; font-size: 17px; }
+.ld-role-selection-portrait { width: 48px; height: 48px; }
+
+.ld-role-select-actions {
+  display: grid;
+  gap: 3px;
+  width: 152px;
+  padding: 19px 14px 23px;
+  background:
+    url("/assets/lac-duong-local/onboarding/select-actions-top.png") top / 100% 25px no-repeat,
+    url("/assets/lac-duong-local/onboarding/select-actions-bottom.png") bottom / 100% 25px no-repeat,
+    url("/assets/lac-duong-local/onboarding/select-actions-middle.png") center / 100% 15px repeat-y;
+}
+
+.ld-role-button--select { min-height: 40px; background-image: url("/assets/lac-duong-local/onboarding/select-button-normal.png"); }
+.ld-role-button--select:hover { background-image: url("/assets/lac-duong-local/onboarding/select-button-hover.png"); }
+.ld-role-button--select:active { background-image: url("/assets/lac-duong-local/onboarding/select-button-pushed.png"); }
+.ld-role-button--select:disabled { background-image: url("/assets/lac-duong-local/onboarding/select-button-disabled.png"); }
+
+@media (max-width: 760px) {
+  .ld-role-screen {
+    --role-stage-height: clamp(300px, 52dvh, 465px);
+    padding-top: 10px;
+  }
+
+  .ld-role-screen::before {
+    inset: 0 0 auto;
+    height: calc(var(--role-stage-height) + 62px);
+    background-position: center, 32% 74%;
+    mask-image: linear-gradient(#000 87%, transparent);
+  }
+
+  .ld-role-layout { grid-template-columns: minmax(0, 1fr); max-width: 430px; }
+  .ld-role-heading { width: min(27vw, 138px); }
+  .ld-role-selection { padding-block: 34px 8px; }
+
+  .ld-role-screen[data-screen="create"] { padding-inline: 8px; }
+  .ld-role-screen[data-screen="create"] .ld-role-layout { max-width: none; column-gap: 8px; }
+  .ld-role-screen[data-screen="create"] .ld-role-view-buttons { gap: 4px; }
+
+  .ld-role-screen[data-screen="create"]::before {
+    inset: 0;
+    height: auto;
+    background-position: center, var(--role-scene-x) 74%;
+    mask-image: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 680px) {
+  .ld-role-screen[data-screen="create"] {
+    --role-create-column: min(458px, 64vw);
+    --role-scene-width: max(140vw, 177.78dvh);
+  }
+  .ld-role-screen[data-screen="create"] .ld-role-heading { width: clamp(72px, 11vw, 112px); }
+
+  .ld-role-screen[data-screen="create"]::before {
+    background-size: cover, var(--role-scene-width) auto;
+    background-position:
+      center,
+      clamp(
+        calc(100vw - var(--role-scene-width)),
+        calc((100vw - var(--role-create-column)) / 2 - var(--role-scene-width) * 0.405),
+        0px
+      ) 74%;
+  }
+
+  .ld-role-create {
+    display: grid;
+    grid-template-columns: 236px 191px;
+    gap: 8px 12px;
+    width: 439px;
+  }
+
+  .ld-role-create-details::after {
+    content: "";
+    display: block;
+    height: 10px;
+    background: url("/assets/lac-duong-local/onboarding/create-frame-cap.png") center top / 100% auto no-repeat;
+  }
+
+  .ld-role-create-avatar .ld-role-portraits > legend {
+    align-items: center;
+    width: 70px;
+    height: 24px;
+    aspect-ratio: auto;
+    margin: 0 auto;
+    padding: 0;
+    background-size: 186px auto;
+    background-position: center bottom;
+  }
+
+  .ld-role-create > .ld-lobby-error { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .ld-role-screen[data-screen="create"] {
+    --role-stage-height: clamp(220px, 49dvh, 390px);
+    --role-stage-bottom: clamp(16px, 8dvh, 72px);
+    /* Match the pedestal at 40.5% of the backdrop to the center of the model's column. */
+    --role-scene-x: clamp(calc(100vw - 177.78dvh), calc((100vw - var(--role-create-column) - 8px) / 2 - 72dvh), 0px);
+  }
+
+  .ld-role-screen[data-screen="create"] .ld-role-stage {
+    align-self: end;
+    height: min(calc(100% - var(--role-stage-bottom)), var(--role-stage-height));
+    margin-block-end: var(--role-stage-bottom);
+  }
+}

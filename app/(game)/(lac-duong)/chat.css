@@ -1,0 +1,271 @@
+@font-face {
+  font-family: "LD SongTi";
+  src: url("/assets/lac-duong-local/chat/songti.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ld-chat {
+  --ld-chat-chrome: url("/assets/lac-duong-local/chat/chrome.png");
+  --ld-chat-outline: #010101;
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 70px;
+  color: #fff;
+  font: 400 14px / 16px "LD SongTi", var(--ld-font);
+  pointer-events: none;
+}
+
+.ld-chat :where(button, input) { font: inherit; color: inherit; }
+.ld-chat :where(button) { padding: 0; border: 0; background-color: transparent; appearance: none; }
+.ld-chat :where(button, input):focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
+
+.ld-chat-control {
+  display: block;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: var(--ld-chat-chrome) var(--ld-chat-normal) no-repeat;
+}
+
+.ld-chat-control:not(:disabled):hover { background-position: var(--ld-chat-hover); }
+.ld-chat-control:not(:disabled):active,
+.ld-chat-control[aria-pressed="true"], .ld-chat-control[aria-expanded="true"] { background-position: var(--ld-chat-pushed); }
+.ld-chat-control:disabled { opacity: 1; pointer-events: auto; }
+
+.ld-chat-tabs {
+  position: absolute;
+  left: 0;
+  top: 85px;
+  display: flex;
+}
+
+.ld-chat-tabs .ld-chat-control { width: 40px; height: 20px; }
+
+.ld-chat-history {
+  position: absolute;
+  inset: 105px 0 42px;
+  pointer-events: auto;
+}
+
+.ld-chat-history-ink {
+  position: absolute;
+  inset: 0 0 0 1px;
+  background: url("/assets/lac-duong-local/ui-chat-bg.png");
+  opacity: .8;
+  pointer-events: none;
+}
+
+.ld-chat-log {
+  position: absolute;
+  inset: 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.ld-chat-history[data-scrollbar] .ld-chat-log { left: 20px; }
+
+.ld-chat-log-lines {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.ld-chat-line, .ld-paopao.ld-chat-bubble { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ld-chat-line { min-height: 16px; }
+.ld-chat .ld-chat-name { display: inline; font: inherit; }
+.ld-chat-name:hover { text-decoration: underline; }
+
+.ld-chat-outlined {
+  text-shadow: -1px -1px var(--ld-chat-outline), 0 -1px var(--ld-chat-outline), 1px -1px var(--ld-chat-outline),
+    -1px 0 var(--ld-chat-outline), 1px 0 var(--ld-chat-outline),
+    -1px 1px var(--ld-chat-outline), 0 1px var(--ld-chat-outline), 1px 1px var(--ld-chat-outline);
+}
+
+.ld-chat-gradient { color: transparent; background-clip: text; }
+.ld-chat-outlined.ld-chat-gradient { text-shadow: none; filter: drop-shadow(0 1px var(--ld-chat-outline)); }
+
+.ld-chat-face { display: inline-block; vertical-align: middle; background-repeat: no-repeat; }
+
+.ld-chat-scroll {
+  position: absolute;
+  inset: 3px auto -1px 3px;
+  width: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ld-chat-scroll .ld-chat-control { width: 16px; height: 18px; }
+.ld-chat-scroll-track {
+  flex: 1;
+  min-height: 0;
+  background: url("/assets/lac-duong-local/ui-chat-scroll.png") -32px 0 / 80px 100% no-repeat;
+}
+
+.ld-chat-scroll-range {
+  width: 16px;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  writing-mode: vertical-lr;
+}
+
+.ld-chat-scroll-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  background: var(--ld-chat-chrome) var(--ld-chat-normal) no-repeat;
+}
+.ld-chat-scroll-range:hover::-webkit-slider-thumb { background-position: var(--ld-chat-hover); }
+.ld-chat-scroll-range:active::-webkit-slider-thumb { background-position: var(--ld-chat-pushed); }
+.ld-chat-scroll-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: var(--ld-chat-chrome) var(--ld-chat-normal) no-repeat;
+}
+.ld-chat-scroll-range:hover::-moz-range-thumb { background-position: var(--ld-chat-hover); }
+.ld-chat-scroll-range:active::-moz-range-thumb { background-position: var(--ld-chat-pushed); }
+
+.ld-chat-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nesw-resize;
+  touch-action: none;
+}
+
+.ld-chat-tools {
+  position: absolute;
+  left: 3px;
+  bottom: 22px;
+  display: flex;
+  gap: 1px;
+}
+
+.ld-chat-compose { position: absolute; inset: auto 0 0; height: 22px; }
+.ld-chat-toolbar-skin {
+  position: absolute;
+  inset: 0 21px 0 0;
+  border-style: solid;
+  border-width: 0 18px 0 2px;
+  border-image: url("/assets/lac-duong-local/chat/toolbar.png") 0 18 0 2 fill stretch;
+}
+
+.ld-chat-edit-skin {
+  position: absolute;
+  inset: 2px 38px 2px 21px;
+  border-style: solid;
+  border-width: 0 10px;
+  border-image: url("/assets/lac-duong-local/chat/edit.png") 0 10 fill stretch;
+}
+
+.ld-chat-input {
+  position: absolute;
+  inset: 2px 46px 2px 28px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  caret-color: #fff;
+  font-synthesis: none;
+}
+
+.ld-chat-input:focus-visible { outline: none; }
+.ld-chat-channel-select { position: absolute; left: 4px; top: 2px; }
+.ld-chat-submit { position: absolute; right: 21px; top: 1px; }
+.ld-chat-speaker { position: absolute; right: 0; top: 0; width: 22px; height: 22px; }
+
+.ld-chat-picker {
+  position: absolute;
+  pointer-events: auto;
+  background-position: top left;
+  background-repeat: no-repeat;
+}
+
+.ld-chat-picker-title {
+  position: absolute;
+  inset: 2px 26px auto;
+  height: 20px;
+  display: grid;
+  align-items: center;
+}
+
+.ld-chat-picker .ld-chat-picker-help, .ld-chat-picker .ld-chat-picker-close {
+  position: absolute;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+}
+.ld-chat-picker-help { left: 5px; }
+.ld-chat-picker-close { right: 5px; }
+
+.ld-chat-color-panel {
+  left: 22px;
+  bottom: 20px;
+  width: 162px;
+  height: 120px;
+  background-image: url("/assets/lac-duong-local/chat/color-panel.png");
+}
+
+.ld-chat-swatches {
+  position: absolute;
+  left: 5px;
+  top: 24px;
+  width: 152px;
+  height: 93px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  opacity: .9843;
+}
+.ld-chat-swatches button:hover, .ld-chat-face-slot:hover { outline: 1px solid #fff; outline-offset: -1px; }
+
+.ld-chat-face-panel {
+  left: 40px;
+  bottom: 38px;
+  width: 243px;
+  height: 292px;
+  background-image: url("/assets/lac-duong-local/chat/face-panel.png");
+}
+
+.ld-chat-face-page { position: absolute; top: 28px; width: 32px; height: 24px; }
+.ld-chat-face-slots { position: absolute; left: 7px; top: 53px; }
+.ld-chat-face-slot { position: absolute; display: grid; place-items: center; line-height: 0; }
+
+.ld-chat-channel-menu {
+  position: absolute;
+  left: 2px;
+  bottom: 23px;
+  pointer-events: auto;
+}
+
+.ld-chat .ld-chat-channel-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 109px;
+  height: 22px;
+  padding: 0 4px 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  background: url("/assets/lac-duong-local/chat/channel.png") left top no-repeat;
+}
+
+.ld-chat-channel-icon { width: 17px; height: 17px; flex: none; background: var(--ld-chat-chrome) no-repeat; }
+.ld-chat-channel-item:hover { color: #ffff00; }
+
+.ld-world-player-speech { --ld-paopao-offset: 16px; }
+.ld-paopao.ld-chat-bubble { font-family: "LD SongTi", var(--ld-font); }

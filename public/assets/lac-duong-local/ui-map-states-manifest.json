@@ -1,0 +1,428 @@
+{
+  "sprites": {
+    "ui-map-help-states.png": {
+      "window": "MiniMap_Help",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "BtnHelp_Normal",
+          "crop": [
+            80,
+            71,
+            14,
+            14
+          ]
+        },
+        "Hover": {
+          "image": "BtnHelp_Hover",
+          "crop": [
+            80,
+            41,
+            14,
+            14
+          ]
+        },
+        "Pushed": {
+          "image": "BtnHelp_Pushed",
+          "crop": [
+            80,
+            56,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    "ui-map-zoom-in-states.png": {
+      "window": "MiniMap_CloseButtons",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "MinimapZoomIn_Normal",
+          "crop": [
+            0,
+            224,
+            14,
+            14
+          ]
+        },
+        "Hover": {
+          "image": "MinimapZoomIn_Hover",
+          "crop": [
+            30,
+            224,
+            14,
+            14
+          ]
+        },
+        "Pushed": {
+          "image": "MinimapZoomIn_Pushed",
+          "crop": [
+            15,
+            224,
+            14,
+            14
+          ]
+        }
+      }
+    },
+    "ui-map-north-states.png": {
+      "window": "MiniMap_North",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "BtnN_Normal",
+          "crop": [
+            3,
+            181,
+            20,
+            22
+          ]
+        },
+        "Hover": {
+          "image": "BtnN_Hover",
+          "crop": [
+            27,
+            181,
+            20,
+            22
+          ]
+        },
+        "Pushed": {
+          "image": "BtnN_Pushed",
+          "crop": [
+            52,
+            181,
+            20,
+            22
+          ]
+        }
+      }
+    },
+    "ui-map-plot-states.png": {
+      "window": "MiniMap_Plot",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "BtnQ_Normal",
+          "crop": [
+            3,
+            204,
+            20,
+            22
+          ]
+        },
+        "Hover": {
+          "image": "BtnQ_Hover",
+          "crop": [
+            27,
+            204,
+            20,
+            22
+          ]
+        },
+        "Pushed": {
+          "image": "BtnQ_Pushed",
+          "crop": [
+            52,
+            204,
+            20,
+            22
+          ]
+        }
+      }
+    },
+    "ui-map-eye-states.png": {
+      "window": "MiniMap_WorldMap",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "BtnEye_Normal",
+          "crop": [
+            3,
+            230,
+            20,
+            22
+          ]
+        },
+        "Hover": {
+          "image": "BtnEye_Hover",
+          "crop": [
+            27,
+            230,
+            20,
+            22
+          ]
+        },
+        "Pushed": {
+          "image": "BtnEye_Pushed",
+          "crop": [
+            52,
+            230,
+            20,
+            22
+          ]
+        }
+      }
+    },
+    "ui-map-helper-states.png": {
+      "window": "MiniMap_SuperHelp2",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "Minimap_Wenhao_Normal",
+          "crop": [
+            149,
+            118,
+            30,
+            30
+          ]
+        },
+        "Hover": {
+          "image": "Minimap_Wenhao_Hover",
+          "crop": [
+            117,
+            150,
+            30,
+            30
+          ]
+        },
+        "Pushed": {
+          "image": "Minimap_Wenhao_Pushed",
+          "crop": [
+            150,
+            150,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "ui-map-jianghu-states.png": {
+      "window": "MiniMap_JiangHu",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "MiniMap_JiangHu_Normal",
+          "crop": [
+            0,
+            121,
+            30,
+            30
+          ]
+        },
+        "Hover": {
+          "image": "MiniMap_JiangHu_Hover",
+          "crop": [
+            62,
+            121,
+            30,
+            30
+          ]
+        },
+        "Pushed": {
+          "image": "MiniMap_JiangHu_Pushed",
+          "crop": [
+            31,
+            121,
+            30,
+            30
+          ]
+        }
+      }
+    },
+    "ui-map-currency-states.png": {
+      "window": "MiniMap_Yuanbao",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "Minimap_Yuanbao_Normal",
+          "crop": [
+            225,
+            80,
+            31,
+            32
+          ]
+        },
+        "Hover": {
+          "image": "Minimap_Yuanbao_Hover",
+          "crop": [
+            194,
+            80,
+            31,
+            32
+          ]
+        },
+        "Pushed": {
+          "image": "Minimap_Yuanbao_Pushed",
+          "crop": [
+            225,
+            144,
+            31,
+            32
+          ]
+        }
+      }
+    },
+    "ui-map-list-states.png": {
+      "window": "MiniMap_Liebiao",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "Campaign_IMG_Liebiao_Normal",
+          "crop": [
+            205,
+            41,
+            31,
+            32
+          ]
+        },
+        "Hover": {
+          "image": "Campaign_IMG_Liebiao_Hover",
+          "crop": [
+            173,
+            41,
+            31,
+            32
+          ]
+        },
+        "Pushed": {
+          "image": "Campaign_IMG_Liebiao_Pushed",
+          "crop": [
+            205,
+            73,
+            31,
+            32
+          ]
+        }
+      }
+    },
+    "ui-map-search-states.png": {
+      "window": "MiniMap_AutoSearch",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "MiniMap_AutoSearch_Normal",
+          "crop": [
+            0,
+            0,
+            77,
+            40
+          ]
+        },
+        "Hover": {
+          "image": "MiniMap_AutoSearch_Hover",
+          "crop": [
+            0,
+            40,
+            77,
+            40
+          ]
+        },
+        "Pushed": {
+          "image": "MiniMap_AutoSearch_Pushed",
+          "crop": [
+            0,
+            80,
+            77,
+            40
+          ]
+        }
+      }
+    },
+    "ui-map-lock-states.png": {
+      "window": "MiniMap_SafeLockButton",
+      "stateOrder": [
+        "Normal",
+        "Hover",
+        "Pushed"
+      ],
+      "states": {
+        "Normal": {
+          "image": "BtnLock_Green",
+          "crop": [
+            145,
+            46,
+            24,
+            23
+          ]
+        },
+        "Hover": {
+          "image": "BtnLock_Green",
+          "crop": [
+            145,
+            46,
+            24,
+            23
+          ]
+        },
+        "Pushed": {
+          "image": "BtnLock_Pushed",
+          "crop": [
+            145,
+            69,
+            24,
+            23
+          ]
+        }
+      }
+    },
+    "ui-map-mode-peace.png": {
+      "window": "MiniMap_PK_Mode",
+      "stateOrder": [
+        "Normal"
+      ],
+      "states": {
+        "Normal": {
+          "image": "ModePeace",
+          "crop": [
+            181,
+            129,
+            32,
+            32
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "frame.png": {
+    "width": 285,
+    "height": 256,
+    "look": "TLBB_Look_MainFrameWindow2",
+    "states": [
+      "EnabledBackground",
+      "EnabledFrame"
+    ]
+  },
+  "list.png": {
+    "width": 275,
+    "height": 183,
+    "look": "TLBB_Look_MultiColumnList",
+    "states": [
+      "Enabled"
+    ]
+  },
+  "coordinate-input.png": {
+    "width": 30,
+    "height": 20,
+    "look": "TLBB_Look_EditBoxNormal",
+    "states": [
+      "Normal"
+    ]
+  },
+  "footer.png": {
+    "width": 118,
+    "height": 20,
+    "look": "TLBB_Look_Frame_Lace5",
+    "states": [
+      "EnabledFrame"
+    ]
+  },
+  "help-normal.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonHelp",
+    "states": [
+      "Normal"
+    ]
+  },
+  "close-normal.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonClose",
+    "states": [
+      "Normal"
+    ]
+  },
+  "move-normal.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "states": [
+      "Normal"
+    ]
+  },
+  "tab-normal.png": {
+    "width": 55,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "states": [
+      "Normal"
+    ]
+  },
+  "help-hover.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonHelp",
+    "states": [
+      "Hover"
+    ]
+  },
+  "close-hover.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonClose",
+    "states": [
+      "Hover"
+    ]
+  },
+  "move-hover.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "states": [
+      "Hover"
+    ]
+  },
+  "tab-hover.png": {
+    "width": 55,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "states": [
+      "Hover"
+    ]
+  },
+  "help-pushed.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonHelp",
+    "states": [
+      "Pushed"
+    ]
+  },
+  "close-pushed.png": {
+    "width": 14,
+    "height": 14,
+    "look": "TLBB_Look_ButtonClose",
+    "states": [
+      "Pushed"
+    ]
+  },
+  "move-pushed.png": {
+    "width": 40,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "states": [
+      "Pushed"
+    ]
+  },
+  "tab-pushed.png": {
+    "width": 55,
+    "height": 24,
+    "look": "TLBB_Look_ButtonPageUp",
+    "states": [
+      "Pushed"
+    ]
+  },
+  "column-1.png": {
+    "width": 165,
+    "height": 24,
+    "look": "TLBB_Look_ListHeaderSegment",
+    "states": [
+      "Normal"
+    ]
+  },
+  "column-2.png": {
+    "width": 110,
+    "height": 24,
+    "look": "TLBB_Look_ListHeaderSegment",
+    "states": [
+      "Normal"
+    ]
+  },
+  "scroll-track.png": {
+    "width": 16,
+    "height": 30
+  },
+  "scroll-thumb.png": {
+    "width": 14,
+    "height": 14
+  },
+  "scroll-up-normal.png": {
+    "width": 16,
+    "height": 18
+  },
+  "scroll-up-hover.png": {
+    "width": 16,
+    "height": 18
+  },
+  "scroll-up-pushed.png": {
+    "width": 16,
+    "height": 18
+  },
+  "scroll-down-normal.png": {
+    "width": 16,
+    "height": 18
+  },
+  "scroll-down-hover.png": {
+    "width": 16,
+    "height": 18
+  },
+  "scroll-down-pushed.png": {
+    "width": 16,
+    "height": 18
+  },
+  "row-selected.png": {
+    "width": 10,
+    "height": 15
+  }
+}

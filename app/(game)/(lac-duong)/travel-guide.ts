@@ -1,0 +1,134 @@
+import { bachLamHySpawn } from "@/lib/lac-duong-combat/bach-lam-hy";
+import type { SongshanSpawn } from "@/lib/lac-duong-combat/songshan";
+import { isServiceNpc, PHARMACY_NPC_ID, VAN_DIEU_DIEU_NPC_ID, type ServiceNpcId } from "@/lib/luoyang-npc-services";
+import { GAME_MAPS, GEM_NPC_ID, type GameMapId } from "./game-maps";
+import { LONG_BA_THIEN } from "./long-ba-thien";
+import type { CityBounds, MapPoint } from "./navigation";
+import { SACH_LAM } from "./sach-lam";
+import nativeGuide from "./travel-guide-data.json";
+
+export type GuideCategory = "npc" | "monster" | "elite" | "transfer";
+
+export type GuideDestination = {
+  id: string;
+  category: GuideCategory;
+  serviceNpc?: ServiceNpcId;
+  group: number;
+  name: string;
+  summary: string;
+  tooltip?: string;
+  point: MapPoint;
+};
+
+type GuideNpc = MapPoint & { id: number | string; name: string; title?: string };
+type GuideSpecies = Pick<SongshanSpawn, "name" | "level" | "elite">;
+type GuideMonster = { hp: number; position: MapPoint; spawn: GuideSpecies };
+
+const LUOYANG_GUIDE_NPCS = [
+  { id: GEM_NPC_ID, summary: "Bảo thạch", tooltip: "Khảm, gỡ và hợp thành bảo thạch" },
+  { id: LONG_BA_THIEN.id, summary: "Hồi máu", tooltip: "Hồi máu tại lôi đài" },
+  { id: "trainer", summary: "Gia nhập phái", tooltip: "Gia nhập hoặc chuyển môn phái" },
+  { id: "hoanini", summary: "Sự kiện", tooltip: "Thắp Hoa Đăng tại Quảng trường Tiền Phủ" },
+] as const;
+
+const CLIENT_SERVICE_NPCS = nativeGuide.destinations.luoyang.filter(row => isServiceNpc(row.id));
+
+function withinMap({ x, z }: MapPoint, size: number) {
+  return x > 0 && z > 0 && x < size && z < size;
+}
+
+function toMapPoint(bounds: CityBounds, { x, z }: MapPoint): MapPoint {
+  return { x: x - bounds.minX, z: z - bounds.minZ };
+}
+
+export function listLuoyangGuideDestinations(bounds: CityBounds, npcs: readonly GuideNpc[]): GuideDestination[] {
+  const { destination, gate, size } = GAME_MAPS.luoyang;
+  const destinations: GuideDestination[] = [{
+    id: "portal:" + destination,
+    category: "transfer",
+    group: 99,
+    name: "Bản đồ: " + GAME_MAPS[destination].name,
+    summary: "Vận chuyển",
+    point: { ...gate },
+  }];
+
+  for (const entry of [...LUOYANG_GUIDE_NPCS, ...CLIENT_SERVICE_NPCS]) {
+    const { id, summary, tooltip } = entry;
+    const npc = npcs.find(placement => placement.id === id);
+    if (!npc) continue;
+    const point = toMapPoint(bounds, npc);
+    if (!withinMap(point, size)) continue;
+    destinations.push({
+      id: "npc:" + typeof id + ":" + id,
+      category: "npc",
+      ...(isServiceNpc(id) && { serviceNpc: id }),
+      group: id === PHARMACY_NPC_ID || id === VAN_DIEU_DIEU_NPC_ID ? 6 : 5,
+      name: npc.name,
+      summary: id === PHARMACY_NPC_ID ? "Bán thuốc" : summary,
+      tooltip: id === VAN_DIEU_DIEU_NPC_ID ? "Luyện kỹ năng, hoàn đồng và kiểm tra trưởng thành" : tooltip,
+      point,
+    });
+  }
+  return destinations;
+}
+
+export function listSongshanGuideDestinations(
+  bounds: CityBounds,
+  player: MapPoint,
+  spawns: readonly (GuideSpecies & MapPoint)[],
+  visibleMobs: Iterable<GuideMonster> = [],
+  bachLamHyInLibrary = false,
+): GuideDestination[] {
+  const size = GAME_MAPS.songshan.size;
+  const transfers: GuideDestination[] = nativeGuide.destinations.songshan
+    .filter(row => row.group === 99 && withinMap(row.point, size))
+    .map(row => ({
+      id: "waypoint:" + row.id,
+      category: "transfer",
+      group: row.group,
+      name: row.name,
+      summary: row.summary,
+      tooltip: row.tooltip,
+      point: row.point,
+    }));
+
+  const origin = toMapPoint(bounds, player);
+  const groups = new Map<string, { destination: GuideDestination; distanceSquared: number; live: boolean }>();
+
+  function consider(spawn: GuideSpecies, point: MapPoint, live: boolean) {
+    if (!withinMap(point, size)) return;
+    const category = spawn.elite ? "elite" : "monster";
+    const id = category + ":" + spawn.name;
+    const distanceSquared = (point.x - origin.x) ** 2 + (point.z - origin.z) ** 2;
+    const previous = groups.get(id);
+    if (live && !previous) return;
+    if (previous?.live === live && previous.distanceSquared <= distanceSquared) return;
+    groups.set(id, { distanceSquared, live, destination: {
+      id,
+      category,
+      group: spawn.elite ? -1 : 1,
+      name: spawn.name,
+      summary: spawn.elite ? "Đầu mục" : "Cấp " + spawn.level,
+      tooltip: spawn.name + " · Cấp " + spawn.level,
+      point: { x: point.x, z: point.z },
+    } });
+  }
+
+  // Map placements define the roster. Visible living mobs refine each species' destination.
+  for (const spawn of spawns) consider(spawn, spawn, false);
+  if (bachLamHyInLibrary) {
+    const boss = bachLamHySpawn("songshan");
+    consider(boss, boss, false);
+  }
+  for (const { hp, position, spawn } of visibleMobs) {
+    if (hp > 0) consider(spawn, position, true);
+  }
+  return [...transfers, { id: SACH_LAM.id, category: "npc", group: 2, name: SACH_LAM.name,
+    summary: "Thư viện Tung Sơn", point: SACH_LAM.point }, ...Array.from(groups.values(), entry => entry.destination)];
+}
+
+export function readGuidePoint(x: string, z: string, mapId: GameMapId): MapPoint | undefined {
+  if (!/^\d{1,3}$/.test(x) || !/^\d{1,3}$/.test(z)) return undefined;
+  const point = { x: Number(x), z: Number(z) };
+  return withinMap(point, GAME_MAPS[mapId].size) ? point : undefined;
+}

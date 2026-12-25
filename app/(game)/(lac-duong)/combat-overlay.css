@@ -1,0 +1,629 @@
+.ld-combat-overlay,
+.ld-native-pet-buffs {
+  --ld-combat-frame: url("/assets/lac-duong-local/equipment-ui/tooltip-border.png");
+  --ld-combat-background: url("/assets/lac-duong-local/equipment-ui/background.png");
+  --ld-combat-title: url("/assets/lac-duong-local/equipment-ui/tooltip-title.png");
+  --ld-combat-slot: url("/assets/lac-duong-local/equipment-ui/slot.png");
+}
+
+.ld-combat-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #f2dfac;
+  font: 400 12px/1.35 var(--ld-font, Tahoma, sans-serif);
+  user-select: none;
+}
+
+.ld-combat-overlay :where(button, input, select),
+.ld-native-action button.ld-combat-key { font: inherit; }
+
+.ld-combat-overlay :where(button, input, select):focus-visible,
+.ld-native-action .ld-combat-key:focus-visible {
+  z-index: 1;
+  outline: 1px solid #fff9a2;
+  outline-offset: 1px;
+}
+
+.ld-combat-target {
+  --ld-target-badge: url("/assets/lac-duong-local/combat/target-puppet.png");
+  --ld-target-portrait: url("/assets/lac-duong-local/combat/target-puppet-portrait.png");
+  --ld-target-relation: url("/assets/lac-duong-local/combat/target-enemy.png");
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 220px;
+  width: 252px;
+  height: 90px;
+}
+
+.ld-combat-target[data-target="player"],
+.ld-combat-target[data-boss],
+.ld-combat-target[data-practice] {
+  --ld-target-badge: url("/assets/lac-duong-local/combat/target-human.png");
+  --ld-target-portrait: url("/assets/lac-duong-local/ui-player-portrait.png");
+}
+
+.ld-combat-target[data-target="player"],
+.ld-combat-target[data-practice="ally"] {
+  --ld-target-relation: url("/assets/lac-duong-local/combat/target-friendly.png");
+}
+
+.ld-combat-practice {
+  position: absolute;
+  top: 103px;
+  left: 27px;
+  display: flex;
+  gap: 4px;
+}
+
+.ld-combat-practice button,
+.ld-combat-combo,
+.ld-combat-practice-cast {
+  padding: 2px 5px;
+  border: 1px solid #876536;
+  background: #211609;
+  color: #f2dfac;
+  white-space: nowrap;
+}
+
+.ld-combat-practice button { pointer-events: auto; }
+
+.ld-combat-combo {
+  display: table;
+  margin: 0 0 3px auto;
+}
+
+.ld-combat-status-tip {
+  border: 7px solid transparent;
+  border-image: var(--ld-combat-frame) 7 repeat;
+  background: #18120a var(--ld-combat-background) repeat;
+}
+
+.ld-combat-target-frame {
+  position: absolute;
+  top: 0;
+  left: 25px;
+  width: 182px;
+  height: 73px;
+  background: url("/assets/lac-duong-local/combat/target-body.png") center / 100% 100% no-repeat;
+}
+
+.ld-combat-target-camp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25px;
+  height: 87px;
+  box-sizing: border-box;
+  padding: 13px 4px 0;
+  background: url("/assets/lac-duong-local/combat/target-camp.png") center / 100% 100% no-repeat;
+  color: #382209;
+  font-size: 9px;
+  writing-mode: vertical-rl;
+  pointer-events: auto;
+}
+
+.ld-combat-target-name {
+  position: absolute;
+  top: 11px;
+  left: 27px;
+  width: 122px;
+  height: 16px;
+  overflow: hidden;
+  margin: 0;
+  background: #248c1d url("/assets/lac-duong-local/combat/target-name.png") center / 100% 100% no-repeat;
+  background-blend-mode: multiply;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ld-combat-target[data-boss] .ld-combat-target-name { background-color: #b32b23; }
+
+
+.ld-combat-target[data-ownership] .ld-combat-target-name {
+  background-color: transparent;
+  background-blend-mode: normal;
+}
+
+.ld-combat-target[data-ownership="unclaimed"] .ld-combat-target-name {
+  background-image: url("/assets/lac-duong-local/combat/target-name-unclaimed.png");
+}
+
+.ld-combat-target[data-ownership="self"] .ld-combat-target-name {
+  background-image: url("/assets/lac-duong-local/combat/target-name-claimed.png");
+  color: #f00;
+}
+
+.ld-combat-target-gauges {
+  position: absolute;
+  top: 29px;
+  left: 27px;
+  display: grid;
+  grid-auto-rows: 5px;
+  gap: 1px;
+  width: 123px;
+}
+
+.ld-combat-target-gauge { pointer-events: auto; }
+
+.ld-combat-target-level {
+  position: absolute;
+  top: 46px;
+  left: 94px;
+  width: 30px;
+  height: 14px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px #000;
+}
+
+.ld-combat-target-badge {
+  position: absolute;
+  top: 49px;
+  left: 127px;
+  width: 23px;
+  height: 21px;
+  background: var(--ld-target-badge) center / 100% 100% no-repeat;
+}
+
+.ld-combat-target-portrait {
+  position: absolute;
+  top: 11px;
+  left: 153px;
+  width: 48px;
+  height: 48px;
+  background: var(--ld-target-portrait) center / 100% 100% no-repeat;
+}
+
+.ld-combat-target-relation {
+  position: absolute;
+  top: 0;
+  left: 167px;
+  width: 77px;
+  height: 90px;
+  background: var(--ld-target-relation) center / 100% 100% no-repeat;
+}
+
+.ld-combat-self-status {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 204px;
+  width: 178px;
+}
+
+.ld-combat-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.ld-combat-target .ld-combat-status-row {
+  position: absolute;
+  top: 50px;
+  left: 27px;
+  display: grid;
+  grid-template-columns: repeat(8, 16px);
+  grid-auto-rows: 16px;
+  gap: 1px;
+  margin-top: 0;
+}
+
+.ld-combat-target .ld-combat-status:nth-child(-n + 4) { grid-row: 1; }
+.ld-combat-target .ld-combat-status:nth-child(n + 5):nth-child(-n + 12) { grid-row: 2; }
+.ld-combat-target .ld-combat-status:nth-child(n + 13) { grid-row: 3; }
+
+.ld-combat-self-status .ld-combat-status-row {
+  flex-direction: row-reverse;
+  margin-top: 0;
+}
+
+.ld-combat-status {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ld-combat-slot) center / 100% 100% no-repeat;
+  color: #fff268;
+  pointer-events: auto;
+}
+
+.ld-combat-self-status .ld-combat-status {
+  flex-basis: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.ld-combat-status img, .ld-combat-skill-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.ld-combat-status-fallback { line-height: 1; }
+.ld-combat-status-time {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  display: none;
+  font-size: 9px;
+  color: #fff;
+  text-shadow: 0 1px #000, 1px 0 #000, -1px 0 #000;
+  line-height: 1;
+}
+
+.ld-combat-self-status .ld-combat-status-time { display: block; }
+
+.ld-combat-status-tip {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4px);
+  left: 0;
+  display: none;
+  width: max-content;
+  max-width: 240px;
+  padding: 2px;
+  color: #fff263;
+  font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.ld-combat-self-status .ld-combat-status-tip {
+  right: 0;
+  left: auto;
+}
+
+.ld-combat-status:is(:hover, :focus-visible) .ld-combat-status-tip {
+  display: grid;
+  gap: 3px;
+}
+
+.ld-combat-status-tip strong {
+  min-height: 20px;
+  padding: 2px 4px;
+  background: var(--ld-combat-title) center / 100% 100% no-repeat;
+  color: #ffff00;
+  font-weight: 400;
+}
+
+.ld-combat-status-details { color: #e7d39d; }
+
+.ld-combat-floats {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ld-combat-float {
+  --ld-float-ink: #fa1004;
+  --ld-float-outline: #f7bb04;
+  position: absolute;
+  color: var(--ld-float-ink);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1px var(--ld-float-outline);
+  font: 400 16px/1 var(--ld-font, Tahoma, sans-serif);
+  white-space: nowrap;
+  transform-origin: center;
+}
+
+.ld-combat-float {
+  animation: ld-combat-float-rise 1800ms cubic-bezier(.333333, .606061, .666667, .939394) var(--ld-float-delay) both;
+}
+
+.ld-combat-float[data-above-heal] {
+  margin-top: -48px;
+}
+
+.ld-combat-float > span {
+  display: inline-block;
+  animation: ld-combat-float-fade 1800ms linear var(--ld-float-delay) both;
+}
+
+.ld-combat-float:is([data-kind="damage"], [data-kind="heal"]) > span {
+  animation-name: ld-combat-float-damage;
+}
+
+.ld-combat-float:is([data-kind="critical"], [data-kind="skill"]) > span {
+  animation-name: ld-combat-float-damage, ld-combat-float-critical;
+}
+
+.ld-combat-float[data-kind="skill"][data-npc] > span { animation-name: ld-combat-float-damage; }
+
+
+.ld-combat-float[data-pet]:is([data-kind="damage"], [data-kind="critical"]) {
+  --ld-float-ink: #f8f400;
+}
+
+@keyframes ld-combat-float-rise {
+  from { transform: translate(-50%, 1px); }
+  to { transform: translate(-50%, -147.5px); }
+}
+
+@keyframes ld-combat-float-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ld-combat-float-damage {
+  0%, 44.444444% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ld-combat-float-critical {
+  0% { transform: scale(1); }
+  11.111111% { transform: scale(4); }
+  22.222222%, 100% { transform: scale(2); }
+}
+
+.ld-combat-float:is([data-kind="miss"], [data-kind="immune"], [data-kind="absorb"]) {
+  --ld-float-ink: #fefefd;
+  --ld-float-outline: transparent;
+}
+
+.ld-combat-float[data-kind="heal"] {
+  --ld-float-ink: #009f3c;
+  --ld-float-outline: #fff;
+  -webkit-text-stroke-width: 2.5px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.ld-combat-float[data-resource="mp"] {
+  --ld-float-ink: #0629ff;
+  margin-top: -16px;
+}
+
+.ld-combat-cast {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 79.5%;
+  transform: translateX(-50%);
+  width: 205px;
+  height: 25px;
+  background: url("/assets/lac-duong-local/combat/cast-frame.png") center no-repeat;
+}
+
+.ld-combat-cast-label {
+  position: absolute;
+  inset: 6px 17px;
+  color: #fff;
+  font-size: 11px;
+  line-height: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ld-combat-cast-track {
+  position: absolute;
+  inset: 6px 17px;
+}
+
+.ld-combat-cast-fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 100% 0 0);
+  background: url("/assets/lac-duong-local/combat/cast-fill.png") center no-repeat;
+}
+
+.ld-combat-cast-light {
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 20px;
+  height: 24px;
+  transform: translateX(-50%);
+  background: url("/assets/lac-duong-local/combat/cast-light.png") center / 100% 100% no-repeat;
+}
+
+.ld-equip-panel[data-window="skills"] {
+  display: flex;
+  flex-direction: column;
+  padding: 45px 11px 16px;
+}
+
+.ld-combat-sect-name {
+  margin: 0 0 8px 27px;
+  color: #fff263;
+  font-weight: 400;
+}
+
+.ld-combat-manuals, .ld-combat-skill-list {
+  display: grid;
+  justify-content: center;
+  flex: none;
+  align-items: start;
+}
+
+.ld-combat-manuals {
+  grid-template-columns: repeat(4, 34px);
+  gap: 10px 18px;
+  padding: 0 3px 12px;
+}
+
+.ld-combat-skill-list {
+  grid-template-columns: repeat(5, 34px);
+  gap: 6px;
+  width: min(100%, 226px);
+  max-height: 84px;
+  margin: 0 auto 9px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #755c30;
+}
+
+.ld-combat-skill-list, .ld-combat-book-description {
+  --game-scrollbar-size: 8px;
+  --game-scrollbar-thumb: #937747;
+  --game-scrollbar-track: #22190d;
+  scrollbar-width: var(--game-scrollbar-native, thin);
+  scrollbar-color: var(--game-scrollbar-native, var(--game-scrollbar-thumb) var(--game-scrollbar-track));
+}
+
+.ld-equip-panel :is(.ld-combat-manuals button, .ld-combat-skill-row) {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: none;
+}
+
+.ld-equip-panel :is(.ld-combat-manuals button, .ld-combat-skill-row):is(:hover, [aria-pressed="true"]) {
+  outline: 1px solid #fff263;
+  background: none;
+}
+
+.ld-combat-skill-row[data-item-draggable="true"] { cursor: var(--game-cursor-orbit); }
+
+.ld-combat-skill-row[data-availability="unavailable"] .ld-combat-skill-icon img { opacity: .62; }
+
+.ld-combat-slot-short {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff263;
+}
+
+.ld-combat-skill-detail {
+  display: flex;
+  gap: 5px;
+  flex: none;
+  align-items: center;
+  margin: 0 14px 5px;
+  color: #fff263;
+}
+
+.ld-combat-skill-detail > div {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 3px 5px;
+  color: #f2dfac;
+  background: #21180c;
+  border: 1px solid #755c30;
+}
+
+.ld-combat-skill-detail strong { font-weight: 400; color: #fff263; }
+
+.ld-combat-book-description {
+  min-height: 30px;
+  max-height: 100px;
+  overflow: auto;
+  padding: 5px 7px;
+  color: #fff;
+  line-height: 16px;
+  white-space: pre-line;
+}
+
+.ld-combat-book-support {
+  max-height: 67px;
+  color: #e7bf80;
+}
+
+.ld-combat-book-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 5px;
+}
+
+.ld-equip-panel .ld-combat-book-tabs button {
+  min-width: 59px;
+  height: 19px;
+  background: url("/assets/lac-duong-local/equipment-ui/bag-tab.png") center / 100% 100% no-repeat;
+}
+
+.ld-equip-panel .ld-combat-book-tabs button[aria-pressed="true"] {
+  background-image: url("/assets/lac-duong-local/equipment-ui/bag-tab-selected.png");
+  color: #ffff00;
+}
+
+.ld-equip-panel .ld-combat-book-tabs button:disabled { color: #aa9d6f; }
+
+.ld-combat-empty {
+  margin: 4px 0;
+  padding-bottom: 6px;
+  color: #f2dfac;
+}
+
+.ld-super-tooltip.ld-combat-skill-tooltip { width: min(350px, calc(100vw - 8px)); }
+.ld-combat-skill-tooltip .ld-super-tooltip-header {
+  height: 65px;
+  padding: 4px 7px;
+  background: none;
+}
+.ld-combat-skill-tooltip .ld-super-tooltip-icon {
+  display: grid;
+  place-items: center;
+  flex-basis: 56px;
+  height: 56px;
+  background-size: 56px;
+}
+.ld-combat-skill-tooltip .ld-combat-skill-icon { width: 54px; height: 54px; }
+.ld-combat-skill-tooltip .ld-super-tooltip-description { white-space: pre-line; color: #fff; }
+.ld-combat-skill-tooltip .ld-super-tooltip-title { color: #ff8c00; }
+
+.ld-combat-school-dialog {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--ld-hud-scale, 1));
+  transform-origin: center;
+}
+
+.ld-combat-school-dialog .ld-equip-npc-greeting { margin-bottom: 8px; }
+
+.ld-combat-school-dialog .ld-equip-npc-menu {
+  --quest-option-height: 23px;
+  grid-auto-rows: 25px;
+}
+
+.ld-combat-school-dialog .ld-equip-npc-menu button[aria-pressed="true"] { color: #ffff00; }
+
+.ld-combat-skill-icon {
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: var(--ld-combat-slot) center / 100% 100% no-repeat;
+}
+
+.ld-native-action button.ld-combat-key[data-drop="true"] {
+  box-shadow: inset 0 0 0 1px #fff268;
+}
+
+.ld-combat-key > *, .ld-combat-skill-row > * { pointer-events: none; }
+
+.ld-combat-key > :is(.ld-combat-skill-icon, .ld-equip-icon) {
+  position: absolute;
+  inset: 1px;
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+.ld-combat-key[data-depleted="true"] > .ld-equip-icon { opacity: .45; }
+
+.ld-combat-key .ld-native-action-keycap {
+  z-index: 1;
+  text-shadow: 0 1px #000;
+  white-space: nowrap;
+}
+

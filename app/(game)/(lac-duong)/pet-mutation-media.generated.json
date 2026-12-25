@@ -1,0 +1,79 @@
+{
+  "models": {
+    "huyen-lang-nguyen-quan-7": {
+      "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-7.glb.gz",
+      "height": 3.8114,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan.png"
+    },
+    "huyen-lang-nguyen-quan-8": {
+      "url": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan-8.glb.gz",
+      "height": 3.8114,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/huyen-lang-nguyen-quan.png"
+    },
+    "thien-phong-chien-hat-7": {
+      "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-7.glb.gz",
+      "height": 2.5006,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat.png"
+    },
+    "thien-phong-chien-hat-8": {
+      "url": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat-8.glb.gz",
+      "height": 2.5006,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/thien-phong-chien-hat.png"
+    },
+    "luyen-ai-thien-su-7": {
+      "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-7.glb.gz",
+      "height": 4.4876,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su.png"
+    },
+    "luyen-ai-thien-su-8": {
+      "url": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su-8.glb.gz",
+      "height": 4.4876,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/luyen-ai-thien-su.png"
+    },
+    "nam-minh-long-quy-7": {
+      "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-7.glb.gz",
+      "height": 3.6006,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy.png"
+    },
+    "nam-minh-long-quy-8": {
+      "url": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy-8.glb.gz",
+      "height": 3.6006,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/nam-minh-long-quy.png"
+    },
+    "luc-nhi-my-hau-7": {
+      "url": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau-7.glb.gz",
+      "height": 4.5005,
+      "light": {
+        "color": "#ff571f",
+        "height": 1.05,
+        "range": 5.6,
+        "intensity": 16
+      },
+      "nativeAttacks": true,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau.png"
+    },
+    "luc-nhi-my-hau-8": {
+      "url": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau-8.glb.gz",
+      "height": 4.5005,
+      "light": {
+        "color": "#74c6ff",
+        "height": 1.05,
+        "range": 5.6,
+        "intensity": 14
+      },
+      "nativeAttacks": true,
+      "idleIntervalMs": 10000,
+      "portrait": "/assets/lac-duong-local/pets/mutations/luc-nhi-my-hau.png"
+    }
+  },
+  "egg": "/assets/lac-duong-local/pets/mutations/egg.png"
+}

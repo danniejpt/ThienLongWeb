@@ -1,0 +1,3684 @@
+{
+  "male": {
+    "face": [
+      {
+        "file": "parts/male/face-100.glb",
+        "id": 100,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/face-101.glb",
+        "id": 101,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/face-102.glb",
+        "id": 102,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/face-103.glb",
+        "id": 103,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/face-104.glb",
+        "id": 104,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/face-113.glb",
+        "id": 113,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 1
+      },
+      {
+        "file": "parts/male/face-105.glb",
+        "id": 105,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-106.glb",
+        "id": 106,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/face-107.glb",
+        "id": 107,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-108.glb",
+        "id": 108,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-109.glb",
+        "id": 109,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/face-110.glb",
+        "id": 110,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-111.glb",
+        "id": 111,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-112.glb",
+        "id": 112,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-114.glb",
+        "id": 114,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-115.glb",
+        "id": 115,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/face-116.glb",
+        "id": 116,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/face-117.glb",
+        "id": 117,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/face-118.glb",
+        "id": 118,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-119.glb",
+        "id": 119,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-120.glb",
+        "id": 120,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-121.glb",
+        "id": 121,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-122.glb",
+        "id": 122,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-123.glb",
+        "id": 123,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-124.glb",
+        "id": 124,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-125.glb",
+        "id": 125,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-126.glb",
+        "id": 126,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-127.glb",
+        "id": 127,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-128.glb",
+        "id": 128,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-129.glb",
+        "id": 129,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-130.glb",
+        "id": 130,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-131.glb",
+        "id": 131,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-132.glb",
+        "id": 132,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-133.glb",
+        "id": 133,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-134.glb",
+        "id": 134,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-135.glb",
+        "id": 135,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-136.glb",
+        "id": 136,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-137.glb",
+        "id": 137,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-138.glb",
+        "id": 138,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-139.glb",
+        "id": 139,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-140.glb",
+        "id": 140,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-141.glb",
+        "id": 141,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-142.glb",
+        "id": 142,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-143.glb",
+        "id": 143,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-144.glb",
+        "id": 144,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-145.glb",
+        "id": 145,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-146.glb",
+        "id": 146,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-147.glb",
+        "id": 147,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-148.glb",
+        "id": 148,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-149.glb",
+        "id": 149,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-150.glb",
+        "id": 150,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-151.glb",
+        "id": 151,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-152.glb",
+        "id": 152,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-153.glb",
+        "id": 153,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-154.glb",
+        "id": 154,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-155.glb",
+        "id": 155,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-156.glb",
+        "id": 156,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/face-10100.glb",
+        "id": 10100,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/face-10101.glb",
+        "id": 10101,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/face-10102.glb",
+        "id": 10102,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/face-10103.glb",
+        "id": 10103,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/face-10104.glb",
+        "id": 10104,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      }
+    ],
+    "hair": [
+      {
+        "file": "parts/male/hair-5.glb",
+        "id": 5,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/hair-12.glb",
+        "id": 12,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/hair-14.glb",
+        "id": 14,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/male/hair-6.glb",
+        "id": 6,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-7.glb",
+        "id": 7,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-8.glb",
+        "id": 8,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-9.glb",
+        "id": 9,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-10.glb",
+        "id": 10,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-11.glb",
+        "id": 11,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-13.glb",
+        "id": 13,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-30.glb",
+        "id": 30,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-31.glb",
+        "id": 31,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-32.glb",
+        "id": 32,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-33.glb",
+        "id": 33,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-34.glb",
+        "id": 34,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-35.glb",
+        "id": 35,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-36.glb",
+        "id": 36,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-37.glb",
+        "id": 37,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-38.glb",
+        "id": 38,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-39.glb",
+        "id": 39,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-44.glb",
+        "id": 44,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-45.glb",
+        "id": 45,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-46.glb",
+        "id": 46,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-47.glb",
+        "id": 47,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-49.glb",
+        "id": 49,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-51.glb",
+        "id": 51,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-53.glb",
+        "id": 53,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-55.glb",
+        "id": 55,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-57.glb",
+        "id": 57,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-59.glb",
+        "id": 59,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-61.glb",
+        "id": 61,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-63.glb",
+        "id": 63,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-64.glb",
+        "id": 64,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-66.glb",
+        "id": 66,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-68.glb",
+        "id": 68,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-72.glb",
+        "id": 72,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-73.glb",
+        "id": 73,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-76.glb",
+        "id": 76,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-78.glb",
+        "id": 78,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-80.glb",
+        "id": 80,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-81.glb",
+        "id": 81,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-83.glb",
+        "id": 83,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-86.glb",
+        "id": 86,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/male/hair-88.glb",
+        "id": 88,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-90.glb",
+        "id": 90,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-92.glb",
+        "id": 92,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-94.glb",
+        "id": 94,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-96.glb",
+        "id": 96,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-98.glb",
+        "id": 98,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-102.glb",
+        "id": 102,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-104.glb",
+        "id": 104,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-106.glb",
+        "id": 106,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-108.glb",
+        "id": 108,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-112.glb",
+        "id": 112,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          },
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-114.glb",
+        "id": 114,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          },
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-117.glb",
+        "id": 117,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          },
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-119.glb",
+        "id": 119,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          },
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-121.glb",
+        "id": 121,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-123.glb",
+        "id": 123,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-125.glb",
+        "id": 125,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-128.glb",
+        "id": 128,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-129.glb",
+        "id": 129,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-131.glb",
+        "id": 131,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-133.glb",
+        "id": 133,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-135.glb",
+        "id": 135,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-137.glb",
+        "id": 137,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-139.glb",
+        "id": 139,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-141.glb",
+        "id": 141,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-143.glb",
+        "id": 143,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-145.glb",
+        "id": 145,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-147.glb",
+        "id": 147,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-149.glb",
+        "id": 149,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-151.glb",
+        "id": 151,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-153.glb",
+        "id": 153,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-155.glb",
+        "id": 155,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-157.glb",
+        "id": 157,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-159.glb",
+        "id": 159,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-161.glb",
+        "id": 161,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-163.glb",
+        "id": 163,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-165.glb",
+        "id": 165,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-167.glb",
+        "id": 167,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-169.glb",
+        "id": 169,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-171.glb",
+        "id": 171,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-173.glb",
+        "id": 173,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-175.glb",
+        "id": 175,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-177.glb",
+        "id": 177,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-179.glb",
+        "id": 179,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-181.glb",
+        "id": 181,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-183.glb",
+        "id": 183,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-185.glb",
+        "id": 185,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-187.glb",
+        "id": 187,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-189.glb",
+        "id": 189,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-191.glb",
+        "id": 191,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-193.glb",
+        "id": 193,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-195.glb",
+        "id": 195,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-197.glb",
+        "id": 197,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-199.glb",
+        "id": 199,
+        "meshes": [
+          {
+            "rig": "rig-1",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/male/hair-10005.glb",
+        "id": 10005,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/hair-10012.glb",
+        "id": 10012,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/male/hair-10014.glb",
+        "id": 10014,
+        "meshes": [
+          {
+            "rig": "rig-5",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      }
+    ]
+  },
+  "female": {
+    "face": [
+      {
+        "file": "parts/female/face-1.glb",
+        "id": 1,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/face-2.glb",
+        "id": 2,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/face-3.glb",
+        "id": 3,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/face-4.glb",
+        "id": 4,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/face-5.glb",
+        "id": 5,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/face-14.glb",
+        "id": 14,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 1
+      },
+      {
+        "file": "parts/female/face-6.glb",
+        "id": 6,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-7.glb",
+        "id": 7,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/face-8.glb",
+        "id": 8,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-9.glb",
+        "id": 9,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-10.glb",
+        "id": 10,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/face-11.glb",
+        "id": 11,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-12.glb",
+        "id": 12,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-13.glb",
+        "id": 13,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-15.glb",
+        "id": 15,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-16.glb",
+        "id": 16,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/face-17.glb",
+        "id": 17,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/face-18.glb",
+        "id": 18,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/face-19.glb",
+        "id": 19,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-20.glb",
+        "id": 20,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-21.glb",
+        "id": 21,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-22.glb",
+        "id": 22,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-23.glb",
+        "id": 23,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-24.glb",
+        "id": 24,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-25.glb",
+        "id": 25,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-26.glb",
+        "id": 26,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-27.glb",
+        "id": 27,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-28.glb",
+        "id": 28,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-29.glb",
+        "id": 29,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-30.glb",
+        "id": 30,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-31.glb",
+        "id": 31,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-32.glb",
+        "id": 32,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-33.glb",
+        "id": 33,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-34.glb",
+        "id": 34,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-35.glb",
+        "id": 35,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-36.glb",
+        "id": 36,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-37.glb",
+        "id": 37,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-38.glb",
+        "id": 38,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-39.glb",
+        "id": 39,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-40.glb",
+        "id": 40,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-41.glb",
+        "id": 41,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-42.glb",
+        "id": 42,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-43.glb",
+        "id": 43,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-44.glb",
+        "id": 44,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-45.glb",
+        "id": 45,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-46.glb",
+        "id": 46,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-47.glb",
+        "id": 47,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-48.glb",
+        "id": 48,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-49.glb",
+        "id": 49,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-50.glb",
+        "id": 50,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-51.glb",
+        "id": 51,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-52.glb",
+        "id": 52,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-53.glb",
+        "id": 53,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-54.glb",
+        "id": 54,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-55.glb",
+        "id": 55,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-56.glb",
+        "id": 56,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-57.glb",
+        "id": 57,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/face-10001.glb",
+        "id": 10001,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/face-10002.glb",
+        "id": 10002,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/face-10003.glb",
+        "id": 10003,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/face-10004.glb",
+        "id": 10004,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/face-10005.glb",
+        "id": 10005,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      }
+    ],
+    "hair": [
+      {
+        "file": "parts/female/hair-1.glb",
+        "id": 1,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/hair-17.glb",
+        "id": 17,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/hair-19.glb",
+        "id": 19,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 3
+      },
+      {
+        "file": "parts/female/hair-0.glb",
+        "id": 0,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-2.glb",
+        "id": 2,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-3.glb",
+        "id": 3,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-4.glb",
+        "id": 4,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-15.glb",
+        "id": 15,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-16.glb",
+        "id": 16,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-18.glb",
+        "id": 18,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-20.glb",
+        "id": 20,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-21.glb",
+        "id": 21,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-22.glb",
+        "id": 22,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-23.glb",
+        "id": 23,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-24.glb",
+        "id": 24,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-25.glb",
+        "id": 25,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-26.glb",
+        "id": 26,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-27.glb",
+        "id": 27,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-28.glb",
+        "id": 28,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-29.glb",
+        "id": 29,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-40.glb",
+        "id": 40,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-41.glb",
+        "id": 41,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-42.glb",
+        "id": 42,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-43.glb",
+        "id": 43,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-48.glb",
+        "id": 48,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-50.glb",
+        "id": 50,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-52.glb",
+        "id": 52,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-54.glb",
+        "id": 54,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-56.glb",
+        "id": 56,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-58.glb",
+        "id": 58,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-60.glb",
+        "id": 60,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-62.glb",
+        "id": 62,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-65.glb",
+        "id": 65,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-67.glb",
+        "id": 67,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-69.glb",
+        "id": 69,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-70.glb",
+        "id": 70,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-71.glb",
+        "id": 71,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-74.glb",
+        "id": 74,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-75.glb",
+        "id": 75,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-77.glb",
+        "id": 77,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-79.glb",
+        "id": 79,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-82.glb",
+        "id": 82,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-84.glb",
+        "id": 84,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-85.glb",
+        "id": 85,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 0
+      },
+      {
+        "file": "parts/female/hair-87.glb",
+        "id": 87,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-89.glb",
+        "id": 89,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-91.glb",
+        "id": 91,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-93.glb",
+        "id": 93,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-95.glb",
+        "id": 95,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-97.glb",
+        "id": 97,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-99.glb",
+        "id": 99,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-100.glb",
+        "id": 100,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-101.glb",
+        "id": 101,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-103.glb",
+        "id": 103,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-105.glb",
+        "id": 105,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-107.glb",
+        "id": 107,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-109.glb",
+        "id": 109,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-110.glb",
+        "id": 110,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-111.glb",
+        "id": 111,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-113.glb",
+        "id": 113,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-115.glb",
+        "id": 115,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-116.glb",
+        "id": 116,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-118.glb",
+        "id": 118,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          },
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-120.glb",
+        "id": 120,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-122.glb",
+        "id": 122,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-124.glb",
+        "id": 124,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-126.glb",
+        "id": 126,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-127.glb",
+        "id": 127,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-130.glb",
+        "id": 130,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-132.glb",
+        "id": 132,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-134.glb",
+        "id": 134,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-136.glb",
+        "id": 136,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-138.glb",
+        "id": 138,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-140.glb",
+        "id": 140,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-142.glb",
+        "id": 142,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-144.glb",
+        "id": 144,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-146.glb",
+        "id": 146,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-148.glb",
+        "id": 148,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-150.glb",
+        "id": 150,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-152.glb",
+        "id": 152,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-154.glb",
+        "id": 154,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-156.glb",
+        "id": 156,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-158.glb",
+        "id": 158,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-160.glb",
+        "id": 160,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-162.glb",
+        "id": 162,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-164.glb",
+        "id": 164,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-166.glb",
+        "id": 166,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-168.glb",
+        "id": 168,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-170.glb",
+        "id": 170,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-172.glb",
+        "id": 172,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-174.glb",
+        "id": 174,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-176.glb",
+        "id": 176,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-178.glb",
+        "id": 178,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-180.glb",
+        "id": 180,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-182.glb",
+        "id": 182,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-184.glb",
+        "id": 184,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-186.glb",
+        "id": 186,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-188.glb",
+        "id": 188,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-190.glb",
+        "id": 190,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-192.glb",
+        "id": 192,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-194.glb",
+        "id": 194,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-196.glb",
+        "id": 196,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-198.glb",
+        "id": 198,
+        "meshes": [
+          {
+            "rig": "rig-2",
+            "textures": []
+          }
+        ],
+        "clientFlag": 2
+      },
+      {
+        "file": "parts/female/hair-10001.glb",
+        "id": 10001,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/hair-10017.glb",
+        "id": 10017,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      },
+      {
+        "file": "parts/female/hair-10019.glb",
+        "id": 10019,
+        "meshes": [
+          {
+            "rig": "rig-4",
+            "textures": []
+          }
+        ],
+        "clientFlag": -1
+      }
+    ]
+  }
+}

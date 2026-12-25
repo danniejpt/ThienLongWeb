@@ -1,0 +1,133 @@
+.ld-sound {
+  width: 384px;
+  height: 256px;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: #fff263;
+  background: transparent url("/assets/lac-duong-local/sound-ui/backdrop.png") center / 100% 100% no-repeat;
+  font: 400 12px / 1.25 var(--ld-font);
+  zoom: var(--ld-sound-zoom, 1);
+}
+
+.ld-sound::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.ld-sound h2 {
+  position: absolute;
+  inset: 11px 25px auto;
+  margin: 0;
+  color: transparent;
+  background: linear-gradient(#ffff00, #ffaa00) center / 100% 16px no-repeat;
+  background-clip: text;
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.ld-sound :is(button, input) { margin: 0; font: inherit; }
+.ld-sound :is(button, input):focus-visible { outline: 1px solid #ffed8f; outline-offset: 2px; }
+.ld-sound :is(.ld-sound-help, .ld-sound-close) {
+  position: absolute;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent var(--sound-button) center / contain no-repeat;
+}
+.ld-sound-help { left: 5px; --sound-button: url("/assets/lac-duong-local/sound-ui/help.png"); }
+.ld-sound-help:hover { --sound-button: url("/assets/lac-duong-local/sound-ui/help-hover.png"); }
+.ld-sound-close { right: 5px; --sound-button: url("/assets/lac-duong-local/sound-ui/close.png"); }
+.ld-sound-close:hover { --sound-button: url("/assets/lac-duong-local/sound-ui/close-hover.png"); }
+.ld-sound-hint {
+  position: absolute;
+  z-index: 1;
+  top: 30px;
+  left: 6px;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid #95703b;
+  background: #23180d;
+}
+
+.ld-sound label { display: flex; align-items: center; gap: 15px; white-space: nowrap; }
+.ld-sound-mute { position: absolute; top: 52px; left: 22px; height: 20px; }
+.ld-sound input[type="checkbox"] {
+  appearance: none;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: url("/assets/lac-duong-local/sound-ui/checkbox.png") center / contain no-repeat;
+}
+.ld-sound input[type="checkbox"]:checked {
+  background-image: url("/assets/lac-duong-local/sound-ui/checkbox-checked.png");
+}
+.ld-sound input:disabled { opacity: 0.45; }
+.ld-sound-channels { position: absolute; inset: 100px 18px auto 22px; }
+.ld-sound-channel {
+  display: grid;
+  grid-template-columns: 151px 31px 80px 29px 1fr;
+  height: 25.125px;
+  align-items: center;
+}
+.ld-sound-limit { font-size: 11px; }
+.ld-sound-limit:nth-of-type(2) { text-align: right; }
+.ld-sound-percent { text-align: right; color: #ffdfad; font-size: 11px; font-variant-numeric: tabular-nums; }
+.ld-sound input[type="range"] {
+  appearance: none;
+  width: 80px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: url("/assets/lac-duong-local/sound-ui/track.png") center / auto 4px repeat-x;
+  --sound-thumb: url("/assets/lac-duong-local/sound-ui/thumb.png");
+}
+.ld-sound input[type="range"]:active { --sound-thumb: url("/assets/lac-duong-local/sound-ui/thumb-pushed.png"); }
+.ld-sound input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 14px;
+  background: var(--sound-thumb) center / contain no-repeat;
+}
+.ld-sound input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 14px;
+  border: 0;
+  background: var(--sound-thumb) center / contain no-repeat;
+}
+
+.ld-sound footer { position: absolute; inset: 217px 6px auto; display: flex; height: 20px; }
+.ld-sound footer button {
+  width: 40px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent var(--sound-button) center / 100% 100% no-repeat;
+}
+.ld-sound footer button:hover { background-image: var(--sound-hover); }
+.ld-sound footer button:active { background-image: var(--sound-pushed); }
+.ld-sound footer .ld-sound-default {
+  width: 80px;
+  margin-right: auto;
+  --sound-button: url("/assets/lac-duong-local/sound-ui/default-normal.png");
+  --sound-hover: url("/assets/lac-duong-local/sound-ui/default-hover.png");
+  --sound-pushed: url("/assets/lac-duong-local/sound-ui/default-pushed.png");
+}
+.ld-sound-accept {
+  --sound-button: url("/assets/lac-duong-local/sound-ui/accept-normal.png");
+  --sound-hover: url("/assets/lac-duong-local/sound-ui/accept-hover.png");
+  --sound-pushed: url("/assets/lac-duong-local/sound-ui/accept-pushed.png");
+}
+.ld-sound-cancel {
+  --sound-button: url("/assets/lac-duong-local/sound-ui/cancel-normal.png");
+  --sound-hover: url("/assets/lac-duong-local/sound-ui/cancel-hover.png");
+  --sound-pushed: url("/assets/lac-duong-local/sound-ui/cancel-pushed.png");
+}

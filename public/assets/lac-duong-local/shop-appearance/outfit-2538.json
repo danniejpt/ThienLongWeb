@@ -1,0 +1,59 @@
+{
+  "name": "Lẫm Đông Thệ Yêu",
+  "gender": "male",
+  "partCount": 1,
+  "rig": "rig-1",
+  "detailRig": "rig-5",
+  "clientMaterials": {
+    "materials": {
+      "M_cloth_2026俄罗斯03": {
+        "textures": {},
+        "emissive": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "M_cloth_2026俄罗斯03半透": {
+        "textures": {},
+        "emissive": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "M_cloth_2026俄罗斯03特效片": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "scroll": {
+          "offset": [
+            0,
+            0
+          ],
+          "speed": [
+            0.35,
+            0
+          ],
+          "blend": "add",
+          "colorScale": 4,
+          "emissive": [
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    },
+    "faceEmission": {
+      "rgb": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

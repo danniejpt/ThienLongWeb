@@ -1,0 +1,99 @@
+.ld-voucher-dialog {
+  box-sizing: border-box;
+  width: 256px;
+  height: 128px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff263;
+  font: 400 14px / 16px "LD SongTi", var(--ld-font, Tahoma, sans-serif);
+  background: url("/assets/lac-duong-local/auto-rong-viet-voucher/frame.png") center no-repeat;
+}
+
+.ld-voucher-dialog::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.ld-voucher-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 15px 28px auto;
+  height: 16px;
+  background: url("/assets/lac-duong-local/equipment-ui/gem-title-gold.png") left top repeat-x;
+  pointer-events: none;
+}
+
+.ld-voucher-dialog h2 {
+  position: absolute;
+  inset: 11px 25px auto;
+  white-space: nowrap;
+}
+
+.ld-voucher-dialog :is(button, input) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.ld-voucher-dialog :is(button, input):focus-visible { outline: 1px solid #fff0a0; outline-offset: -1px; }
+
+.ld-voucher-help, .ld-voucher-close {
+  position: absolute;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  background: transparent center / contain no-repeat;
+}
+
+.ld-voucher-help { left: 5px; background-image: url("/assets/lac-duong-local/equipment-ui/help.png"); }
+.ld-voucher-close { right: 5px; background-image: url("/assets/lac-duong-local/equipment-ui/close.png"); }
+.ld-voucher-close:hover { background-image: url("/assets/lac-duong-local/equipment-ui/close-hover.png"); }
+
+.ld-voucher-dialog label, .ld-voucher-dialog input { position: absolute; top: 51px; height: 20px; }
+.ld-voucher-dialog label { left: 19px; display: flex; align-items: center; }
+.ld-voucher-dialog input {
+  left: 92px;
+  width: 134px;
+  padding-inline: 5px;
+  color: #fff;
+  caret-color: #fff;
+  background: url("/assets/lac-duong-local/auto-rong-viet-voucher/input.png") center no-repeat;
+}
+
+.ld-voucher-pending, .ld-voucher-error {
+  position: absolute;
+  inset: 44px 7px auto;
+  margin: 0;
+  text-align: center;
+}
+
+.ld-voucher-pending { display: grid; justify-items: center; row-gap: 3px; }
+.ld-voucher-error { top: 72px; color: #ffad89; font: 400 11px / 15px var(--ld-font, Tahoma, sans-serif); }
+
+.ld-voucher-actions {
+  position: absolute;
+  inset: 89px 6px auto 7px;
+  height: 20px;
+  display: grid;
+  grid-template-columns: 1fr 40px 40px;
+}
+
+.ld-voucher-dialog form[data-pending="true"] .ld-voucher-actions { grid-template-columns: 1fr 40px; }
+.ld-voucher-actions::before {
+  content: "";
+  background: url("/assets/lac-duong-local/auto-rong-viet-voucher/footer.png") center / 100% 100% no-repeat;
+}
+
+.ld-voucher-actions button {
+  display: grid;
+  place-items: center;
+  background: url("/assets/lac-duong-local/equipment-ui/button.png") center no-repeat;
+}
+
+.ld-voucher-actions button:hover { background-image: url("/assets/lac-duong-local/equipment-ui/button-hover.png"); }
+.ld-voucher-actions button:active { background-image: url("/assets/lac-duong-local/equipment-ui/button-pushed.png"); }
+.ld-voucher-actions button:disabled { background-image: url("/assets/lac-duong-local/equipment-ui/button-disabled.png"); }

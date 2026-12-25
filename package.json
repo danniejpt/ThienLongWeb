@@ -1,0 +1,40 @@
+{
+  "name": "lac-duong-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lạc Dương",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:migrate": "node --import tsx db/migrate.ts",
+    "game:pack": "node --import tsx scripts/lac-duong/pack-online-world.ts",
+    "game:server": "node --import tsx scripts/lac-duong/game-server.ts"
+  },
+  "dependencies": {
+    "botid": "^1.5.12",
+    "htmlparser2": "^12.0.0",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "redis": "^6.3.1",
+    "three": "^0.187.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "zod": "^4.6.6"
+  }
+}

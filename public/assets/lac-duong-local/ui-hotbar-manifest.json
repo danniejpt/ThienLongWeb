@@ -1,0 +1,116 @@
+{
+  "petActions": {
+    "slotSize": 32,
+    "maximumSlots": 2,
+    "icons": "pets/ui/ui-manifest.json"
+  },
+  "sprites": {
+    "ui-hotbar-icons.png": {
+      "stateOrder": [
+        "Normal",
+        "Pushed"
+      ],
+      "buttons": {
+        "Button_Character": {
+          "Normal": {
+            "image": "MainFrame2_12"
+          },
+          "Pushed": {
+            "image": "MainFrame2_13"
+          }
+        },
+        "Button_Skills": {
+          "Normal": {
+            "image": "MainFrame3_2"
+          },
+          "Pushed": {
+            "image": "MainFrame3_3"
+          }
+        },
+        "Button_Pet": {
+          "Normal": {
+            "image": "MainFrame2_16"
+          },
+          "Pushed": {
+            "image": "MainFrame3_1"
+          }
+        },
+        "Button_Mission": {
+          "Normal": {
+            "image": "MainFrame2_14"
+          },
+          "Pushed": {
+            "image": "MainFrame2_15"
+          }
+        },
+        "Button_Exchange": {
+          "Normal": {
+            "image": "MainFrame3_4"
+          },
+          "Pushed": {
+            "image": "MainFrame3_5"
+          }
+        },
+        "Button_Pack": {
+          "Normal": {
+            "image": "MainFrame3_6"
+          },
+          "Pushed": {
+            "image": "MainFrame3_7"
+          }
+        },
+        "Button_Friend": {
+          "Normal": {
+            "image": "MainFrame3_8"
+          },
+          "Pushed": {
+            "image": "MainFrame3_9"
+          }
+        },
+        "Button_Team": {
+          "Normal": {
+            "image": "MainFrame3_10"
+          },
+          "Pushed": {
+            "image": "MainFrame3_11"
+          }
+        },
+        "Button_Reputation": {
+          "Normal": {
+            "image": "MainFrame3_12"
+          },
+          "Pushed": {
+            "image": "MainFrame3_13"
+          }
+        },
+        "Button_System": {
+          "Normal": {
+            "image": "MainFrame3_14"
+          },
+          "Pushed": {
+            "image": "MainFrame3_15"
+          }
+        }
+      }
+    },
+    "ui-hotbar-exp.png": [
+      {
+        "images": [
+          "MainMenuEXP_L",
+          "MainMenuEXP_M",
+          "MainMenuEXP_R",
+          "MainMenuEXP_FK"
+        ]
+      },
+      {
+        "image": "EXPBar_3"
+      }
+    ],
+    "ui-slot-hover.png": {
+      "image": "ActionButtonHover"
+    },
+    "ui-slot-pressed.png": {
+      "image": "ActionButtonPushed"
+    }
+  }
+}

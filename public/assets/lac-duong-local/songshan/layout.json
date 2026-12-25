@@ -1,0 +1,60 @@
+{
+  "bounds": {
+    "minX": -160,
+    "maxX": 160,
+    "minZ": -160,
+    "maxZ": 160
+  },
+  "spawn": {
+    "x": -118,
+    "z": -106
+  },
+  "heading": 1.5707963267948966,
+  "groundY": 0,
+  "fog": {
+    "color": [
+      0.560784,
+      0.890196,
+      0.988235
+    ],
+    "near": 35,
+    "far": 59
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/songshan/nav.bin",
+    "columns": 640,
+    "rows": 640,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/songshan/height.bin",
+    "columns": 321,
+    "rows": 321,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 1
+  },
+  "exportStats": {
+    "meshes": 134,
+    "instances": 2066,
+    "textures": 200,
+    "terrainChunks": 100,
+    "waterBodies": 10,
+    "waterTiles": [
+      1619,
+      1300,
+      1,
+      677,
+      408,
+      337,
+      319,
+      224,
+      162,
+      76
+    ],
+    "unresolvedMeshes": [],
+    "unresolvedMaterials": []
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "artwork": {
+    "frame.png": {
+      "widget": "InputMood_Frame",
+      "style": "TLBB_Look_MainFrameWindow1",
+      "size": [
+        256,
+        128
+      ]
+    },
+    "input.png": {
+      "widget": "InputMood_Input",
+      "style": "TLBB_Look_EditBoxNormal",
+      "size": [
+        134,
+        20
+      ]
+    },
+    "footer.png": {
+      "widget": "InputMood_Blank",
+      "style": "TLBB_Look_Frame_Lace5",
+      "size": [
+        163,
+        20
+      ]
+    },
+    "voucher.png": {
+      "ticket": {
+        "image": "CircularTaskTool6_7",
+        "crop": [
+          128,
+          64,
+          64,
+          64
+        ]
+      },
+      "size": [
+        64,
+        64
+      ]
+    }
+  },
+  "controls": {
+    "buttons": "../equipment-ui/button*.png",
+    "close": "../equipment-ui/close*.png",
+    "help": "../equipment-ui/help.png",
+    "font": "SongTiBmp12",
+    "titleFill": "../equipment-ui/gem-title-gold.png"
+  }
+}

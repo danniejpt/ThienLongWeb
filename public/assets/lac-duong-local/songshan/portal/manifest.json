@@ -1,0 +1,440 @@
+{
+  "placements": {
+    "luoyang": [
+      [
+        -171.09900000000002,
+        6.5470299999999995,
+        -42.5529
+      ],
+      [
+        0,
+        -3.07048,
+        166.01
+      ],
+      [
+        187.044,
+        6.64622,
+        -40.5999
+      ]
+    ],
+    "songshan": [
+      [
+        126.78200000000001,
+        28.468200000000003,
+        -24.4129
+      ],
+      [
+        127.926,
+        5.82837,
+        87.70139999999999
+      ],
+      [
+        -127.999,
+        9.63454,
+        -103.969
+      ]
+    ]
+  },
+  "layers": [
+    {
+      "name": "chuansongdian_01",
+      "file": "chuansongdian_01.png",
+      "billboard": "perpendicular_common",
+      "additive": true,
+      "textureScale": [
+        1,
+        1
+      ],
+      "modulation": 1,
+      "quota": 10,
+      "rate": 5,
+      "life": [
+        2,
+        2
+      ],
+      "size": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "velocity": [
+        0.01,
+        0.01
+      ],
+      "opacity": 0.7,
+      "colors": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "time": 0.3,
+          "value": [
+            0.952941,
+            0.592157,
+            0.0470588,
+            1
+          ]
+        },
+        {
+          "time": 0.6,
+          "value": [
+            0.286275,
+            0.533333,
+            0.988235,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "scale": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "rotation": [
+        0,
+        360
+      ],
+      "spin": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "chuansongdian_03",
+      "file": "chuansongdian_03.png",
+      "billboard": "oriented_common",
+      "additive": true,
+      "textureScale": [
+        1,
+        1
+      ],
+      "modulation": 1,
+      "quota": 10,
+      "rate": 8,
+      "life": [
+        3,
+        3
+      ],
+      "size": [
+        [
+          1,
+          1
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "origin": [
+        0,
+        4,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "velocity": [
+        0.01,
+        1
+      ],
+      "opacity": 0.1,
+      "colors": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "time": 0.1,
+          "value": [
+            0.988235,
+            0.788235,
+            0.372549,
+            1
+          ]
+        },
+        {
+          "time": 0.6,
+          "value": [
+            0.294118,
+            0.568627,
+            0.972549,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "scale": [],
+      "rotation": [
+        0,
+        0
+      ],
+      "spin": [
+        0,
+        0
+      ],
+      "polar": {
+        "radius": 0.2,
+        "theta": 0,
+        "thetaStep": 72
+      }
+    },
+    {
+      "name": "chuansongdian_04",
+      "file": "chuansongdian_04.png",
+      "billboard": "perpendicular_common",
+      "additive": true,
+      "textureScale": [
+        1.02,
+        1.02
+      ],
+      "modulation": 1,
+      "quota": 5,
+      "rate": 2,
+      "life": [
+        5,
+        5
+      ],
+      "size": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "velocity": [
+        0.01,
+        0.01
+      ],
+      "opacity": 0.3,
+      "colors": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "time": 0.1,
+          "value": [
+            0.988235,
+            0.788235,
+            0.372549,
+            1
+          ]
+        },
+        {
+          "time": 0.6,
+          "value": [
+            0.294118,
+            0.568627,
+            0.972549,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "scale": [
+        {
+          "time": 0,
+          "value": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "rotation": [
+        0,
+        0
+      ],
+      "spin": [
+        10,
+        10
+      ]
+    },
+    {
+      "name": "chuansongdian_05",
+      "file": "chuansongdian_05.png",
+      "billboard": "point",
+      "additive": true,
+      "textureScale": [
+        1,
+        1
+      ],
+      "modulation": 4,
+      "quota": 50,
+      "rate": 50,
+      "life": [
+        0.9,
+        0.9
+      ],
+      "size": [
+        [
+          0.6,
+          0.6
+        ],
+        [
+          0.6,
+          0.6
+        ]
+      ],
+      "origin": [
+        0,
+        3,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "velocity": [
+        0.01,
+        0.01
+      ],
+      "opacity": 0.2,
+      "colors": [
+        {
+          "time": 0,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "time": 0.3,
+          "value": [
+            1,
+            0.345098,
+            0.0352941,
+            1
+          ]
+        },
+        {
+          "time": 0.6,
+          "value": [
+            0.0156863,
+            0.337255,
+            0.933333,
+            1
+          ]
+        },
+        {
+          "time": 1,
+          "value": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "scale": [],
+      "rotation": [
+        0,
+        0
+      ],
+      "spin": [
+        0,
+        0
+      ],
+      "polar": {
+        "radius": 1.5,
+        "theta": 0,
+        "thetaStep": 72.3
+      }
+    }
+  ]
+}

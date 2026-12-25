@@ -1,0 +1,42 @@
+{
+  "name": "Bá Giả Vô Song",
+  "gender": "male",
+  "partCount": 1,
+  "rig": "rig-1",
+  "detailRig": "rig-5",
+  "clientMaterials": {
+    "materials": {
+      "M_cloth_2025争霸赛第一名": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "M_cloth_2025争霸赛第一名半透": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "weapon_2025争霸赛第一名男": {
+        "textures": {},
+        "emissive": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "faceEmission": {
+      "rgb": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

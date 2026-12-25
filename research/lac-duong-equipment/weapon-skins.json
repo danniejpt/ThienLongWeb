@@ -1,0 +1,58 @@
+[
+  {
+    "itemId": 10102105,
+    "name": "Bổng Bổng Đường (Hồng) (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 805,
+    "icon": "DecorateWeapon1_1"
+  },
+  {
+    "itemId": 10102140,
+    "name": "Xâu Mứt Sơn Trà (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 840,
+    "icon": "DecorateWeapon1_8"
+  },
+  {
+    "itemId": 10102145,
+    "name": "Đại Phong Xa (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 845,
+    "icon": "DecorateWeapon1_9"
+  },
+  {
+    "itemId": 10102170,
+    "name": "Lãng Mạn Tiểu Hùng (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 870,
+    "icon": "DecorateWeapon1_14"
+  },
+  {
+    "itemId": 10102185,
+    "name": "Lãnh Ngọc Hàn Phương (Cấp 5)",
+    "equipmentType": 4,
+    "visualId": 885,
+    "icon": "DecorateWeapon2_2"
+  },
+  {
+    "itemId": 10102190,
+    "name": "Phù Dung Hương (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 890,
+    "icon": "DecorateWeapon2_4"
+  },
+  {
+    "itemId": 10102205,
+    "name": "Ngọc Ẩn Đào Phương (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 905,
+    "icon": "DecorateWeapon2_10"
+  },
+  {
+    "itemId": 10102225,
+    "name": "Ngọc Ẩn Lê Hương  (Cấp 5)",
+    "equipmentType": 2,
+    "visualId": 925,
+    "icon": "DecorateWeapon3_2"
+  }
+]

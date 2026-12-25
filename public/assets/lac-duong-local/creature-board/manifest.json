@@ -1,0 +1,94 @@
+{
+  "speech": {
+    "widget": "TLBB_PaoPao",
+    "maxWidth": 200,
+    "lifeMs": 7000,
+    "fadeInMs": 1000,
+    "fadeOutMs": 2000,
+    "border": [
+      8,
+      8,
+      21,
+      8
+    ]
+  },
+  "titles": {
+    "147": {
+      "name": "Top1PH",
+      "frameWidth": 200,
+      "frameHeight": 75,
+      "frames": 8,
+      "periodMs": 3000,
+      "missingKeys": [
+        "set:Top1PH image:Top1PHBK"
+      ]
+    },
+    "148": {
+      "name": "Top2PH",
+      "frameWidth": 200,
+      "frameHeight": 75,
+      "frames": 8,
+      "periodMs": 3000,
+      "missingKeys": [
+        "set:Top2PH image:Top2PHBK"
+      ]
+    },
+    "149": {
+      "name": "Top3PH",
+      "frameWidth": 200,
+      "frameHeight": 75,
+      "frames": 8,
+      "periodMs": 3000,
+      "missingKeys": [
+        "set:Top3PH image:Top3PHBK"
+      ]
+    },
+    "152": {
+      "name": "TOP1CAP",
+      "frameWidth": 196,
+      "frameHeight": 98,
+      "frames": 16,
+      "periodMs": 3000,
+      "missingKeys": [
+        "set:TOP1CAP image:TOP2CAP1BK"
+      ]
+    },
+    "153": {
+      "name": "TOP2CAP",
+      "frameWidth": 196,
+      "frameHeight": 98,
+      "frames": 16,
+      "periodMs": 3000,
+      "missingKeys": [
+        "set:TOP2CAP image:TOP2CAPBK"
+      ]
+    },
+    "155": {
+      "name": "BaDaoThuongVuong",
+      "frameWidth": 232,
+      "frameHeight": 100,
+      "frames": 16,
+      "periodMs": 15000,
+      "missingKeys": [
+        "set:BaDaoThuongVuong image:BaDaoThuongVuongBK"
+      ]
+    },
+    "171": {
+      "name": "TuyetAnhKiemTien",
+      "frameWidth": 232,
+      "frameHeight": 100,
+      "frames": 16,
+      "periodMs": 1001,
+      "missingKeys": [
+        "set:TuyetAnhKiemTien image:TuyetAnhKiemTienBK"
+      ]
+    },
+    "900001": {
+      "name": "DaiSuAutoRongViet",
+      "frameWidth": 216,
+      "frameHeight": 104,
+      "frames": 18,
+      "periodMs": 1800
+    }
+  }
+}

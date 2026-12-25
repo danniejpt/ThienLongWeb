@@ -1,0 +1,81 @@
+.ld-hud-notifications {
+  position: absolute;
+  /* DebugListBox normally starts at 8% of the game viewport. */
+  inset: 8% 0 auto;
+  pointer-events: none;
+}
+
+.ld-hud-notifications:has(.ld-boss-kill-announcement-frame) {
+  top: min(95px, 16vh);
+}
+
+.ld-boss-kill-announcement {
+  position: relative;
+  z-index: 120;
+  /* ScrollInfo_FrameBak uses 170px at the left and 200px at the right. */
+  margin-inline: clamp(8px, calc((100% - 684px) / 2), 170px)
+    clamp(8px, calc((100% - 624px) / 2), 200px);
+}
+
+.ld-boss-kill-announcement-frame {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-height: 45px;
+  padding: 9px 24px 14px 28px;
+}
+
+.ld-boss-kill-announcement-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 14px;
+  background:
+    url("/assets/lac-duong-local/scroll-info/left.png") left top / 36px 100% no-repeat,
+    url("/assets/lac-duong-local/scroll-info/right.png") right top / 35px 100% no-repeat;
+}
+
+.ld-boss-kill-announcement-art::before,
+.ld-boss-kill-announcement-art::after {
+  position: absolute;
+  content: "";
+}
+
+.ld-boss-kill-announcement-art::before {
+  inset: 0 35px 0 36px;
+  background: url("/assets/lac-duong-local/scroll-info/middle.png") center / 100% 100% no-repeat;
+}
+
+.ld-boss-kill-announcement-art::after {
+  inset: 14px 0 auto;
+  height: 31px;
+  background:
+    url("/assets/lac-duong-local/scroll-info/ribbon-left.png") left 3px top / 7px 31px no-repeat,
+    url("/assets/lac-duong-local/scroll-info/ribbon-right.png") right 2px top / 7px 31px no-repeat;
+}
+
+.ld-boss-kill-announcement-clip {
+  min-height: 22px;
+  overflow: hidden;
+}
+
+.ld-boss-kill-announcement-text {
+  width: max-content;
+  /* YouYuan11.25 uses Schema/tahoma.ttf at 12px under code page 1258. */
+  font: 400 12px / 16px var(--ld-font);
+  color: transparent;
+  background: linear-gradient(#ffff00, #00ffff);
+  background-size: 100% 16px;
+  background-clip: text;
+  white-space: nowrap;
+  transform: translateX(100vw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-boss-kill-announcement-text {
+    width: auto;
+    padding-block-end: 3px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    transform: none;
+  }
+}

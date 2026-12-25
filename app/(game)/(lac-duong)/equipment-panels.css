@@ -1,0 +1,1038 @@
+.ld-equipment-layers {
+  --ep-ink: #fff268;
+  --ep-text: #f2dfac;
+  --ep-line: #816434;
+  --ep-dark: #171008;
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/shop.png");
+  --ep-slot: url("/assets/lac-duong-local/equipment-ui/slot.png");
+  --ep-slot-hot: url("/assets/lac-duong-local/equipment-ui/slot-hover.png");
+  --ep-slot-pressed: url("/assets/lac-duong-local/equipment-ui/slot-pushed.png");
+  --ep-button: url("/assets/lac-duong-local/equipment-ui/button.png");
+  --ep-button-hot: url("/assets/lac-duong-local/equipment-ui/button-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/equipment-ui/button-pushed.png");
+  --ep-button-disabled: url("/assets/lac-duong-local/equipment-ui/button-disabled.png");
+  --ep-stat: url("/assets/lac-duong-local/equipment-ui/stat-field.png");
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ep-ink);
+  color-scheme: dark;
+  font: 400 12px / 1.15 var(--ld-font, Tahoma, Arial, sans-serif);
+  font-synthesis: none;
+}
+
+.ld-equipment-layers *, .ld-equipment-layers *::before, .ld-equipment-layers *::after {
+  box-sizing: border-box;
+}
+
+.ld-equip-panel {
+  position: absolute;
+  transform-origin: top left;
+  isolation: isolate;
+  pointer-events: auto;
+  background:
+    var(--ep-frame) 0 0 / 100% 100% no-repeat,
+    linear-gradient(var(--ep-dark), var(--ep-dark)) 7px 15px / calc(100% - 14px) calc(100% - 23px) no-repeat;
+}
+
+.ld-equip-panel[data-window="bag"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/packet-compact.png");
+  width: 300px;
+  height: 377px;
+}
+.ld-equip-panel[data-window="skills"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/skill-book.png");
+  width: 325px;
+  height: 377px;
+}
+.ld-equip-panel[data-window="character"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/character.png");
+  width: 600px;
+  height: 402px;
+}
+.ld-equip-panel[data-window="shop"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/shop.png");
+  width: 800px;
+  height: 460px;
+  background:
+    url("/assets/lac-duong-local/equipment-ui/shop-category-frame.png") 6px 61px no-repeat,
+    url("/assets/lac-duong-local/equipment-ui/shop-sidebar-frame.png") 6px 139px no-repeat,
+    url("/assets/lac-duong-local/equipment-ui/shop-list-frame.png") 190px 139px no-repeat,
+    var(--ep-frame) 0 0 no-repeat,
+    linear-gradient(var(--ep-dark), var(--ep-dark)) 7px 15px / 786px 437px no-repeat;
+}
+.ld-equip-panel[data-window="gem"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/enchase.png");
+  width: 256px;
+  height: 362px;
+}
+.ld-equip-panel[data-window="gem"][data-mode="remove"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/split-gem.png");
+  width: 310px;
+  height: 256px;
+}
+.ld-equip-panel[data-window="gem"][data-mode="menu"] {
+  --ep-frame: url("/assets/lac-duong-local/equipment-ui/quest-dialog.png");
+  width: 351px;
+  height: 379px;
+}
+
+.ld-equip-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 35px;
+  display: grid;
+  place-items: start center;
+  touch-action: none;
+  user-select: none;
+}
+
+.ld-equip-header:is(:active, [data-dragging="true"]) { cursor: var(--game-cursor-orbit); }
+
+.ld-equip-panel[data-window="gem"] .ld-equip-header::before {
+  position: absolute;
+  inset: 13px 28px auto;
+  height: 16px;
+  background: url("/assets/lac-duong-local/equipment-ui/gem-title-gold.png") 0 0 repeat-x;
+  content: "";
+}
+
+.ld-equip-help-popover {
+  position: absolute;
+  z-index: 8;
+  top: 34px;
+  left: 8px;
+  max-width: 232px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid #a08349;
+  background: #21150cf2;
+  color: var(--ep-text);
+}
+
+.ld-equip-header h2 {
+  position: absolute;
+  top: 10px;
+  right: 25px;
+  left: 25px;
+}
+.ld-equip-panel:is([data-window="shop"], [data-window="gem"][data-mode="menu"]) .ld-equip-header h2 {
+  top: 11px;
+  font-size: 12pt;
+}
+.ld-equip-panel[data-window="character"] .ld-equip-header h2 {
+  top: 11px;
+  left: 108px;
+  font-size: 12pt;
+}
+.ld-equip-panel[data-window="character"] .ld-equip-help { left: 88px; }
+.ld-equip-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ld-equip-panel :where(button, select, input) {
+  color: inherit;
+  font: inherit;
+}
+.ld-equip-panel button {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  background: var(--ep-button) 0 0 / 100% 100% no-repeat #4b2c0a;
+  border: 0;
+  border-radius: 0;
+  padding: 0 5px;
+  color: var(--ep-ink);
+  line-height: 1.12;
+  touch-action: manipulation;
+}
+.ld-equip-panel button:hover:not(:disabled) { background-image: var(--ep-button-hot); }
+.ld-equip-panel button:active:not(:disabled) { background-image: var(--ep-button-pressed); }
+.ld-equip-panel button:disabled { background-image: var(--ep-button-disabled); color: #9b8d61; }
+.ld-equip-panel :where(button, select, input):focus-visible { outline: 1px solid #fff9a2; outline-offset: 1px; }
+.ld-equip-panel :where(select, input) {
+  min-width: 0;
+  height: 18px;
+  padding: 0 3px;
+  border: 1px solid #71603a;
+  border-radius: 0;
+  background: #15100b;
+}
+.ld-equip-panel :is(select:disabled, input:disabled) { color: #978361; }
+.ld-equip-panel input::placeholder { color: #bd9d51; }
+.ld-equip-panel .ld-equip-close, .ld-equip-panel .ld-equip-help {
+  position: absolute;
+  top: 14px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  background-color: transparent;
+  background-size: 100% 100%;
+  color: transparent;
+  font-size: 0;
+  pointer-events: auto;
+}
+.ld-equip-panel .ld-equip-close {
+  right: 5px;
+  background-image: url("/assets/lac-duong-local/equipment-ui/close.png");
+}
+.ld-equip-panel .ld-equip-help {
+  left: 5px;
+  background-image: url("/assets/lac-duong-local/equipment-ui/help.png");
+}
+.ld-equip-panel :is(.ld-equip-close, .ld-equip-help):hover:not(:disabled) { filter: brightness(1.25); }
+.ld-equip-panel .ld-equip-close:hover:not(:disabled) { background-image: url("/assets/lac-duong-local/equipment-ui/close-hover.png"); }
+.ld-equip-panel .ld-equip-help:hover:not(:disabled) { background-image: url("/assets/lac-duong-local/equipment-ui/help-hover.png"); }
+.ld-equip-panel:is([data-window="bag"], [data-window="skills"]) .ld-equip-header h2 { top: 18px; }
+.ld-equip-panel:is([data-window="bag"], [data-window="skills"]) :is(.ld-equip-close, .ld-equip-help) { top: 22px; }
+.ld-equip-panel:is([data-window="bag"], [data-window="skills"]) .ld-equip-close { right: 7px; }
+.ld-equip-panel[data-window="bag"] .ld-equip-header h2 { left: 61px; }
+.ld-equip-panel[data-window="bag"] .ld-equip-help { left: 41px; }
+.ld-equip-panel[data-window="character"] .ld-equip-header h2 { left: 108px; }
+.ld-equip-panel[data-window="character"] .ld-equip-help { left: 88px; }
+
+.ld-equip-tabs { display: flex; align-items: center; gap: 4px; }
+.ld-equip-tabs button { white-space: nowrap; }
+.ld-equip-tabs button[aria-pressed="true"] { color: #fff500; }
+
+.ld-equip-bag-tabs { position: absolute; top: 46px; left: 12px; gap: 3px; }
+.ld-equip-panel :is(.ld-equip-bag-tabs, .ld-equip-character-tabs) button {
+  min-width: 40px;
+  height: 20px;
+  background-image: url("/assets/lac-duong-local/equipment-ui/bag-tab.png");
+  background-color: transparent;
+  padding: 0 7px;
+  text-shadow: 0 1px #080505;
+}
+.ld-equip-panel .ld-equip-bag-tabs button[aria-pressed="true"] {
+  background-image: url("/assets/lac-duong-local/equipment-ui/bag-tab-selected.png");
+}
+.ld-equip-panel .ld-equip-bag-tabs button:hover:not([aria-pressed="true"]) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/bag-tab-hover.png");
+}
+.ld-equip-bag-grid {
+  position: absolute;
+  top: 69px;
+  left: 9px;
+  display: grid;
+  grid-template-columns: repeat(8, 35px);
+  grid-auto-rows: 35px;
+}
+
+.ld-equip-panel :is(.ld-equip-cell, .ld-equip-gear-slot, .ld-equip-gem-action-slot) {
+  display: grid;
+  place-content: center;
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ep-slot) center / 100% 100% no-repeat;
+}
+.ld-equip-panel :is(.ld-equip-cell, .ld-equip-gear-slot, .ld-equip-gem-action-slot):hover:not(:disabled) {
+  background-image: var(--ep-slot-hot);
+}
+.ld-equip-panel :is(.ld-equip-cell, .ld-equip-gear-slot)[aria-pressed="true"] { background-image: var(--ep-slot-pressed); }
+.ld-equip-panel .ld-equip-cell { width: 35px; height: 35px; }
+.ld-equip-panel [data-item-tooltip]:not(:disabled) { cursor: var(--game-cursor-point); }
+.ld-equip-panel .ld-equip-cell[data-service-locked]:disabled { background-image: var(--ep-slot); }
+.ld-equip-cell[data-service-locked]::after {
+  position: absolute;
+  z-index: 1;
+  inset: 1px;
+  background: url("/assets/lac-duong-local/equipment-ui/slot-disabled.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+  content: "";
+}
+.ld-equip-quantity, .ld-equip-lock {
+  position: absolute;
+  z-index: 1;
+  color: #fff9cb;
+  line-height: 1;
+  text-shadow: 0 1px 1px #000, 1px 0 #000, -1px 0 #000;
+  pointer-events: none;
+}
+.ld-equip-quantity { right: 3px; bottom: 3px; }
+.ld-equip-lock { right: 3px; top: 3px; }
+
+.ld-equip-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: #dfb74e;
+}
+.ld-equip-icon img { width: 100%; height: 100%; display: block; object-fit: contain; image-rendering: pixelated; }
+.ld-equip-cell .ld-equip-icon { width: 33px; height: 33px; }
+.ld-equip-bag-tools {
+  position: absolute;
+  top: 283px;
+  left: 35px;
+  right: 35px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ld-equip-bag-tools button { min-width: 40px; height: 20px; padding: 0 4px; }
+
+.ld-equip-wallet {
+  position: absolute;
+  top: 307px;
+  left: 9px;
+  right: 8px;
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+.ld-equip-wallet div, .ld-equip-shop-toolbar, .ld-equip-resources > div {
+  min-width: 0;
+  height: 21px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ep-stat) 0 0 / 100% 100% no-repeat #19130b;
+}
+.ld-equip-wallet dt { color: var(--ep-text); }
+.ld-equip-wallet div { height: 24px; background-image: url("/assets/lac-duong-local/equipment-ui/wallet-field.png"); }
+.ld-equip-wallet dd { margin: 0; color: #fff8df; }
+.ld-equip-wallet [data-currency="gold"] { justify-content: flex-end; }
+.ld-equip-money, .ld-equip-coin { display: inline-flex; align-items: center; }
+.ld-equip-money { gap: 6px; font-variant-numeric: tabular-nums; }
+.ld-equip-coin { gap: 1px; }
+.ld-equip-coin img { display: block; flex: none; }
+
+.ld-equip-panel[data-window="bag"] > .ld-equip-details,
+.ld-equip-split, .ld-equip-character-selection {
+  position: absolute;
+  z-index: 5;
+  width: 242px;
+  color: var(--ep-ink);
+}
+.ld-equip-panel[data-window="bag"] > .ld-equip-details { top: 70px; right: calc(100% + 1px); }
+.ld-equip-split {
+  top: 343px;
+  right: 8px;
+  padding: 4px 6px;
+  border: 1px solid #8a6a30;
+  background: #24170c;
+}
+.ld-equip-split input { width: 49px; margin: 0 5px; }
+.ld-equip-details {
+  padding: 6px;
+  border: 1px solid #a38743;
+  background: #17100aef;
+  box-shadow: inset 0 0 0 1px #321d0e, 1px 2px 3px #000a;
+}
+.ld-equip-detail-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.ld-equip-detail-head strong { display: block; color: #fff46c; font-weight: 400; }
+.ld-equip-details small { display: block; color: var(--ep-text); }
+.ld-equip-stars { color: #ffce53; white-space: nowrap; margin-left: auto; }
+.ld-equip-stat-list { margin: 0; font-size: 11px; }
+.ld-equip-stat-list div, .ld-equip-character-secondary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+.ld-equip-stat-list dd, .ld-equip-character-secondary dd { margin: 0; }
+.ld-equip-affixes { color: #68f670; margin: 4px 0; }
+
+.ld-equip-sockets { display: flex; align-items: center; gap: 2px; }
+.ld-equip-sockets > :is(button, span) {
+  display: flex;
+  gap: 1px;
+  justify-content: center;
+  align-items: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 2px;
+  font-size: 10px;
+  color: var(--ep-text);
+  background: var(--ep-slot) 0 0 / 100% 100% no-repeat;
+}
+.ld-equip-sockets > button[aria-pressed="true"] { background-image: var(--ep-slot-pressed); }
+
+.ld-equip-shop-toolbar {
+  position: absolute;
+  top: 405px;
+  left: 8px;
+  width: 177px;
+  height: 23px;
+  justify-content: flex-start;
+}
+.ld-equip-shop-tab {
+  position: absolute;
+  top: 36px;
+  left: 8px;
+  width: 220px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  color: #1cff12;
+  background: url("/assets/lac-duong-local/equipment-ui/shop-tab-selected.png") center / 100% 100% no-repeat;
+}
+.ld-equip-shop-category-row {
+  position: absolute;
+  top: 64px;
+  left: 9px;
+  right: 9px;
+  display: flex;
+  gap: 5px;
+}
+.ld-equip-shop-fitting {
+  position: absolute;
+  top: 410px;
+  right: 19px;
+  bottom: 18px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: #f8eddd;
+  white-space: nowrap;
+}
+.ld-equip-shop-fitting input {
+  appearance: none;
+  width: 12px;
+  height: 13px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: url("/assets/lac-duong-local/equipment-ui/check.png") center / 100% 100% no-repeat;
+}
+.ld-equip-shop-fitting input:checked { background-image: url("/assets/lac-duong-local/equipment-ui/check-selected.png"); }
+.ld-equip-panel .ld-equip-shop-category-row button {
+  width: 159px;
+  height: 22px;
+  background-image: url("/assets/lac-duong-local/equipment-ui/shop-category.png");
+}
+.ld-equip-panel :is(.ld-equip-shop-category-row, .ld-equip-shop-categories) button {
+  padding: 0 5px 3px;
+}
+.ld-equip-panel :is(.ld-equip-shop-category-row, .ld-equip-shop-categories) button[aria-pressed="true"] {
+  background-image: url("/assets/lac-duong-local/equipment-ui/shop-category-selected.png");
+}
+.ld-equip-panel :is(.ld-equip-shop-category-row, .ld-equip-shop-categories) button:hover:not([aria-pressed="true"]) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/shop-category-hover.png");
+}
+.ld-equip-shop-categories {
+  position: absolute;
+  top: 142px;
+  left: 9px;
+  width: 175px;
+  display: grid;
+  gap: 3px;
+}
+.ld-equip-panel .ld-equip-shop-categories button {
+  height: 22px;
+  background-image: url("/assets/lac-duong-local/equipment-ui/shop-category.png");
+}
+.ld-equip-shop-search {
+  position: absolute;
+  top: 116px;
+  left: 15px;
+  width: 170px;
+}
+.ld-equip-shop-search input { width: 100%; height: 16px; }
+.ld-equip-shop-filter {
+  position: absolute;
+  top: 116px;
+  left: 195px;
+  width: 193px;
+}
+.ld-equip-shop-filter select { width: 100%; height: 16px; }
+
+.ld-equip-shop-grid {
+  position: absolute;
+  top: 143px;
+  left: 195px;
+  display: grid;
+  grid-template-columns: repeat(3, 195px);
+  grid-template-rows: repeat(7, 36px);
+  grid-auto-flow: column;
+  gap: 2px 5px;
+}
+.ld-equip-panel button.ld-equip-offer {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  overflow: hidden;
+}
+.ld-equip-offer-icon { display: grid; flex: none; }
+.ld-equip-offer .ld-equip-icon { width: 34px; height: 34px; box-shadow: inset 0 0 0 1px #866631; }
+.ld-equip-offer-copy {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 4px;
+  background: url("/assets/lac-duong-local/equipment-ui/shop-item.png") center / 100% 100% no-repeat;
+}
+.ld-equip-offer:hover .ld-equip-offer-copy,
+.ld-equip-offer[aria-pressed="true"] .ld-equip-offer-copy { filter: brightness(1.26); }
+.ld-equip-offer-copy strong, .ld-equip-offer-copy small {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+  color: var(--ep-text);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.ld-equip-offer-copy strong .ld-native-bitmap-text { justify-content: flex-start; }
+.ld-equip-offer-copy small { color: #fff500; text-align: right; }
+.ld-equip-offer-copy small .ld-native-bitmap-text { justify-content: flex-end; }
+.ld-equip-empty { position: absolute; top: 180px; left: 195px; width: 595px; text-align: center; }
+.ld-equip-pages {
+  position: absolute;
+  top: 377px;
+  left: 608px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.ld-equip-panel .ld-equip-pages button { width: 50px; height: 26px; padding: 0; background-image: url("/assets/lac-duong-local/equipment-ui/shop-pager.png"); }
+.ld-equip-panel .ld-equip-pages button:disabled { background-image: url("/assets/lac-duong-local/equipment-ui/shop-pager-disabled.png"); }
+.ld-equip-panel .ld-equip-pages button:hover:not(:disabled) { filter: brightness(1.22); }
+.ld-equip-pages > span {
+  width: 60px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--ep-stat) center / 100% 100% no-repeat;
+}
+.ld-equip-buy {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: min(340px, calc(100% - 24px));
+  translate: -50% -50%;
+  padding: 12px 10px 8px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 6px;
+  align-items: center;
+  border: 1px solid #b09455;
+  background: url("/assets/lac-duong-local/equipment-ui/background-dark.png") center / 256px auto repeat #1b120c;
+  box-shadow: inset 0 0 0 2px #291706, 2px 4px 10px #000d;
+}
+.ld-equip-buy-item { grid-column: 1 / -1; margin: 0; line-height: 19px; }
+.ld-equip-buy-item strong { color: #ffeb00; font-weight: 400; }
+.ld-equip-buy-item .ld-equip-shop-word { display: inline-flex; vertical-align: top; white-space: pre; }
+.ld-equip-buy-count { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--ep-text); }
+.ld-equip-buy-count input { width: 36px; }
+.ld-equip-buy-actions { grid-column: 2; display: flex; gap: 6px; }
+.ld-equip-panel .ld-equip-buy-actions button { width: 52px; height: 20px; padding: 0; white-space: nowrap; }
+.ld-equip-panel.ld-equip-discard {
+  position: fixed;
+  inset: 0;
+  width: max-content;
+  min-width: min(320px, calc(100vw - 8px));
+  height: 154px;
+  max-width: calc(100vw - 8px);
+  max-height: calc(100dvh - 8px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--ep-ink);
+  background: url("/assets/lac-duong-local/equipment-ui/discard-dialog-gold.png") center / 100% 100% no-repeat;
+}
+.ld-equip-discard::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.ld-equip-discard .ld-equip-header h2 { top: 15px; }
+.ld-equip-panel.ld-equip-discard .ld-equip-help { pointer-events: none; }
+.ld-equip-discard > form { padding: 38px 9px 0; }
+.ld-equip-discard-prompt {
+  display: flex;
+  align-items: center;
+  height: 72px;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  --game-scrollbar-size: 8px;
+  scrollbar-width: var(--game-scrollbar-native, thin);
+  line-height: 19px;
+}
+.ld-equip-discard-line {
+  flex: none;
+  margin-inline: auto;
+  white-space: nowrap;
+}
+.ld-equip-discard-line .ld-native-bitmap-run { overflow-x: clip; }
+.ld-equip-discard-actions {
+  position: absolute;
+  inset: auto 6px 19px 7px;
+  height: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px 40px;
+}
+.ld-equip-discard-actions::before {
+  content: "";
+  background: url("/assets/lac-duong-local/equipment-ui/discard-dialog-footer.png") center / 100% 100% no-repeat;
+}
+.ld-equip-panel .ld-equip-discard-actions button { height: 20px; padding: 0; }
+.ld-equip-panel .ld-equip-main-button {
+  height: 22px;
+  min-width: 40px;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.ld-equip-character { position: absolute; inset: 0; pointer-events: none; }
+.ld-equip-character-gear, .ld-equip-character-stats { pointer-events: auto; }
+.ld-equip-character-gear { position: absolute; inset: 32px auto 25px 0; width: 311px; }
+.ld-equip-gear-grid { position: absolute; inset: -32px 0 0; pointer-events: none; }
+.ld-equip-gear-grid :is(button, canvas), .ld-equip-character-selection { pointer-events: auto; }
+.ld-equip-panel :is(.ld-equip-gear-slot, .ld-equip-gear-placeholder) {
+  position: absolute;
+  top: var(--slot-y, 35px);
+  left: var(--slot-x, 10px);
+  width: 34px;
+  height: 34px;
+}
+.ld-equip-panel .ld-equip-gear-placeholder { background: var(--ep-slot) center / 100% 100% no-repeat; }
+.ld-equip-panel :is(.ld-equip-gear-slot, .ld-equip-gear-placeholder):not(:has(.ld-equip-icon)) {
+  background:
+    var(--equip-empty, none) center / 100% 100% no-repeat,
+    var(--ep-slot) center / 100% 100% no-repeat;
+}
+.ld-equip-panel .ld-equip-gear-slot:not(:has(.ld-equip-icon)):hover,
+.ld-equip-panel .ld-equip-gear-slot:not(:has(.ld-equip-icon))[aria-pressed="true"] {
+  background:
+    var(--equip-empty, none) center / 100% 100% no-repeat,
+    var(--ep-slot-hot) center / 100% 100% no-repeat;
+}
+.ld-equip-gear-slot > :not(.ld-equip-icon) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ld-equip-gear-slot .ld-equip-icon { width: 32px; height: 32px; }
+.ld-equip-gear-grid [data-slot="0"]  { --slot-x: 44px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-weapon.png"); }
+.ld-equip-gear-grid [data-slot="1"]  { --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-cap.png"); }
+.ld-equip-gear-grid [data-slot="2"]  { --slot-x: 276px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-cloth.png"); }
+.ld-equip-gear-grid [data-slot="3"]  { --slot-y: 137px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-hand.png"); }
+.ld-equip-gear-grid [data-slot="4"]  { --slot-y: 205px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-foot.png"); }
+.ld-equip-gear-grid [data-slot="5"]  { --slot-y: 171px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-sash.png"); }
+.ld-equip-gear-grid [data-slot="6"]  { --slot-y: 239px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-ring.png"); }
+.ld-equip-gear-grid [data-slot="7"]  { --slot-x: 112px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-necklace.png"); }
+.ld-equip-gear-grid [data-slot="11"] { --slot-y: 273px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-ring.png"); }
+.ld-equip-gear-grid [data-slot="12"] { --slot-y: 307px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-amulet.png"); }
+.ld-equip-gear-grid [data-slot="13"] { --slot-y: 341px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-amulet.png"); }
+.ld-equip-gear-grid [data-slot="14"] { --slot-y: 103px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-wrist.png"); }
+.ld-equip-gear-grid [data-slot="15"] { --slot-y: 69px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-shoulder.png"); }
+.ld-equip-gear-grid [data-slot="16"] { --slot-x: 78px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-armor.png"); }
+.ld-equip-gear-grid [data-slot="17"] { --slot-x: 146px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-hidden.png"); }
+.ld-equip-gear-grid [data-slot="18"] { --slot-x: 180px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-dragon.png"); }
+.ld-equip-gear-grid [data-slot="19"] { --slot-x: 238px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-weapon.png"); }
+
+.ld-equip-character-preview {
+  position: absolute;
+  top: 70px;
+  left: 47px;
+  width: 263px;
+  height: 267px;
+  isolation: isolate;
+}
+.ld-equip-model .ld-character-preview {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  background: url("/assets/lac-duong-local/equipment-ui/character-stage.png") 0 0 / 100% 100% no-repeat;
+  overflow: visible;
+}
+.ld-equip-model .ld-character-preview-stage {
+  position: absolute;
+  top: 4.1199%;
+  left: 4.3243%;
+  width: 91.8919%;
+  height: 87.6405%;
+  overflow: hidden;
+  background: url("/assets/lac-duong-local/equipment-ui/character-mesh-back.png") center / 100% 100% no-repeat;
+}
+.ld-equip-model .ld-character-preview-stage::before { content: none; }
+.ld-equip-model .ld-character-preview-controls { position: absolute; inset: 219px 25px auto 13px; display: flex; justify-content: space-between; padding: 0; border: 0; background: none; }
+.ld-equip-model .ld-character-preview-controls span { display: none; }
+.ld-equip-character-element {
+  position: absolute;
+  z-index: 2;
+  bottom: 1px;
+  image-rendering: pixelated;
+  pointer-events: auto;
+}
+.ld-equip-character-element[data-element="ice"] { left: 30%; }
+.ld-equip-character-element[data-element="fire"] { left: 40%; }
+.ld-equip-character-element[data-element="mystic"] { left: 50%; }
+.ld-equip-character-element[data-element="poison"] { left: 60%; }
+.ld-equip-panel .ld-character-preview-controls button {
+  position: static;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: transparent;
+  font-size: 0;
+  background-color: transparent;
+  background-size: 100% 100%;
+}
+.ld-equip-panel .ld-character-preview-controls button:first-child {
+  background-image: url("/assets/lac-duong-local/equipment-ui/turn-left.png");
+}
+.ld-equip-panel .ld-character-preview-controls button:first-child:hover:not(:disabled) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/turn-left-hover.png");
+}
+.ld-equip-panel .ld-character-preview-controls button:last-child {
+  background-image: url("/assets/lac-duong-local/equipment-ui/turn-right.png");
+}
+.ld-equip-panel .ld-character-preview-controls button:last-child:hover:not(:disabled) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/turn-right-hover.png");
+}
+
+.ld-equip-character-identity {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.ld-equip-character-identity > span {
+  position: absolute;
+  top: 8.34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+.ld-equip-character-level { left: 7.26px; width: 96.9px; color: #c8b88e; }
+.ld-equip-character-school { left: 119.65px; width: 175.2px; height: 21px; color: #fff263; }
+.ld-equip-character-identity .ld-equip-power {
+  top: 26.35px;
+  left: 6.26px;
+  width: 179px;
+  justify-content: flex-start;
+  color: #ffff00;
+}
+.ld-equip-character-selection { top: 309px; left: 47px; width: 263px; }
+.ld-equip-character-selection > button { float: right; margin-top: 2px; }
+
+.ld-equip-character-stats {
+  position: absolute;
+  top: 35px;
+  left: 313px;
+  width: 280px;
+  color: #fff263;
+}
+.ld-equip-character-text { white-space: nowrap; }
+.ld-equip-character-stats :is(dt, dd) .ld-equip-character-text { justify-content: start; }
+.ld-equip-resources {
+  height: 59px;
+  margin: 0;
+  color: #faffa4;
+}
+.ld-equip-resources > div {
+  padding: 0 11px 0 4px;
+  height: 19px;
+  margin-bottom: 1px;
+}
+.ld-equip-resources strong { font-weight: 400; }
+.ld-equip-character-values { margin: 0; }
+.ld-equip-character-values > div {
+  display: grid;
+  grid-template-columns: 143px 1fr;
+  align-items: center;
+  height: 16px;
+}
+.ld-equip-character-values dt { padding-left: 3px; }
+.ld-equip-character-values dd {
+  margin: 0;
+  padding: 0 4px;
+  height: 15px;
+  line-height: 15px;
+  background: var(--ep-stat) 0 50% / 100% 100% no-repeat;
+}
+.ld-equip-primary-values > div {
+  grid-template-columns: 100px 59px 1fr 44px;
+  height: 18px;
+  background: var(--ep-stat) 0 50% / 233px 100% no-repeat;
+}
+.ld-equip-primary-values > div:focus-visible { outline: 1px solid #fff263; outline-offset: -1px; }
+.ld-equip-primary-values dd { padding: 0; text-align: right; background: none; }
+.ld-equip-primary-values dd .ld-equip-character-text { justify-content: end; }
+.ld-equip-point-buttons { grid-column: 4; display: flex; align-items: center; gap: 8px; }
+.ld-equip-point-buttons i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: transparent;
+  background: url("/assets/lac-duong-local/equipment-ui/stat-add-disabled.png") center / 100% 100% no-repeat;
+}
+.ld-equip-point-buttons i:nth-child(2) { background-image: url("/assets/lac-duong-local/equipment-ui/stat-sub-disabled.png"); }
+.ld-equip-character-secondary {
+  margin: 0;
+  height: 19px;
+  padding-left: 41px;
+  color: #faffa4;
+}
+.ld-equip-character-secondary div { display: grid; grid-template-columns: 78px 1fr 70px; align-items: center; }
+.ld-equip-character-secondary button { width: 70px; height: 19px; }
+.ld-equip-panel .ld-equip-character-secondary button:disabled { color: #bbb; }
+.ld-equip-combat-values { padding: 2px 3px 2px 2px; border: 1px solid #6c512b; }
+.ld-equip-combat-values > div { grid-template-columns: 140px 1fr; }
+.ld-equip-character-tabs {
+  position: absolute;
+  top: 377px;
+  left: 8px;
+  gap: 0;
+  z-index: 3;
+  pointer-events: auto;
+}
+.ld-equip-panel .ld-equip-character-tabs button {
+  min-width: 42px;
+  height: 24px;
+  color: #fdeb78;
+  background-image: url("/assets/lac-duong-local/equipment-ui/character-tab.png");
+}
+.ld-equip-panel .ld-equip-character-tabs button[aria-pressed="true"] {
+  color: #ffff00;
+  background-image: url("/assets/lac-duong-local/equipment-ui/character-tab-selected.png");
+}
+.ld-equip-panel .ld-equip-character-tabs button:hover:not([aria-pressed="true"], :disabled) {
+  color: #ffff00;
+  background-image: url("/assets/lac-duong-local/equipment-ui/character-tab-hover.png");
+}
+.ld-equip-panel .ld-equip-character-tabs button:disabled { color: #bbb; }
+.ld-equip-panel .ld-equip-character-tabs button:nth-child(4) { min-width: 60px; }
+.ld-equip-elements { width: 100%; border-collapse: collapse; text-align: right; }
+.ld-equip-elements th, .ld-equip-elements td { height: 24px; padding: 0 5px; border: 1px solid var(--ep-line); }
+.ld-equip-elements th { font-weight: 400; }
+.ld-equip-elements .ld-equip-character-text { justify-content: end; }
+.ld-equip-elements th:first-child { text-align: left; }
+.ld-equip-elements th:first-child .ld-equip-character-text { justify-content: start; }
+
+.ld-equip-npc-content {
+  position: absolute;
+  inset: 34px 3px 40px 4px;
+  padding: 13px 27px 13px 15px;
+  background: url("/assets/lac-duong-local/equipment-ui/quest-dialog-content.png") 0 0 no-repeat;
+  color: #fff;
+  line-height: 19px;
+}
+.ld-equip-npc-greeting {
+  margin: 0 0 19px;
+  white-space: pre-wrap;
+}
+.ld-equip-npc-greeting .ld-native-bitmap-text {
+  display: inline-flex;
+  vertical-align: top;
+}
+.ld-equip-npc-menu {
+  --quest-option-height: 27.2px;
+  display: grid;
+  grid-auto-rows: 29.376px;
+  padding-inline-start: var(--quest-option-height);
+}
+.ld-equip-panel .ld-equip-npc-menu button {
+  position: relative;
+  justify-items: start;
+  width: 100%;
+  height: var(--quest-option-height);
+  padding: 0 0 0 10px;
+  color: #fdeb78;
+  text-align: left;
+  background: none;
+}
+.ld-equip-panel .ld-equip-npc-menu button::before {
+  position: absolute;
+  inset: 0 auto 0 calc(-1 * var(--quest-option-height));
+  width: var(--quest-option-height);
+  background: url("/assets/lac-duong-local/equipment-ui/quest-service-icon.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+  content: "";
+}
+.ld-equip-panel .ld-equip-npc-menu button:is(:hover, :focus-visible) {
+  background-image: url("/assets/lac-duong-local/equipment-ui/quest-option-hover.png");
+}
+.ld-equip-panel .ld-equip-npc-menu button:active {
+  background-image: url("/assets/lac-duong-local/equipment-ui/quest-option-pushed.png");
+}
+.ld-equip-panel .ld-equip-npc-menu button:is(:hover, :focus-visible, :active) {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.ld-equip-npc-actions {
+  position: absolute;
+  right: 7px;
+  bottom: 19px;
+  left: 8px;
+  display: grid;
+  grid-template-columns: 40px 40px 1fr 80px;
+  height: 20px;
+  background: url("/assets/lac-duong-local/equipment-ui/quest-dialog-footer.png") 80px 0 no-repeat;
+}
+.ld-equip-panel .ld-equip-npc-actions button { color: #fdeb78; }
+.ld-equip-panel .ld-equip-npc-actions button:hover:not(:disabled) { color: #ffff00; }
+.ld-equip-panel .ld-equip-npc-actions button:active:not(:disabled) { color: #968b47; }
+.ld-equip-panel .ld-equip-npc-actions button:disabled { color: #bbb; }
+.ld-equip-panel .ld-equip-npc-actions button:last-child {
+  --ep-button: url("/assets/lac-duong-local/equipment-ui/quest-farewell.png");
+  --ep-button-hot: url("/assets/lac-duong-local/equipment-ui/quest-farewell-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/equipment-ui/quest-farewell-pushed.png");
+  grid-column: 4;
+}
+.ld-equip-gem-body, .ld-equip-gem-body form { display: contents; }
+.ld-equip-gem-rate {
+  position: absolute;
+  top: 36px;
+  left: 19px;
+  width: 219px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--ep-ink);
+  background: var(--ep-stat) 0 0 / 100% 100% no-repeat;
+}
+.ld-equip-gem-field {
+  position: absolute;
+  top: var(--field-y);
+  left: 19px;
+  right: 40px;
+  height: 34px;
+  display: grid;
+  grid-template-columns: 1fr 34px;
+  column-gap: 6px;
+  align-items: center;
+  color: var(--ep-ink);
+}
+.ld-equip-gem-field[data-field="equipment"] { --field-y: 66px; }
+.ld-equip-gem-field[data-field="gem"] { --field-y: 128px; }
+.ld-equip-gem-field[data-field="material"] { --field-y: 171px; }
+.ld-equip-gem-field .ld-equip-gem-action-slot { width: 34px; height: 34px; }
+.ld-equip-gem-chooser {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  color: var(--ep-ink);
+  background: var(--ep-dark) url("/assets/lac-duong-local/equipment-ui/background-dark.png") left top / auto repeat;
+  border: 1px solid var(--ep-line);
+  box-shadow: inset 0 0 0 2px #21170b, 0 2px 6px #000a;
+}
+.ld-equip-panel .ld-equip-gem-chooser button {
+  display: block;
+  width: 100%;
+  min-height: 21px;
+  padding: 2px 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.ld-equip-panel .ld-equip-gem-chooser button[aria-pressed="true"] {
+  background: #392612;
+}
+.ld-equip-panel .ld-equip-gem-chooser button:is(:hover, :focus-visible):not(:disabled) {
+  background: #2b3a19;
+}
+.ld-equip-gem-holes {
+  position: absolute;
+  top: 104px;
+  left: 174px;
+  color: var(--ep-text);
+  font-size: 10px;
+  text-align: center;
+}
+.ld-equip-gem-holes .ld-equip-sockets { gap: 1px; }
+.ld-equip-gem-holes .ld-equip-sockets > :is(button, span) {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0;
+  background: url("/assets/lac-duong-local/equipment-ui/gem-socket.png") center / contain no-repeat;
+}
+.ld-equip-gem-holes .ld-equip-sockets .ld-equip-icon { width: 16px; height: 16px; }
+.ld-equip-gem-money {
+  position: absolute;
+  top: 254px;
+  left: 19px;
+  right: 18px;
+  margin: 0;
+}
+.ld-equip-gem-money > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 20px;
+  margin: 0 0 2px;
+  padding: 0 4px;
+  background: var(--ep-stat) center / 100% 100% no-repeat;
+}
+.ld-equip-gem-money dd { margin: 0; }
+.ld-equip-gem-footer {
+  position: absolute;
+  bottom: 19px;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.ld-equip-gem-footer::before {
+  flex: 1;
+  height: 20px;
+  content: "";
+  background: var(--ep-stat) 0 0 / 100% 100% no-repeat;
+}
+.ld-equip-gem-footer button { height: 20px; width: 40px; }
+.ld-equip-gem-footer .ld-equip-main-button { order: 1; }
+.ld-equip-gem-footer button:first-child { order: 2; }
+
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-field {
+  left: 14px;
+  width: 237px;
+}
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-field[data-field="equipment"] { --field-y: 81px; }
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-field[data-field="material"] { --field-y: 165px; }
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-rate {
+  top: 38px;
+  left: 7px;
+  width: 297px;
+  height: 39px;
+  justify-items: start;
+  align-items: start;
+  padding: 4px 7px;
+  text-align: left;
+}
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes { top: 123px; left: 163px; right: 7px; }
+.ld-equip-gem-hole-label { position: absolute; left: -149px; top: 10px; width: max-content; font-size: 12px; color: var(--ep-ink); }
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes .ld-equip-sockets {
+  justify-content: flex-start;
+  gap: 1px;
+}
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes .ld-equip-sockets > :is(button, span) {
+  width: 34px;
+  height: 34px;
+  background: var(--ep-slot) center / 100% 100% no-repeat;
+}
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes .ld-equip-sockets > button:not(:disabled):hover { background-image: var(--ep-slot-hot); }
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes .ld-equip-sockets > button[aria-pressed="true"] { background-image: var(--ep-slot-pressed); }
+.ld-equip-panel[data-window="gem"][data-mode="remove"] .ld-equip-gem-holes .ld-equip-icon { width: 32px; height: 32px; }
+
+@media (max-width: 619px) {
+  .ld-equip-panel[data-window="bag"] > .ld-equip-details { top: 138px; right: 8px; }
+}
+

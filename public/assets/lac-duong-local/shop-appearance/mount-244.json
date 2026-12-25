@@ -1,0 +1,31 @@
+{
+  "name": "Thải Phượng Trình Tường",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 244,
+  "riderWeapon": "stowed",
+  "riderPose": "rideWing",
+  "seat": [
+    -0.0016593899764438726,
+    2.9581979008567565,
+    -0.13194115499634004
+  ],
+  "seatBone": "Bone02",
+  "seatOffset": [
+    0,
+    -0.000003,
+    -0.000031
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 12,
+  "unportedEffects": [],
+  "auraLight": {
+    "color": 8899071,
+    "intensity": 0.64,
+    "range": 5.8
+  }
+}

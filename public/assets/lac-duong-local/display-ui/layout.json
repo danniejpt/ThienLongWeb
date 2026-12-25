@@ -1,0 +1,1592 @@
+{
+  "view": {
+    "windows": {
+      "ViewSetup_Frame": {
+        "rect": [
+          0,
+          0,
+          510,
+          365
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_MainFrame1",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_DragTitle": {
+        "rect": [
+          25,
+          11,
+          460,
+          20
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_DragTitle",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_PageHeader": {
+        "rect": [
+          25,
+          11,
+          460,
+          20
+        ],
+        "label": "Thiết lập hiển thị",
+        "text": "#gFF0FA0Thiết lập hiển thị",
+        "type": "TLBB_SimpleText",
+        "font": "YouYuan11.25",
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Help": {
+        "rect": [
+          5,
+          14,
+          14,
+          14
+        ],
+        "label": "TLBB_ButtonHelp",
+        "text": "TLBB_ButtonHelp",
+        "type": "TLBB_ButtonHelp",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Helper:GotoHelper(\"*ViewSetup\");"
+        }
+      },
+      "ViewSetup_Close": {
+        "rect": [
+          491,
+          14,
+          14,
+          14
+        ],
+        "label": "TLBB_ButtonClose",
+        "text": "TLBB_ButtonClose",
+        "type": "TLBB_ButtonClose",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "this:Hide();"
+        }
+      },
+      "ViewSetup_Function_Frame": {
+        "rect": [
+          6,
+          36,
+          498,
+          310
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation1": {
+        "rect": [
+          6,
+          36,
+          498,
+          18
+        ],
+        "label": "Mục lựa chọn hiển thị",
+        "text": "Mục lựa chọn hiển thị",
+        "type": "TLBB_SimpleMulitiTextFrame",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation2": {
+        "rect": [
+          6,
+          215,
+          249,
+          18
+        ],
+        "label": "Mục lựa chọn văn lý",
+        "text": "Mục lựa chọn văn lý",
+        "type": "TLBB_SimpleMulitiTextFrame",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation3": {
+        "rect": [
+          255,
+          215,
+          249,
+          18
+        ],
+        "label": "Khác",
+        "text": "Khác",
+        "type": "TLBB_SimpleMulitiTextFrame",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation1_Bk": {
+        "rect": [
+          6,
+          54,
+          498,
+          155
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Frame_Lace3",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item1": {
+        "rect": [
+          11,
+          64,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item1_Text1": {
+        "rect": [
+          11,
+          64,
+          103,
+          18
+        ],
+        "label": "Độ bóng",
+        "text": "Độ bóng",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item1_Control": {
+        "rect": [
+          115,
+          64,
+          137,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(1);"
+        }
+      },
+      "ViewSetup_Item1_Text2": {
+        "rect": [
+          116,
+          78,
+          42,
+          18
+        ],
+        "label": "Không",
+        "text": "Không",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item1_Text3": {
+        "rect": [
+          162,
+          78,
+          44,
+          18
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item1_Text4": {
+        "rect": [
+          211,
+          78,
+          39,
+          18
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item2": {
+        "rect": [
+          11,
+          99,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item2_Text1": {
+        "rect": [
+          11,
+          99,
+          105,
+          18
+        ],
+        "label": "Khử răng cưa",
+        "text": "Khử răng cưa",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item2_Control": {
+        "rect": [
+          116,
+          99,
+          138,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(2);"
+        }
+      },
+      "ViewSetup_Item2_Text2": {
+        "rect": [
+          126,
+          113,
+          18,
+          18
+        ],
+        "label": "1",
+        "text": "1",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item2_Text3": {
+        "rect": [
+          184,
+          113,
+          18,
+          18
+        ],
+        "label": "2",
+        "text": "2",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item2_Text4": {
+        "rect": [
+          234,
+          113,
+          18,
+          18
+        ],
+        "label": "4",
+        "text": "4",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item3": {
+        "rect": [
+          11,
+          134,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item3_Text1": {
+        "rect": [
+          11,
+          134,
+          107,
+          18
+        ],
+        "label": "Hình động",
+        "text": "Hình động",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item3_Control": {
+        "rect": [
+          117,
+          134,
+          137,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(3);"
+        }
+      },
+      "ViewSetup_Item3_Text2": {
+        "rect": [
+          118,
+          148,
+          40,
+          18
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item3_Text3": {
+        "rect": [
+          163,
+          148,
+          43,
+          18
+        ],
+        "label": "Trung",
+        "text": "Trung",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item3_Text4": {
+        "rect": [
+          212,
+          148,
+          41,
+          18
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item4": {
+        "rect": [
+          21.5625,
+          137.160104,
+          249,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item4_Text1": {
+        "rect": [
+          21.5625,
+          137.160104,
+          125.245506,
+          17.8125
+        ],
+        "label": "Gamma",
+        "text": "Gamma",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item4_Control": {
+        "rect": [
+          130.934256,
+          137.160104,
+          80,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": false,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(4);"
+        }
+      },
+      "ViewSetup_Item4_Text2": {
+        "rect": [
+          131.73005999999998,
+          149.160104,
+          23.8562667,
+          15.27
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item4_Text3": {
+        "rect": [
+          189.948501,
+          149.160104,
+          23.8562667,
+          15.27
+        ],
+        "label": "Trung",
+        "text": "Trung",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item4_Text4": {
+        "rect": [
+          240.7421355,
+          149.160104,
+          23.8562667,
+          15.27
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item9": {
+        "rect": [
+          260,
+          64,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item9_Text1": {
+        "rect": [
+          260,
+          64,
+          106,
+          18
+        ],
+        "label": "Độ bóng nhân vật",
+        "text": "Độ bóng nhân vật",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item9_Control": {
+        "rect": [
+          369,
+          64,
+          117,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(9);"
+        }
+      },
+      "ViewSetup_Item9_Text2": {
+        "rect": [
+          380,
+          78,
+          30,
+          18
+        ],
+        "label": "Không",
+        "text": "Không",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item9_Text3": {
+        "rect": [
+          369,
+          78,
+          39,
+          18
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item9_Text4": {
+        "rect": [
+          414,
+          78,
+          32,
+          18
+        ],
+        "label": "Trung",
+        "text": "Trung",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item9_Text5": {
+        "rect": [
+          456,
+          78,
+          30,
+          18
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10": {
+        "rect": [
+          260,
+          99,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10_Text1": {
+        "rect": [
+          260,
+          99,
+          107,
+          18
+        ],
+        "label": "Số mô hình",
+        "text": "Số mô hình",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10_Control": {
+        "rect": [
+          369,
+          99,
+          119,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(10);"
+        }
+      },
+      "ViewSetup_Item10_Text3": {
+        "rect": [
+          371,
+          113,
+          37,
+          18
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10_Text4": {
+        "rect": [
+          412,
+          113,
+          39,
+          18
+        ],
+        "label": "Trung",
+        "text": "Trung",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10_Text5": {
+        "rect": [
+          453,
+          113,
+          34,
+          18
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item8_Text": {
+        "rect": [
+          376.570588206,
+          102.63047499999999,
+          82.9999668,
+          15.5
+        ],
+        "label": "Độ sáng",
+        "text": "Độ sáng",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item_Check1": {
+        "rect": [
+          458.682,
+          103.922245,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item9_Text": {
+        "rect": [
+          260.187168,
+          112.081445,
+          81.13216800000001,
+          15.5
+        ],
+        "label": "Độ sáng nhân vật",
+        "text": "Độ sáng nhân vật",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item_Check2": {
+        "rect": [
+          344.142,
+          113.55022500000001,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item_Check4": {
+        "rect": [
+          260,
+          137,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item11_Text": {
+        "rect": [
+          276,
+          134,
+          120,
+          18
+        ],
+        "label": "Sáng toàn màn hình",
+        "text": "Sáng toàn màn hình",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item_Check10": {
+        "rect": [
+          406,
+          137,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item10_Text": {
+        "rect": [
+          424,
+          134,
+          73,
+          18
+        ],
+        "label": "Dịu",
+        "text": "Dịu",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item_Miwu": {
+        "rect": [
+          260,
+          159,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "ViewSetup_FullScreen_Clicked();"
+        }
+      },
+      "ViewSetup_Item_Miwu_Text": {
+        "rect": [
+          276,
+          156,
+          120,
+          18
+        ],
+        "label": "Hiển thị sương mù",
+        "text": "#cfff263Hiển thị sương mù",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation2_Bk": {
+        "rect": [
+          6,
+          233,
+          249,
+          89
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Frame_Lace3",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item5": {
+        "rect": [
+          11,
+          243,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item5_Text1": {
+        "rect": [
+          11,
+          243,
+          110,
+          18
+        ],
+        "label": "Chất lượng màu sắc",
+        "text": "Chất lượng màu sắc",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item5_Control": {
+        "rect": [
+          124,
+          243,
+          125,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(5);"
+        }
+      },
+      "ViewSetup_Item5_Text2": {
+        "rect": [
+          133,
+          257,
+          18,
+          18
+        ],
+        "label": "16",
+        "text": "16",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item5_Text3": {
+        "rect": [
+          165,
+          257,
+          18,
+          18
+        ],
+        "label": "32",
+        "text": "32",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item5_Text4": {
+        "rect": [
+          200,
+          257,
+          47,
+          18
+        ],
+        "label": "Mặc định",
+        "text": "Mặc định",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item6": {
+        "rect": [
+          11,
+          263,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item6_Text1": {
+        "rect": [
+          11,
+          263,
+          122.73053600000001,
+          17.8125
+        ],
+        "label": "Chất lượng văn lý",
+        "text": "Chất lượng văn lý",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item6_Control": {
+        "rect": [
+          118.17553600000001,
+          263,
+          80,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": false,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(6);"
+        }
+      },
+      "ViewSetup_Item6_Text2": {
+        "rect": [
+          118.95536,
+          275,
+          23.377225199999998,
+          14.0625
+        ],
+        "label": "Tiểu",
+        "text": "Tiểu",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item6_Text4": {
+        "rect": [
+          225.778438,
+          275,
+          23.377225199999998,
+          14.0625
+        ],
+        "label": "Đại",
+        "text": "Đại",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item7": {
+        "rect": [
+          11,
+          283,
+          244,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item7_Text1": {
+        "rect": [
+          11,
+          283,
+          108,
+          18
+        ],
+        "label": "Mẫu loại",
+        "text": "Mẫu loại",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item7_Control": {
+        "rect": [
+          124,
+          283,
+          126,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(7);"
+        }
+      },
+      "ViewSetup_Item7_Text2": {
+        "rect": [
+          125,
+          297,
+          39,
+          18
+        ],
+        "label": "Thấp",
+        "text": "Thấp",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item7_Text3": {
+        "rect": [
+          169,
+          297,
+          38,
+          18
+        ],
+        "label": "Trung",
+        "text": "Trung",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item7_Text4": {
+        "rect": [
+          212,
+          297,
+          36,
+          18
+        ],
+        "label": "Cao",
+        "text": "Cao",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_ViewOperation3_Bk": {
+        "rect": [
+          255,
+          233,
+          249,
+          89
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Frame_Lace3",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item15_Text": {
+        "rect": [
+          260,
+          243,
+          125,
+          18
+        ],
+        "label": "Cửa sổ",
+        "text": "Cửa sổ",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item15": {
+        "rect": [
+          390,
+          243,
+          100,
+          18
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ComboList",
+        "font": null,
+        "visible": true,
+        "events": {
+          "ListSelectionChanged": "ViewSetup_Res_Changed();"
+        }
+      },
+      "ViewSetup_Item_Check7": {
+        "rect": [
+          260,
+          276,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "ViewSetup_FullScreen_Clicked();"
+        }
+      },
+      "ViewSetup_Item14_Text": {
+        "rect": [
+          273,
+          273,
+          214,
+          18
+        ],
+        "label": "FULLSCREEN",
+        "text": "FULLSCREEN",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item100_Text": {
+        "rect": [
+          433,
+          273,
+          214,
+          18
+        ],
+        "label": "Hồi Chiêu",
+        "text": "Hồi Chiêu",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item_Check100": {
+        "rect": [
+          413,
+          273,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item_Check5": {
+        "rect": [
+          260,
+          301,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item12_Text": {
+        "rect": [
+          273,
+          298,
+          217,
+          18
+        ],
+        "label": "Phân giải đồng bộ",
+        "text": "Phân giải đồng bộ",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Item13_Text": {
+        "rect": [
+          255,
+          259.7,
+          124.5,
+          17.8
+        ],
+        "label": "Thuỷ động hoạ",
+        "text": "Thuỷ động hoạ",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item_Check6": {
+        "rect": [
+          255,
+          259.7,
+          12,
+          12
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonCheck",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item13": {
+        "rect": [
+          255,
+          259.7,
+          124.5,
+          30
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item13_Text1": {
+        "rect": [
+          255,
+          259.7,
+          62.622753,
+          17.8125
+        ],
+        "label": "Số hình",
+        "text": "Số hình",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item8_Control": {
+        "rect": [
+          309.685878,
+          259.7,
+          80,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Slider",
+        "font": null,
+        "visible": false,
+        "events": {
+          "ScrollPosChanged": "ViewSetup_SliderChanged(8);"
+        }
+      },
+      "ViewSetup_Item13_Text2": {
+        "rect": [
+          310.08378,
+          271.7,
+          11.92813335,
+          14.0625
+        ],
+        "label": "Ít",
+        "text": "Ít",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item13_Text3": {
+        "rect": [
+          339.1930005,
+          271.7,
+          11.92813335,
+          14.0625
+        ],
+        "label": "Nhiều",
+        "text": "Nhiều",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_Item13_Text4": {
+        "rect": [
+          361.7885055,
+          271.7,
+          21.73272,
+          14.0625
+        ],
+        "label": "Tự động",
+        "text": "Tự động",
+        "type": "TLBB_SimpleText",
+        "font": null,
+        "visible": false,
+        "events": {}
+      },
+      "ViewSetup_DefaultSetting": {
+        "rect": [
+          7,
+          326,
+          88,
+          20
+        ],
+        "label": "Mặc định",
+        "text": "Mặc định",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "ViewSetup_Default_Clicked();"
+        }
+      },
+      "ViewSetup_Blank": {
+        "rect": [
+          94,
+          326,
+          267,
+          20
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_Frame_Lace5",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "ViewSetup_Accept": {
+        "rect": [
+          360,
+          326,
+          74,
+          20
+        ],
+        "label": "Duyệt",
+        "text": "Duyệt ",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "ViewSetup_Accept_Clicked();"
+        }
+      },
+      "ViewSetup_Cancel": {
+        "rect": [
+          433,
+          326,
+          71,
+          20
+        ],
+        "label": "Huỷ",
+        "text": "Huỷ",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "this:Hide();"
+        }
+      }
+    }
+  },
+  "system": {
+    "windows": {
+      "Operation_Frame": {
+        "rect": [
+          0,
+          0,
+          225,
+          290
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_MainFrame0",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "Operation_DragTitle": {
+        "rect": [
+          27,
+          11,
+          175,
+          20
+        ],
+        "label": "Hệ thống tuyển lựa",
+        "text": "#gFF0FA0Hệ thống tuyển lựa",
+        "type": "TLBB_DragTitle",
+        "font": "YouYuan11.25",
+        "visible": true,
+        "events": {}
+      },
+      "Operation_Frame_Help": {
+        "rect": [
+          5,
+          14,
+          14,
+          14
+        ],
+        "label": "",
+        "text": "",
+        "type": "TLBB_ButtonHelp",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Helper:GotoHelper(\"*Operation\");"
+        }
+      },
+      "Operation_Frame_Close": {
+        "rect": [
+          206,
+          14,
+          14,
+          14
+        ],
+        "label": "TLBB_ButtonClose",
+        "text": "TLBB_ButtonClose",
+        "type": "TLBB_ButtonClose",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "this:Hide();"
+        }
+      },
+      "Operation_Frame_Client": {
+        "rect": [
+          7,
+          36,
+          212,
+          235
+        ],
+        "label": "",
+        "text": "",
+        "type": "DefaultWindow",
+        "font": null,
+        "visible": true,
+        "events": {}
+      },
+      "Operation_Help": {
+        "rect": [
+          38.8,
+          41,
+          148.39999999999998,
+          20
+        ],
+        "label": "Bảng Xếp Hạng",
+        "text": "#G#bBảng Xếp Hạng",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_Ranking_Clicked();"
+        }
+      },
+      "Operation_View": {
+        "rect": [
+          38.8,
+          66,
+          148.39999999999998,
+          20
+        ],
+        "label": "Cài đặt hiển thị",
+        "text": "Cài đặt hiển thị",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_View_Clicked();"
+        }
+      },
+      "Operation_Sound": {
+        "rect": [
+          38.8,
+          91,
+          148.39999999999998,
+          20
+        ],
+        "label": "Cài đặt âm thanh",
+        "text": "Cài đặt âm thanh",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_Sound_Clicked();"
+        }
+      },
+      "Operation_Geme": {
+        "rect": [
+          38.8,
+          116,
+          148.39999999999998,
+          20
+        ],
+        "label": "Cài đặt trò chơi",
+        "text": "Cài đặt trò chơi",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_Game_Clicked();"
+        }
+      },
+      "Operation_Acce_Custom": {
+        "rect": [
+          38.8,
+          141,
+          148.39999999999998,
+          20
+        ],
+        "label": "Tự lập phím tắt",
+        "text": " Tự lập phím tắt",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_Input_Clicked();"
+        }
+      },
+      "Operation_2Menu": {
+        "rect": [
+          38.8,
+          166,
+          148.39999999999998,
+          20
+        ],
+        "label": "Chọn máy chủ",
+        "text": "Chọn máy chủ",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_Ret2SelServer_Clicked();"
+        }
+      },
+      "Operation_QuitGame": {
+        "rect": [
+          38.8,
+          191,
+          148.39999999999998,
+          20
+        ],
+        "label": "Ngừng chơi",
+        "text": "Ngừng chơi",
+        "type": "TLBB_ButtonCommon",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "Operation_QuitGame_Clicked();"
+        }
+      },
+      "Operation_BackGame": {
+        "rect": [
+          28.200000000000003,
+          221,
+          169.60000000000002,
+          40
+        ],
+        "label": "Đóng lại",
+        "text": "Đóng lại",
+        "type": "TLBB_ButtonExp2",
+        "font": null,
+        "visible": true,
+        "events": {
+          "Clicked": "this:Hide();"
+        }
+      }
+    }
+  }
+}

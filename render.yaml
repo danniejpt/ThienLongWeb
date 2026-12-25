@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: lac-duong-game
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --include=dev
+    startCommand: npm run game:server
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.20.0
+      - key: LUOYANG_DATABASE_URL
+        sync: false
+      - key: LUOYANG_WEB_ORIGINS
+        sync: false

@@ -1,0 +1,777 @@
+import * as THREE from "three";
+import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { lightStepArcHeight, lightStepGroundHeight, planLightStepAnimation, sampleLightStepAnimation } from "@/lib/lac-duong-combat/light-step";
+import type { LuoyangAppearance } from "@/lib/luoyang-character";
+import { CHALLENGING_TITLE, type OnlinePlayer } from "@/lib/luoyang-online/presence";
+import { createActor, hoaDangDiggingPose, hoaDangPlacePose, type ActorPoseSample } from "./actor";
+import { applyHairColor, fitPlayerActions, playerJoint } from "./character-model";
+import { disposeScene, loadMountResource, loadPlayerOutfit, loadPlayerResource, loadPlayerStealthClips, type ActorResource, type HoaDangDiggingAsset,
+  type LightStepAsset } from "./client-assets";
+import type { HitTarget } from "./combat-projectiles";
+import type { EffectLightSample } from "./effect-lighting";
+import { createEquipmentAppearance, type EquippedAppearance } from "./equipment-appearance";
+import { toWorldPoint } from "./game-maps";
+import type { LightStepRibbonPhase } from "./light-step-ribbons";
+import { createMovementPlayback, MOVEMENT_PLAYBACK_DELAY_MS } from "./movement-playback";
+import type { ClientPresence } from "./online-client";
+import type { CityBounds, MapPoint } from "./navigation";
+import { loadNpcLabelMaker } from "./npc-label";
+import { createPlayerStealthFade } from "./player-stealth";
+import { shopAppearance, shopOutfitAsset } from "./shop-appearance";
+import { hasWeaponShowcase } from "./weapon-showcase";
+
+const MAX_MODEL_LOADS = 2;
+const MAX_UNUSED_MODELS = 8;
+const MAX_DETAILED_PLAYERS = 24;
+const MAX_WEAPON_EFFECT_PLAYERS = 4;
+const MAX_UMBRELLA_EFFECT_PLAYERS = 2;
+const WEAPON_EFFECT_RANGE_SQUARED = 18 ** 2;
+const DETAIL_REFRESH_MS = 150;
+const INITIAL_PEER_BUFFER_MS = 65;
+const PICK_RADIUS = 0.65;
+const MOUNT_HALF_STANCE = 1;
+const MAX_MOUNT_PITCH = Math.PI * 0.19;
+const HEAD_LABEL_OFFSET = 0.42;
+const LABEL_STYLE = { color: "#3c00ff", outline: "#ffffff" };
+const EMPTY_EQUIPMENT: Readonly<EquippedAppearance> = {};
+
+type LabelMaker = Awaited<ReturnType<typeof loadNpcLabelMaker>>;
+type Source = { appearance: LuoyangAppearance; users: number; loading: boolean; retryAt: number; resource?: ActorResource };
+type Actor = ReturnType<typeof createActor>;
+type Visual = {
+  actor: Actor;
+  info: ActorResource["info"];
+  dispose: () => void;
+  head?: THREE.Object3D;
+  bodyHeight?: number;
+  weapon?: ReturnType<typeof createEquipmentAppearance>;
+  weaponId?: EquippedAppearance["weaponId"];
+  weaponGemId?: EquippedAppearance["weaponGemId"];
+  weaponSkinId?: EquippedAppearance["weaponSkinId"];
+  effectsEnabled?: boolean;
+};
+type ShopItem = NonNullable<ReturnType<typeof shopAppearance>>;
+type Accessory = {
+  item: ShopItem;
+  asset: string;
+  request?: AbortController;
+  retryAt: number;
+  visual?: Visual;
+  visualAsset?: string;
+  clothing?: Awaited<ReturnType<typeof loadPlayerOutfit>>;
+  clothingAsset?: string;
+  nightColor?: THREE.Color;
+};
+type Flight = {
+  startedAt: number;
+  endsAt: number;
+  from: MapPoint;
+  to: MapPoint;
+  fromY: number;
+  toY: number;
+  distance: number;
+  heading: number;
+  clips?: readonly [string, string, string];
+  animation?: ReturnType<typeof planLightStepAnimation>;
+};
+type Peer = {
+  player: OnlinePlayer;
+  appearanceKey: string;
+  source: Source;
+  root: THREE.Group;
+  stance: THREE.Group;
+  rider: THREE.Group;
+  placeholder: THREE.Group;
+  stealth: ReturnType<typeof createPlayerStealthFade>;
+  motion: ReturnType<typeof createMovementPlayback<OnlinePlayer>>;
+  lastMovedAt?: number;
+  walkWeight: number;
+  base?: Visual;
+  outfit?: Accessory;
+  mount?: Accessory;
+  ridden?: Visual;
+  headHeight?: number;
+  flight?: Flight;
+  flightRibbon?: LightStepRibbonPhase;
+  actorFailed?: boolean;
+  label?: ReturnType<LabelMaker>;
+};
+
+type Options = {
+  scene: THREE.Scene;
+  bounds: CityBounds;
+  heightAt: (x: number, z: number) => number;
+  canStand?: (x: number, z: number) => boolean;
+  avatarActions: Pick<ActorResource, "info" | "actionClips" | "skillActionGroups" | "hideWeaponGroups" | "stealthClips" | "femaleRiderActions">;
+  lightStep?: LightStepAsset;
+  hoaDangDigging?: HoaDangDiggingAsset;
+  shade?: (root: THREE.Object3D) => void;
+  unshade?: (root: THREE.Object3D) => void;
+};
+
+type Presentation = {
+  pose?: (player: OnlinePlayer, now: number, moving: boolean) => ActorPoseSample | undefined;
+  selectedPeer?: string;
+  effectsEnabled?: boolean;
+  nightAmount?: number;
+};
+
+function appearanceKey({ gender, faceId, hairId }: LuoyangAppearance) {
+  return `${gender}:${faceId}:${hairId}`;
+}
+
+function releaseSkeletons(root: THREE.Object3D) {
+  const skeletons = new Set<THREE.Skeleton>();
+  root.traverse(object => { if (object instanceof THREE.SkinnedMesh) skeletons.add(object.skeleton); });
+  for (const skeleton of skeletons) skeleton.dispose();
+}
+
+function releaseLabel(peer: Peer) {
+  const sprite = peer.label?.sprite;
+  if (!sprite) return;
+  sprite.removeFromParent();
+  sprite.material.map?.dispose();
+  sprite.material.dispose();
+  peer.label = undefined;
+}
+
+function aboveHead(actor?: Actor) {
+  return (actor?.standingHeadHeight ?? 1.6) + HEAD_LABEL_OFFSET;
+}
+
+export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarActions, lightStep, hoaDangDigging, shade, unshade }: Options) {
+  const controller = new AbortController();
+  const layer = new THREE.Group();
+  layer.name = "Người chơi trực tuyến";
+  scene.add(layer);
+  layer.updateWorldMatrix(true, false);
+
+  const peers = new Map<string, Peer>();
+  const sources = new Map<string, Source>();
+  const placeholderBody = new THREE.CapsuleGeometry(0.26, 0.85, 2, 8);
+  const placeholderHead = new THREE.SphereGeometry(0.21, 8, 6);
+  const placeholderMaterial = new THREE.MeshBasicMaterial({ color: 0xa7bacf });
+  const fittedBodyActions = new Map<LuoyangAppearance["gender"], THREE.AnimationClip[]>();
+  const stealthActions = new Map<LuoyangAppearance["gender"], Promise<THREE.AnimationClip[] | undefined>>();
+  const visibility = new THREE.Sphere(undefined, 3);
+  const pickBounds = new THREE.Box3();
+  const pickPoint = new THREE.Vector3();
+  const labelAnchor = new THREE.Vector3();
+  const rideAnchor = new THREE.Vector3();
+  const labelHits: THREE.Intersection[] = [];
+  const pendingModels: { peer: Peer; distanceSquared: number }[] = [];
+  const detailed = new Set<Peer>();
+  const weaponEffectPeers = new Set<Peer>();
+  let nextWeaponEffectRefresh = 0;
+  let nextDetailRefresh = 0;
+  let detailSelection: string | undefined;
+  let makeLabel: LabelMaker | undefined;
+  let activeLoads = 0;
+  let lastPresence: ClientPresence | undefined;
+  void loadNpcLabelMaker(controller.signal).then(make => { makeLabel = make; }, () => {});
+
+  function trimSources() {
+    const idle = [...sources].filter(([, source]) => !source.users && !source.loading);
+    for (const [key, source] of idle.slice(0, Math.max(0, idle.length - MAX_UNUSED_MODELS))) {
+      if (source.resource) disposeScene(source.resource.model.scene);
+      sources.delete(key);
+    }
+  }
+
+  function loadSource(source: Source, now: number) {
+    if (activeLoads >= MAX_MODEL_LOADS || source.loading || source.resource || now < source.retryAt) return;
+    const { gender } = source.appearance;
+    let stealth = stealthActions.get(gender);
+    if (!stealth) {
+      stealth = gender === avatarActions.info.gender ? Promise.resolve(avatarActions.stealthClips)
+        : loadPlayerStealthClips(controller.signal, gender).catch(() => undefined);
+      stealthActions.set(gender, stealth);
+    }
+    source.loading = true;
+    activeLoads++;
+    void Promise.all([loadPlayerResource(controller.signal, source.appearance, true), stealth]).then(([resource, stealthClips]) => {
+      if (controller.signal.aborted) disposeScene(resource.model.scene);
+      else source.resource = { ...resource, stealthClips };
+    }, () => { source.retryAt = performance.now() + 3000; }).finally(() => {
+      source.loading = false;
+      activeLoads--;
+      trimSources();
+    });
+  }
+
+  function releasePeer(peer: Peer) {
+    peer.root.removeFromParent();
+    releaseLabel(peer);
+    peer.stealth.dispose();
+    releaseAccessory(peer.outfit);
+    releaseAccessory(peer.mount);
+    releaseVisual(peer.base);
+    peer.source.users--;
+  }
+
+  function releaseVisual(visual?: Visual) {
+    if (!visual) return;
+    const { actor } = visual;
+    visual.weapon?.dispose();
+    unshade?.(actor.root);
+    actor.root.removeFromParent();
+    actor.dispose();
+    visual.dispose();
+  }
+
+  function releaseAccessory(accessory?: Accessory) {
+    accessory?.request?.abort();
+    releaseVisual(accessory?.visual);
+    if (accessory?.clothing) {
+      unshade?.(accessory.clothing.root);
+      accessory.clothing.dispose();
+    }
+  }
+
+  function syncAccessory(current: Accessory | undefined, id: number | null | undefined,
+    category: ShopItem["category"], gender?: LuoyangAppearance["gender"]) {
+    if (current && current.item.itemId === id) return current;
+    const item = shopAppearance(id);
+    const asset = item?.category === category
+      ? category === "mount" ? `shop-appearance/mount-${item.visualId}` : shopOutfitAsset(item, gender)
+      : undefined;
+    if (!item || !asset) {
+      releaseAccessory(current);
+      return undefined;
+    }
+    if (category === "outfit" && current?.clothing) {
+      current.request?.abort();
+      return { item, asset, retryAt: 0, clothing: current.clothing, clothingAsset: current.clothingAsset,
+        nightColor: current.nightColor };
+    }
+    if (category === "mount" && current?.visual) {
+      current.request?.abort();
+      return { item, asset, retryAt: 0, visual: current.visual, visualAsset: current.visualAsset };
+    }
+    releaseAccessory(current);
+    return { item, asset, retryAt: 0 };
+  }
+
+  function place(peer: Peer, { x, z }: MapPoint) {
+    peer.root.position.set(x, heightAt(x, z), z);
+  }
+
+  function synchronize(presence: ClientPresence | undefined) {
+    const newStream = lastPresence?.stream !== presence?.stream;
+    const present = new Set<string>();
+    for (const player of presence?.players ?? []) {
+      present.add(player.id);
+      const key = appearanceKey(player.appearance);
+      let peer = peers.get(player.id);
+      if (peer && peer.appearanceKey !== key) {
+        releasePeer(peer);
+        peer = undefined;
+      }
+      if (!peer) {
+        const source: Source = sources.get(key) ?? {
+          appearance: { ...player.appearance, hairColor: "natural" }, users: 0, loading: false, retryAt: 0,
+        };
+        // Keep recently used appearances at the end of the cache.
+        sources.delete(key);
+        sources.set(key, source);
+        source.users++;
+        const root = new THREE.Group();
+        root.name = player.name;
+        const rider = new THREE.Group();
+        const body = new THREE.Mesh(placeholderBody, placeholderMaterial);
+        body.position.y = 0.86;
+        const head = new THREE.Mesh(placeholderHead, placeholderMaterial);
+        head.position.y = 1.67;
+        const placeholder = new THREE.Group().add(body, head);
+        const stance = new THREE.Group().add(rider);
+        root.add(stance, placeholder);
+        layer.add(root);
+        peer = { player, appearanceKey: key, source, root, stance, rider, placeholder, stealth: createPlayerStealthFade(stance),
+          motion: createMovementPlayback<OnlinePlayer>({ coasting: true, initialDelay: INITIAL_PEER_BUFFER_MS }), walkWeight: 0 };
+        peers.set(player.id, peer);
+      }
+
+      const challengeChanged = peer.player.challenging !== player.challenging;
+      if (challengeChanged || peer.player.name !== player.name) releaseLabel(peer);
+      const flightEnded = !!peer.player.flight && !player.flight;
+      const revived = peer.player.defeatedAt !== undefined && player.defeatedAt === undefined;
+      const relocated = player.relocatedId !== undefined && player.relocatedId !== peer.player.relocatedId;
+      if (peer.player.equipment !== player.equipment || !peer.base) {
+        const outfitId = player.equipment?.outfitId;
+        const mountId = player.equipment?.mountId;
+        if ((peer.outfit && peer.outfit.item.itemId !== outfitId) || (peer.mount && peer.mount.item.itemId !== mountId)) {
+          peer.stealth.dispose();
+        }
+        peer.outfit = syncAccessory(peer.outfit, outfitId, "outfit", player.appearance.gender);
+        peer.mount = syncAccessory(peer.mount, mountId, "mount");
+      }
+      if (peer.base && peer.player.appearance.hairColor !== player.appearance.hairColor) {
+        // The body, outfit, and mount stay bound when only the hair material changes.
+        applyHairColor(peer.base.actor.root, player.appearance.hairColor);
+      }
+      peer.player = player;
+      const point = toWorldPoint(bounds, player.position);
+      if (newStream) peer.motion.clear();
+      const snap = challengeChanged || player.challenging || flightEnded || relocated || revived;
+      const { serverTime, receivedAt } = player.motionFrame;
+      if (peer.motion.push(point, serverTime, receivedAt, snap, !!player.moving && !player.cast && !player.actionBlocked, player)) {
+        place(peer, point);
+        peer.root.rotation.y = player.heading;
+        peer.walkWeight = 0;
+        peer.lastMovedAt = undefined;
+      }
+    }
+
+    for (const [id, peer] of peers) {
+      if (present.has(id)) continue;
+      releasePeer(peer);
+      peers.delete(id);
+    }
+    trimSources();
+  }
+
+  function addVisual(peer: Peer, resource: ActorResource, parent: THREE.Object3D, dispose: () => void, mount = false) {
+    const { actionClips, skillActionGroups, hideWeaponGroups, femaleRiderActions } = avatarActions;
+    const actor = createActor(mount ? resource : { ...resource, actionClips: resource.actionClips ?? actionClips,
+      skillActionGroups, hideWeaponGroups, femaleRiderActions,
+      diggingClip: hoaDangDigging?.clips[peer.player.appearance.gender], diggingTool: hoaDangDigging?.tool,
+      combatIdleClips: peer.source.resource?.combatIdleClips,
+      stealthClips: peer.source.resource?.stealthClips },
+    mount);
+    const head = mount ? undefined : playerJoint(actor.root, "m_Bip01_Head");
+    const bodyHeight = mount ? undefined : playerJoint(actor.root, "m_Bip01_Spine1")?.getWorldPosition(labelAnchor).y;
+    const visual: Visual = { actor, info: resource.info, dispose, head,
+      bodyHeight: bodyHeight === undefined ? undefined : bodyHeight - actor.root.position.y };
+    parent.add(actor.root);
+    shade?.(actor.root);
+    return visual;
+  }
+
+  function addBase(peer: Peer, resource: ActorResource) {
+    // Keep shared geometry and textures, but isolate skeletons and materials used by a peer's fade.
+    const model = { ...resource.model, scene: clone(resource.model.scene) as THREE.Group };
+    const materials = new Map<THREE.Material, THREE.Material>();
+    function copyMaterial(material: THREE.Material) {
+      let owned = materials.get(material);
+      if (!owned) {
+        owned = material.clone();
+        materials.set(material, owned);
+      }
+      return owned;
+    }
+    model.scene.traverse(object => {
+      if (object instanceof THREE.Mesh) {
+        object.material = Array.isArray(object.material) ? object.material.map(copyMaterial) : copyMaterial(object.material);
+      }
+    });
+    applyHairColor(model.scene, peer.player.appearance.hairColor);
+    const dispose = () => {
+      releaseSkeletons(model.scene);
+      for (const material of materials.values()) material.dispose();
+    };
+    try {
+      let prepared = { ...resource, model };
+      const { actionSourcePose } = resource.info;
+      if (actionSourcePose && avatarActions.actionClips) {
+        const { gender } = peer.player.appearance;
+        let actions = fittedBodyActions.get(gender);
+        if (!actions) {
+          // The starter skeleton is shared by this gender's faces and hairstyles.
+          actions = fitPlayerActions(resource.model.scene, avatarActions.actionClips, actionSourcePose);
+          fittedBodyActions.set(gender, actions);
+        }
+        prepared = { ...prepared, actionClips: actions, info: { ...resource.info, actionSourcePose: undefined } };
+      }
+      peer.base = addVisual(peer, prepared, peer.rider, dispose);
+    } catch {
+      dispose();
+      peer.actorFailed = true;
+    }
+  }
+
+  function loadAccessory(peer: Peer, accessory: Accessory | undefined, now: number) {
+    const base = peer.base;
+    if (!base || !accessory || accessory.visualAsset === accessory.asset || accessory.clothingAsset === accessory.asset || accessory.request ||
+      now < accessory.retryAt || activeLoads >= MAX_MODEL_LOADS) return;
+    const request = new AbortController();
+    const { asset, item } = accessory;
+    accessory.request = request;
+    activeLoads++;
+    const load = item.category === "outfit" ? loadPlayerOutfit(base.actor.root, asset, request.signal).then(outfit => {
+      if (request.signal.aborted) {
+        outfit.dispose();
+        return;
+      }
+      if (accessory.clothing) {
+        peer.stealth.dispose();
+        unshade?.(accessory.clothing.root);
+        accessory.clothing.dispose();
+      }
+      outfit.attach();
+      shade?.(outfit.root);
+      accessory.clothing = outfit;
+      accessory.clothingAsset = asset;
+      accessory.nightColor = item.nightLightColor ? new THREE.Color(item.nightLightColor) : undefined;
+    }) : loadMountResource(asset, peer.player.appearance.gender, request.signal).then(resource => {
+      const dispose = () => disposeScene(resource.model.scene);
+      if (request.signal.aborted) {
+        dispose();
+        return;
+      }
+      try {
+        const visual = addVisual(peer, resource, peer.stance, dispose, true);
+        visual.actor.root.visible = false;
+        releaseVisual(accessory.visual);
+        accessory.visual = visual;
+        accessory.visualAsset = asset;
+      } catch (error) {
+        dispose();
+        throw error;
+      }
+    });
+    void load.catch(() => { accessory.retryAt = performance.now() + 3000; }).finally(() => {
+      accessory.request = undefined;
+      activeLoads--;
+    });
+  }
+
+  function updateFlight(peer: Peer, current: OnlinePlayer["flight"], now: number) {
+    if (!current) {
+      peer.flight = undefined;
+      return;
+    }
+    let flight = peer.flight;
+    if (!flight || flight.startedAt !== current.startedAt || flight.endsAt !== current.endsAt) {
+      const from = toWorldPoint(bounds, current.from), to = toWorldPoint(bounds, current.to);
+      const clips = current.skillId === undefined ? undefined : lightStep?.clips[current.skillId];
+      const [takeoff, glide, finish] = clips?.map(clip => lightStep?.durations.get(clip)) ?? [];
+      const duration = current.endsAt - current.startedAt;
+      const animation = takeoff && glide && finish && duration > 0 ? planLightStepAnimation([takeoff, glide, finish], duration) : undefined;
+      flight = peer.flight = {
+        startedAt: current.startedAt, endsAt: current.endsAt, from, to, clips, animation,
+        fromY: heightAt(from.x, from.z), toY: heightAt(to.x, to.z),
+        distance: Math.hypot(to.x - from.x, to.z - from.z), heading: Math.atan2(to.x - from.x, to.z - from.z),
+      };
+    }
+    const { from, to, fromY, toY, distance, heading, startedAt, endsAt } = flight;
+    const t = THREE.MathUtils.clamp((now - startedAt) / Math.max(1, endsAt - startedAt), 0, 1);
+    const x = THREE.MathUtils.lerp(from.x, to.x, t), z = THREE.MathUtils.lerp(from.z, to.z, t);
+    const base = lightStepGroundHeight(heightAt(x, z), fromY, toY, distance, t);
+    const arc = t < 1 ? lightStepArcHeight(from, to, { x, z }) : 0;
+    peer.root.position.set(x, base + arc, z);
+    peer.root.rotation.y = heading;
+    peer.lastMovedAt = undefined;
+    return flight;
+  }
+
+  function moveRider(peer: Peer, active: Actor, ridden: Visual | undefined, jumpHeight: number,
+    jumpPose: ActorPoseSample | undefined, moving: boolean, delta: number) {
+    const { stance, rider, root } = peer;
+    if (!ridden) {
+      stance.rotation.x = stance.position.y = rider.rotation.y = 0;
+      rider.position.set(0, jumpHeight, 0);
+      return;
+    }
+    const { x, y, z } = root.position;
+    const dx = Math.sin(root.rotation.y) * MOUNT_HALF_STANCE, dz = Math.cos(root.rotation.y) * MOUNT_HALF_STANCE;
+    const front = canStand?.(x + dx, z + dz) === false ? y : heightAt(x + dx, z + dz);
+    const rear = canStand?.(x - dx, z - dz) === false ? y : heightAt(x - dx, z - dz);
+    const pitch = THREE.MathUtils.clamp(Math.atan2(rear - front, 2 * MOUNT_HALF_STANCE), -MAX_MOUNT_PITCH, MAX_MOUNT_PITCH);
+    stance.rotation.x = THREE.MathUtils.damp(stance.rotation.x, pitch, 17, delta);
+    const pitchHeight = Math.tan(stance.rotation.x) * MOUNT_HALF_STANCE;
+    stance.position.y = jumpHeight + Math.max(0, front - y + pitchHeight, rear - y - pitchHeight);
+    ridden.actor.update(delta, peer.walkWeight, false, moving, jumpPose);
+    rider.rotation.y = ridden.actor.sampleSeat(stance, rider.position);
+    if (ridden.info.riderPose !== "rideWing") {
+      rider.position.sub(rideAnchor.copy(active.rideAnchor).applyQuaternion(rider.quaternion));
+    }
+  }
+
+  function setEffects(visual: Visual | undefined, enabled: boolean) {
+    if (!visual || visual.effectsEnabled === enabled) return;
+    visual.effectsEnabled = enabled;
+    visual.actor.setEffectsEnabled(enabled);
+  }
+
+  function updateRig(peer: Peer, player: OnlinePlayer, flight: Flight | undefined, now: number, serverNow: number, delta: number, moving: boolean,
+    presentation: Presentation, camera: THREE.Camera) {
+    const active = peer.base;
+    if (!active) return;
+    const mount = peer.mount?.visual;
+    const ridden = player.mounted ? mount : undefined;
+    if (mount) mount.actor.root.visible = !!ridden;
+    if (ridden && peer.ridden !== ridden) {
+      active.actor.setRidePose(ridden.info, ridden.actor.movementPeriod);
+      ridden.actor.resetIdle();
+    }
+    peer.ridden = ridden;
+
+    const { equipment = EMPTY_EQUIPMENT, jump, stealthed, inCombat } = player;
+    if (active.weaponId !== equipment.weaponId || active.weaponGemId !== equipment.weaponGemId ||
+        active.weaponSkinId !== equipment.weaponSkinId) {
+      if (active.weaponId !== equipment.weaponId || active.weaponSkinId !== equipment.weaponSkinId) {
+        active.actor.setWeapon(equipment.weaponId, equipment.weaponSkinId);
+      }
+      active.weaponId = equipment.weaponId;
+      active.weaponGemId = equipment.weaponGemId;
+      active.weaponSkinId = equipment.weaponSkinId;
+      if (equipment.weaponId != null || equipment.weaponSkinId != null) active.weapon ??= createEquipmentAppearance(active.actor.root);
+      active.weapon?.update(equipment);
+    }
+
+    const effectsEnabled = presentation.effectsEnabled ?? true;
+    setEffects(active, effectsEnabled);
+    setEffects(ridden, effectsEnabled);
+    let jumpHeight = 0;
+    let jumpPose: ActorPoseSample | undefined;
+    if (jump && !flight) {
+      const source = (ridden?.actor ?? active.actor).jumpAnimation(jump.moving);
+      const elapsedMs = now - jump.startedAt;
+      if (source && elapsedMs >= 0 && elapsedMs < source.durationMs) {
+        jumpPose = { clip: source.clip, elapsedMs };
+        const running = ridden ? jump.moving : source.flip;
+        const takeoff = running ? 0.08 : 0.12;
+        const landing = running ? 0.826087 : 0.954545;
+        const t = THREE.MathUtils.clamp((elapsedMs / source.durationMs - takeoff) / (landing - takeoff), 0, 1);
+        jumpHeight = 4 * (running ? 2 : 1.8) * t * (1 - t);
+      }
+    }
+    let flightPose: ActorPoseSample | undefined;
+    if (flight?.animation && flight.clips) {
+      const sample = sampleLightStepAnimation(flight.animation, now - flight.startedAt);
+      const clip = flight.clips[sample.phase];
+      flightPose = { clip, elapsedMs: sample.elapsedMs };
+      if (sample.phase === 1) peer.flightRibbon = {
+        key: flight.startedAt, action: clip, elapsedMs: sample.elapsedMs, clipDurationMs: flight.animation.lengths[sample.phase],
+      };
+    }
+    moveRider(peer, active.actor, ridden, jumpHeight, jumpPose, moving, delta);
+    const lanternPose = !ridden && !flight && !jumpPose && !moving && player.defeatedAt === undefined
+      ? hoaDangDiggingPose(peer.player.hoaDangBreaking, serverNow) ?? hoaDangPlacePose(peer.player.hoaDangPlacing, serverNow)
+      : undefined;
+    const pose = flightPose ?? lanternPose ?? presentation.pose?.(player, now, moving) ?? (!ridden ? jumpPose : undefined);
+    const showcase = active.weapon?.showcasePose(!pose && !moving && !player.mounted && !inCombat && !stealthed
+      ? player.weaponShowcase : undefined, serverNow);
+    active.actor.update(delta, peer.walkWeight, !!ridden, moving, pose ?? showcase, stealthed, inCombat, ridden?.actor.riderRelaxation());
+    active.weapon?.setWeaponVisible(active.actor.weaponVisible() && (!ridden || active.actor.riderWeaponVisible()));
+    active.weapon?.update(delta, effectsEnabled, camera, weaponEffectPeers.has(peer) && !stealthed);
+    const clothing = peer.outfit?.clothing;
+    const night = stealthed ? 0 : presentation.nightAmount ?? 0;
+    ridden?.actor.setNightLighting(night);
+    clothing?.setFaceLighting(!stealthed);
+    const flowLight = clothing?.flowLight;
+    if (flowLight) {
+      flowLight.setEnabled(effectsEnabled);
+      const color = peer.outfit?.nightColor;
+      flowLight.setNight(effectsEnabled && color ? night * night : 0, color);
+      if (effectsEnabled) flowLight.update(delta);
+    }
+    peer.stealth.update(!!stealthed, now);
+    peer.headHeight = aboveHead(active.actor) + peer.stance.position.y + peer.rider.position.y;
+  }
+
+  function chooseDetailedPeers(now: number, player: MapPoint, frustum: THREE.Frustum, selected?: string) {
+    if (peers.size <= MAX_DETAILED_PLAYERS) {
+      detailed.clear();
+      nextDetailRefresh = 0;
+      return;
+    }
+    if (now < nextDetailRefresh && detailSelection === selected) return;
+    nextDetailRefresh = now + DETAIL_REFRESH_MS;
+    detailSelection = selected;
+    const candidates: { peer: Peer; score: number }[] = [];
+    for (const peer of peers.values()) {
+      visibility.center.copy(peer.root.position).y += 1;
+      visibility.radius = peer.player.mounted ? 4 : 3;
+      if (!frustum.intersectsSphere(visibility)) continue;
+      const { x, z } = peer.root.position;
+      const distanceSquared = (x - player.x) ** 2 + (z - player.z) ** 2;
+      // Retain a nearby rig as distances trade places during movement.
+      const score = peer.player.id === selected ? -1 : distanceSquared * (detailed.has(peer) ? 0.8 : 1);
+      candidates.push({ peer, score });
+    }
+    candidates.sort((left, right) => left.score - right.score);
+    detailed.clear();
+    for (const { peer } of candidates.slice(0, MAX_DETAILED_PLAYERS)) detailed.add(peer);
+  }
+
+  function chooseWeaponEffectPeers(now: number, player: MapPoint, frustum: THREE.Frustum) {
+    if (now < nextWeaponEffectRefresh) return;
+    nextWeaponEffectRefresh = now + DETAIL_REFRESH_MS;
+    const candidates: { peer: Peer; distance: number }[] = [];
+    for (const peer of peers.values()) {
+      if (!peer.player.equipment?.weaponSkinId || peer.player.stealthed) continue;
+      const { x, z } = peer.root.position;
+      const distance = (x - player.x) ** 2 + (z - player.z) ** 2;
+      if (distance > WEAPON_EFFECT_RANGE_SQUARED) continue;
+      visibility.center.copy(peer.root.position).y += 1;
+      visibility.radius = 3;
+      if (frustum.intersectsSphere(visibility)) candidates.push({ peer, distance });
+    }
+    candidates.sort((a, b) => a.distance - b.distance);
+    weaponEffectPeers.clear();
+    let umbrellas = 0;
+    for (const { peer } of candidates) {
+      const umbrella = hasWeaponShowcase(peer.player.equipment?.weaponSkinId);
+      if (umbrella && umbrellas >= MAX_UMBRELLA_EFFECT_PLAYERS) continue;
+      if (umbrella) umbrellas++;
+      weaponEffectPeers.add(peer);
+      if (weaponEffectPeers.size === MAX_WEAPON_EFFECT_PLAYERS) break;
+    }
+  }
+
+  return {
+    layer,
+    update(presence: ClientPresence | undefined, now: number, delta: number,
+      camera: THREE.PerspectiveCamera, viewportHeight: number, frustum: THREE.Frustum, player: MapPoint,
+      presentation: Presentation = {}) {
+      if (presence !== lastPresence) {
+        synchronize(presence);
+        lastPresence = presence;
+      }
+      if (!peers.size) return;
+      chooseDetailedPeers(now, player, frustum, presentation.selectedPeer);
+      chooseWeaponEffectPeers(now, player, frustum);
+      const crowded = peers.size > MAX_DETAILED_PLAYERS;
+      const serverNow = now - (presence?.clockOffset ?? 0);
+      const pixel = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, viewportHeight);
+      pendingModels.length = 0;
+      for (const peer of peers.values()) {
+        const point = peer.motion.at(now);
+        const pose = peer.motion.pose();
+        const shown = pose?.actor ?? peer.player;
+        const poseAt = pose && presence ? Math.min(now, pose.serverTime + presence.clockOffset) : now;
+        const flight = updateFlight(peer, shown.flight, poseAt);
+        if (!flight && !shown.challenging && point && Math.hypot(point.x - peer.root.position.x, point.z - peer.root.position.z) > 0.001) {
+          place(peer, point);
+          if (!peer.motion.isSettling()) peer.lastMovedAt = now;
+        }
+        const moving = !!pose?.moving && now - (peer.lastMovedAt ?? -Infinity) < MOVEMENT_PLAYBACK_DELAY_MS;
+        if (!flight && !shown.challenging) peer.root.rotation.y = pose?.heading ?? shown.heading;
+        visibility.center.copy(peer.root.position).y += 1;
+        visibility.radius = shown.mounted ? 4 : 3;
+        peer.root.visible = frustum.intersectsSphere(visibility);
+        peer.flightRibbon = undefined;
+        if (!peer.root.visible) continue;
+        const wantsDetail = !crowded || detailed.has(peer) || peer.player.id === presentation.selectedPeer;
+        const showDetail = wantsDetail && !!peer.base;
+        peer.stance.visible = showDetail;
+        peer.placeholder.visible = !showDetail && !shown.stealthed;
+        if (showDetail) {
+          if (peer.player.mounted) loadAccessory(peer, peer.mount, now);
+          loadAccessory(peer, peer.outfit, now);
+          peer.walkWeight = THREE.MathUtils.damp(peer.walkWeight, Number(moving), 13, delta);
+          updateRig(peer, shown, flight, poseAt, serverNow, delta, moving, presentation, camera);
+        } else if (wantsDetail && !peer.actorFailed && !peer.source.loading && now >= peer.source.retryAt) {
+          const { x, z } = peer.root.position;
+          pendingModels.push({ peer, distanceSquared: (x - player.x) ** 2 + (z - player.z) ** 2 });
+        }
+        if (!peer.label && makeLabel) {
+          peer.label = makeLabel(peer.player.name, peer.player.challenging ? CHALLENGING_TITLE : undefined, LABEL_STYLE);
+          peer.root.add(peer.label.sprite);
+        }
+        const label = peer.label;
+        if (label) {
+          const position = label.sprite.position;
+          const head = showDetail && peer.ridden && peer.base?.head;
+          if (head) {
+            head.getWorldPosition(position);
+            position.y += HEAD_LABEL_OFFSET;
+            peer.root.worldToLocal(position);
+          } else {
+            position.set(0, (showDetail ? peer.headHeight : undefined) ?? aboveHead(), 0);
+          }
+          if (label.sprite.scale.y !== label.height * pixel) label.sprite.scale.set(label.width * pixel, label.height * pixel, 1);
+        }
+        if (showDetail) peer.root.updateMatrixWorld(true);
+        else {
+          peer.root.updateWorldMatrix(false, false);
+          if (peer.placeholder.visible) peer.placeholder.updateMatrixWorld(true);
+          label?.sprite.updateMatrixWorld(true);
+        }
+      }
+      // Spread skeleton and material creation across frames when several peers arrive together.
+      pendingModels.sort((left, right) => left.distanceSquared - right.distanceSquared);
+      let built = false;
+      for (const { peer } of pendingModels) {
+        const { resource } = peer.source;
+        if (!resource) loadSource(peer.source, now);
+        else if (!built) {
+          addBase(peer, resource);
+          peer.root.updateMatrixWorld(true);
+          built = true;
+        }
+      }
+      pendingModels.length = 0;
+    },
+    sampleWeaponLight(sample: EffectLightSample) {
+      for (const peer of weaponEffectPeers) {
+        if (!peer.root.visible || !peer.stance.visible || peer.player.stealthed) continue;
+        if (peer.base?.weapon?.sampleLight(sample)) return true;
+      }
+      return false;
+    },
+    pick(raycaster: THREE.Raycaster, limit: number): { id: string; distance: number } | undefined {
+      let nearest: { id: string; distance: number } | undefined;
+      for (const [id, peer] of peers) {
+        if (!peer.root.visible) continue;
+        const far = Math.min(nearest?.distance ?? limit, raycaster.far);
+        let distance: number | undefined;
+        const showDetail = peer.stance.visible && !!peer.base;
+        if (showDetail || peer.placeholder.visible) {
+          // Use standing bounds, as for the humanoid encounters. The starter meshes are skinned in native units.
+          const { x, y, z } = peer.root.position;
+          const radius = showDetail && peer.ridden ? 1 : PICK_RADIUS;
+          pickBounds.min.set(x - radius, y + 0.13, z - radius);
+          pickBounds.max.set(x + radius, y + ((showDetail ? peer.headHeight : undefined) ?? aboveHead()), z + radius);
+          if (raycaster.ray.intersectBox(pickBounds, pickPoint)) {
+            const hit = raycaster.ray.origin.distanceTo(pickPoint);
+            if (hit >= raycaster.near && hit < far) distance = hit;
+          }
+        }
+        const sprite = peer.label?.sprite;
+        if (sprite?.visible && raycaster.camera) {
+          sprite.updateWorldMatrix(true, false);
+          labelHits.length = 0;
+          const hit = raycaster.intersectObject(sprite, false, labelHits)[0];
+          if (hit && hit.distance < (distance ?? far)) distance = hit.distance;
+        }
+        if (distance !== undefined) nearest = { id, distance };
+      }
+      return nearest;
+    },
+    target(id: string): HitTarget | undefined {
+      const peer = peers.get(id);
+      if (!peer?.root.visible) return;
+      if (!peer.stance.visible || !peer.base) {
+        return peer.placeholder.visible ? { root: peer.root, hitHeight: 1.12, headHeight: aboveHead() - HEAD_LABEL_OFFSET } : undefined;
+      }
+      const { actor, bodyHeight } = peer.base;
+      return { root: actor.root, hitHeight: bodyHeight ?? 1.12,
+        headHeight: aboveHead(actor) - actor.root.position.y, animatedAttachments: true };
+    },
+    weaponVariant(id: string) {
+      const peer = peers.get(id);
+      if (peer?.stance.visible) return peer.base?.actor.skillVariant();
+    },
+    comboPhase(id: string) {
+      const peer = peers.get(id);
+      if (peer?.stance.visible) return peer.base?.actor.skillComboPhase();
+    },
+    flightRibbon: (id: string) => peers.get(id)?.flightRibbon,
+    dispose() {
+      controller.abort();
+      layer.removeFromParent();
+      for (const peer of peers.values()) releasePeer(peer);
+      peers.clear();
+      detailed.clear();
+      placeholderBody.dispose();
+      placeholderHead.dispose();
+      placeholderMaterial.dispose();
+      for (const source of sources.values()) {
+        if (source.resource) disposeScene(source.resource.model.scene);
+      }
+      sources.clear();
+    },
+  };
+}

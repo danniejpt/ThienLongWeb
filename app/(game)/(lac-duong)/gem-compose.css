@@ -1,0 +1,86 @@
+.ld-equip-panel[data-window="gem"][data-mode="compose"] {
+  --ep-ink: #fff263;
+  background: url("/assets/lac-duong-local/gem-compose/frame.png") 0 0 no-repeat;
+}
+
+.ld-equip-panel[data-mode="compose"] .ld-equip-header::before { content: none; }
+
+.ld-equip-panel[data-mode="compose"] .ld-equip-close {
+  --ep-button: url("/assets/lac-duong-local/gem-compose/close-normal.png");
+  --ep-button-hot: url("/assets/lac-duong-local/gem-compose/close-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/gem-compose/close-pushed.png");
+  background-image: var(--ep-button);
+}
+
+.ld-equip-panel[data-mode="compose"] .ld-equip-help {
+  --ep-button: url("/assets/lac-duong-local/gem-compose/help-normal.png");
+  --ep-button-hot: url("/assets/lac-duong-local/gem-compose/help-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/gem-compose/help-pushed.png");
+  background-image: var(--ep-button);
+}
+
+.ld-equip-panel[data-mode="compose"] :is(.ld-equip-help, .ld-equip-close):hover:not(:disabled) {
+  background-image: var(--ep-button-hot);
+  filter: none;
+}
+.ld-equip-panel[data-mode="compose"] :is(.ld-equip-help, .ld-equip-close):active:not(:disabled) {
+  background-image: var(--ep-button-pressed);
+}
+
+.ld-compose-info { line-height: 16px; }
+.ld-compose-info-words { display: flex; flex-wrap: wrap; }
+.ld-compose-word { flex: none; white-space: pre; }
+.ld-compose-minimum { color: #00ff00; }
+.ld-compose-text { white-space: pre; }
+
+.ld-compose-rate,
+.ld-compose-label {
+  display: flex;
+  align-items: center;
+}
+
+.ld-compose-rate { color: #ff0000; justify-content: center; }
+.ld-compose-gem-label { justify-content: center; }
+.ld-compose-money { justify-content: flex-end; pointer-events: none; }
+
+.ld-equip-panel[data-mode="compose"] button.ld-compose-slot {
+  --ep-button: url("/assets/lac-duong-local/gem-compose/slot.png");
+  --ep-button-hot: var(--ep-button);
+  --ep-button-pressed: var(--ep-button);
+  background-color: transparent;
+  padding: 0;
+}
+
+.ld-compose-slot .ld-equip-icon,
+.ld-compose-slot::after {
+  position: absolute;
+  inset: 1px;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+.ld-compose-slot::after {
+  content: "";
+  background: center / 100% 100% no-repeat;
+}
+.ld-compose-slot:hover::after { background-image: url("/assets/lac-duong-local/gem-compose/slot-hover.png"); }
+.ld-compose-slot:active::after { background-image: url("/assets/lac-duong-local/gem-compose/slot-pushed.png"); }
+.ld-compose-footer { background: url("/assets/lac-duong-local/gem-compose/footer.png") 0 0 no-repeat; }
+
+.ld-equip-panel[data-mode="compose"] :is(.ld-compose-submit, .ld-compose-cancel) {
+  background-color: transparent;
+}
+
+.ld-compose-submit {
+  --ep-button: url("/assets/lac-duong-local/gem-compose/submit-normal.png");
+  --ep-button-hot: url("/assets/lac-duong-local/gem-compose/submit-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/gem-compose/submit-pushed.png");
+  --ep-button-disabled: url("/assets/lac-duong-local/gem-compose/submit-disabled.png");
+}
+
+.ld-compose-cancel {
+  --ep-button: url("/assets/lac-duong-local/gem-compose/cancel-normal.png");
+  --ep-button-hot: url("/assets/lac-duong-local/gem-compose/cancel-hover.png");
+  --ep-button-pressed: url("/assets/lac-duong-local/gem-compose/cancel-pushed.png");
+  --ep-button-disabled: url("/assets/lac-duong-local/gem-compose/cancel-disabled.png");
+}

@@ -1,0 +1,26 @@
+{
+  "name": "Bắc Minh Lộc",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 270,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    1.443297984824884e-7,
+    2.029211781652362,
+    -0.002614374199881723
+  ],
+  "seatBone": "Bone01",
+  "seatOffset": [
+    0.000015,
+    0.000002,
+    -0.000015
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 8,
+  "unportedEffects": []
+}

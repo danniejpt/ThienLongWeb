@@ -1,0 +1,495 @@
+{
+  "webNightLighting": {
+    "surface": "Giữ mặt nạ và texture lưu quang theo nguồn từng mẫu. Game Web tăng độ sáng trên vùng mặt nạ khi trời tối.",
+    "localLight": "Game Web hắt ánh sáng nhẹ quanh nhân vật và thú cưỡi. Màu dựa trên bảng màu của mẫu và cường độ dùng thiết lập hiển thị của Web.",
+    "colors": {
+      "302401": "#91b9ff",
+      "302404": "#ffd785",
+      "302409": "#ff9f73",
+      "302419": "#b7a8ff"
+    }
+  },
+  "notes": [
+    "Điểm ngồi của hai tọa kỵ được đo trên mesh. Đài Sen Cá Vàng dùng động tác ngồi bệ của Huyền Quy ở bản thử Web.",
+    "Giá trị lưu quang từ shader mặc định dùng để kiểm tra tương thích. Tham số override riêng từng mẫu chưa xác minh."
+  ],
+  "items": [
+    {
+      "name": "Vân Long Lễ Hội",
+      "itemId": 10227801,
+      "visualId": 302401,
+      "icon": "equipment-icons/LdCloth_VanLong.png",
+      "variants": {
+        "male": {
+          "model": "shop-appearance/outfit-302401.glb",
+          "parts": [
+            {}
+          ],
+          "flow": {
+            "materials": [
+              "M_cloth_2025嘉年华云龙进阶",
+              "M_cloth_2025嘉年华云龙进阶半透"
+            ],
+            "control": {
+              "bytes": 699192
+            },
+            "reflection": {
+              "bytes": 11064
+            },
+            "factor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+            "status": "web-rendered-from-client-textures"
+          }
+        },
+        "female": {
+          "model": "shop-appearance/outfit-302401-female.glb",
+          "parts": [
+            {}
+          ],
+          "flow": {
+            "materials": [
+              "W_cloth_2025嘉年华云龙进阶",
+              "W_cloth_2025嘉年华云龙进阶半透"
+            ],
+            "control": {
+              "bytes": 699192
+            },
+            "reflection": {
+              "bytes": 11064
+            },
+            "factor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+            "status": "web-rendered-from-client-textures"
+          }
+        }
+      }
+    },
+    {
+      "name": "Kim Ô",
+      "itemId": 10227802,
+      "visualId": 302404,
+      "icon": "equipment-icons/LdCloth_KimO.png",
+      "variants": {
+        "male": {
+          "model": "shop-appearance/outfit-302404.glb",
+          "parts": [
+            {}
+          ],
+          "flow": {
+            "materials": [
+              "M_cloth_2024金乌",
+              "M_cloth_2024金乌半透"
+            ],
+            "control": {
+              "bytes": 699192
+            },
+            "reflection": {
+              "bytes": 11064
+            },
+            "factor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+            "status": "web-rendered-from-client-textures"
+          }
+        },
+        "female": {
+          "model": "shop-appearance/outfit-302404-female.glb",
+          "parts": [
+            {}
+          ],
+          "flow": {
+            "materials": [
+              "W_cloth_2024金乌",
+              "W_cloth_2024金乌半透"
+            ],
+            "control": {
+              "bytes": 699192
+            },
+            "reflection": {
+              "bytes": 11064
+            },
+            "factor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+            "status": "web-rendered-from-client-textures"
+          }
+        }
+      }
+    },
+    {
+      "name": "Đài Sen Cá Vàng",
+      "itemId": 10225801,
+      "visualId": 302409,
+      "icon": "equipment-icons/LdRide_DaiSen.png",
+      "model": "shop-appearance/mount-302409.glb",
+      "parts": [
+        {}
+      ],
+      "flow": {
+        "materials": [
+          "骑乘20200414荷花金鱼",
+          "骑乘20200414荷花金鱼半透"
+        ],
+        "control": {
+          "bytes": 43832
+        },
+        "reflection": {
+          "bytes": 11064
+        },
+        "factor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+        "status": "web-rendered-from-client-textures"
+      },
+      "clips": [
+        {
+          "clip": "跑步",
+          "alias": "run",
+          "duration": 0.9599999785423279,
+          "skeleton": {
+            "bytes": 890348
+          }
+        },
+        {
+          "clip": "跑跳",
+          "alias": "jump",
+          "duration": 1.3600000143051147,
+          "skeleton": {
+            "bytes": 890348
+          }
+        },
+        {
+          "clip": "跳跃",
+          "alias": "jumpStationary",
+          "duration": 5.199999809265137,
+          "skeleton": {
+            "bytes": 890348
+          }
+        },
+        {
+          "clip": "休闲",
+          "alias": "relax",
+          "duration": 5.199999809265137,
+          "skeleton": {
+            "bytes": 890348
+          }
+        },
+        {
+          "clip": "休闲2",
+          "alias": "relax2",
+          "duration": 4,
+          "skeleton": {
+            "bytes": 890348
+          }
+        },
+        {
+          "clip": "站立",
+          "alias": "idle",
+          "duration": 2.4000000953674316,
+          "skeleton": {
+            "bytes": 890348
+          }
+        }
+      ],
+      "riders": {
+        "male": {
+          "model": "shop-appearance/mount-302409-rider-male.glb",
+          "binding": "Tư thế ngồi trên bệ của Huyền Quy dùng thử cho Đài Sen Cá Vàng. Chưa có cấu hình trong client để xác nhận tư thế riêng của Cá Vàng.",
+          "clips": [
+            {
+              "clip": "空手双人骑乘站立_玄龟",
+              "alias": "rideIdle",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 178188
+              }
+            },
+            {
+              "clip": "空手双人骑乘站立_玄龟",
+              "alias": "rideRun",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 178188
+              }
+            },
+            {
+              "clip": "空手双人骑乘休闲_玄龟",
+              "alias": "rideRelax",
+              "duration": 1.9199999570846558,
+              "skeleton": {
+                "bytes": 178188
+              }
+            },
+            {
+              "clip": "空手双人骑乘休闲2_玄龟",
+              "alias": "rideRelax2",
+              "duration": 2.799999952316284,
+              "skeleton": {
+                "bytes": 178188
+              }
+            }
+          ]
+        },
+        "female": {
+          "model": "shop-appearance/mount-302409-rider-female.glb",
+          "binding": "Tư thế ngồi trên bệ của Huyền Quy dùng thử cho Đài Sen Cá Vàng. Chưa có cấu hình trong client để xác nhận tư thế riêng của Cá Vàng.",
+          "clips": [
+            {
+              "clip": "空手双人骑乘站立_玄龟",
+              "alias": "rideIdle",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 201584
+              }
+            },
+            {
+              "clip": "空手双人骑乘站立_玄龟",
+              "alias": "rideRun",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 201584
+              }
+            },
+            {
+              "clip": "空手双人骑乘休闲_玄龟",
+              "alias": "rideRelax",
+              "duration": 1.9199999570846558,
+              "skeleton": {
+                "bytes": 201584
+              }
+            },
+            {
+              "clip": "空手双人骑乘休闲2_玄龟",
+              "alias": "rideRelax2",
+              "duration": 2.799999952316284,
+              "skeleton": {
+                "bytes": 201584
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lạc Đà Dị Vực",
+      "itemId": 10225802,
+      "visualId": 302419,
+      "icon": "equipment-icons/LdRide_LacDa.png",
+      "model": "shop-appearance/mount-302419.glb",
+      "parts": [
+        {}
+      ],
+      "flow": {
+        "materials": [
+          "骑乘240520异域骆驼",
+          "骑乘240520异域骆驼半透"
+        ],
+        "control": {
+          "bytes": 699192
+        },
+        "reflection": {
+          "bytes": 43832
+        },
+        "factor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "binding": "Mặt nạ màu đỏ và texture lưu quang cùng tên. Dùng tham số mặc định của shader.",
+        "status": "web-rendered-from-client-textures"
+      },
+      "clips": [
+        {
+          "clip": "跑步",
+          "alias": "run",
+          "duration": 1.600000023841858,
+          "skeleton": {
+            "bytes": 763034
+          }
+        },
+        {
+          "clip": "跑跳",
+          "alias": "jump",
+          "duration": 0.800000011920929,
+          "skeleton": {
+            "bytes": 763034
+          }
+        },
+        {
+          "clip": "休闲",
+          "alias": "relax",
+          "duration": 5.199999809265137,
+          "skeleton": {
+            "bytes": 763034
+          }
+        },
+        {
+          "clip": "休闲2",
+          "alias": "relax2",
+          "duration": 4.400000095367432,
+          "skeleton": {
+            "bytes": 763034
+          }
+        },
+        {
+          "clip": "站立",
+          "alias": "idle",
+          "duration": 2,
+          "skeleton": {
+            "bytes": 763034
+          }
+        }
+      ],
+      "riders": {
+        "male": {
+          "model": "shop-appearance/mount-302419-rider-male.glb",
+          "binding": "Tư thế không mang vũ khí của nhóm lạc đà gốc bên client. Vị trí trên Lạc Đà Dị Vực được căn theo yên.",
+          "clips": [
+            {
+              "clip": "空手骑乘站立_骆驼",
+              "alias": "rideIdle",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 38027
+              }
+            },
+            {
+              "clip": "空手骑乘跑步_骆驼",
+              "alias": "rideRun",
+              "duration": 0.800000011920929,
+              "skeleton": {
+                "bytes": 83087
+              }
+            },
+            {
+              "clip": "空手骑乘休闲_骆驼",
+              "alias": "rideRelax",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 38027
+              }
+            },
+            {
+              "clip": "空手骑乘休闲_白骆驼",
+              "alias": "rideRelax2",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 83087
+              }
+            },
+            {
+              "clip": "空手骑乘跑跳_骆驼",
+              "alias": "rideJump",
+              "duration": 1,
+              "skeleton": {
+                "bytes": 83087
+              }
+            },
+            {
+              "clip": "空手骑乘跳跃_骆驼",
+              "alias": "rideJumpStationary",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 83087
+              }
+            },
+            {
+              "clip": "空手骑乘跳跃_白骆驼",
+              "alias": "rideJumpStationaryWhite",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 83087
+              }
+            }
+          ]
+        },
+        "female": {
+          "model": "shop-appearance/mount-302419-rider-female.glb",
+          "binding": "Tư thế không mang vũ khí của nhóm lạc đà gốc bên client. Vị trí trên Lạc Đà Dị Vực được căn theo yên.",
+          "clips": [
+            {
+              "clip": "空手骑乘站立_骆驼",
+              "alias": "rideIdle",
+              "duration": 1.600000023841858,
+              "skeleton": {
+                "bytes": 34755
+              }
+            },
+            {
+              "clip": "空手骑乘跑步_骆驼",
+              "alias": "rideRun",
+              "duration": 0.800000011920929,
+              "skeleton": {
+                "bytes": 78983
+              }
+            },
+            {
+              "clip": "空手骑乘休闲_骆驼",
+              "alias": "rideRelax",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 34755
+              }
+            },
+            {
+              "clip": "空手骑乘休闲_白骆驼",
+              "alias": "rideRelax2",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 78983
+              }
+            },
+            {
+              "clip": "空手骑乘跑跳_骆驼",
+              "alias": "rideJump",
+              "duration": 1,
+              "skeleton": {
+                "bytes": 78983
+              }
+            },
+            {
+              "clip": "空手骑乘跳跃_骆驼",
+              "alias": "rideJumpStationary",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 78983
+              }
+            },
+            {
+              "clip": "空手骑乘跳跃_白骆驼",
+              "alias": "rideJumpStationaryWhite",
+              "duration": 2,
+              "skeleton": {
+                "bytes": 78983
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "outfitAssembly": "Các gói mặc lấy mesh thân từ nguồn đã ghi. Diện mạo nhân vật mang mặt, kiểu tóc và màu tóc riêng."
+}

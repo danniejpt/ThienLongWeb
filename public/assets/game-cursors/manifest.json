@@ -1,0 +1,60 @@
+{
+  "cursors": {
+    "point": {
+      "file": "cursor-point.png",
+      "resourceId": 129,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "button": {
+      "file": "cursor-button.png",
+      "resourceId": 147,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "orbit": {
+      "file": "cursor-orbit.png",
+      "resourceId": 140,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "attack": {
+      "file": "cursor-attack.png",
+      "resourceId": 130,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "talk": {
+      "file": "cursor-talk.png",
+      "resourceId": 141,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "loot": {
+      "file": "cursor-loot.png",
+      "resourceId": 137,
+      "hotspot": [
+        0,
+        0
+      ]
+    },
+    "blocked": {
+      "file": "cursor-blocked.png",
+      "resourceId": 136,
+      "hotspot": [
+        0,
+        0
+      ]
+    }
+  }
+}

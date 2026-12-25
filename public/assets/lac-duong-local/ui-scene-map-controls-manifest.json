@@ -1,0 +1,48 @@
+{
+  "controls": {
+    "ui-scene-map-sub-states.png": {
+      "images": [
+        "BtnSub_Normal",
+        "BtnSub_Hover",
+        "BtnSub_Pushed",
+        "BtnSub_Disable"
+      ]
+    },
+    "ui-scene-map-add-states.png": {
+      "images": [
+        "BtnAdd_Normal",
+        "BtnAdd_Hover",
+        "BtnAdd_Pushed",
+        "BtnAdd_Disable"
+      ]
+    },
+    "ui-scene-map-move-up-states.png": {
+      "images": [
+        "SceneMap_Up_Normal",
+        "SceneMap_Up_Hover",
+        "SceneMap_Up_Pushed"
+      ]
+    },
+    "ui-scene-map-move-down-states.png": {
+      "images": [
+        "SceneMap_Down_Normal",
+        "SceneMap_Down_Hover",
+        "SceneMap_Down_Pushed"
+      ]
+    },
+    "ui-scene-map-move-left-states.png": {
+      "images": [
+        "SceneMap_Left_Normal",
+        "SceneMap_Left_Hover",
+        "SceneMap_Left_Pushed"
+      ]
+    },
+    "ui-scene-map-move-right-states.png": {
+      "images": [
+        "SceneMap_Right_Normal",
+        "SceneMap_Right_Hover",
+        "SceneMap_Right_Pushed"
+      ]
+    }
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "frame.png": {
+    "width": 510,
+    "height": 365,
+    "look": "TLBB_Look_MainFrameWindow1"
+  },
+  "system-frame.png": {
+    "width": 225,
+    "height": 290,
+    "look": "TLBB_Look_MainFrameWindow0"
+  },
+  "section-header-1.png": {
+    "width": 498,
+    "height": 18,
+    "look": "TLBB_Look_MuliteTextFrame",
+    "position": [
+      6,
+      36
+    ]
+  },
+  "section-panel-1.png": {
+    "width": 498,
+    "height": 155,
+    "look": "TLBB_Look_Frame_Lace3",
+    "position": [
+      6,
+      54
+    ]
+  },
+  "section-header-2.png": {
+    "width": 249,
+    "height": 18,
+    "look": "TLBB_Look_MuliteTextFrame",
+    "position": [
+      6,
+      215
+    ]
+  },
+  "section-panel-2.png": {
+    "width": 249,
+    "height": 89,
+    "look": "TLBB_Look_Frame_Lace3",
+    "position": [
+      6,
+      233
+    ]
+  },
+  "section-header-3.png": {
+    "width": 249,
+    "height": 18,
+    "look": "TLBB_Look_MuliteTextFrame",
+    "position": [
+      255,
+      215
+    ]
+  },
+  "section-panel-3.png": {
+    "width": 249,
+    "height": 89,
+    "look": "TLBB_Look_Frame_Lace3",
+    "position": [
+      255,
+      233
+    ]
+  },
+  "dialog-backdrop.png": {
+    "width": 510,
+    "height": 365
+  },
+  "default-normal.png": {
+    "width": 88,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal"
+  },
+  "default-hover.png": {
+    "width": 88,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover"
+  },
+  "default-pushed.png": {
+    "width": 88,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed"
+  },
+  "default-disabled.png": {
+    "width": 88,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Disabled"
+  },
+  "accept-normal.png": {
+    "width": 74,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal"
+  },
+  "accept-hover.png": {
+    "width": 74,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover"
+  },
+  "accept-pushed.png": {
+    "width": 74,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed"
+  },
+  "accept-disabled.png": {
+    "width": 74,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Disabled"
+  },
+  "cancel-normal.png": {
+    "width": 71,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal"
+  },
+  "cancel-hover.png": {
+    "width": 71,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover"
+  },
+  "cancel-pushed.png": {
+    "width": 71,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed"
+  },
+  "cancel-disabled.png": {
+    "width": 71,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Disabled"
+  },
+  "system-view-normal.png": {
+    "width": 148,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Normal",
+    "window": "Operation_View"
+  },
+  "system-view-hover.png": {
+    "width": 148,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Hover",
+    "window": "Operation_View"
+  },
+  "system-view-pushed.png": {
+    "width": 148,
+    "height": 20,
+    "look": "TLBB_Look_ButtonCommon",
+    "state": "Pushed",
+    "window": "Operation_View"
+  },
+  "slider-track.png": {
+    "width": 12,
+    "height": 4
+  },
+  "slider-thumb.png": {
+    "width": 10,
+    "height": 14
+  },
+  "slider-thumb-pushed.png": {
+    "width": 10,
+    "height": 14
+  },
+  "slider-left-normal.png": {
+    "width": 20,
+    "height": 14
+  },
+  "slider-left-hover.png": {
+    "width": 20,
+    "height": 14
+  },
+  "slider-left-pushed.png": {
+    "width": 20,
+    "height": 14
+  },
+  "slider-right-normal.png": {
+    "width": 20,
+    "height": 14
+  },
+  "slider-right-hover.png": {
+    "width": 20,
+    "height": 14
+  },
+  "slider-right-pushed.png": {
+    "width": 20,
+    "height": 14
+  },
+  "checkbox.png": {
+    "width": 12,
+    "height": 12
+  },
+  "checkbox-checked.png": {
+    "width": 12,
+    "height": 12
+  },
+  "close.png": {
+    "width": 14,
+    "height": 14
+  },
+  "close-hover.png": {
+    "width": 14,
+    "height": 14
+  },
+  "help.png": {
+    "width": 14,
+    "height": 14
+  },
+  "help-hover.png": {
+    "width": 14,
+    "height": 14
+  },
+  "combo-arrow-normal.png": {
+    "width": 19,
+    "height": 18
+  },
+  "combo-arrow-hover.png": {
+    "width": 19,
+    "height": 18
+  },
+  "combo-arrow-pushed.png": {
+    "width": 19,
+    "height": 18
+  },
+  "combo-field.png": {
+    "width": 82,
+    "height": 18,
+    "look": "TLBB_Look_ComboEditbox",
+    "states": [
+      "ReadOnly"
+    ]
+  }
+}

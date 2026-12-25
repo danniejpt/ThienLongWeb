@@ -1,0 +1,426 @@
+{
+  "clips": {
+    "digging-male.glb": {
+      "rig": "rig-1",
+      "clip": "hoaDangDig",
+      "durationMs": 1600,
+      "impactMs": 840,
+      "group": 142
+    },
+    "digging-female.glb": {
+      "rig": "rig-2",
+      "clip": "hoaDangDig",
+      "durationMs": 1520,
+      "impactMs": 720,
+      "group": 142
+    }
+  },
+  "digging-tool.glb": {
+    "visualId": 363,
+    "handLocators": {
+      "male": {
+        "bone": "Bone02_m",
+        "translation": [
+          -0.000006,
+          -0.000005,
+          -0.000007
+        ],
+        "rotation": [
+          -0.7071067811863873,
+          -0.7071067811863873,
+          0,
+          -6.732051033795384e-7
+        ]
+      },
+      "female": {
+        "bone": "Bone08_mirror01",
+        "translation": [
+          0.23521,
+          0.374231,
+          -1.001253
+        ],
+        "rotation": [
+          -0.0028800609847731526,
+          0.0028828894266928902,
+          -0.7070984590563247,
+          0.7071033611838148
+        ]
+      }
+    },
+    "contact": [
+      0.0237284,
+      87.8896,
+      23.2993
+    ]
+  },
+  "footEffects": {
+    "sprites": {
+      "digging-dust.png": {
+        "blending": "add",
+        "depthWrite": false
+      },
+      "digging-chips.png": {
+        "blending": "add",
+        "depthWrite": false
+      },
+      "digging-splash.png": {
+        "blending": "add",
+        "depthWrite": false
+      }
+    },
+    "bursts": [
+      {
+        "effect": "主角变身帮派生产任务_挖掘工_02",
+        "relativeTimeSeconds": 0.075,
+        "offsetOgre": [
+          -5,
+          0,
+          143
+        ],
+        "emitters": [
+          {
+            "particle": "主角变身帮派生产任务_挖掘工_01",
+            "sprite": "digging-dust.png",
+            "count": 10,
+            "lifetimeSeconds": 0.4,
+            "sizeOgre": [
+              10,
+              50
+            ],
+            "centerOgre": [
+              0,
+              -5,
+              0
+            ],
+            "ringOgre": [
+              20,
+              20,
+              10
+            ],
+            "startVelocityOgre": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "gravityOgre": 0,
+            "colors": [
+              {
+                "at": 0,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": 0.2,
+                "rgb": [
+                  0.733333,
+                  0.560784,
+                  0.25098
+                ]
+              },
+              {
+                "at": 0.3,
+                "rgb": [
+                  0.32549,
+                  0.239216,
+                  0.156863
+                ]
+              },
+              {
+                "at": 1,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "opacity": 1
+          },
+          {
+            "particle": "主角变身帮派生产任务_挖掘工_02",
+            "sprite": "digging-chips.png",
+            "count": 5,
+            "lifetimeSeconds": 0.4,
+            "sizeOgre": [
+              7,
+              15
+            ],
+            "ringOgre": [
+              20,
+              20,
+              1
+            ],
+            "startVelocityOgre": [
+              [
+                -130,
+                200,
+                -130
+              ],
+              [
+                130,
+                300,
+                130
+              ]
+            ],
+            "gravityOgre": -800,
+            "colors": [
+              {
+                "at": 0,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": 0.3,
+                "rgb": [
+                  0.705882,
+                  0.52549,
+                  0.278431
+                ]
+              },
+              {
+                "at": 0.6,
+                "rgb": [
+                  0.333333,
+                  0.27451,
+                  0.14902
+                ]
+              },
+              {
+                "at": 1,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "opacity": 1
+          }
+        ]
+      },
+      {
+        "effect": "主角变身帮派生产任务_挖掘工_03",
+        "relativeTimeSeconds": 0.248,
+        "offsetOgre": [
+          -10,
+          10,
+          130
+        ],
+        "emitters": [
+          {
+            "particle": "主角变身帮派生产任务_挖掘工_05",
+            "sprite": "digging-chips.png",
+            "count": 5,
+            "lifetimeSeconds": 0.4,
+            "sizeOgre": [
+              5,
+              13
+            ],
+            "ringOgre": [
+              20,
+              20,
+              5
+            ],
+            "startVelocityOgre": [
+              [
+                -30,
+                50,
+                -200
+              ],
+              [
+                30,
+                100,
+                -130
+              ]
+            ],
+            "gravityOgre": -300,
+            "colors": [
+              {
+                "at": 0,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": 0.3,
+                "rgb": [
+                  0.705882,
+                  0.52549,
+                  0.278431
+                ]
+              },
+              {
+                "at": 0.6,
+                "rgb": [
+                  0.333333,
+                  0.27451,
+                  0.14902
+                ]
+              },
+              {
+                "at": 1,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "opacity": 1
+          },
+          {
+            "particle": "主角变身帮派生产任务_挖掘工_06",
+            "sprite": "digging-dust.png",
+            "count": 10,
+            "lifetimeSeconds": 0.6,
+            "sizeOgre": [
+              13,
+              40
+            ],
+            "ringOgre": [
+              20,
+              20,
+              5
+            ],
+            "startVelocityOgre": [
+              [
+                -10,
+                50,
+                -200
+              ],
+              [
+                10,
+                100,
+                -130
+              ]
+            ],
+            "gravityOgre": -200,
+            "colors": [
+              {
+                "at": 0,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": 0.3,
+                "rgb": [
+                  0.705882,
+                  0.52549,
+                  0.278431
+                ]
+              },
+              {
+                "at": 0.6,
+                "rgb": [
+                  0.333333,
+                  0.27451,
+                  0.14902
+                ]
+              },
+              {
+                "at": 1,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "opacity": 0.5
+          },
+          {
+            "particle": "主角变身帮派生产任务_挖掘工_07",
+            "sprite": "digging-splash.png",
+            "count": 3,
+            "lifetimeSeconds": 0.6,
+            "sizeOgre": [
+              60,
+              70
+            ],
+            "positionOgre": [
+              0,
+              0,
+              24
+            ],
+            "ringOgre": [
+              1,
+              1,
+              1
+            ],
+            "startVelocityOgre": [
+              [
+                0,
+                20,
+                -220
+              ],
+              [
+                0,
+                50,
+                -150
+              ]
+            ],
+            "gravityOgre": -50,
+            "colors": [
+              {
+                "at": 0,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": 0.3,
+                "rgb": [
+                  0.705882,
+                  0.52549,
+                  0.278431
+                ]
+              },
+              {
+                "at": 0.6,
+                "rgb": [
+                  0.333333,
+                  0.27451,
+                  0.14902
+                ]
+              },
+              {
+                "at": 1,
+                "rgb": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "opacity": 0.2,
+            "orientation": "ground"
+          }
+        ]
+      }
+    ]
+  },
+  "../audio/files/d62d4ee000794fbfc5268c59.wav": {
+    "startSeconds": 2.1,
+    "endSeconds": 2.65
+  }
+}

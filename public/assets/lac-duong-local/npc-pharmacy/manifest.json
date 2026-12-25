@@ -1,0 +1,272 @@
+{
+  "layout": [],
+  "script": [],
+  "fonts": {},
+  "sharedArtwork": {
+    "controls": "equipment-ui/manifest.json (slot, close, help, gold, silver and copper)",
+    "fonts": [
+      "hud-font-tahoma.ttf",
+      "hud-font-songti.png"
+    ]
+  },
+  "stock": {
+    "standardImpact": {},
+    "items": {
+      "30005033": {
+        "description": "Tăng công kích Băng 72 điểm, duy trì 30 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+        "price": 2883,
+        "itemRule": 5,
+        "skillTemplateId": 74,
+        "skillDataId": 124
+      },
+      "30005034": {
+        "description": "Tăng công kích Huyền 72 điểm, duy trì 30 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+        "price": 2883,
+        "itemRule": 5,
+        "skillTemplateId": 74,
+        "skillDataId": 124
+      },
+      "30005035": {
+        "description": "Tăng công kích Hỏa 72 điểm, duy trì 30 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+        "price": 2883,
+        "itemRule": 5,
+        "skillTemplateId": 74,
+        "skillDataId": 124
+      },
+      "30005036": {
+        "description": "Tăng công kích Độc 72 điểm, duy trì 30 phút.#r#c00FF00 (Nhấn chuột phải sử dụng)",
+        "price": 2883,
+        "itemRule": 5,
+        "skillTemplateId": 74,
+        "skillDataId": 124
+      }
+    }
+  },
+  "images": {
+    "shop-frame.png": {
+      "size": [
+        550,
+        425
+      ],
+      "window": "Shop_Frame",
+      "widget": "TLBB_MainFrame0",
+      "decorations": [
+        "Shop_Bk",
+        "Shop_Repair_SaleBack"
+      ]
+    },
+    "bulk-frame.png": {
+      "size": [
+        240,
+        188
+      ],
+      "window": "Shop_BulkBuying_Frame",
+      "widget": "TLBB_MainFrame2",
+      "decorations": [
+        "Shop_BulkBuying_Blank",
+        "Shop_BulkBuying_Line1"
+      ]
+    },
+    "item-info.png": {
+      "size": [
+        212,
+        36
+      ],
+      "window": "Shop_ItemInfo1",
+      "widget": "TLBB_SimpleMulitiTextFrame",
+      "state": "Enabled"
+    },
+    "money-field.png": {
+      "size": [
+        146,
+        22
+      ],
+      "window": "Shop_BulkBuying_Money1_Bk",
+      "widget": "TLBB_SimpleMulitiTextFrame",
+      "state": "Enabled"
+    },
+    "edit-field.png": {
+      "size": [
+        46,
+        20
+      ],
+      "window": "Shop_BulkBuying_IME",
+      "widget": "TLBB_EditBoxNormal",
+      "state": "Normal"
+    },
+    "trade-normal.png": {
+      "size": [
+        125,
+        20
+      ],
+      "window": "Shop_Sell",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Normal"
+    },
+    "trade-hover.png": {
+      "size": [
+        125,
+        20
+      ],
+      "window": "Shop_Sell",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Hover"
+    },
+    "trade-pushed.png": {
+      "size": [
+        125,
+        20
+      ],
+      "window": "Shop_Sell",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Pushed"
+    },
+    "trade-disabled.png": {
+      "size": [
+        125,
+        20
+      ],
+      "window": "Shop_Sell",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Disabled"
+    },
+    "accept-normal.png": {
+      "size": [
+        51,
+        20
+      ],
+      "window": "Shop_BulkBuying_Accept",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Normal"
+    },
+    "accept-hover.png": {
+      "size": [
+        51,
+        20
+      ],
+      "window": "Shop_BulkBuying_Accept",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Hover"
+    },
+    "accept-pushed.png": {
+      "size": [
+        51,
+        20
+      ],
+      "window": "Shop_BulkBuying_Accept",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Pushed"
+    },
+    "accept-disabled.png": {
+      "size": [
+        51,
+        20
+      ],
+      "window": "Shop_BulkBuying_Accept",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Disabled"
+    },
+    "cancel-normal.png": {
+      "size": [
+        45,
+        20
+      ],
+      "window": "Shop_BulkBuying_Cancel",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Normal"
+    },
+    "cancel-hover.png": {
+      "size": [
+        45,
+        20
+      ],
+      "window": "Shop_BulkBuying_Cancel",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Hover"
+    },
+    "cancel-pushed.png": {
+      "size": [
+        45,
+        20
+      ],
+      "window": "Shop_BulkBuying_Cancel",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Pushed"
+    },
+    "cancel-disabled.png": {
+      "size": [
+        45,
+        20
+      ],
+      "window": "Shop_BulkBuying_Cancel",
+      "widget": "TLBB_ButtonCommon",
+      "state": "Disabled"
+    },
+    "Buff2_16.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Buff3_1.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Buff3_2.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Buff3_3.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Medicine2_10.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Medicine2_11.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Medicine2_15.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "Medicine2_4.png": {
+      "size": [
+        64,
+        64
+      ]
+    },
+    "jiaozi-copper.png": {
+      "size": [
+        16,
+        16
+      ]
+    },
+    "jiaozi-gold.png": {
+      "size": [
+        16,
+        16
+      ]
+    },
+    "jiaozi-silver.png": {
+      "size": [
+        16,
+        16
+      ]
+    }
+  }
+}

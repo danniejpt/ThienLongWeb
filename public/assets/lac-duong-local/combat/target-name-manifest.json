@@ -1,0 +1,25 @@
+{
+  "sprite": {
+    "image": "Targetname_Bak",
+    "crop": [
+      1,
+      237,
+      122,
+      16
+    ]
+  },
+  "variants": {
+    "target-name-unclaimed.png": {
+      "occupation": -1,
+      "tintArgb": "FF00FF00"
+    },
+    "target-name.png": {
+      "occupation": 0,
+      "tintArgb": "FFFFFFFF"
+    },
+    "target-name-claimed.png": {
+      "occupation": 1,
+      "tintArgb": "FFFF0000"
+    }
+  }
+}

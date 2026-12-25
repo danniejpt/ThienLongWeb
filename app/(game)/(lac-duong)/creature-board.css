@@ -1,0 +1,65 @@
+.ld-world-npc-speech {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.ld-paopao {
+  position: absolute;
+  isolation: isolate;
+  bottom: var(--ld-paopao-offset);
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 200px;
+  padding: 6px 6px 20px 10px;
+  transform: translateX(-50%);
+  font: 400 14px / 16px var(--ld-font, Tahoma, sans-serif);
+  color: #fff;
+  animation: ld-paopao-life 7s linear both;
+}
+
+@supports (transform: translateX(round(nearest, -50%, 1px))) {
+  .ld-paopao { transform: translateX(round(nearest, -50%, 1px)); }
+}
+
+.ld-paopao::before, .ld-paopao::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+}
+
+.ld-paopao::before {
+  inset: 0;
+  border-style: solid;
+  border-width: 8px 8px 21px;
+  border-image: url("/assets/lac-duong-local/creature-board/speech-frame.png") 8 8 21 fill stretch;
+}
+
+.ld-paopao::after {
+  bottom: 0;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 18px;
+  background: url("/assets/lac-duong-local/creature-board/speech-tail.png") center / contain no-repeat;
+}
+
+.ld-paopao .ld-paopao-word {
+  display: inline-flex;
+  vertical-align: top;
+  white-space: pre;
+}
+
+.ld-paopao-voiced {
+  --ld-paopao-offset: 32px;
+  animation: none;
+}
+
+@keyframes ld-paopao-life {
+  0%, 100% { opacity: 0; }
+  14.285714%, 71.428571% { opacity: 1; }
+}

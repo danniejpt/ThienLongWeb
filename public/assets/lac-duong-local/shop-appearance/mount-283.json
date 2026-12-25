@@ -1,0 +1,31 @@
+{
+  "name": "Cửu Vĩ Thần Hồ",
+  "scale": 1,
+  "groundOffset": 0,
+  "rideId": 283,
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seat": [
+    -3.7264557032554855e-7,
+    1.7987025278622426,
+    0.0003718818420018388
+  ],
+  "seatBone": "Bone27",
+  "seatOffset": [
+    18.029388,
+    0,
+    0
+  ],
+  "idle": "idle",
+  "relax": "relax",
+  "walk": "walk",
+  "run": "run",
+  "jump": "jump",
+  "effects": 1,
+  "unportedEffects": [],
+  "auraLight": {
+    "color": 16754907,
+    "intensity": 0.61,
+    "range": 5.7
+  }
+}

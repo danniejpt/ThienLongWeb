@@ -1,0 +1,492 @@
+{
+  "artwork": {
+    "study-frame.png": {
+      "widget": "PetSkillStudy_Frame",
+      "look": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "study-footer.png": {
+      "widget": "PetSkillStudy_Blank",
+      "look": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledFrame"
+      ]
+    },
+    "study-model-frame.png": {
+      "widget": "PetSkillStudy_PetModel_Frame",
+      "look": "TLBB_Look_FramePet",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "study-fee-field.png": {
+      "widget": "PetSkillStudy_Static3",
+      "look": "TLBB_Look_MuliteTextFrame",
+      "states": [
+        "Enabled"
+      ]
+    },
+    "study-slot.png": {
+      "widget": "PetSkillStudy_Skill1",
+      "look": "TLBB_Look_ActionButton",
+      "states": [
+        "BackgroundImage"
+      ]
+    },
+    "study-accept-normal.png": {
+      "widget": "PetSkillStudy_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "study-accept-hover.png": {
+      "widget": "PetSkillStudy_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "study-accept-pushed.png": {
+      "widget": "PetSkillStudy_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "study-accept-disabled.png": {
+      "widget": "PetSkillStudy_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "study-cancel-normal.png": {
+      "widget": "PetSkillStudy_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "study-cancel-hover.png": {
+      "widget": "PetSkillStudy_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "study-cancel-pushed.png": {
+      "widget": "PetSkillStudy_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "study-cancel-disabled.png": {
+      "widget": "PetSkillStudy_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "study-help-normal.png": {
+      "widget": "PetSkillStudy_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Normal"
+      ]
+    },
+    "study-help-hover.png": {
+      "widget": "PetSkillStudy_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Hover"
+      ]
+    },
+    "study-help-pushed.png": {
+      "widget": "PetSkillStudy_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "study-help-disabled.png": {
+      "widget": "PetSkillStudy_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "study-turn-left-normal.png": {
+      "widget": "PetSkillStudy_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Normal"
+      ]
+    },
+    "study-turn-left-hover.png": {
+      "widget": "PetSkillStudy_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Hover"
+      ]
+    },
+    "study-turn-left-pushed.png": {
+      "widget": "PetSkillStudy_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "study-turn-left-disabled.png": {
+      "widget": "PetSkillStudy_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "study-turn-right-normal.png": {
+      "widget": "PetSkillStudy_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Normal"
+      ]
+    },
+    "study-turn-right-hover.png": {
+      "widget": "PetSkillStudy_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Hover"
+      ]
+    },
+    "study-turn-right-pushed.png": {
+      "widget": "PetSkillStudy_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "study-turn-right-disabled.png": {
+      "widget": "PetSkillStudy_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "learn-frame.png": {
+      "widget": "PetStudyNewSkill_Frame",
+      "look": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "learn-footer.png": {
+      "widget": "PetStudyNewSkill_Blank",
+      "look": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledFrame"
+      ]
+    },
+    "learn-model-frame.png": {
+      "widget": "PetStudyNewSkill_PetModel_Frame",
+      "look": "TLBB_Look_FramePet",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "learn-fee-field.png": {
+      "widget": "PetStudyNewSkill_Static3",
+      "look": "TLBB_Look_MuliteTextFrame",
+      "states": [
+        "Enabled"
+      ]
+    },
+    "learn-slot.png": {
+      "widget": "PetStudyNewSkill_Skill01",
+      "look": "TLBB_Look_ActionButton",
+      "states": [
+        "BackgroundImage"
+      ]
+    },
+    "learn-accept-normal.png": {
+      "widget": "PetStudyNewSkill_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "learn-accept-hover.png": {
+      "widget": "PetStudyNewSkill_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "learn-accept-pushed.png": {
+      "widget": "PetStudyNewSkill_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "learn-accept-disabled.png": {
+      "widget": "PetStudyNewSkill_Accept",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "learn-cancel-normal.png": {
+      "widget": "PetStudyNewSkill_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "learn-cancel-hover.png": {
+      "widget": "PetStudyNewSkill_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "learn-cancel-pushed.png": {
+      "widget": "PetStudyNewSkill_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "learn-cancel-disabled.png": {
+      "widget": "PetStudyNewSkill_Cancel",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "learn-help-normal.png": {
+      "widget": "PetStudyNewSkill_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Normal"
+      ]
+    },
+    "learn-help-hover.png": {
+      "widget": "PetStudyNewSkill_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Hover"
+      ]
+    },
+    "learn-help-pushed.png": {
+      "widget": "PetStudyNewSkill_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "learn-help-disabled.png": {
+      "widget": "PetStudyNewSkill_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "learn-turn-left-normal.png": {
+      "widget": "PetStudyNewSkill_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Normal"
+      ]
+    },
+    "learn-turn-left-hover.png": {
+      "widget": "PetStudyNewSkill_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Hover"
+      ]
+    },
+    "learn-turn-left-pushed.png": {
+      "widget": "PetStudyNewSkill_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "learn-turn-left-disabled.png": {
+      "widget": "PetStudyNewSkill_Model_TurnLeft",
+      "look": "TLBB_Look_ButtonTurnLeft",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "learn-turn-right-normal.png": {
+      "widget": "PetStudyNewSkill_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Normal"
+      ]
+    },
+    "learn-turn-right-hover.png": {
+      "widget": "PetStudyNewSkill_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Hover"
+      ]
+    },
+    "learn-turn-right-pushed.png": {
+      "widget": "PetStudyNewSkill_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "learn-turn-right-disabled.png": {
+      "widget": "PetStudyNewSkill_Model_TurnRight",
+      "look": "TLBB_Look_ButtonTurnRight",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "list-frame.png": {
+      "widget": "PetList_Frame",
+      "look": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "list-footer.png": {
+      "widget": "PetList_Choose_Blank",
+      "look": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledFrame"
+      ]
+    },
+    "list-box.png": {
+      "widget": "PetList_List",
+      "look": "TLBB_Look_ListBoxCommon",
+      "states": [
+        "Enabled"
+      ]
+    },
+    "list-selection.png": {
+      "widget": "PetList_List",
+      "look": "TLBB_Look_ListBoxCommon",
+      "property": "SelectBrush"
+    },
+    "list-help-normal.png": {
+      "widget": "PetList_Help",
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Normal"
+      ]
+    },
+    "list-accept-normal.png": {
+      "widget": "PetList_Choose_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "list-accept-hover.png": {
+      "widget": "PetList_Choose_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "list-accept-pushed.png": {
+      "widget": "PetList_Choose_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "list-accept-disabled.png": {
+      "widget": "PetList_Choose_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "list-cancel-normal.png": {
+      "widget": "PetList_Refuse_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "list-cancel-hover.png": {
+      "widget": "PetList_Refuse_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "list-cancel-pushed.png": {
+      "widget": "PetList_Refuse_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "list-cancel-disabled.png": {
+      "widget": "PetList_Refuse_Button",
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    }
+  },
+  "systemStringKeys": {
+    "learnSuccess": "GCDetailAttrib_Pet_PetSkill_Study",
+    "growthActive": "ResultText_150"
+  },
+  "dispatch": {
+    "learn": "223",
+    "reset": "3:2",
+    "checkGrowth": "3:6"
+  },
+  "reused": {
+    "travel-guide/manifest.json": [
+      "scroll-track.png",
+      "scroll-thumb.png",
+      "scroll-up-normal.png",
+      "scroll-down-normal.png"
+    ],
+    "equipment-ui/manifest.json": [
+      "slot-hover.png",
+      "slot-pushed.png",
+      "character-mesh-back.png"
+    ],
+    "pets/ui/ui-manifest.json": [
+      "stage-head.png"
+    ],
+    "npc-pharmacy/manifest.json": [
+      "jiaozi-gold.png",
+      "jiaozi-silver.png",
+      "jiaozi-copper.png"
+    ]
+  },
+  "previewBackground": {
+    "look": "TLBB_Look_MeshWindow",
+    "property": "BackgroundName"
+  },
+  "modifications": [
+    "The service from Vân Hàm Nhi is opened at Vân Diêu Diêu.",
+    "The reset service applies the scroll to growth and aptitude.",
+    "Learning and growth inspection show active pets with the native #808080 row color and prevent selecting them.",
+    "The growth result includes the numeric value after the native label."
+  ],
+  "unverified": {
+    "goldListRow": "The supplied client PetList uses CommonEditBoxBK. Its mouse-move handler updates tooltips without drawing a hover highlight.",
+    "petListHelp": "The layout calls Helper:GotoHelper('*PetList'). The helper page was not found in the supplied client assets."
+  }
+}

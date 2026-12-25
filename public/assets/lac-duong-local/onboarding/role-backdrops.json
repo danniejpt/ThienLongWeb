@@ -1,0 +1,68 @@
+{
+  "role-create-male.webp": {
+    "camera": {
+      "name": "role-create-male",
+      "screen": "create",
+      "slot": [
+        25.3198,
+        3.3103,
+        24.1872
+      ],
+      "yaw": 0.417,
+      "distance": 8.2,
+      "elevation": 2.4
+    },
+    "size": [
+      1920,
+      1080
+    ],
+    "meshes": 66,
+    "placements": 316,
+    "missingMeshes": [],
+    "missingMaterials": []
+  },
+  "role-create-female.webp": {
+    "camera": {
+      "name": "role-create-female",
+      "screen": "create",
+      "slot": [
+        -24.7588,
+        1.8342,
+        -17.0076
+      ],
+      "yaw": 3.3746,
+      "distance": 8.4,
+      "elevation": 2.4
+    },
+    "size": [
+      1920,
+      1080
+    ],
+    "meshes": 66,
+    "placements": 316,
+    "missingMeshes": [],
+    "missingMaterials": []
+  },
+  "role-select.webp": {
+    "camera": {
+      "name": "role-select",
+      "screen": "select",
+      "slot": [
+        -1.0068,
+        1.81,
+        1.916
+      ],
+      "yaw": 0,
+      "distance": 8.2,
+      "elevation": 2.4
+    },
+    "size": [
+      1920,
+      1080
+    ],
+    "meshes": 59,
+    "placements": 260,
+    "missingMeshes": [],
+    "missingMaterials": []
+  }
+}

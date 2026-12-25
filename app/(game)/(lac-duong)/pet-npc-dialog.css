@@ -1,0 +1,127 @@
+.ld-pet-npc-layer .ld-equip-panel.ld-pet-service-window[data-mode="menu"] {
+  --ep-frame: url("/assets/lac-duong-local/pets/npc/study-frame.png");
+  --ld-pet-service-slot: url("/assets/lac-duong-local/pets/npc/study-slot.png");
+  width: 256px;
+  height: 280px;
+  left: max(8px, calc(50% - 238px));
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ld-pet-npc-layer[data-layout="learn"] .ld-equip-panel.ld-pet-service-window[data-mode="menu"] {
+  --ep-frame: url("/assets/lac-duong-local/pets/npc/learn-frame.png");
+  --ld-pet-service-slot: url("/assets/lac-duong-local/pets/npc/learn-slot.png");
+  height: 352px;
+}
+.ld-pet-npc-layer .ld-equip-panel.ld-pet-service-list[data-mode="menu"] {
+  --ep-frame: url("/assets/lac-duong-local/pets/npc/list-frame.png");
+  width: 210px;
+  height: 200px;
+  left: calc(50% + 23px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.ld-pet-npc-layer .ld-equip-panel:is(.ld-pet-service-window, .ld-pet-service-list)[data-mode="menu"] {
+  background: var(--ep-frame) 0 0 / 100% 100% no-repeat;
+}
+.ld-pet-npc-layer .ld-equip-panel[data-window="gem"] .ld-equip-header::before { content: none; }
+.ld-pet-npc-layer .ld-equip-panel.ld-pet-service-list[data-mode="menu"] .ld-equip-header h2 {
+  font-size: 15px;
+  text-shadow: none;
+}
+.ld-pet-service-piece, .ld-pet-service-button, .ld-pet-service-pick,
+.ld-pet-service-text, .ld-pet-service-preview, .ld-pet-service-fee, .ld-pet-service-rows {
+  position: absolute;
+}
+.ld-pet-service-piece, .ld-pet-service-fee { background: 0 0 / 100% 100% no-repeat; }
+.ld-pet-service-preview { pointer-events: none; }
+.ld-pet-service-preview[data-model] {
+  background: url("/assets/lac-duong-local/equipment-ui/character-mesh-back.png") 0 0 / 100% 100% no-repeat;
+}
+.ld-pet-service-help { z-index: 5; }
+.ld-pet-service-help[aria-disabled="true"] { pointer-events: none; }
+.ld-pet-npc-layer .ld-equip-help-popover .ld-native-bitmap-text { display: inline-flex; vertical-align: top; }
+.ld-pet-npc-layer .ld-equip-panel.ld-pet-service-window .ld-pet-service-pick {
+  background: none;
+  color: var(--ep-text);
+  width: max-content;
+  max-width: calc(100% - 22px);
+  overflow: hidden;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ld-pet-npc-layer .ld-equip-panel.ld-pet-service-window .ld-pet-service-slot {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--ld-pet-service-slot) 0 0 / 100% 100% no-repeat;
+}
+.ld-pet-service-slot > :is(img, .ld-equip-icon) { width: 32px; height: 32px; }
+.ld-pet-service-slot > img { image-rendering: pixelated; }
+.ld-pet-service-slot:is(:hover, :focus-visible):not(:disabled)::after {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+  content: "";
+  background: var(--ep-slot-hot) center / 100% 100% no-repeat;
+}
+.ld-pet-service-slot:active:not(:disabled)::after { background-image: var(--ep-slot-pressed); }
+.ld-pet-service-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ld-pet-service-scroll::-webkit-scrollbar {
+  width: 16px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-track.png") 0 0 / 100% 100%;
+}
+.ld-pet-service-scroll::-webkit-scrollbar-thumb {
+  background: url("/assets/lac-duong-local/travel-guide/scroll-thumb.png") center / 14px 14px no-repeat;
+}
+.ld-pet-service-scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
+  height: 18px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-up-normal.png") center no-repeat;
+}
+.ld-pet-service-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
+  height: 18px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-down-normal.png") center no-repeat;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .ld-pet-service-scroll { scrollbar-color: #ad8951 #21150b; }
+}
+.ld-pet-service-text {
+  color: #fff263;
+  line-height: 16px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ld-pet-service-text .ld-native-bitmap-text { display: inline-flex; vertical-align: top; }
+.ld-pet-service-growth-result { color: #f00; }
+.ld-pet-service-fee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff263;
+  padding: 0 5px;
+}
+.ld-pet-service-fee .ld-equip-money { gap: 4px; color: #fff; }
+.ld-pet-service-fee[data-unit="copper"] .ld-equip-coin:not(:last-child),
+.ld-pet-service-fee[data-unit="silver"] .ld-equip-coin:first-child { display: none; }
+.ld-pet-service-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 3px 3px 6px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.ld-pet-npc-layer .ld-pet-service-list .ld-pet-service-rows button {
+  justify-items: start;
+  flex-shrink: 0;
+  height: 20px;
+  padding-inline: 4px;
+  background: none;
+  color: #fff;
+}
+.ld-pet-npc-layer .ld-pet-service-list .ld-pet-service-rows button[data-active] { color: #808080; }
+.ld-pet-npc-layer .ld-pet-service-list .ld-pet-service-rows button[aria-pressed="true"] {
+  background: url("/assets/lac-duong-local/pets/npc/list-selection.png") 0 0 / 100% 100% no-repeat;
+}

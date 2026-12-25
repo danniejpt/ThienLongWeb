@@ -1,0 +1,27 @@
+.ld-van-vuong-dialog {
+  top: 50%;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 36px);
+  transform: translateY(-50%);
+}
+
+.ld-van-vuong-dialog .ld-equip-npc-content { overflow: auto; }
+
+.ld-van-vuong-dialog .ld-equip-npc-greeting { margin-bottom: 10px; }
+
+.ld-van-vuong-topic {
+  margin: 0 0 12px;
+  color: #fdeb78;
+  font: inherit;
+}
+
+.ld-van-vuong-topic:focus { outline: none; }
+
+.ld-van-vuong-challenge { margin: 0; }
+.ld-van-vuong-challenge > div + div { margin-top: 8px; }
+.ld-van-vuong-challenge dt { color: #fdeb78; }
+.ld-van-vuong-challenge dt .ld-native-bitmap-text { justify-content: start; }
+.ld-van-vuong-challenge .ld-equip-npc-greeting { margin: 0; }
+
+.ld-van-vuong-back { grid-column: span 2; }

@@ -1,0 +1,120 @@
+{
+  "relive": [],
+  "quest": [],
+  "fonts": {
+    "YouYuan11.25": {
+      "size": 12
+    },
+    "SongTiBmp12": {
+      "size": 14
+    }
+  },
+  "fade": {
+    "weights": [
+      0.3,
+      0.59,
+      0.11
+    ],
+    "colorAmount": 0,
+    "grayAmount": 1
+  },
+  "fall": {
+    "clip": "倒地",
+    "durationMs": 1600
+  },
+  "images": {
+    "frame.png": {
+      "width": 256,
+      "height": 169,
+      "look": "TLBB_Look_MainFrameWindow1",
+      "states": [
+        "EnabledBackground",
+        "EnabledFrame"
+      ]
+    },
+    "text-frame.png": {
+      "width": 243,
+      "height": 93,
+      "look": "TLBB_Look_MuliteTextFrame",
+      "states": [
+        "Enabled"
+      ]
+    },
+    "blank.png": {
+      "width": 63,
+      "height": 19,
+      "look": "TLBB_Look_Frame_Lace5",
+      "states": [
+        "EnabledFrame"
+      ]
+    },
+    "help-disabled.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonHelp",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "close-disabled.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonClose",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "novice-disabled.png": {
+      "width": 69,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "revive-disabled.png": {
+      "width": 52,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "release-normal.png": {
+      "width": 59,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Normal"
+      ]
+    },
+    "release-hover.png": {
+      "width": 59,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Hover"
+      ]
+    },
+    "release-pushed.png": {
+      "width": 59,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Pushed"
+      ]
+    },
+    "release-disabled.png": {
+      "width": 59,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon",
+      "states": [
+        "Disabled"
+      ]
+    },
+    "quest-confirm.png": {
+      "width": 25,
+      "height": 25
+    }
+  }
+}

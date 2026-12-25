@@ -1,0 +1,76 @@
+.ld-entry-loading {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  padding: 24px 18px max(34px, env(safe-area-inset-bottom));
+  background: #0b1018;
+  color: #f1dfb8;
+  text-align: center;
+}
+
+.ld-entry-loading-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 29%;
+}
+
+.ld-entry-loading::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent, #0a0d1670 48%, #090d16eb);
+  pointer-events: none;
+}
+
+.ld-entry-loading-content {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 560px);
+  gap: 7px;
+  font: 400 14px/1.4 "LD Tahoma", Tahoma, Arial, sans-serif;
+}
+
+.ld-entry-loading h1 {
+  margin: 0;
+  color: #ffe0a0;
+  text-shadow: 0 2px 2px #2b150a, 0 8px 24px #000;
+  font: 600 clamp(28px, 6.7vw, 76px)/1.03 Georgia, "Times New Roman", serif;
+}
+
+.ld-entry-loading p { margin: 4px 0 2px; }
+
+.ld-entry-loading-track {
+  position: relative;
+  width: min(100%, 430px);
+  height: 25px;
+  background: url("/assets/lac-duong-local/onboarding/loading-track.png") center / 100% 100% no-repeat;
+}
+
+.ld-entry-loading-track span {
+  position: absolute;
+  inset: 0;
+  background: url("/assets/lac-duong-local/onboarding/loading-fill.png") center / 100% 100% no-repeat;
+  transition: clip-path 180ms linear;
+}
+
+.ld-entry-loading-content button {
+  border: 0;
+  padding: 5px 8px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-entry-loading-track span { transition: none; }
+}

@@ -1,0 +1,132 @@
+{
+  "clientBoundCharmTemplate": 39910060,
+  "fonts": [],
+  "images": {
+    "frame.png": {
+      "width": 256,
+      "height": 350,
+      "look": "TLBB_Look_MainFrameWindow1"
+    },
+    "footer.png": {
+      "width": 108,
+      "height": 20,
+      "look": "TLBB_Look_Frame_Lace5"
+    },
+    "submit-normal.png": {
+      "width": 75,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "submit-hover.png": {
+      "width": 75,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "submit-pushed.png": {
+      "width": 75,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "submit-disabled.png": {
+      "width": 75,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "cancel-normal.png": {
+      "width": 60,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "cancel-hover.png": {
+      "width": 60,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "cancel-pushed.png": {
+      "width": 60,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "cancel-disabled.png": {
+      "width": 60,
+      "height": 20,
+      "look": "TLBB_Look_ButtonCommon"
+    },
+    "close-normal.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonClose"
+    },
+    "close-hover.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonClose"
+    },
+    "close-pushed.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonClose"
+    },
+    "close-disabled.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonClose"
+    },
+    "help-normal.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonHelp"
+    },
+    "help-hover.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonHelp"
+    },
+    "help-pushed.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonHelp"
+    },
+    "help-disabled.png": {
+      "width": 14,
+      "height": 14,
+      "look": "TLBB_Look_ButtonHelp"
+    },
+    "slot.png": {
+      "width": 34,
+      "height": 34
+    },
+    "slot-hover.png": {
+      "width": 30,
+      "height": 30
+    },
+    "slot-pushed.png": {
+      "width": 30,
+      "height": 30
+    },
+    "jiaozi-gold.png": {
+      "width": 16,
+      "height": 16
+    },
+    "jiaozi-silver.png": {
+      "width": 16,
+      "height": 16
+    },
+    "jiaozi-copper.png": {
+      "width": 16,
+      "height": 16
+    },
+    "gold-gold.png": {
+      "width": 16,
+      "height": 16
+    },
+    "gold-silver.png": {
+      "width": 16,
+      "height": 16
+    },
+    "gold-copper.png": {
+      "width": 16,
+      "height": 16
+    }
+  }
+}

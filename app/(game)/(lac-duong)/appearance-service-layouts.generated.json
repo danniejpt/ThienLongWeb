@@ -1,0 +1,2034 @@
+{
+  "layouts": {
+    "hair": {
+      "title": "Chọn màu tóc",
+      "titleGlow": "FF0FA0",
+      "prompt": "Thông qua phương thức nhập số hoặc tiến hành chọn ra màu tóc, độ sáng của màu sắc không thể vượt quá 126. Sau khi chọn ấn \"Duyệt\".",
+      "position": [
+        0.4,
+        0.0,
+        0.15,
+        0.0
+      ],
+      "size": [
+        365,
+        260
+      ],
+      "rects": {
+        "DragTitle": [
+          25.0,
+          11.0,
+          315.0,
+          20.0
+        ],
+        "Help": [
+          5.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Close": [
+          346.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Model_Frame": [
+          7.0,
+          36.0,
+          176.0,
+          100.0
+        ],
+        "Model": [
+          24.6,
+          46.0,
+          140.8,
+          80.0
+        ],
+        "Model_TurnLeft": [
+          33.4,
+          111.0,
+          22.0,
+          22.0
+        ],
+        "Model_TurnRight": [
+          133.72,
+          111.0,
+          22.0,
+          22.0
+        ],
+        "WarningText": [
+          7.0,
+          138.0,
+          352.0,
+          80.0
+        ],
+        "Blank": [
+          7.0,
+          221.0,
+          272.0,
+          20.0
+        ],
+        "Accept": [
+          279.0,
+          221.0,
+          40.0,
+          20.0
+        ],
+        "Cancel": [
+          319.0,
+          221.0,
+          40.0,
+          20.0
+        ],
+        "Red_Text": [
+          185.0,
+          36.0,
+          61.0,
+          20.0
+        ],
+        "Red": [
+          248.0,
+          39.0,
+          73.0,
+          14.0
+        ],
+        "Red_NumericalValue": [
+          323.8,
+          36.0,
+          35.2,
+          20.0
+        ],
+        "Green_Text": [
+          185.0,
+          56.0,
+          61.0,
+          20.0
+        ],
+        "Green": [
+          248.0,
+          59.0,
+          73.0,
+          14.0
+        ],
+        "Green_NumericalValue": [
+          323.8,
+          56.0,
+          35.2,
+          20.0
+        ],
+        "Blue_Text": [
+          185.0,
+          76.0,
+          61.0,
+          20.0
+        ],
+        "Blue": [
+          248.0,
+          79.0,
+          73.0,
+          14.0
+        ],
+        "Blue_NumericalValue": [
+          323.8,
+          76.0,
+          35.2,
+          20.0
+        ],
+        "Brightness_Text": [
+          185.0,
+          96.0,
+          61.0,
+          20.0
+        ],
+        "Brightness": [
+          247.0,
+          99.0,
+          74.0,
+          14.0
+        ],
+        "Brightness_NumericalValue": [
+          323.8,
+          96.0,
+          35.2,
+          20.0
+        ]
+      },
+      "channels": [
+        "Hồng",
+        "Lục",
+        "Lam",
+        "Độ sáng"
+      ]
+    },
+    "face": {
+      "title": "Sửa đổi khuôn mặt",
+      "titleGlow": "FF0FA0",
+      "prompt": "Xin lựa chọn khuôn mặt tại giao diện phía trên bên phải, sau đó ấn \"xác nhận\"",
+      "position": [
+        0.0,
+        320.0,
+        0.0,
+        78.0
+      ],
+      "size": [
+        365,
+        292
+      ],
+      "rects": {
+        "DragTitle": [
+          25.0,
+          11.0,
+          315.0,
+          20.0
+        ],
+        "Help": [
+          5.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Close": [
+          346.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Model_Frame": [
+          7.0,
+          36.0,
+          176.0,
+          130.0
+        ],
+        "Model": [
+          24.6,
+          49.0,
+          140.8,
+          104.0
+        ],
+        "Model_TurnLeft": [
+          29.0,
+          141.0,
+          22.0,
+          22.0
+        ],
+        "Model_TurnRight": [
+          140.0,
+          141.0,
+          22.0,
+          22.0
+        ],
+        "WarningText": [
+          7.0,
+          165.37,
+          352.0,
+          84.63
+        ],
+        "Blank": [
+          7.0,
+          253.0,
+          252.0,
+          20.0
+        ],
+        "Accept": [
+          259.0,
+          253.0,
+          50.0,
+          20.0
+        ],
+        "Cancel": [
+          309.0,
+          253.0,
+          50.0,
+          20.0
+        ],
+        "Skill1_BKG": [
+          186.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill2_BKG": [
+          221.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill3_BKG": [
+          256.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill4_BKG": [
+          291.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill5_BKG": [
+          186.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill6_BKG": [
+          221.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill7_BKG": [
+          256.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill8_BKG": [
+          291.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill9_BKG": [
+          186.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill10_BKG": [
+          221.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill11_BKG": [
+          256.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill12_BKG": [
+          291.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "PageUp": [
+          333.52,
+          53.37,
+          20.0,
+          26.0
+        ],
+        "PageDown": [
+          333.52,
+          102.37,
+          20.0,
+          26.0
+        ]
+      },
+      "styles": {
+        "male": [
+          {
+            "id": 100,
+            "label": "Kiên cường",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 101,
+            "label": "Dũng cảm",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 102,
+            "label": "Quyết đoán",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 103,
+            "label": "Tự tin",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 104,
+            "label": "Nghiêm nghị",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 105,
+            "label": "Mê Hoặc Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 107,
+            "label": "Thương Tang Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 108,
+            "label": "Mông Lung Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 110,
+            "label": "Thị Ngạo Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 111,
+            "label": "Thâm Thúy Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 112,
+            "label": "Linh Mỵ Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 114,
+            "label": "Phong Trần Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 118,
+            "label": "Phong Dật Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 119,
+            "label": "Kiêu Sa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 120,
+            "label": "Cổ Điển",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 121,
+            "label": "Quyến Rũ",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 122,
+            "label": "Mi Ảnh Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 123,
+            "label": "Thanh Thoát",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 124,
+            "label": "Năng Động",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 125,
+            "label": "Tao Nhã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 126,
+            "label": "Ngân Mâu Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 127,
+            "label": "Lẫm Nhân",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 128,
+            "label": "Nhàn Tình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 129,
+            "label": "Lam Mâu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 130,
+            "label": "Nhĩ Nhã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 131,
+            "label": "Yêu Dã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 132,
+            "label": "Nhã Vọng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 133,
+            "label": "Nho Hiệp",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 134,
+            "label": "Trầm Úc",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 135,
+            "label": "Dật Trần",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 136,
+            "label": "Mê Mâu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 137,
+            "label": "Tiên Phong",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 138,
+            "label": "Thiều Dung",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 139,
+            "label": "Điểm Tú",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 140,
+            "label": "Nhã Tụng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 141,
+            "label": "Dị nhan",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 142,
+            "label": "Chiêu Hoa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 143,
+            "label": "Khanh uyển",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 144,
+            "label": "Mị nhan",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 145,
+            "label": "Ngậm chương",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 146,
+            "label": "Dao Quang",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 147,
+            "label": "Sáng rực",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 148,
+            "label": "Nhớ trần tục",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 149,
+            "label": "Nghĩ tƠnh",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 150,
+            "label": "Đâm sở",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 151,
+            "label": "Ấm tuyết",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 152,
+            "label": "Tây châu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 153,
+            "label": "Phi thịnh",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 154,
+            "label": "Hoa rụng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 155,
+            "label": "Cách hoa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 156,
+            "label": "Cao Đường",
+            "icon": "Cloth8_8"
+          }
+        ],
+        "female": [
+          {
+            "id": 1,
+            "label": "Xinh đẹp",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 2,
+            "label": "Trí tuệ",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 3,
+            "label": "Vui vẻ",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 4,
+            "label": "Cao quý",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 5,
+            "label": "Thục nữ",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 6,
+            "label": "Mê Hoặc Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 8,
+            "label": "Thương Tang Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 9,
+            "label": "Mông Lung Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 11,
+            "label": "Thị Ngạo Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 12,
+            "label": "Thâm Thúy Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 13,
+            "label": "Linh Mỵ Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 15,
+            "label": "Phong Trần Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 19,
+            "label": "Phong Dật Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 20,
+            "label": "Kiêu Sa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 21,
+            "label": "Cổ Điển",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 22,
+            "label": "Quyến Rũ",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 23,
+            "label": "Mi Ảnh Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 24,
+            "label": "Thanh Thoát",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 25,
+            "label": "Năng Động",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 26,
+            "label": "Tao Nhã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 27,
+            "label": "Ngân Mâu Hình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 28,
+            "label": "Lẫm Nhân",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 29,
+            "label": "Nhàn Tình",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 30,
+            "label": "Lam Mâu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 31,
+            "label": "Nhĩ Nhã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 32,
+            "label": "Yêu Dã",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 33,
+            "label": "Nhã Vọng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 34,
+            "label": "Nho Hiệp",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 35,
+            "label": "Trầm Úc",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 36,
+            "label": "Dật Trần",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 37,
+            "label": "Mê Mâu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 38,
+            "label": "Tiên Phong",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 39,
+            "label": "Thiều cho",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 40,
+            "label": "Điểm thêu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 41,
+            "label": "Nha tụng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 42,
+            "label": "Dị nhan",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 43,
+            "label": "Chiêu Hoa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 44,
+            "label": "Khanh uyển",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 45,
+            "label": "Mị nhan",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 46,
+            "label": "Ngậm chương",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 47,
+            "label": "Dao Quang",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 48,
+            "label": "Sáng rực",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 49,
+            "label": "Nhớ trần tục",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 50,
+            "label": "Nghĩ tƠnh",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 51,
+            "label": "Đâm sở",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 52,
+            "label": "Ấm tuyết",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 53,
+            "label": "Tây châu",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 54,
+            "label": "Phi thịnh",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 55,
+            "label": "Hoa rụng",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 56,
+            "label": "Cách hoa",
+            "icon": "Cloth8_8"
+          },
+          {
+            "id": 57,
+            "label": "Cao Đường",
+            "icon": "Cloth8_8"
+          }
+        ]
+      }
+    },
+    "hairstyle": {
+      "title": "Chọn kiểu tóc",
+      "titleGlow": "FF0FA0",
+      "prompt": "Chọn hình bên tay trái, sau đó ấn \"xác nhận\"",
+      "position": [
+        0.0,
+        320.0,
+        0.0,
+        90.0
+      ],
+      "size": [
+        365,
+        292
+      ],
+      "rects": {
+        "DragTitle": [
+          25.0,
+          11.0,
+          315.0,
+          20.0
+        ],
+        "Help": [
+          5.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Close": [
+          346.0,
+          14.0,
+          14.0,
+          14.0
+        ],
+        "Model_Frame": [
+          7.0,
+          36.0,
+          176.0,
+          130.0
+        ],
+        "Model": [
+          24.6,
+          49.0,
+          140.8,
+          104.0
+        ],
+        "Model_TurnLeft": [
+          33.4,
+          141.0,
+          22.0,
+          22.0
+        ],
+        "Model_TurnRight": [
+          133.72,
+          141.0,
+          22.0,
+          22.0
+        ],
+        "WarningText": [
+          7.0,
+          165.37,
+          352.0,
+          84.63
+        ],
+        "Blank": [
+          7.0,
+          253.0,
+          252.0,
+          20.0
+        ],
+        "Accept": [
+          259.0,
+          253.0,
+          50.0,
+          20.0
+        ],
+        "Cancel": [
+          309.0,
+          253.0,
+          50.0,
+          20.0
+        ],
+        "Skill1_BKG": [
+          186.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill2_BKG": [
+          221.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill3_BKG": [
+          256.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill4_BKG": [
+          291.52,
+          38.37,
+          34.0,
+          34.0
+        ],
+        "Skill5_BKG": [
+          186.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill6_BKG": [
+          221.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill7_BKG": [
+          256.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill8_BKG": [
+          291.52,
+          73.37,
+          34.0,
+          34.0
+        ],
+        "Skill9_BKG": [
+          186.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill10_BKG": [
+          221.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill11_BKG": [
+          256.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "Skill12_BKG": [
+          291.52,
+          108.37,
+          34.0,
+          34.0
+        ],
+        "PageUp": [
+          333.52,
+          53.37,
+          20.0,
+          26.0
+        ],
+        "PageDown": [
+          333.52,
+          102.37,
+          20.0,
+          26.0
+        ]
+      },
+      "styles": {
+        "male": [
+          {
+            "id": 5,
+            "label": "Kiểu Tóc Lưu Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 6,
+            "label": "Kiểu Tóc Du Tiên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 7,
+            "label": "Kiểu Tóc Lưu tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 8,
+            "label": "Kiểu Tóc Cảnh diêu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 9,
+            "label": "Kiểu Tóc Điệp vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 10,
+            "label": "Kiểu Tóc Trường ức",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 11,
+            "label": "Kiểu Tóc Hoàn hải",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 12,
+            "label": "Kiểu Tóc Bấn Hoa",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 13,
+            "label": "Kiểu Tóc Lạc huyền",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 14,
+            "label": "Kiểu Tóc Bảo Cẩm",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 30,
+            "label": "Kiểu Tóc Diệu phong",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 31,
+            "label": "Kiểu Tóc Huy nguyệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 32,
+            "label": "Kiểu Tóc Thiên kế",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 33,
+            "label": "Kiểu Tóc Phượng kế",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 34,
+            "label": "Kiểu Tóc Nhân vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 35,
+            "label": "Kiểu Tóc Vân tấn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 36,
+            "label": "Kiểu Tóc Chuy tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 37,
+            "label": "Kiểu Tóc Hành vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 38,
+            "label": "Kiểu Tóc Thiền dực",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 39,
+            "label": "Kiểu Tóc Phi yến",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 44,
+            "label": "Kiểu Tóc Lăng vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 45,
+            "label": "Kiểu Tóc Dạ hành",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 46,
+            "label": "Kiểu Tóc Phiêu tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 47,
+            "label": "Kiểu Tóc Vân kết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 49,
+            "label": "Kiểu Tóc Minh y",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 51,
+            "label": "Kiểu Tóc Tiên lữ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 53,
+            "label": "Kiểu Tóc Tuyết vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 55,
+            "label": "Kiểu Tóc Ly mộng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 57,
+            "label": "Kiểu Tóc Phi bạo",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 59,
+            "label": "Kiểu Tóc Lam vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 61,
+            "label": "Kiểu Tóc Uổng Củ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 63,
+            "label": "Kiểu Tóc Cuồng Lan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 64,
+            "label": "Kiểu Tóc U Liêm",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 66,
+            "label": "Kiểu Tóc Liễu Trần",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 68,
+            "label": "Kiểu Tóc Thấm Bàn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 72,
+            "label": "Kiểu Tóc Dật Khinh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 73,
+            "label": "Kiểu Tóc Như Nguyệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 76,
+            "label": "Kiểu Tóc U Lương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 78,
+            "label": "Kiểu Tóc Tuấn Dật",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 80,
+            "label": "Kiểu Tóc Liên Thành",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 81,
+            "label": "Kiểu Tóc Xung Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 83,
+            "label": "Kiểu Tóc Kinh Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 88,
+            "label": "Kiểu Tóc Tung Bay",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 90,
+            "label": "Kiểu Tóc Dịu Dàng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 92,
+            "label": "Kiểu Tóc Cao Quý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 94,
+            "label": "Kiểu Tóc Ung Dung",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 96,
+            "label": "Kiểu Tóc Tiên Tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 98,
+            "label": "Kiểu Tóc Tuyệt Đại",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 102,
+            "label": "Kiểu Tóc Thanh Tú",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 104,
+            "label": "Kiểu Tóc Anh Tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 106,
+            "label": "Kiểu Tóc Quyển Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 108,
+            "label": "Kiểu Tóc Dũng Lãng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 112,
+            "label": "Kiểu Tóc Phấn Chấn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 114,
+            "label": "Kiểu Tóc Vân Chuy",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 117,
+            "label": "Kiểu Tóc Dục Tú",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 119,
+            "label": "Kiểu Tóc Cẩm Liên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 121,
+            "label": "Kiểu Tóc Ức Tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 123,
+            "label": "Kiểu Tóc Liên Phương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 125,
+            "label": "Kiểu Tóc Triêu Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 128,
+            "label": "Kiểu Tóc Dật Hiệp",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 129,
+            "label": "Kiểu Tóc Hồi Tiên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 131,
+            "label": "Kiểu Tóc Thúc Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 133,
+            "label": "Kiểu Tóc Lăng Khởi",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 135,
+            "label": "Kiểu Tóc Hàn Tiêu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 137,
+            "label": "Kiểu Tóc Lạc Nhật",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 139,
+            "label": "Kiểu Tóc Điểm Thuý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 141,
+            "label": "Kiểu Tóc Quỳnh Tiên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 143,
+            "label": "Kiểu Tóc Loan Vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 145,
+            "label": "Kiểu Tóc Phiêu Lăng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 147,
+            "label": "Kiểu Tóc Mộ Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 149,
+            "label": "Kiểu Tóc Trâm Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 151,
+            "label": "Kiểu Tóc Quế Linh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 153,
+            "label": "Kiểu Tóc Vân Thanh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 155,
+            "label": "Kiểu Tóc Tự Du",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 157,
+            "label": "Kiểu Tóc Hi minh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 159,
+            "label": "Kiểu Tóc Khê Thuý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 161,
+            "label": "Kiểu Tóc Thư Hà",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 163,
+            "label": "Kiểu Tóc Phong Tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 165,
+            "label": "Kiểu Tóc Giảo Hề",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 167,
+            "label": "Kiểu Tóc Ô Mặc",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 169,
+            "label": "Kiểu Tóc Vũ Hàn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 171,
+            "label": "Kiểu Tóc Táp Hiểu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 173,
+            "label": "Kiểu Tóc Vãn Hương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 175,
+            "label": "Kiểu Tóc Vi Lan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 177,
+            "label": "Kiểu Tóc Phương Đình",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 179,
+            "label": "Kiểu Tóc Náo Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 181,
+            "label": "Kiểu Tóc Linh Y",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 183,
+            "label": "Kiểu Tóc Hồng Vận",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 185,
+            "label": "Kiểu Tóc Nguyệt Quang",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 187,
+            "label": "Kiểu Tóc Nhu Tình",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 189,
+            "label": "Kiểu Tóc Phong Vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 191,
+            "label": "Kiểu Tóc Lạc Anh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 193,
+            "label": "Kiểu Tóc Tẫn Diệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 195,
+            "label": "Kiểu Tóc Hà Quan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 197,
+            "label": "Kiểu Tóc Noãn Đông",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 199,
+            "label": "Kiểu Tóc Lâm Tuyết",
+            "icon": "PeiFang_5"
+          }
+        ],
+        "female": [
+          {
+            "id": 0,
+            "label": "Kiểu Tóc Lưu Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 1,
+            "label": "Kiểu Tóc Du Tiên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 2,
+            "label": "Kiểu Tóc Lưu tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 3,
+            "label": "Kiểu Tóc Cảnh diêu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 4,
+            "label": "Kiểu Tóc Điệp vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 15,
+            "label": "Kiểu Tóc Trường ức",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 16,
+            "label": "Kiểu Tóc Hoàn hải",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 17,
+            "label": "Kiểu Tóc Bấn Hoa",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 18,
+            "label": "Kiểu Tóc Lạc huyền",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 19,
+            "label": "Kiểu Tóc Bảo Cẩm",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 20,
+            "label": "Kiểu Tóc Diệu phong",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 21,
+            "label": "Kiểu Tóc Huy nguyệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 22,
+            "label": "Kiểu Tóc Thiên kế",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 23,
+            "label": "Kiểu Tóc Phượng kế",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 24,
+            "label": "Kiểu Tóc Nhân vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 25,
+            "label": "Kiểu Tóc Vân tấn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 26,
+            "label": "Kiểu Tóc Chuy tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 27,
+            "label": "Kiểu Tóc Hành vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 28,
+            "label": "Kiểu Tóc Thiền dực",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 29,
+            "label": "Kiểu Tóc Phi yến",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 40,
+            "label": "Kiểu Tóc Lăng vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 41,
+            "label": "Kiểu Tóc Dạ hành",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 42,
+            "label": "Kiểu Tóc Phiêu tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 43,
+            "label": "Kiểu Tóc Vân kết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 48,
+            "label": "Kiểu Tóc Minh y",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 50,
+            "label": "Kiểu Tóc Tiên lữ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 52,
+            "label": "Kiểu Tóc Tuyết vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 54,
+            "label": "Kiểu Tóc Ly mộng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 56,
+            "label": "Kiểu Tóc Phi bạo",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 58,
+            "label": "Kiểu Tóc Lam vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 60,
+            "label": "Kiểu Tóc Uổng Củ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 62,
+            "label": "Kiểu Tóc Cuồng Lan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 65,
+            "label": "Kiểu Tóc U Liêm",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 67,
+            "label": "Kiểu Tóc Liễu Trần",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 69,
+            "label": "Kiểu Tóc Thấm Bàn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 70,
+            "label": "Kiểu Tóc Dật Khinh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 71,
+            "label": "Kiểu Tóc Như Nguyệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 74,
+            "label": "Kiểu Tóc U Lương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 75,
+            "label": "Kiểu Tóc Anh Vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 77,
+            "label": "Kiểu Tóc Tuấn Dật",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 79,
+            "label": "Kiểu Tóc Liên Thành",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 82,
+            "label": "Kiểu Tóc Xung Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 84,
+            "label": "Kiểu Tóc Kinh Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 87,
+            "label": "Kiểu Tóc Tung Bay",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 89,
+            "label": "Kiểu Tóc Dịu Dàng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 91,
+            "label": "Kiểu Tóc Cao Quý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 93,
+            "label": "Kiểu Tóc Ung Dung",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 95,
+            "label": "Kiểu Tóc Tiên Tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 97,
+            "label": "Kiểu Tóc Tuyệt Đại",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 99,
+            "label": "Kiểu Tóc Độc Đáo",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 100,
+            "label": "Kiểu Tóc Hiên Ngang",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 101,
+            "label": "Kiểu Tóc Thanh Tú",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 103,
+            "label": "Kiểu Tóc Anh Tư",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 105,
+            "label": "Kiểu Tóc Quyển Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 107,
+            "label": "Kiểu Tóc Dũng Lãng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 109,
+            "label": "Kiểu Tóc Nho Nhã",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 110,
+            "label": "Kiểu Tóc Tao Nhã",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 111,
+            "label": "Kiểu Tóc Phấn Chấn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 113,
+            "label": "Kiểu Tóc Vân Chuy",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 115,
+            "label": "Kiểu Tóc Phi Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 116,
+            "label": "Kiểu Tóc Dục Tú",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 118,
+            "label": "Kiểu Tóc Cẩm Liên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 120,
+            "label": "Kiểu Tóc Ức Tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 122,
+            "label": "Kiểu Tóc Liên Dương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 124,
+            "label": "Kiểu Tóc Triêu Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 126,
+            "label": "Kiểu Tóc Hoa Quan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 127,
+            "label": "Kiểu Tóc Dật Hiệp",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 130,
+            "label": "Kiểu Tóc Thúc Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 132,
+            "label": "Kiểu Tóc Lăng Khởi",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 134,
+            "label": "Kiểu Tóc Hàn Tiêu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 136,
+            "label": "Kiểu Tóc Lạc Nhật",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 138,
+            "label": "Kiểu Tóc Điểm Thuý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 140,
+            "label": "Kiểu Tóc Quỳnh Tiên",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 142,
+            "label": "Kiểu Tóc Loan Vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 144,
+            "label": "Kiểu Tóc Phiêu Lăng",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 146,
+            "label": "Kiểu Tóc Mộ Vân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 148,
+            "label": "Kiểu Tóc Trâm Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 150,
+            "label": "Kiểu Tóc Quế Linh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 152,
+            "label": "Kiểu Tóc Vân Thanh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 154,
+            "label": "Kiểu Tóc Tự Du",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 156,
+            "label": "Kiểu Tóc Hi minh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 158,
+            "label": "Kiểu Tóc Khê Thuý",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 160,
+            "label": "Kiểu Tóc Thư Hà",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 162,
+            "label": "Kiểu Tóc Phong Tuyết",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 164,
+            "label": "Kiểu Tóc Giảo Hề",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 166,
+            "label": "Kiểu Tóc Ô Mặc",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 168,
+            "label": "Kiểu Tóc Vũ Hàn",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 170,
+            "label": "Kiểu Tóc Táp Hiểu",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 172,
+            "label": "Kiểu Tóc Vãn Hương",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 174,
+            "label": "Kiểu Tóc Vi Lan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 176,
+            "label": "Kiểu Tóc Phương Đình",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 178,
+            "label": "Kiểu Tóc Náo Xuân",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 180,
+            "label": "Kiểu Tóc Linh Y",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 182,
+            "label": "Kiểu Tóc Hồng Vận",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 184,
+            "label": "Kiểu Tóc Nguyệt Quang",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 186,
+            "label": "Kiểu Tóc Nhu Tình",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 188,
+            "label": "Kiểu Tóc Phong Vũ",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 190,
+            "label": "Kiểu Tóc Lạc Anh",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 192,
+            "label": "Kiểu Tóc Tẫn Diệt",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 194,
+            "label": "Kiểu Tóc Hà Quan",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 196,
+            "label": "Kiểu Tóc Noãn Đông",
+            "icon": "PeiFang_5"
+          },
+          {
+            "id": 198,
+            "label": "Kiểu Tóc Lâm Tuyết",
+            "icon": "PeiFang_5"
+          }
+        ]
+      }
+    }
+  },
+  "labels": {
+    "confirm": "Duyệt",
+    "cancel": "Huỷ"
+  },
+  "headCamera": {
+    "fov": 20,
+    "eyeLift": 0.28,
+    "near": 10,
+    "worldUnits": 100,
+    "turnStep": 0.15,
+    "presets": {
+      "female": {
+        "id": 2,
+        "height": 1.6,
+        "distance": 1.3
+      },
+      "male": {
+        "id": 4,
+        "height": 1.8,
+        "distance": 1.6
+      }
+    }
+  }
+}

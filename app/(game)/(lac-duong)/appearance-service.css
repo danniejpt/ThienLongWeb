@@ -1,0 +1,298 @@
+.ld-appearance-dialog {
+  position: absolute;
+  box-sizing: border-box;
+  transform-origin: left top;
+  isolation: isolate;
+  pointer-events: auto;
+  background: var(--ld-appearance-art) no-repeat;
+  color: white;
+  font: 400 12px / 16px var(--ld-font, Tahoma, sans-serif);
+}
+
+.ld-appearance-header {
+  position: absolute;
+  inset: 0 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.ld-appearance-header[data-dragging="true"] { cursor: var(--game-cursor-orbit); }
+
+.ld-appearance-dialog .ld-appearance-title {
+  position: absolute;
+  color: #fff500;
+  font: 400 12pt / 20px var(--ld-font, Tahoma, sans-serif);
+  text-shadow: 0 0 2px var(--ld-appearance-glow), 0 1px #38200c;
+}
+
+.ld-appearance-dialog :where(button, input) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.ld-appearance-dialog button {
+  position: absolute;
+  appearance: none;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  touch-action: manipulation;
+}
+
+.ld-appearance-dialog :where(button, input):focus-visible {
+  outline: 1px solid #fff268;
+  outline-offset: 1px;
+}
+
+.ld-appearance-help { background-image: url("/assets/lac-duong-local/equipment-ui/help.png"); }
+.ld-appearance-help:hover,
+.ld-appearance-help[aria-pressed="true"] { background-image: url("/assets/lac-duong-local/equipment-ui/help-hover.png"); }
+.ld-appearance-close { background-image: url("/assets/lac-duong-local/equipment-ui/close.png"); }
+.ld-appearance-close:hover { background-image: url("/assets/lac-duong-local/equipment-ui/close-hover.png"); }
+
+.ld-appearance-model-frame,
+.ld-appearance-warning,
+.ld-appearance-blank,
+.ld-appearance-model,
+.ld-appearance-channel-label,
+.ld-appearance-slider,
+.ld-appearance-number-field {
+  position: absolute;
+}
+
+.ld-appearance-model-frame,
+.ld-appearance-warning,
+.ld-appearance-blank,
+.ld-appearance-number {
+  background: no-repeat 0 0 / 100% 100%;
+}
+
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-model-frame {
+  background-image: url("/assets/lac-duong-local/appearance-services/hair-model_frame.png");
+}
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-warning {
+  background-image: url("/assets/lac-duong-local/appearance-services/hair-warningtext.png");
+}
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-blank {
+  background-image: url("/assets/lac-duong-local/appearance-services/hair-blank.png");
+}
+.ld-appearance-dialog:is([data-kind="hairstyle"], [data-kind="face"]) .ld-appearance-model-frame {
+  background-image: url("/assets/lac-duong-local/appearance-services/face-model_frame.png");
+}
+.ld-appearance-dialog:is([data-kind="hairstyle"], [data-kind="face"]) .ld-appearance-warning {
+  background-image: url("/assets/lac-duong-local/appearance-services/face-warningtext.png");
+}
+.ld-appearance-dialog:is([data-kind="hairstyle"], [data-kind="face"]) .ld-appearance-blank {
+  background-image: url("/assets/lac-duong-local/appearance-services/face-blank.png");
+}
+
+.ld-appearance-model canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ld-appearance-model-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.ld-appearance-turn[data-turn="left"] { background-image: url("/assets/lac-duong-local/equipment-ui/turn-left.png"); }
+.ld-appearance-turn[data-turn="left"]:hover { background-image: url("/assets/lac-duong-local/equipment-ui/turn-left-hover.png"); }
+.ld-appearance-turn[data-turn="left"]:active { background-image: url("/assets/lac-duong-local/appearance-services/turn-left-pushed.png"); }
+.ld-appearance-turn[data-turn="right"] { background-image: url("/assets/lac-duong-local/equipment-ui/turn-right.png"); }
+.ld-appearance-turn[data-turn="right"]:hover { background-image: url("/assets/lac-duong-local/equipment-ui/turn-right-hover.png"); }
+.ld-appearance-turn[data-turn="right"]:active { background-image: url("/assets/lac-duong-local/appearance-services/turn-right-pushed.png"); }
+
+.ld-appearance-channel-label {
+  display: grid;
+  place-items: center;
+  color: #fff263;
+}
+
+.ld-appearance-dialog .ld-appearance-number {
+  width: 100%;
+  height: 100%;
+  padding: 3px 2px 1px 6px;
+  background-image: url("/assets/lac-duong-local/appearance-services/color-input.png");
+  color: transparent;
+  caret-color: white;
+  user-select: text;
+}
+
+.ld-appearance-dialog .ld-appearance-number:focus {
+  color: white;
+}
+
+.ld-appearance-number-bitmap {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  pointer-events: none;
+}
+
+.ld-appearance-number:focus + .ld-appearance-number-bitmap { visibility: hidden; }
+
+.ld-appearance-slider::before {
+  content: "";
+  position: absolute;
+  inset: 5px 14px;
+  background: url("/assets/lac-duong-local/appearance-services/slider-track.png") repeat-x;
+}
+
+.ld-appearance-slider-arrow {
+  width: 20px;
+  height: 14px;
+  top: 0;
+}
+
+.ld-appearance-slider-arrow[data-arrow="left"] {
+  left: 0;
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-left-normal.png");
+}
+.ld-appearance-slider-arrow[data-arrow="left"]:hover {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-left-hover.png");
+}
+.ld-appearance-slider-arrow[data-arrow="left"]:active {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-left-pushed.png");
+}
+.ld-appearance-slider-arrow[data-arrow="right"] {
+  right: 0;
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-right-normal.png");
+}
+.ld-appearance-slider-arrow[data-arrow="right"]:hover {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-right-hover.png");
+}
+.ld-appearance-slider-arrow[data-arrow="right"]:active {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-right-pushed.png");
+}
+
+.ld-appearance-dialog input.ld-appearance-slider-range {
+  appearance: none;
+  position: absolute;
+  inset: 0 14px;
+  margin: 0;
+  width: calc(100% - 28px);
+  height: 14px;
+  background: none;
+  touch-action: none;
+}
+
+.ld-appearance-slider-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 14px;
+  background: url("/assets/lac-duong-local/appearance-services/slider-thumb.png") 0 0 / 100% 100%;
+}
+
+.ld-appearance-slider-range::-moz-range-thumb {
+  border: 0;
+  width: 12px;
+  height: 14px;
+  background: url("/assets/lac-duong-local/appearance-services/slider-thumb.png") 0 0 / 100% 100%;
+}
+
+.ld-appearance-slider-range:active::-webkit-slider-thumb {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-thumb-pushed.png");
+}
+
+.ld-appearance-slider-range:active::-moz-range-thumb {
+  background-image: url("/assets/lac-duong-local/appearance-services/slider-thumb-pushed.png");
+}
+
+.ld-appearance-style { background-image: url("/assets/lac-duong-local/equipment-ui/slot.png"); }
+
+.ld-appearance-style img {
+  display: block;
+  margin: 1px;
+  width: 32px;
+  height: 32px;
+}
+
+.ld-appearance-style::after {
+  position: absolute;
+  inset: 2px;
+  content: "";
+  pointer-events: none;
+}
+
+.ld-appearance-style:hover:not(:disabled)::after {
+  background: url("/assets/lac-duong-local/equipment-ui/slot-hover.png");
+}
+
+.ld-appearance-style:is([aria-pressed="true"], :active:not(:disabled))::after {
+  background: url("/assets/lac-duong-local/equipment-ui/slot-pushed.png");
+}
+
+.ld-appearance-page[data-page="up"] { background-image: url("/assets/lac-duong-local/appearance-services/page-up-normal.png"); }
+.ld-appearance-page[data-page="up"]:hover { background-image: url("/assets/lac-duong-local/appearance-services/page-up-hover.png"); }
+.ld-appearance-page[data-page="up"]:active { background-image: url("/assets/lac-duong-local/appearance-services/page-up-pushed.png"); }
+.ld-appearance-page[data-page="up"]:disabled { background-image: url("/assets/lac-duong-local/appearance-services/page-up-disabled.png"); }
+.ld-appearance-page[data-page="down"] { background-image: url("/assets/lac-duong-local/appearance-services/page-down-normal.png"); }
+.ld-appearance-page[data-page="down"]:hover { background-image: url("/assets/lac-duong-local/appearance-services/page-down-hover.png"); }
+.ld-appearance-page[data-page="down"]:active { background-image: url("/assets/lac-duong-local/appearance-services/page-down-pushed.png"); }
+.ld-appearance-page[data-page="down"]:disabled { background-image: url("/assets/lac-duong-local/appearance-services/page-down-disabled.png"); }
+
+.ld-appearance-warning {
+  box-sizing: border-box;
+  padding: 4px;
+  /* The client's WarningText widget enables only VertScrollbar. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ld-appearance-warning::-webkit-scrollbar:vertical {
+  width: 16px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-track.png") 0 0 / 100% 100%;
+}
+
+.ld-appearance-warning::-webkit-scrollbar-thumb:vertical {
+  border-radius: 0;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-thumb.png") 0 0 / 100% 100%;
+}
+
+.ld-appearance-warning::-webkit-scrollbar-button:vertical:decrement {
+  height: 18px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-up-normal.png") center no-repeat;
+}
+
+.ld-appearance-warning::-webkit-scrollbar-button:vertical:increment {
+  height: 18px;
+  background: url("/assets/lac-duong-local/travel-guide/scroll-down-normal.png") center no-repeat;
+}
+
+.ld-appearance-price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #fff263;
+}
+
+.ld-appearance-price img { height: 13px; width: auto; }
+
+.ld-appearance-instructions .ld-native-bitmap-text,
+.ld-appearance-feedback .ld-native-bitmap-text { display: inline-flex; vertical-align: top; }
+
+.ld-appearance-feedback { color: #ff8a59; }
+
+.ld-appearance-dialog .ld-appearance-action {
+  display: grid;
+  place-items: center;
+  color: #fff263;
+  background-image: url("/assets/lac-duong-local/appearance-services/wide-button-normal.png");
+}
+.ld-appearance-dialog .ld-appearance-action:hover { background-image: url("/assets/lac-duong-local/appearance-services/wide-button-hover.png"); }
+.ld-appearance-dialog .ld-appearance-action:active { background-image: url("/assets/lac-duong-local/appearance-services/wide-button-pushed.png"); }
+.ld-appearance-dialog .ld-appearance-action:disabled { background-image: url("/assets/lac-duong-local/appearance-services/wide-button-disabled.png"); }
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-action { background-image: url("/assets/lac-duong-local/equipment-ui/button.png"); }
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-action:hover { background-image: url("/assets/lac-duong-local/equipment-ui/button-hover.png"); }
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-action:active { background-image: url("/assets/lac-duong-local/equipment-ui/button-pushed.png"); }
+.ld-appearance-dialog[data-kind="hair"] .ld-appearance-action:disabled { background-image: url("/assets/lac-duong-local/equipment-ui/button-disabled.png"); }

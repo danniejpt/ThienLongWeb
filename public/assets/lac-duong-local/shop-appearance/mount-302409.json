@@ -1,0 +1,27 @@
+{
+  "name": "Đài Sen Cá Vàng",
+  "scale": 1,
+  "groundOffset": 1.93,
+  "nightLightColor": "#ff9f73",
+  "riderWeapon": "stowed",
+  "riderPose": "ride",
+  "seatBone": "bone13",
+  "seatOffset": [
+    38.22944378245281,
+    0.540709632661805,
+    0.000032060094698443336
+  ],
+  "seat": [
+    0,
+    1.45,
+    1.47
+  ],
+  "run": "run",
+  "jump": "jump",
+  "jumpStationary": "jumpStationary",
+  "relax": "relax",
+  "relax2": "relax2",
+  "idle": "idle",
+  "rideId": 302409,
+  "riderPack": true
+}

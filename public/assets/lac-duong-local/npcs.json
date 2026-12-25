@@ -1,0 +1,1619 @@
+{
+  "scene": "luoyang_new_SP",
+  "coordinateSpace": "world",
+  "models": {
+    "5": {
+      "url": "/assets/lac-duong-local/npc-5.glb",
+      "height": 2.066627197265625,
+      "sourceBaseY": 0.0028657400608062744,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "9": {
+      "url": "/assets/lac-duong-local/npc-9.glb",
+      "height": 2.005543212890625,
+      "sourceBaseY": 0.003089909851551056,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "20": {
+      "url": "/assets/lac-duong-local/npc-20.glb",
+      "height": 2.1023858642578124,
+      "sourceBaseY": -0.0009277699887752534,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "25": {
+      "url": "/assets/lac-duong-local/npc-25.glb",
+      "height": 1.8748570251464844,
+      "sourceBaseY": -0.0015369400382041932,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "26": {
+      "url": "/assets/lac-duong-local/npc-26.glb",
+      "height": 1.6409906005859376,
+      "sourceBaseY": -0.00043526001274585724,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "27": {
+      "url": "/assets/lac-duong-local/npc-27.glb",
+      "height": 2.113270568847656,
+      "sourceBaseY": -0.00048459999263286593,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "32": {
+      "url": "/assets/lac-duong-local/npc-32.glb",
+      "height": 1.9420693969726563,
+      "sourceBaseY": -0.0012167999893426895,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "33": {
+      "url": "/assets/lac-duong-local/npc-33.glb",
+      "height": 2.0526777648925782,
+      "sourceBaseY": -0.0009281499683856965,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "35": {
+      "url": "/assets/lac-duong-local/npc-35.glb",
+      "height": 1.9197157287597657,
+      "sourceBaseY": 0.0002261899970471859,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "37": {
+      "url": "/assets/lac-duong-local/npc-37.glb",
+      "height": 1.9678115844726562,
+      "sourceBaseY": -0.0000612899987027049,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "44": {
+      "url": "/assets/lac-duong-local/npc-44.glb",
+      "height": 2.023999938964844,
+      "sourceBaseY": -0.0009277579933404923,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "54": {
+      "url": "/assets/lac-duong-local/npc-54.glb",
+      "height": 1.9361614990234375,
+      "sourceBaseY": -0.0015637199580669403,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "65": {
+      "url": "/assets/lac-duong-local/npc-65.glb",
+      "height": 1.8124862670898438,
+      "sourceBaseY": -0.00047681000083684924,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "67": {
+      "url": "/assets/lac-duong-local/npc-67.glb",
+      "height": 1.976565399169922,
+      "sourceBaseY": 0.00020634999498724937,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "72": {
+      "url": "/assets/lac-duong-local/npc-72.glb",
+      "height": 1.9112400817871094,
+      "sourceBaseY": -0.006305720210075379,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "75": {
+      "url": "/assets/lac-duong-local/npc-75.glb",
+      "height": 2.058374938964844,
+      "sourceBaseY": -0.007528679966926575,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "78": {
+      "url": "/assets/lac-duong-local/npc-78.glb",
+      "height": 2.0946223449707033,
+      "sourceBaseY": 0.0028415301442146304,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "79": {
+      "url": "/assets/lac-duong-local/npc-79.glb",
+      "height": 1.9055720520019532,
+      "sourceBaseY": 0.0008830499649047852,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "80": {
+      "url": "/assets/lac-duong-local/npc-80.glb",
+      "height": 2.0375042724609376,
+      "sourceBaseY": -0.006656829714775086,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "84": {
+      "url": "/assets/lac-duong-local/npc-84.glb",
+      "height": 2.0695494079589842,
+      "sourceBaseY": 0.5673272323608398,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "86": {
+      "url": "/assets/lac-duong-local/npc-86.glb",
+      "height": 1.9876100158691408,
+      "sourceBaseY": -0.0020130200684070586,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "87": {
+      "url": "/assets/lac-duong-local/npc-87.glb",
+      "height": 2.0388739013671877,
+      "sourceBaseY": -0.0008357200026512146,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "88": {
+      "url": "/assets/lac-duong-local/npc-88.glb",
+      "height": 1.999967041015625,
+      "sourceBaseY": -0.0017548799514770508,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "89": {
+      "url": "/assets/lac-duong-local/npc-89.glb",
+      "height": 1.6437042236328125,
+      "sourceBaseY": 0.005056949853897095,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "90": {
+      "url": "/assets/lac-duong-local/npc-90.glb",
+      "height": 2.0292100524902343,
+      "sourceBaseY": 0.008225129842758179,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "91": {
+      "url": "/assets/lac-duong-local/npc-91.glb",
+      "height": 1.8743643188476562,
+      "sourceBaseY": -0.0006628099828958512,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "93": {
+      "url": "/assets/lac-duong-local/npc-93.glb",
+      "height": 2.086867218017578,
+      "sourceBaseY": -0.009802839756011964,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "94": {
+      "url": "/assets/lac-duong-local/npc-94.glb",
+      "height": 1.9893037414550783,
+      "sourceBaseY": 0.010749469995498657,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "95": {
+      "url": "/assets/lac-duong-local/npc-95.glb",
+      "height": 1.814647216796875,
+      "sourceBaseY": -0.002219910025596619,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "96": {
+      "url": "/assets/lac-duong-local/npc-96.glb",
+      "height": 1.8252958679199218,
+      "sourceBaseY": -0.002117539942264557,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "98": {
+      "url": "/assets/lac-duong-local/npc-98.glb",
+      "height": 2.0484487915039065,
+      "sourceBaseY": 0.0009654399752616883,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "100": {
+      "url": "/assets/lac-duong-local/npc-100.glb",
+      "height": 1.9697036743164062,
+      "sourceBaseY": 0.002532710134983063,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "105": {
+      "url": "/assets/lac-duong-local/npc-105.glb",
+      "height": 2.0789505004882813,
+      "sourceBaseY": -0.006712610125541687,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "106": {
+      "url": "/assets/lac-duong-local/npc-106.glb",
+      "height": 1.6618452453613282,
+      "sourceBaseY": -0.0004358800128102303,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "107": {
+      "url": "/assets/lac-duong-local/npc-107.glb",
+      "height": 1.7964125061035157,
+      "sourceBaseY": 0.00021040000021457672,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "112": {
+      "url": "/assets/lac-duong-local/npc-112.glb",
+      "height": 1.4239138793945312,
+      "sourceBaseY": -0.005150960087776184,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "113": {
+      "url": "/assets/lac-duong-local/npc-113.glb",
+      "height": 1.9194972229003906,
+      "sourceBaseY": 0.00528335988521576,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "115": {
+      "url": "/assets/lac-duong-local/npc-115.glb",
+      "height": 1.9060458374023437,
+      "sourceBaseY": -0.00045862998813390733,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "131": {
+      "url": "/assets/lac-duong-local/npc-131.glb",
+      "height": 1.9793743896484375,
+      "sourceBaseY": -0.0027182900905609133,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "200": {
+      "url": "/assets/lac-duong-local/npc-200.glb",
+      "height": 1.9956480407714845,
+      "sourceBaseY": -0.0023305299878120423,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "202": {
+      "url": "/assets/lac-duong-local/npc-202.glb",
+      "height": 1.9370127868652345,
+      "sourceBaseY": 0.006397849917411804,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "203": {
+      "url": "/assets/lac-duong-local/npc-203.glb",
+      "height": 2.042400665283203,
+      "sourceBaseY": 0.0003368600085377693,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "211": {
+      "url": "/assets/lac-duong-local/npc-211.glb",
+      "height": 2.007166442871094,
+      "sourceBaseY": -0.004279769957065582,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "212": {
+      "url": "/assets/lac-duong-local/npc-212.glb",
+      "height": 2.0081527709960936,
+      "sourceBaseY": -0.0032934400439262393,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "235": {
+      "url": "/assets/lac-duong-local/npc-235.glb",
+      "height": 1.4303863525390625,
+      "sourceBaseY": 0.0006226599961519241,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "256": {
+      "url": "/assets/lac-duong-local/npc-256.glb",
+      "height": 2.014856262207031,
+      "sourceBaseY": 0.0023556099832057953,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "258": {
+      "url": "/assets/lac-duong-local/npc-258.glb",
+      "height": 2.0331692504882812,
+      "sourceBaseY": -0.0009281200170516968,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "262": {
+      "url": "/assets/lac-duong-local/npc-262.glb",
+      "height": 1.8750234985351564,
+      "sourceBaseY": -0.0006630799919366836,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "265": {
+      "url": "/assets/lac-duong-local/npc-265.glb",
+      "height": 1.9662644958496094,
+      "sourceBaseY": -0.007676540017127991,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "269": {
+      "url": "/assets/lac-duong-local/npc-269.glb",
+      "height": 2.275315704345703,
+      "sourceBaseY": 0.0007059700042009354,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "274": {
+      "url": "/assets/lac-duong-local/npc-274.glb",
+      "height": 2.34059326171875,
+      "sourceBaseY": 0.0007681100070476532,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "279": {
+      "url": "/assets/lac-duong-local/npc-279.glb",
+      "height": 2.052489776611328,
+      "sourceBaseY": -0.0007188600301742553,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "288": {
+      "url": "/assets/lac-duong-local/npc-288.glb",
+      "height": 2.088226623535156,
+      "sourceBaseY": -0.005017849802970886,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "293": {
+      "url": "/assets/lac-duong-local/npc-293.glb",
+      "height": 2.023760986328125,
+      "sourceBaseY": -0.001171170026063919,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "294": {
+      "url": "/assets/lac-duong-local/npc-294.glb",
+      "height": 1.9401119995117189,
+      "sourceBaseY": -0.00045855998992919925,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "295": {
+      "url": "/assets/lac-duong-local/npc-295.glb",
+      "height": 1.9060458374023437,
+      "sourceBaseY": -0.0004587100073695183,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "296": {
+      "url": "/assets/lac-duong-local/npc-296.glb",
+      "height": 1.9060458374023437,
+      "sourceBaseY": -0.00045862998813390733,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "299": {
+      "url": "/assets/lac-duong-local/npc-299.glb",
+      "height": 2.1785887145996092,
+      "sourceBaseY": -0.0016963599622249604,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "300": {
+      "url": "/assets/lac-duong-local/npc-300.glb",
+      "height": 2.0229164123535157,
+      "sourceBaseY": -0.003570869863033295,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "302": {
+      "url": "/assets/lac-duong-local/npc-302.glb",
+      "height": 2.039486541748047,
+      "sourceBaseY": 0.0049099400639534,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "307": {
+      "url": "/assets/lac-duong-local/npc-307.glb",
+      "height": 2.0181459045410155,
+      "sourceBaseY": -0.009227970242500305,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "309": {
+      "url": "/assets/lac-duong-local/npc-309.glb",
+      "height": 1.8207405090332032,
+      "sourceBaseY": -0.0002192400023341179,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "330": {
+      "url": "/assets/lac-duong-local/npc-330.glb",
+      "height": 2.0161138916015626,
+      "sourceBaseY": 0.010749469995498657,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "336": {
+      "url": "/assets/lac-duong-local/npc-336.glb",
+      "height": 2.0851951599121095,
+      "sourceBaseY": -0.007059770226478577,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "364": {
+      "url": "/assets/lac-duong-local/npc-364.glb",
+      "height": 1.9209527587890625,
+      "sourceBaseY": 0.000631370022892952,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "388": {
+      "url": "/assets/lac-duong-local/npc-388.glb",
+      "height": 1.9140330505371095,
+      "sourceBaseY": -0.0019111800193786623,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "415": {
+      "url": "/assets/lac-duong-local/npc-415.glb",
+      "height": 1.8553907775878906,
+      "sourceBaseY": -0.0017772899568080903,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "417": {
+      "url": "/assets/lac-duong-local/npc-417.glb",
+      "height": 2.0776411437988282,
+      "sourceBaseY": -0.0030146101117134094,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "418": {
+      "url": "/assets/lac-duong-local/npc-418.glb",
+      "height": 2.078317108154297,
+      "sourceBaseY": -0.005508790016174317,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "429": {
+      "url": "/assets/lac-duong-local/npc-429.glb",
+      "height": 1.6409906005859376,
+      "sourceBaseY": -0.00043526001274585724,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "430": {
+      "url": "/assets/lac-duong-local/npc-430.glb",
+      "height": 1.9697036743164062,
+      "sourceBaseY": 0.002532710134983063,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "431": {
+      "url": "/assets/lac-duong-local/npc-431.glb",
+      "height": 1.8366276550292968,
+      "sourceBaseY": -0.002159000039100647,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "443": {
+      "url": "/assets/lac-duong-local/npc-443.glb",
+      "height": 1.8270736694335938,
+      "sourceBaseY": -0.0006687299907207489,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "1060": {
+      "url": "/assets/lac-duong-local/npc-1060.glb",
+      "height": 1.8743643188476562,
+      "sourceBaseY": -0.0006628099828958512,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "1601": {
+      "url": "/assets/lac-duong-local/npc-1601.glb",
+      "height": 1.957404327392578,
+      "sourceBaseY": -0.003040069937705994,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "1989": {
+      "url": "/assets/lac-duong-local/npc-1989.glb",
+      "height": 3.7093878173828125,
+      "sourceBaseY": 1.6508148193359375,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "2082": {
+      "url": "/assets/lac-duong-local/npc-2082.glb",
+      "height": 1.8196170043945312,
+      "sourceBaseY": -0.00006883999798446893,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "2176": {
+      "url": "/assets/lac-duong-local/npc-2176.glb",
+      "height": 1.9017726135253907,
+      "sourceBaseY": -0.001911270022392273,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "2451": {
+      "url": "/assets/lac-duong-local/npc-2451.glb",
+      "height": 1.8270736694335938,
+      "sourceBaseY": -0.0010833700001239776,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "2539": {
+      "url": "/assets/lac-duong-local/npc-2539.glb",
+      "height": 3.9951248168945312,
+      "sourceBaseY": 1.6508148193359375,
+      "meshes": [],
+      "rigs": [],
+      "idle": "idle"
+    },
+    "hoanini": {
+      "url": "/assets/lac-duong-local/npc-hoanini.glb",
+      "scale": 1.1,
+      "idle": "idle"
+    }
+  },
+  "placements": [
+    {
+      "id": 4,
+      "name": "A Tử",
+      "x": -101,
+      "z": -77,
+      "title": "Nhiệm vụ kịch tình",
+      "heading": 1.5707499980926514,
+      "model": "95"
+    },
+    {
+      "id": 5,
+      "name": "Châu Thiên Sư",
+      "x": 0,
+      "z": -27,
+      "title": "Đào Lý Thiên Hạ",
+      "heading": 4.470348358154297e-8,
+      "model": "2539"
+    },
+    {
+      "id": 6,
+      "name": "Ngô Thử Nhân",
+      "x": 79,
+      "z": -21,
+      "title": "Bát Phương Lai Khách",
+      "heading": 3.141500011086464,
+      "model": "300"
+    },
+    {
+      "id": 7,
+      "name": "Lập Phồn",
+      "x": -42,
+      "z": 25,
+      "title": "Hạo Ngọc Nữ Hiệp",
+      "heading": 4.7122500240802765,
+      "model": "2082"
+    },
+    {
+      "id": 8,
+      "name": "Bốc Hối Kỳ",
+      "x": 100,
+      "z": -92,
+      "model": "37"
+    },
+    {
+      "id": 9,
+      "name": "Ba Thiên Thạch",
+      "x": -47,
+      "z": -84,
+      "model": "113"
+    },
+    {
+      "id": 10,
+      "name": "Khâu Bích Đặc",
+      "x": 17,
+      "z": -58,
+      "title": "Ái Thần",
+      "heading": 4.7122500240802765,
+      "model": "235"
+    },
+    {
+      "id": 12,
+      "name": "Bạch Dĩnh Minh",
+      "x": -27,
+      "z": 2,
+      "title": "Đại sư dược lý học",
+      "model": "279"
+    },
+    {
+      "id": 14,
+      "name": "Bảo Châu",
+      "x": 93,
+      "z": -49,
+      "heading": 4.470348358154297e-8,
+      "y": 8,
+      "model": "65"
+    },
+    {
+      "id": 15,
+      "name": "Bắc Điều Trung Thắng",
+      "x": -35,
+      "z": -89,
+      "heading": 4.014138907194138,
+      "model": "54"
+    },
+    {
+      "id": 16,
+      "name": "Tất Thăng",
+      "x": -31,
+      "z": 55,
+      "model": "5"
+    },
+    {
+      "id": 18,
+      "name": "Thái Bính Thần",
+      "x": -35,
+      "z": -64,
+      "heading": 0.8726389408111572,
+      "model": "336"
+    },
+    {
+      "id": 19,
+      "name": "Thái Kinh",
+      "x": -34,
+      "z": -64,
+      "heading": 4.470348358154297e-8,
+      "model": "202"
+    },
+    {
+      "id": 21,
+      "name": "Trần Thọ Đình",
+      "x": 79,
+      "z": -5,
+      "heading": 4.7122500240802765,
+      "model": "107"
+    },
+    {
+      "id": 22,
+      "name": "Trần Tiên Sinh",
+      "x": -73,
+      "z": -1,
+      "title": "Tiền Trang chưởng quầy",
+      "heading": 3.141592653589793,
+      "model": "107"
+    },
+    {
+      "id": 24,
+      "name": "Trình An",
+      "x": -14,
+      "z": 74,
+      "model": "91"
+    },
+    {
+      "id": 25,
+      "name": "Trình Hạo",
+      "x": -19,
+      "z": 76,
+      "model": "35"
+    },
+    {
+      "id": 26,
+      "name": "Trình Di",
+      "x": -20,
+      "z": 79,
+      "model": "90"
+    },
+    {
+      "id": 27,
+      "name": "Chử tiên sinh",
+      "x": -65,
+      "z": -1,
+      "title": "Tiền Trang chưởng quầy",
+      "heading": 3.141592653589793,
+      "model": "107"
+    },
+    {
+      "id": 28,
+      "name": "Xuân Nhi",
+      "x": 60,
+      "z": 40,
+      "heading": 4.7122500240802765,
+      "model": "65"
+    },
+    {
+      "id": 29,
+      "name": "Đơn Chính",
+      "x": 72,
+      "z": 19,
+      "heading": 5.410361140966415,
+      "model": "9"
+    },
+    {
+      "id": 30,
+      "name": "Đổng Xương",
+      "x": 23,
+      "z": 13,
+      "title": "Tiểu nhị của tiệm trang sức",
+      "model": "75"
+    },
+    {
+      "id": 32,
+      "name": "Đậu Ngô Đồng",
+      "x": 97,
+      "z": -26,
+      "title": "Giang hồ du y",
+      "heading": 4.7122500240802765,
+      "model": "265"
+    },
+    {
+      "id": 35,
+      "name": "Phạm Di Thành",
+      "x": -18,
+      "z": -47,
+      "title": "Di dân tiếp đãi sứ",
+      "heading": 3.141500011086464,
+      "model": "203"
+    },
+    {
+      "id": 37,
+      "name": "Phùng Tiên Sinh",
+      "x": -77,
+      "z": -1,
+      "title": "Tiền Trang chưởng quầy",
+      "heading": 3.141592653589793,
+      "model": "107"
+    },
+    {
+      "id": 38,
+      "name": "Phùng Đào Thiết",
+      "x": -6,
+      "z": 15,
+      "title": "Đại sư gia công nguyên liệu",
+      "heading": 1.5707499980926514,
+      "model": "258"
+    },
+    {
+      "id": 39,
+      "name": "Phù Mẫn Chi",
+      "x": 34,
+      "z": 9,
+      "title": "Đại sư may vá",
+      "heading": 0.8726389408111572,
+      "model": "106"
+    },
+    {
+      "id": 41,
+      "name": "Cao Cầu",
+      "x": 38,
+      "z": -111,
+      "model": "87"
+    },
+    {
+      "id": 42,
+      "name": "Cung Thái Lệ",
+      "x": -48,
+      "z": 1,
+      "title": "Âm Kim Bảo Sương sứ giả",
+      "heading": 1.5707499980926514,
+      "model": "296"
+    },
+    {
+      "id": 44,
+      "name": "Quan Thắng",
+      "x": -4,
+      "z": 80,
+      "model": "418"
+    },
+    {
+      "id": 45,
+      "name": "Quách Thiên Tín",
+      "x": 15,
+      "z": -98,
+      "heading": 4.7122500240802765,
+      "model": "93"
+    },
+    {
+      "id": 46,
+      "name": "Hàn Ngân Diệp",
+      "x": -1,
+      "z": 72,
+      "title": "Giang hồ du y",
+      "model": "265"
+    },
+    {
+      "id": 47,
+      "name": "Hà Linh Chi",
+      "x": 91,
+      "z": -30,
+      "title": "Thợ nhuộm tóc",
+      "heading": 4.470348358154297e-8,
+      "model": "115"
+    },
+    {
+      "id": 50,
+      "name": "Hách Liên Thiết Thụ",
+      "x": -46,
+      "z": -93,
+      "heading": 4.470348358154297e-8,
+      "model": "200"
+    },
+    {
+      "id": 52,
+      "name": "Hoài Bính",
+      "x": 74,
+      "z": 26,
+      "model": "94"
+    },
+    {
+      "id": 54,
+      "name": "Giả Tác Trân",
+      "x": 26,
+      "z": 14,
+      "title": "Trang sức điếm chưởng quầy",
+      "model": "107"
+    },
+    {
+      "id": 56,
+      "name": "Khương Ngư",
+      "x": 50,
+      "z": 24,
+      "title": "Huấn luyện kỹ năng câu cá",
+      "heading": 4.014138907194138,
+      "model": "302"
+    },
+    {
+      "id": 57,
+      "name": "Kim Lục Gia",
+      "x": 47,
+      "z": 14,
+      "title": "Tiền trang tiếp ứng sứ",
+      "heading": 5.410361140966415,
+      "model": "79"
+    },
+    {
+      "id": 58,
+      "name": "Kim Tả Hoán",
+      "x": -51,
+      "z": -86,
+      "heading": 1.5707499980926514,
+      "model": "20"
+    },
+    {
+      "id": 59,
+      "name": "Khang Mẫn",
+      "x": 70,
+      "z": 55,
+      "heading": 3.839611127972603,
+      "model": "96"
+    },
+    {
+      "id": 60,
+      "name": "Kha Bách Nhân",
+      "x": -92,
+      "z": -26,
+      "title": "Giang hồ du y",
+      "heading": 1.5707499980926514,
+      "model": "265"
+    },
+    {
+      "id": 62,
+      "name": "Lang phu nhân",
+      "x": -97,
+      "z": -12,
+      "title": "Chu bảo thương nhân",
+      "heading": 3.141500011086464,
+      "model": "309"
+    },
+    {
+      "id": 63,
+      "name": "Lôi Hoành",
+      "x": 96,
+      "z": -21,
+      "heading": 3.839611127972603,
+      "model": "418"
+    },
+    {
+      "id": 64,
+      "name": "Lý Đại Chuỷ",
+      "x": -20,
+      "z": -8,
+      "title": "Đại sư nấu ăn",
+      "model": "262"
+    },
+    {
+      "id": 65,
+      "name": "Lý ma ma",
+      "x": 89,
+      "z": -48,
+      "heading": 4.7122500240802765,
+      "model": "429"
+    },
+    {
+      "id": 66,
+      "name": "Lý Sư Sư",
+      "x": 93,
+      "z": -47,
+      "heading": 4.470348358154297e-8,
+      "y": 8,
+      "model": "25"
+    },
+    {
+      "id": 68,
+      "name": "Lưu Quang Thế",
+      "x": -3,
+      "z": -135,
+      "model": "32"
+    },
+    {
+      "id": 70,
+      "name": "Lưu Diệc Nông",
+      "x": 58,
+      "z": 101,
+      "title": "Đại sư trồng trọt",
+      "heading": 3.141500011086464,
+      "model": "88"
+    },
+    {
+      "id": 71,
+      "name": "Liễu Phúc Sinh",
+      "x": 39,
+      "z": -114,
+      "model": "417"
+    },
+    {
+      "id": 72,
+      "name": "Long Bá Thiên",
+      "x": -71,
+      "z": 36,
+      "title": "Khôi phục khí huyết",
+      "model": "288"
+    },
+    {
+      "id": 73,
+      "name": "Long Tam Thiếu",
+      "x": -99,
+      "z": -14,
+      "title": "Sư phụ kỹ năng công nghệ",
+      "heading": 1.9198055565357208,
+      "model": "256"
+    },
+    {
+      "id": 74,
+      "name": "Lã Huệ Khanh",
+      "x": -50,
+      "z": 54,
+      "heading": 1.9198055565357208,
+      "model": "100"
+    },
+    {
+      "id": 75,
+      "name": "Nỗ Nhi Hải",
+      "x": -48,
+      "z": -93,
+      "heading": 0.8726389408111572,
+      "model": "27"
+    },
+    {
+      "id": 76,
+      "name": "Bùi Tuyên",
+      "x": 38,
+      "z": -140,
+      "model": "211"
+    },
+    {
+      "id": 77,
+      "name": "Bành Hoài Ngọc",
+      "x": 24,
+      "z": 22,
+      "title": "Bảo Thạch công tượng",
+      "model": "33"
+    },
+    {
+      "id": 78,
+      "name": "Phác Minh Thiện",
+      "x": -47,
+      "z": -88,
+      "heading": 4.470348358154297e-8,
+      "model": "20"
+    },
+    {
+      "id": 79,
+      "name": "Tường V",
+      "x": -22,
+      "z": -3,
+      "title": "Đại sư dưỡng sinh học",
+      "model": "86"
+    },
+    {
+      "id": 80,
+      "name": "Kiều Phúc Thịnh",
+      "x": 74,
+      "z": -1,
+      "title": "Cửu Châu thương hội lão bản",
+      "heading": 3.141500011086464,
+      "model": "415"
+    },
+    {
+      "id": 81,
+      "name": "Kiều Thanh Thịnh",
+      "x": 67,
+      "z": -6,
+      "heading": 1.9198055565357208,
+      "model": "415"
+    },
+    {
+      "id": 82,
+      "name": "Kiều Trí Quảng",
+      "x": 16,
+      "z": -45,
+      "title": "Lạc Dương thương nhân",
+      "heading": 4.014138907194138,
+      "model": "415"
+    },
+    {
+      "id": 84,
+      "name": "Cầu Hưng",
+      "x": -32,
+      "z": -63,
+      "heading": 5.061305582523346,
+      "model": "417"
+    },
+    {
+      "id": 85,
+      "name": "Nhuế Phúc Tường",
+      "x": 92,
+      "z": -15,
+      "title": "Chưởng quỹ tiệm tạp hóa",
+      "heading": 3.141500011086464,
+      "model": "262"
+    },
+    {
+      "id": 86,
+      "name": "Thư đồng",
+      "x": 17,
+      "z": 82,
+      "model": "89"
+    },
+    {
+      "id": 88,
+      "name": "Tô Triết",
+      "x": 3,
+      "z": -136,
+      "model": "212"
+    },
+    {
+      "id": 89,
+      "name": "Đàm Công",
+      "x": 16,
+      "z": 70,
+      "model": "430"
+    },
+    {
+      "id": 90,
+      "name": "Đàm Bà",
+      "x": 16,
+      "z": 68,
+      "model": "26"
+    },
+    {
+      "id": 91,
+      "name": "Đào Đắc Bảo",
+      "x": 18,
+      "z": 22,
+      "title": "Tiểu nhị của tiệm quần áo",
+      "heading": 3.4905555695295334,
+      "model": "75"
+    },
+    {
+      "id": 92,
+      "name": "Đằng Nguyên Tá Vi",
+      "x": -36,
+      "z": -90,
+      "heading": 4.7122500240802765,
+      "model": "54"
+    },
+    {
+      "id": 94,
+      "name": "Đinh Đinh",
+      "x": 0,
+      "z": 21,
+      "title": "Gửi bán vàng và nguyên bảo",
+      "heading": 3.141500011086464,
+      "model": "443"
+    },
+    {
+      "id": 96,
+      "name": "Uông Hạn",
+      "x": 70,
+      "z": -31,
+      "title": "Cửu Châu thương hội vận chuyển",
+      "heading": 0.1745278239250183,
+      "model": "1060"
+    },
+    {
+      "id": 97,
+      "name": "Xa Truyền Nghĩa",
+      "x": -38,
+      "z": 37,
+      "title": "Ông chủ dịch trạm",
+      "heading": 4.470348358154297e-8,
+      "model": "44"
+    },
+    {
+      "id": 98,
+      "name": "Vương Đức Phúc",
+      "x": 53,
+      "z": 2,
+      "title": "Đúc kiếm sư phụ",
+      "heading": 4.470348358154297e-8,
+      "model": "105"
+    },
+    {
+      "id": 99,
+      "name": "Vương Đức Quý",
+      "x": 52,
+      "z": -6,
+      "title": "Đại đương gia của tiệm vũ khí",
+      "heading": 4.7122500240802765,
+      "model": "9"
+    },
+    {
+      "id": 101,
+      "name": "Tiết Đồng Chuỳ",
+      "x": 54,
+      "z": -12,
+      "title": "Sư phụ kỹ năng khai khoáng",
+      "heading": 5.410361140966415,
+      "model": "88"
+    },
+    {
+      "id": 102,
+      "name": "Vệ tiên sinh",
+      "x": 91,
+      "z": -52,
+      "title": "Tiền Trang chưởng quầy",
+      "heading": 5.8184099197387695,
+      "y": 8,
+      "model": "107"
+    },
+    {
+      "id": 103,
+      "name": "Ngô Đức Xương",
+      "x": -21,
+      "z": 22,
+      "title": "Ông chủ dịch trạm",
+      "heading": 4.7122500240802765,
+      "model": "1060"
+    },
+    {
+      "id": 105,
+      "name": "Võ Điền Tín Xương",
+      "x": -39,
+      "z": -94,
+      "heading": 5.061305582523346,
+      "model": "54"
+    },
+    {
+      "id": 106,
+      "name": "Hỷ Lai Lạc",
+      "x": 17,
+      "z": -64,
+      "title": "Người quản lý kết hôn tuần du",
+      "heading": 5.410361140966415,
+      "model": "79"
+    },
+    {
+      "id": 108,
+      "name": "Châu Nhiên",
+      "x": 103,
+      "z": -108,
+      "title": "Người dịch chuyển đến chiến trường",
+      "model": "67"
+    },
+    {
+      "id": 109,
+      "name": "Thôi Vi",
+      "x": 123,
+      "z": -20,
+      "title": "Người khôi phục biến thân chiến trường",
+      "heading": 4.363194465637207,
+      "model": "2176"
+    },
+    {
+      "id": 110,
+      "name": "Tiêu Phụng Tiên",
+      "x": -51,
+      "z": -107,
+      "heading": 0.8726389408111572,
+      "model": "274"
+    },
+    {
+      "id": 111,
+      "name": "Từ Kinh Lôi",
+      "x": 51,
+      "z": 43,
+      "heading": 4.014138907194138,
+      "model": "330"
+    },
+    {
+      "id": 112,
+      "name": "Nghiêm Bách Thảo",
+      "x": -40,
+      "z": 8,
+      "title": "Hái dược đại sư",
+      "heading": 1.9198055565357208,
+      "model": "265"
+    },
+    {
+      "id": 113,
+      "name": "Nhan Như Ngọc",
+      "x": 95,
+      "z": -30,
+      "title": "Sư phụ thay đổi dung mạo",
+      "heading": 4.470348358154297e-8,
+      "model": "294"
+    },
+    {
+      "id": 114,
+      "name": "Yến Thanh",
+      "x": -48,
+      "z": 43,
+      "title": "Ám Khí Đại Sư",
+      "model": "131"
+    },
+    {
+      "id": 115,
+      "name": "Yến Như Tuyết",
+      "x": 93,
+      "z": -30,
+      "title": "Quán phát sư phụ",
+      "heading": 4.470348358154297e-8,
+      "model": "295"
+    },
+    {
+      "id": 116,
+      "name": "Dương Thời",
+      "x": -16,
+      "z": 69,
+      "model": "256"
+    },
+    {
+      "id": 117,
+      "name": "Dương Hy Bình",
+      "x": -69,
+      "z": -1,
+      "title": "Vạn Kim Tiền Trang lão bản",
+      "heading": 3.141592653589793,
+      "model": "35"
+    },
+    {
+      "id": 118,
+      "name": "Dương Tranh",
+      "x": 74,
+      "z": -92,
+      "heading": 4.470348358154297e-8,
+      "model": "1601"
+    },
+    {
+      "id": 119,
+      "name": "Gia Luật Đại Thạch",
+      "x": -41,
+      "z": -95,
+      "heading": 4.470348358154297e-8,
+      "model": "269"
+    },
+    {
+      "id": 120,
+      "name": "Nghiệp Phàn",
+      "x": -82,
+      "z": -107,
+      "heading": 1.5707499980926514,
+      "model": "112"
+    },
+    {
+      "id": 121,
+      "name": "Nghiệp Không",
+      "x": -86,
+      "z": -89,
+      "heading": 4.470348358154297e-8,
+      "model": "112"
+    },
+    {
+      "id": 122,
+      "name": "Du Tác",
+      "x": -17,
+      "z": 67,
+      "model": "293"
+    },
+    {
+      "id": 123,
+      "name": "Du Thản Chi",
+      "x": -101,
+      "z": -78,
+      "heading": 0.8726389408111572,
+      "model": "72"
+    },
+    {
+      "id": "hoanini",
+      "name": "Hoanini",
+      "x": 0,
+      "z": -54,
+      "title": "Đại Sứ Auto Rồng Việt",
+      "titleAnimation": 900001,
+      "heading": 4.470348358154297e-8,
+      "model": "hoanini"
+    },
+    {
+      "id": 125,
+      "name": "Nguyệt Lão",
+      "x": -117,
+      "z": -118,
+      "title": "Đăng kí kết hôn",
+      "model": "307"
+    },
+    {
+      "id": 126,
+      "name": "Vân Hàm Nhi",
+      "x": 19,
+      "z": -7,
+      "title": "Người vận chuyển Huyền Vũ Đảo",
+      "heading": 4.470348358154297e-8,
+      "model": "431"
+    },
+    {
+      "id": 127,
+      "name": "Vân Diêu Diêu",
+      "x": 19,
+      "z": -5,
+      "title": "Phường chủ Trùng Điểu phường",
+      "heading": 1.5707499980926514,
+      "model": "294"
+    },
+    {
+      "id": 128,
+      "name": "Vân Thanh Thanh",
+      "x": 9,
+      "z": -19,
+      "title": "Trân thú dụng phẩm thương nhân",
+      "heading": 3.141500011086464,
+      "model": "295"
+    },
+    {
+      "id": 129,
+      "name": "Trương Bá Trí",
+      "x": -94,
+      "z": -34,
+      "heading": 5.410361140966415,
+      "model": "84"
+    },
+    {
+      "id": 130,
+      "name": "Trương Tuấn",
+      "x": 39,
+      "z": -109,
+      "model": "288"
+    },
+    {
+      "id": 131,
+      "name": "Trương Minh Cảnh",
+      "x": -24,
+      "z": 8,
+      "title": "Đại sư chế duợc",
+      "heading": 5.410361140966415,
+      "model": "107"
+    },
+    {
+      "id": 134,
+      "name": "Triệu Minh Thành",
+      "x": 70,
+      "z": 18,
+      "title": "Lạc Dương Tào vận sứ",
+      "heading": 4.470348358154297e-8,
+      "model": "212"
+    },
+    {
+      "id": 135,
+      "name": "Triệu Tiền Tôn",
+      "x": -73,
+      "z": -69,
+      "heading": 4.7122500240802765,
+      "model": "88"
+    },
+    {
+      "id": 136,
+      "name": "Chân Duy Tư",
+      "x": 21,
+      "z": 22,
+      "title": "Phòng sức điếm lão bản",
+      "heading": 4.7122500240802765,
+      "model": "106"
+    },
+    {
+      "id": 137,
+      "name": "Trí Quang Đại Sư",
+      "x": -84,
+      "z": -85,
+      "heading": 3.141500011086464,
+      "model": "98"
+    },
+    {
+      "id": 138,
+      "name": "Trí Thanh Đại Sư",
+      "x": -80,
+      "z": -108,
+      "heading": 4.470348358154297e-8,
+      "model": "364"
+    },
+    {
+      "id": 139,
+      "name": "Châu Bang Ngạn",
+      "x": 85,
+      "z": -63,
+      "heading": 4.470348358154297e-8,
+      "model": "388"
+    },
+    {
+      "id": 140,
+      "name": "Chu Đồng",
+      "x": -96,
+      "z": -29,
+      "heading": 4.470348358154297e-8,
+      "model": "418"
+    },
+    {
+      "id": 141,
+      "name": "Gia Cát Khổng Minh",
+      "x": 34,
+      "z": 22,
+      "heading": 1.9198055565357208,
+      "model": "80"
+    },
+    {
+      "id": 142,
+      "name": "Tông Ca Ban",
+      "x": -48,
+      "z": -107,
+      "heading": 5.410361140966415,
+      "model": "299"
+    },
+    {
+      "id": 143,
+      "name": "Tông Ca Đạt",
+      "x": -36,
+      "z": -106,
+      "heading": 5.410361140966415,
+      "model": "299"
+    },
+    {
+      "id": 144,
+      "name": "Tông Tán",
+      "x": -35,
+      "z": -105,
+      "heading": 5.061305582523346,
+      "model": "78"
+    },
+    {
+      "id": 146,
+      "name": "Y Thiên Thái",
+      "x": 89,
+      "z": -30,
+      "title": "Thời Trang Đại Sư",
+      "model": "2451"
+    }
+  ],
+  "coverage": {
+    "namedWaypoints": 144,
+    "excludedMapExits": 3,
+    "appearanceMatches": {
+      "native exact name": 18,
+      "legacy exact name and title, matching native model ID": 41,
+      "legacy unique exact name, matching native model ID": 49,
+      "legacy corroborated role alias, matching native model ID": 6
+    },
+    "unmatchedWaypoints": {
+      "no corroborated model": 29,
+      "conflicting model candidates": 1
+    },
+    "headingMatches": {
+      "aligned legacy spawn": 76,
+      "live client actor": 3,
+      "Tiền Trang courtyard layout": 4
+    },
+    "verifiedPlacements": 114,
+    "renderedPlacements": 114,
+    "exportedModels": 80
+  },
+  "missingModels": {},
+  "omittedPlacementIds": []
+}

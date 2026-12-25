@@ -1,0 +1,41 @@
+{
+  "sharedControls": "../display-ui/manifest.json",
+  "launcherStates": "../ui-map-states-manifest.json#ui-map-list-states.png",
+  "launcherLogo": "/assets/auto-rong-viet/dragon.png",
+  "frame.png": {
+    "width": 384,
+    "height": 328,
+    "look": "TLBB_Look_MainFrameWindow1",
+    "titleRect": [
+      28,
+      15,
+      356,
+      31
+    ],
+    "titleSubcrop": [
+      0,
+      15,
+      38,
+      31
+    ]
+  },
+  "recovery.png": {
+    "width": 370,
+    "height": 72,
+    "look": "TLBB_Look_Frame_Lace3"
+  },
+  "attack.png": {
+    "width": 370,
+    "height": 105,
+    "look": "TLBB_Look_Frame_Lace3"
+  },
+  "loot.png": {
+    "width": 370,
+    "height": 34,
+    "look": "TLBB_Look_Frame_Lace3"
+  },
+  "lacquer.png": {
+    "width": 6,
+    "height": 6
+  }
+}
