@@ -2,8 +2,9 @@ import type { AutoRongVietSettings } from "../../app/(game)/(lac-duong)/auto-ron
 import type { EquipmentAction, EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 import type { GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcase";
-import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PetRecipient, type Recipient,
+import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PeerRecipient, type PetRecipient, type Recipient,
   type ShortcutSlots } from "../lac-duong-combat/model";
+import type { DuelView } from "./duel";
 import type { MobCombatActions } from "../lac-duong-combat/engine";
 import type { SongshanBag, SongshanMob } from "../lac-duong-combat/songshan";
 import type { FighterCorpse, ThienTuGuardPhase, ThienTuPhase, ThienTuVictory } from "../lac-duong-combat/thien-tu";
@@ -50,7 +51,12 @@ export type PetIntent =
   | { type: "allocate"; petId: string; points: Partial<Record<"strength" | "spirit" | "vitality" | "willpower" | "agility", number>> }
   | { type: "inspect"; target: PetRecipient }
   | { type: "cast"; petId: string; skillId: number; ground?: ArenaPoint };
+export type DuelIntent =
+  | { type: "challenge"; target: PeerRecipient }
+  | { type: "answer"; from: PeerRecipient; accept: boolean }
+  | { type: "leave" };
 export type GameAction =
+  | { type: "duel"; intent: DuelIntent }
   | { type: "move"; direction: ArenaPoint; renew?: boolean }
   | { type: "goTo"; point: ArenaPoint; hint?: ArenaPoint[] }
   | { type: "select"; target: Recipient | null }
@@ -107,6 +113,7 @@ export type WorldView = {
   position: ArenaPoint;
   heading: number;
   challenging: boolean;
+  duel?: DuelView;
   fightingBachLamHy?: boolean;
   walkGoal?: ArenaPoint | null;
   combat: CombatState;
@@ -183,8 +190,8 @@ const petTarget: Validator = value => {
   const [owner, pet, extra] = value.slice(9).split(":");
   return extra === undefined && isCommandId(owner) && isCommandId(pet);
 };
-const selectableTarget: Validator = value => target(value) ||
-  petTarget(value) || (typeof value === "string" && isPeerRecipient(value) && isCommandId(value.slice(5)));
+const peerTarget: Validator = value => typeof value === "string" && isPeerRecipient(value) && isCommandId(value.slice(5));
+const selectableTarget: Validator = value => target(value) || petTarget(value) || peerTarget(value);
 const tab: Validator = value => value === "items" || value === "materials" || value === "quest";
 
 function exact(value: unknown, fields: Fields) {
@@ -240,6 +247,9 @@ const appearanceChoice: Validator = choice => {
 };
 
 const actionFields = {
+  duel: { intent: field(value => exactAction(value, {
+    challenge: { target: field(peerTarget) }, answer: { from: field(peerTarget), accept: field(boolean) }, leave: {},
+  })) },
   move: { direction: field(direction), renew: optional(boolean) },
   goTo: { point: field(point), hint: optional(value =>
     Array.isArray(value) && value.length > 0 && value.length <= MAX_ROUTE_HINT_POINTS && value.every(point)) },

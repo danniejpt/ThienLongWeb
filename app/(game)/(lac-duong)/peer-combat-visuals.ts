@@ -218,7 +218,7 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
       for (const status of player.statuses ?? []) {
         if (status.appliedAt > now || (status.expiresAt !== null && status.expiresAt <= now)) continue;
         statuses.push({ key: `${player.id}:${status.instanceId}`, presentationId: status.presentationId, target: caster,
-          owner: status.source ? targetObject(status.source)?.root : caster.root, appliedAt: status.appliedAt });
+          owner: status.source ? findTarget(status.source)?.root : caster.root, appliedAt: status.appliedAt });
       }
     }
     for (const [id, peer] of playback) {

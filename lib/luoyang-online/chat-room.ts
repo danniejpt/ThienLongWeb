@@ -7,6 +7,8 @@ export type ChatPlayer = {
   id: string;
   name: string;
   map: WorldChat["map"];
+  /** Separate arena matches share one map. */
+  instance?: string;
   position: ArenaPoint;
   challenging: boolean;
   level: number;
@@ -68,7 +70,7 @@ export function createChatRoom(nearRange: number) {
       if (channel === "private") return player === target;
       if (channel === "menpai") return sender.schoolId === player.schoolId;
       // The challenge entrance stand-in never speaks for another player's instance.
-      return sender.map === player.map && !sender.challenging && !player.challenging &&
+      return sender.map === player.map && sender.instance === player.instance && !sender.challenging && !player.challenging &&
         Math.hypot(sender.position.x - player.position.x, sender.position.z - player.position.z) <= nearRange;
     });
     const message = {

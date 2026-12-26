@@ -1,10 +1,10 @@
-import { MathUtils, Object3D, type Frustum, type PerspectiveCamera, type Scene, type Vector3 } from "three";
+import { MathUtils, Object3D, type Frustum, type PerspectiveCamera, type Scene, Vector3 } from "three";
 import { BACH_LAM_HY_EFFECT_WINDOW_MS, BACH_LAM_HY_ICE, BACH_LAM_HY_ID } from "@/lib/lac-duong-combat/bach-lam-hy";
 import { PET_SUMMON_SKILL } from "@/lib/lac-duong-combat/basic-skills";
 import { activeCastSkill, canStartSkill, combatMovementMultiplier, combatPreventsActionPose, isTrapVisible } from "@/lib/lac-duong-combat/engine";
 import { DEFAULT_CLIENT_MOVE_SPEED, isLightStepBackwards, lightStepArcHeight, lightStepGroundHeight, limitLightStepDestination,
   planLightStepAnimation, sampleLightStepAnimation } from "@/lib/lac-duong-combat/light-step";
-import { DUMMY_POSITION, isMobRecipient, isPeerRecipient, type CombatEvent, type CombatMobTarget, type CombatState,
+import { DUMMY_POSITION, isDuelRecipient, isMobRecipient, isPeerRecipient, publicRecipient, type CombatEvent, type CombatMobTarget, type CombatState,
   type MobRecipient, type PeerRecipient, type Recipient } from "@/lib/lac-duong-combat/model";
 import type { OnlinePlayer } from "@/lib/luoyang-online/presence";
 import { skillReleasePose, type ActorComboPhase, type ActorPoseSample } from "./actor";
@@ -16,6 +16,7 @@ import { createLightStepRibbons, type LightStepRibbonPhase } from "./light-step-
 import { createTrapMarkers } from "./trap-markers";
 import type { CityBounds, MapPoint } from "./navigation";
 import { createPeerCombatVisuals, type PeerCombatActors } from "./peer-combat-visuals";
+import { projectLabel } from "./world-label";
 import type { SongshanEncounter } from "./songshan-encounter";
 import type { ThienTuEncounter } from "./thien-tu-encounter";
 
@@ -67,6 +68,8 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
   let bossPlayback: { key: string; eventId: number; castKey?: string } | undefined;
   const lastEffectCasts = new Map<Recipient, number>();
   let peerCasts: string[] = [];
+  const rivalAnchor = new Vector3();
+  const rivalPoint = new Vector3();
 
   function toClient({ x, z }: MapPoint): MapPoint {
     return { x: x - bounds.minX, z: z - bounds.minZ };
@@ -85,6 +88,10 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
       return peer && toWorld(peer.position);
     }
     if (isMobRecipient(recipient) && squad?.fighting()) return squad.position(recipient);
+    if (isDuelRecipient(recipient)) {
+      const mob = session.current().mobs?.[recipient];
+      return remoteTarget?.(publicRecipient(recipient) as PeerRecipient)?.root.position ?? (mob && toWorld(mob.position));
+    }
     const mob = isMobRecipient(recipient) ? hunt?.target(recipient.slice(4)) : undefined;
     return mob && toWorld(mob.position);
   }
@@ -92,6 +99,7 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
   function targetObject(recipient: Recipient | undefined): HitTarget | undefined {
     if (recipient === "dummy" && inTown) return hitTarget;
     if (isPeerRecipient(recipient)) return remoteTarget?.(recipient);
+    if (isDuelRecipient(recipient)) return remoteTarget?.(publicRecipient(recipient) as PeerRecipient);
     if (isMobRecipient(recipient) && squad?.fighting()) return squad.target(recipient);
     const mob = isMobRecipient(recipient) ? hunt?.target(recipient.slice(4)) : undefined;
     return mob?.root ? { root: mob.root, hitHeight: mob.hitHeight ?? 0.5, headHeight: mob.headHeight } : undefined;
@@ -390,7 +398,10 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
         }
         lastEffectEvent = state.nextId - 1;
       }
-      effects.syncStatuses(now, state.statuses, root, targetObject, id => squad?.target(id)?.root ?? targetObject(id)?.root);
+      // The opponent's own effects already arrive with their public appearance.
+      const statuses = hunt || squad ? state.statuses
+        : Object.fromEntries(Object.entries(state.statuses).filter(([id]) => !isDuelRecipient(id))) as CombatState["statuses"];
+      effects.syncStatuses(now, statuses, root, targetObject, id => squad?.target(id)?.root ?? targetObject(id)?.root);
       effects.updateMeleeCombo(now, root, session.defaultAttackSkill()?.id, skillVariant, comboPhase);
       const npcCasts = [...ids.flatMap(id => squad?.actions(id)?.cast?.id ?? []), ...hunt?.castIds() ?? []];
       if (ice && !ice.released) npcCasts.push(-ice.id - 1);
@@ -404,6 +415,13 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
         entities.updateLabels(camera, viewportHeight, player, delta);
         const result = entities.project("dummy", camera, "damage");
         if (result.visible) anchors.dummy = { x: result.x, y: result.y };
+      }
+      for (const id of Object.keys(session.current().mobs ?? {})) {
+        const rival = isDuelRecipient(id) ? targetObject(id) : undefined;
+        if (!rival) continue;
+        rival.root.getWorldPosition(rivalAnchor);
+        rivalAnchor.y += (rival.headHeight ?? rival.hitHeight) + 0.35;
+        if (projectLabel(rivalAnchor, camera, rivalPoint)) anchors[id as MobRecipient] = { x: rivalPoint.x, y: rivalPoint.y };
       }
       if (hunt || squad) {
         hunt?.updateLabels(camera, viewportHeight, player, delta);

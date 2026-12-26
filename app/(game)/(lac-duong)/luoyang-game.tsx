@@ -5,7 +5,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo
 import { HOA_DANG_CENTER, HOA_DANG_HAMMER, HOA_DANG_ITEM, HOA_DANG_PROTECTION, HOA_DANG_REACH, isHoaDangItem,
   type HoaDangBag, type HoaDangIntent, type HoaDangPlayerView } from "@/lib/hoa-dang";
 import { combatStatsFor, cooldownEndsAt } from "@/lib/lac-duong-combat/engine";
-import { findCombatSkill, isPetRecipient, SHORTCUT_KEYS, type PetRecipient } from "@/lib/lac-duong-combat/model";
+import { findCombatSkill, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type PetRecipient } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryCooldownKey } from "@/lib/lac-duong-combat/recovery-items";
 import { BASIC_SHORTCUT_PROFILE, keyboardSlot } from "@/lib/lac-duong-combat/shortcuts";
 import type { SongshanBag } from "@/lib/lac-duong-combat/songshan";
@@ -26,6 +26,7 @@ import { ChatPanel } from "./chat-panel";
 import { ChatSpeech, useWorldChat } from "./chat-speech";
 import { disposeClientAssets, loadClientAssets, mapX, mapZ, type CityLayout, type ClientAssets } from "./client-assets";
 import { SECT_TRAINER_NAME } from "./combat-entities";
+import { DuelPanel } from "./duel-panel";
 import { CombatHotbarSlot, CombatOverlay, CombatSchoolDialog, readShortcutDrag, SHORTCUT_MIME, SkillBook } from "./combat-overlay";
 import { createCityCombatSession } from "./combat-session";
 import "./combat-cursors.css";
@@ -74,6 +75,7 @@ import type { ThienTuSpeech } from "./thien-tu-speech";
 import { VanVuongDialog } from "./van-vuong-dialog";
 import { startWorld, type HuntSpeech } from "./world";
 import { useGameAudio } from "./use-game-audio";
+import type { DuelView } from "@/lib/luoyang-online/duel";
 import { gameMessage, openGameConnection, type ClientPresence, type OnlineGameConnection } from "./online-client";
 import "./creature-board.css";
 
@@ -205,6 +207,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [hoaDangPlayer, setHoaDangPlayer] = useState<HoaDangPlayerView>();
   const [bachLamHyMap, setBachLamHyMap] = useState<GameMapId>();
   const [thienTuOpen, setThienTuOpen] = useState<"challenge" | "refused" | "completed">();
+  const [duel, setDuel] = useState<{ view: DuelView; clockOffset: number }>();
   const [thienTuVictory, setThienTuVictory] = useState<WorldView["boss"]["victory"]>();
   const [rankingOpen, setRankingOpen] = useState(false);
   const [thienTuSpeech, setThienTuSpeech] = useState<ThienTuSpeech>();
@@ -229,6 +232,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
     hp: resources.hp, mp: resources.mp, rage: resources.rage };
   const playerPortrait = luoyangPortrait(profile?.avatarId);
   const selected = combatState.selectedTarget;
+  const selectedPeer = selected && isPeerRecipient(selected) && !isPetRecipient(selected) ? combatState.peers?.[selected] : undefined;
   const ownPet = live.current?.activePet;
   const ownPetRecord = ownPet && petRoster?.pets.find(pet => pet.id === petRoster.activePetId);
   const targetPet = isPetRecipient(selected) ? ownPet?.id === selected ? ownPet :
@@ -981,6 +985,11 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
         }
       }
       if (!previous || previous.bachLamHyMap !== view.bachLamHyMap) setBachLamHyMap(view.bachLamHyMap);
+      if (view.duel !== previous?.duel) {
+        setDuel(view.duel && { view: view.duel, clockOffset: performance.now() - view.serverTime });
+        const notice = view.duel?.notice;
+        if (previous && notice && notice.id !== previous.duel?.notice?.id) showMessage(notice.text);
+      }
       setThienTuVictory(view.boss.victory);
       if (view.boss.victory === "pending") {
         setThienTuOpen(undefined);
@@ -1368,8 +1377,12 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onChallenge={() => {
             if (!world.current?.beginThienTu()) setThienTuOpen(undefined);
           }} />}
-        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined &&
+        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined && !duel?.view.match &&
           <RelivePanel key={combatState.defeatedAt} defeatedAt={combatState.defeatedAt} busy={!!travelling} onRelease={releaseSpirit} />}
+        {status === "ready" && !reconnecting && !travelling && <DuelPanel duel={duel?.view} clockOffset={duel?.clockOffset ?? 0}
+          selectedPeer={selectedPeer && !selectedPeer.challenging ? selectedPeer : undefined}
+          schoolName={id => combat.catalog.schools.find(entry => entry.id === id)?.name}
+          send={intent => { void sendAction({ type: "duel", intent }); }} />}
         <div className="ld-hud-notifications">
           <BossKillBanner announcement={announcement} onFinished={finishAnnouncement} />
           <HudMessages messages={messages}

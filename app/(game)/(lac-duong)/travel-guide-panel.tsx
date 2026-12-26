@@ -53,7 +53,7 @@ function TravelGuide({ panelId, mapId, readDestinations, onNavigate, onClose }: 
   const coordinates = selected ? coordinateText(selected.point) : draft;
 
   const filters: { value: GuideFilter; label: string }[] = (mapId === "luoyang" ? [0, 5, 6, 7] : [0, 1])
-    .map((value, index) => ({ value, label: labels[mapId][index] }));
+    .map((value, index) => ({ value, label: labels[mapId === "luoyang" ? "luoyang" : "songshan"][index] }));
   if (mapId === "songshan") filters.push({ value: "elite", label: "Đầu mục" }, { value: "transfer", label: "Trạm" });
 
   const matches = useMemo(() => destinations.filter(entry => filter === 0

@@ -3,6 +3,7 @@ import { AUTO_SCAN_RANGE, autoAttackOptions, autoRecoveryItem, INITIAL_AUTO_SETT
 import { BLIND_WALK_SPEED_MULTIPLIER, createBlindWalk } from "../../app/(game)/(lac-duong)/blind-walk";
 import { canTraverseChallenge, CHALLENGE_STAIRS_OUTSIDE, isChallengePosition, stairCrossing } from "../../app/(game)/(lac-duong)/challenge-area";
 import { createCityCombatSession } from "../../app/(game)/(lac-duong)/combat-session";
+import { DUEL_CORNERS } from "../../app/(game)/(lac-duong)/duel-arena";
 import { equipmentAppearance, type EquippedAppearance } from "../../app/(game)/(lac-duong)/equipped-appearance";
 import { applyEquipmentAction, consumePetItem, rollBachLamHyLoot, upgradeWeaponSkinStats,
   type EquipmentAction, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
@@ -19,12 +20,12 @@ import { getCombatCatalog } from "../lac-duong-combat/catalog";
 import {
   canStartSkill, COMBAT_IDLE_HOLD_MS, combatAllowsBlindWalk, combatAllowsMovement, combatDisorientation, combatIsStealthed, combatMovementLocked,
   combatMovementMultiplier, combatPreventsActionPose, combatStanceActive, combatStatsFor,
-  enemiesInRange, isHostileTarget, isPetCleanseStatus, nextCombatDeadline,
+  enemiesInRange, isHostileTarget, isPetCleanseStatus, nextCombatDeadline, pullDuelOpponent, pushDuelOpponent,
 } from "../lac-duong-combat/engine";
 import { DEFAULT_CLIENT_MOVE_SPEED, limitLightStepDestination } from "../lac-duong-combat/light-step";
 import {
-  ARENA_BOUNDS, DUMMY_POSITION, findCombatSkill, insideArenaBounds, isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, skillTargetsGround,
-  type ArenaPoint, type CombatEffect, type CombatEvent, type CombatMobTarget, type CombatPeerTarget, type CombatStatus, type MobRecipient,
+  ARENA_BOUNDS, duelRecipient, DUMMY_POSITION, findCombatSkill, insideArenaBounds, isMobRecipient, isPeerRecipient, isPetRecipient, publicRecipient, SHORTCUT_KEYS, skillTargetsGround,
+  type ArenaPoint, type CombatEffect, type CombatEvent, type CombatMobTarget, type CombatPeerTarget, type CombatState, type CombatStatus, type MobRecipient,
   type PeerRecipient, type PeerSupport, type PetRecipient, type Recipient,
 } from "../lac-duong-combat/model";
 import { BASIC_SHORTCUT_PROFILE, canBindShortcut } from "../lac-duong-combat/shortcuts";
@@ -50,12 +51,14 @@ import { allocatePetPoints, awardPetExperience, downPet, feedPet, hatchPet, isMu
   playWithPet, publicPetDetails, resetPet, revealPetGrowth, type PetRecord, type PetRoster,
   type PetSkillDefinition } from "../lac-duong-pets";
 import { CHAT_HISTORY_SIZE } from "./chat";
+import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS, DUEL_RESULT_MS, duelLeader, type DuelEnding,
+  type DuelInvite, type DuelOutcome, type DuelView } from "./duel";
 import type { WorldGeometry } from "./geometry";
 import { PEER_EVENT_WINDOW_MS, type OnlinePlayer, type PeerCombatEvent, type PeerJump, type WorldPet } from "./presence";
-import { MAX_ROUTE_HINT_POINTS, PATH_REQUEST_INTERVAL_MS, PET_INSPECT_RANGE, type ActionResult, type BossPresentation, type EquipmentIntent, type GameAction,
+import { MAX_ROUTE_HINT_POINTS, PATH_REQUEST_INTERVAL_MS, PET_INSPECT_RANGE, type ActionResult, type BossPresentation, type DuelIntent, type EquipmentIntent, type GameAction,
   type PetIntent, type WorldMotion, type WorldView } from "./protocol";
 import { currentSeason } from "./season";
-import type { ActiveEncounter, EncounterResult, WorldState } from "./state";
+import type { ActiveEncounter, DuelReturn, EncounterResult, WorldState } from "./state";
 import type { IssuedVoucherDrop, VoucherGround } from "./voucher-store";
 import { ActiveWorldPet, petFollowSpacing, petMotion, petOwnerAura, PET_FOLLOW_GAP, samePetDetails, type PetAttackTarget } from "./world-pet";
 
@@ -77,6 +80,7 @@ const TRAINER = { x: 187, z: 316 };
 const CATALOG = getCombatCatalog();
 const BACH_LAM_HY_TARGET_PREFIX = `mob:${BACH_LAM_HY_ID}:`;
 export const WORLD_VIEW_RANGE = 72;
+type Duel = { id: string; startsAt: number; endsAt: number; fighters: readonly [GameWorld, GameWorld]; outcome?: DuelOutcome };
 type RouteAction = Extract<GameAction, { type: "goTo" }>;
 export type PreparedRoute = { map: GameMapId; from: ArenaPoint; path: ArenaPoint[]; hint?: true };
 export const WORLD_VIEW_EXIT_RANGE = 80;
@@ -173,6 +177,12 @@ export class GameWorld {
   private movementCheckpointAllowed = false;
   equipment: EquipmentState;
   private appearance?: LuoyangAppearance;
+  private duel?: Duel;
+  private duelTurn?: { state: CombatState; firstEventId: number };
+  private duelInvite?: DuelInvite;
+  private duelSent?: DuelInvite;
+  private duelNotice?: { id: number; text: string };
+  private duelInfo?: DuelView;
 
   constructor(state: WorldState, equipment: EquipmentState, private readonly geography: WorldGeometry,
     private readonly random = serverRandom, private readonly multiplayer?: Multiplayer, profile?: LuoyangCharacter) {
@@ -217,6 +227,8 @@ export class GameWorld {
     }
     this.battle = createThienTuBattle(CATALOG, geography.maps.luoyang, thienTuTitles(random), state.boss);
     this.guards = createThienTuGuardBattle(CATALOG, geography.maps.luoyang, state.guards);
+    // The match lived only in memory, so a saved duelist goes back to where the match began.
+    if (state.map === "loidai") this.returnFromDuel();
     const sceneRestarted = !!multiplayer && state.songshanGeneration !== multiplayer.songshanGeneration;
     const staleArenaBoss = this.town && (!this.arena || sceneRestarted) &&
       Object.keys(state.combat.mobs ?? {}).some(id => id.startsWith(BACH_LAM_HY_TARGET_PREFIX));
@@ -250,18 +262,19 @@ export class GameWorld {
   private get challengeAccess() { return this.town && (!this.multiplayer || !!this.data.challengeEntry); }
   private get thienTuVictory() { return this.battle.phase() === "fighting" ? undefined : this.data.thienTuVictory; }
   private get hunt() {
+    if (this.data.map === "loidai") return;
     if (!this.town) return this.songshan;
     if (!this.data.challengeEntry && !this.fighting && this.guards.phase() !== "returning") return this.arena;
   }
 
   peerPosition(now = this.now) {
     const entry = this.data.challengeEntry;
-    return { map: this.data.map, position: entry?.position ?? this.state.position, heading: entry?.heading ?? this.data.heading,
+    return { map: this.data.map, instance: this.duel?.id, position: entry?.position ?? this.state.position, heading: entry?.heading ?? this.data.heading,
       challenging: !!entry, schoolId: this.state.schoolId, inCombat: !entry && combatStanceActive(this.state, now) };
   }
 
   peerPresentation(now = this.now): Omit<OnlinePlayer, "id" | "name" | "appearance" | "events"> & { map: GameMapId } {
-    const { inCombat, schoolId, ...position } = this.peerPosition(now);
+    const { inCombat, schoolId, instance: _instance, ...position } = this.peerPosition(now);
     const equipment = this.publicEquipment();
     if (position.challenging) return { ...position, equipment };
 
@@ -275,10 +288,10 @@ export class GameWorld {
     const dz = targetPosition ? targetPosition.z - position.position.z : 0;
     const heading = !moving && !flight && Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : position.heading;
     const activeCast = cast && { id: cast.id, skillId: cast.skillId, phase: cast.phase, startedAt: cast.startedAt,
-      endsAt: cast.endsAt, target: cast.target, ground: cast.ground && { x: cast.ground.x, z: cast.ground.z } };
+      endsAt: cast.endsAt, target: publicRecipient(cast.target), ground: cast.ground && { x: cast.ground.x, z: cast.ground.z } };
     const visualStatuses = statuses.player.flatMap(({ status, instanceId, appliedAt, expiresAt, source }) =>
       status.presentationId === undefined || (expiresAt !== null && expiresAt <= now)
-        ? [] : [{ instanceId, presentationId: status.presentationId, appliedAt, expiresAt, source }]);
+        ? [] : [{ instanceId, presentationId: status.presentationId, appliedAt, expiresAt, source: publicRecipient(source) }]);
     const jump = this.peerJump && !flight && defeatedAt === undefined && now - this.peerJump.startedAt < PEER_JUMP_WINDOW_MS
       ? this.peerJump : undefined;
 
@@ -367,7 +380,7 @@ export class GameWorld {
       const dx = aim.x - from.x, dz = aim.z - from.z;
       if (Math.hypot(dx, dz) > 0.05) this.data.heading = Math.atan2(dx, dz);
     }
-    this.peerEvents.push({ id, at, kind, skillId, castId, phase, hitAt, target, ground: ground && { x: ground.x, z: ground.z },
+    this.peerEvents.push({ id, at, kind, skillId, castId, phase, hitAt, target: publicRecipient(target), ground: ground && { x: ground.x, z: ground.z },
       ...(targetPosition && { targetPosition: { x: targetPosition.x, z: targetPosition.z } }),
       ...(origin && { origin: { x: origin.x, z: origin.z } }) });
     if (this.peerEvents.length > MAX_PEER_EVENTS) this.peerEvents.shift();
@@ -398,7 +411,8 @@ export class GameWorld {
     const peer = this.multiplayer?.lookupPeer?.(id);
     if (!peer || peer.world === this || this.data.challengeEntry) return;
     const { map, position, challenging } = peer.world.peerPosition();
-    if (map !== this.data.map || distance(position, this.state.position) > WORLD_VIEW_RANGE) return;
+    // An arena opponent is a hostile target instead.
+    if (this.duel || map !== this.data.map || distance(position, this.state.position) > WORLD_VIEW_RANGE) return;
     const { hp, maxHp, mp, maxMp, rage, maxRage } = peer.world.state.player;
     const target: CombatPeerTarget = { id, name: peer.character.name, portraitUrl: luoyangPortrait(peer.character.avatarId),
       level: peer.world.equipment.character.level, position, challenging, hp, maxHp, mp, maxMp, rage, maxRage };
@@ -615,6 +629,7 @@ export class GameWorld {
 
   private step(delta: number) {
     this.now += delta;
+    this.beginDuelTurn();
     const before = this.state;
     this.syncPeers();
     if (this.hunt && this.multiplayer) {
@@ -657,13 +672,15 @@ export class GameWorld {
     const state = this.state;
     if (this.combat.takeWalkStop() || state.player.hp <= 0) this.stopMovement();
     this.consumeEvents();
+    this.endDuelTurn();
+    this.updateDuel();
     if (state.nextId !== before.nextId || state.player.hp !== before.player.hp || state.player.mp !== before.player.mp ||
       state.player.rage !== before.player.rage || state.flight !== before.flight || state.cast !== before.cast ||
       state.mounted !== before.mounted || state.defeatedAt !== before.defeatedAt) this.dirty = true;
     const moved = state.position.x !== before.position.x || state.position.z !== before.position.z;
     if (moved) this.positionDirty = true;
     if (this.castingHoaDang() && (moved || !this.hoaDangCastPosition())) this.cancelHoaDangCasts();
-    if (state.defeatedAt !== undefined && this.now >= state.defeatedAt + RELIVE_WAIT_MS && this.data.absentAt === undefined) {
+    if (!this.duel && state.defeatedAt !== undefined && this.now >= state.defeatedAt + RELIVE_WAIT_MS && this.data.absentAt === undefined) {
       this.rebirth();
     }
     this.checkPortal();
@@ -870,6 +887,10 @@ export class GameWorld {
   private chooseTarget(target: Recipient | null) {
     if (target === "dummy" && (!this.town || this.fighting || this.data.challengeEntry)) return false;
     if (isMobRecipient(target) && !isHostileTarget(this.state, target)) return false;
+    if (isPeerRecipient(target) && this.duel) {
+      target = duelRecipient(target);
+      if (!isHostileTarget(this.state, target)) return false;
+    }
     if (isPeerRecipient(target)) {
       this.syncPeers(target);
       if (!this.state.peers?.[target]) return false;
@@ -1402,6 +1423,7 @@ export class GameWorld {
       return { ok: true, pet: seen.world === this ? petDetails(record) : publicPetDetails(record) };
     }
     if (this.state.player.hp <= 0) return reject("player_defeated");
+    if (this.duel) return reject("pet_unavailable", "Trân thú không được vào lôi đài.");
     const roster = this.data.pets ?? { pets: [], activePetId: null };
     const ownerLevel = this.equipment.character.level;
     if (intent.type === "hatch") {
@@ -1687,7 +1709,7 @@ export class GameWorld {
       this.changes.push({ type: "auto_equipment", action: "useRecovery", before: wallet, after: this.equipment.wallet, itemId: chosen });
       return;
     }
-    if (this.town || this.direction || (moving && this.path.length) || state.cast || state.recoveryUntil > this.now) return;
+    if (this.data.map !== "songshan" || this.direction || (moving && this.path.length) || state.cast || state.recoveryUntil > this.now) return;
     if (this.auto.loot) {
       const bag = nearbyAutoTargets(this.availableBags(), state.position)[0]?.target;
       if (bag) {
@@ -1769,11 +1791,242 @@ export class GameWorld {
   }
 
   private rebirth() {
-    if (this.state.defeatedAt === undefined) return reject("invalid_state");
+    if (this.state.defeatedAt === undefined || this.duel) return reject("invalid_state");
     this.combat.command({ type: "releaseSpirit" }, this.now);
     this.changeMap("luoyang", RELIVE_POINT);
     this.resetEncounter();
     return ok;
+  }
+
+  /** Tell the other world that its player must see a change now. */
+  private wakeDuelPeer(id: PeerRecipient) { this.multiplayer?.lookupPeer?.(id)?.wake(); }
+
+  private showDuel(notice?: string) {
+    if (notice) this.duelNotice = { id: (this.duelNotice?.id ?? 0) + 1, text: notice };
+    const duel = this.duel;
+    const foe = duel?.fighters.find(world => world !== this);
+    const { outcome } = duel ?? {};
+    this.duelInfo = {
+      invite: this.duelInvite, sent: this.duelSent, notice: this.duelNotice,
+      ...(duel && foe && { match: { id: duel.id, opponent: foe.ownerPeerId(), name: foe.equipment.character.name,
+        startsAt: duel.startsAt, endsAt: duel.endsAt,
+        ...(outcome && { outcome: { ending: outcome.ending, leaveAt: outcome.leaveAt,
+          result: !outcome.winner ? "draw" as const : outcome.winner === this.ownerPeerId() ? "won" as const : "lost" as const } }) } }),
+    };
+  }
+
+  private duelBlocker() {
+    if (this.duel) return "đang tỷ võ trên lôi đài";
+    if (this.data.absentAt !== undefined) return "đang mất kết nối";
+    if (this.state.player.hp <= 0) return "đang bị thương nặng";
+    if (this.data.challengeEntry || this.fighting) return "đang khiêu chiến Thiên Tử";
+    if (this.fightingBachLamHy) return "đang giao chiến với Bạch Lâm Hy";
+    if (this.state.flight) return "đang khinh công";
+    if (this.castingHoaDang()) return "đang dự Hội Hoa Đăng";
+    if (this.state.schoolId === null) return "chưa gia nhập môn phái";
+  }
+
+  private duelIntent(intent: DuelIntent): ActionResult {
+    if (!this.multiplayer) return reject("duel_unavailable", "Chưa thể tỷ võ lúc này.");
+    if (intent.type === "leave") {
+      if (!this.duel) return reject("invalid_state");
+      this.leaveDuel();
+      return ok;
+    }
+    const id = intent.type === "challenge" ? intent.target : intent.from;
+    const invited = this.duelInvite?.peer === id && this.duelInvite.expiresAt > this.now ? this.duelInvite : undefined;
+    if (intent.type === "answer" && !invited) return reject("duel_unavailable", "Lời mời tỷ võ đã hết hạn.");
+    const peer = this.multiplayer.lookupPeer?.(id)?.world;
+    if (intent.type === "answer" && !intent.accept) {
+      this.duelInvite = undefined;
+      this.showDuel();
+      peer?.closeDuelRequest(this.ownerPeerId(), `${this.equipment.character.name} đã từ chối tỷ võ.`);
+      return ok;
+    }
+    const reason = this.duelBlocker();
+    if (reason) return reject("duel_unavailable", `Các hạ ${reason}, chưa thể tỷ võ.`);
+    if (!peer || peer === this) return reject("duel_unavailable", "Đối thủ không còn ở đây.");
+    const name = peer.equipment.character.name;
+    const peerReason = peer.duelBlocker();
+    if (peerReason) return reject("duel_unavailable", `${name} ${peerReason}, chưa thể tỷ võ.`);
+    // Challenging someone who has just challenged you is the same as accepting.
+    if (invited) {
+      this.startDuel(peer);
+      return ok;
+    }
+    if (!this.resolvePeer(id)) return reject("duel_unavailable", "Đối thủ ở quá xa.");
+    if (this.duelSent) return reject("duel_unavailable", `Đang chờ ${this.duelSent.name} trả lời.`);
+    if (peer.duelInvite) return reject("duel_unavailable", `${name} đang có một lời mời khác.`);
+    const expiresAt = this.now + DUEL_INVITE_MS;
+    this.duelSent = peer.duelInviteCard(expiresAt);
+    peer.duelInvite = this.duelInviteCard(expiresAt);
+    this.showDuel();
+    peer.showDuel();
+    this.wakeDuelPeer(id);
+    return { ok: true, message: `Đã mời ${name} tỷ võ.` };
+  }
+
+  private duelInviteCard(expiresAt: number): DuelInvite {
+    const { name, level } = this.equipment.character;
+    return { peer: this.ownerPeerId(), name, level, schoolId: this.state.schoolId, expiresAt };
+  }
+
+  private closeDuelRequest(peer: PeerRecipient, notice?: string) {
+    if (this.duelSent?.peer !== peer && this.duelInvite?.peer !== peer) return;
+    if (this.duelSent?.peer === peer) this.duelSent = undefined;
+    if (this.duelInvite?.peer === peer) this.duelInvite = undefined;
+    this.showDuel(notice);
+    this.multiplayer?.lookupPeer?.(this.ownerPeerId())?.wake();
+  }
+
+  private startDuel(challenger: GameWorld) {
+    const startsAt = this.now + DUEL_COUNTDOWN_MS;
+    const duel: Duel = { id: randomUUID(), startsAt, endsAt: startsAt + DUEL_LIMIT_MS, fighters: [challenger, this] };
+    for (const [index, world] of duel.fighters.entries()) {
+      // Anyone else waiting on either fighter gets an answer.
+      for (const request of [world.duelInvite, world.duelSent]) {
+        if (request) this.multiplayer?.lookupPeer?.(request.peer)?.world.closeDuelRequest(world.ownerPeerId(),
+          duel.fighters.some(fighter => fighter.ownerPeerId() === request.peer) ? undefined : `${world.equipment.character.name} đã vào lôi đài.`);
+      }
+      world.duelInvite = undefined;
+      world.duelSent = undefined;
+      world.enterDuel(duel, index);
+    }
+    this.wakeDuelPeer(challenger.ownerPeerId());
+  }
+
+  private enterDuel(duel: Duel, corner: number) {
+    const { hp, mp, rage } = this.state.player;
+    const petId = this.data.pets?.activePetId ?? undefined;
+    this.data.duelReturn = { map: this.data.map, position: { ...this.state.position }, heading: this.data.heading, hp, mp, rage, petId };
+    if (petId && this.data.pets) this.setPetRoster({ ...this.data.pets, activePetId: null });
+    this.combat.dismount(this.now);
+    this.changeMap("loidai", DUEL_CORNERS[corner]);
+    this.lastPosition = this.state.position;
+    this.data.heading = corner ? -Math.PI / 2 : Math.PI / 2;
+    this.combat.command({ type: "treatment" }, this.now);
+    this.combat.syncMobs([], this.map.bounds, this.now);
+    this.duel = duel;
+    this.showDuel();
+  }
+
+  private get duelFoe() {
+    return this.duel?.fighters.find(world => world !== this);
+  }
+
+  // Both worlds run in one thread and never interleave inside a turn. The turn starts from the
+  // opponent's current state and hands every change back before the opponent can run.
+  private beginDuelTurn() {
+    const duel = this.duel;
+    const foe = this.duelFoe;
+    if (!duel || !foe || duel.outcome || this.now < duel.startsAt) return;
+    const { name, level } = foe.equipment.character;
+    this.combat.applyEncounter(state => pullDuelOpponent(state, duelRecipient(this.ownerPeerId()), {
+      id: duelRecipient(foe.ownerPeerId()), name, level, portraitUrl: luoyangPortrait(foe.appearance?.avatarId), state: foe.state }));
+    this.duelTurn = { state: this.state, firstEventId: this.state.nextId };
+  }
+
+  private endDuelTurn() {
+    const turn = this.duelTurn;
+    const foe = this.duelFoe;
+    this.duelTurn = undefined;
+    if (!turn || !foe || this.duel?.outcome) return;
+    const self = duelRecipient(this.ownerPeerId());
+    const id = duelRecipient(foe.ownerPeerId());
+    const before = turn.state.mobs?.[id];
+    const after = this.state.mobs?.[id];
+    if (!before || !after) return;
+    const first = foe.state.nextId;
+    foe.combat.applyEncounter(state => pushDuelOpponent(this.state, state, self, id, turn.firstEventId, CATALOG));
+    const moved = distance(before.position, after.position) > 0.001;
+    if (moved) {
+      const from = foe.state.position;
+      const landing = foe.map.traceLanding(from, after.position) ?? from;
+      foe.stop();
+      foe.combat.applyEncounter(state => ({ ...state, flight: null }));
+      foe.combat.command({ type: "syncPosition", position: landing }, foe.now);
+      foe.lastPosition = foe.state.position;
+      foe.markPeerRelocation();
+    }
+    if (foe.state.player.hp <= 0) foe.stopMovement();
+    if (moved || foe.state.nextId !== first) {
+      foe.dirty = true;
+      this.wakeDuelPeer(foe.ownerPeerId());
+    }
+  }
+
+  private updateDuel() {
+    const expired = (request: DuelInvite | undefined) => !!request && request.expiresAt <= this.now;
+    if (expired(this.duelInvite) || expired(this.duelSent)) {
+      const notice = this.duelSent && expired(this.duelSent) ? `${this.duelSent.name} không trả lời lời mời tỷ võ.` : undefined;
+      if (expired(this.duelInvite)) this.duelInvite = undefined;
+      if (expired(this.duelSent)) this.duelSent = undefined;
+      this.showDuel(notice);
+    }
+    const duel = this.duel;
+    const foe = this.duelFoe;
+    if (!duel || !foe) return;
+    if (duel.outcome) {
+      if (this.now >= duel.outcome.leaveAt) this.returnFromDuel();
+      return;
+    }
+    const own = this.state.player;
+    const other = foe.state.player;
+    if (own.hp <= 0 || other.hp <= 0) {
+      this.finishDuel("knockout", own.hp > 0 ? this : other.hp > 0 ? foe : undefined);
+    } else if (foe.data.absentAt !== undefined && this.now >= foe.data.absentAt + DUEL_ABSENCE_MS) {
+      this.finishDuel("forfeit", this);
+    } else if (this.now >= duel.endsAt) {
+      const leader = duelLeader(own, other);
+      this.finishDuel("timeout", leader > 0 ? this : leader < 0 ? foe : undefined);
+    }
+  }
+
+  private finishDuel(ending: DuelEnding, winner?: GameWorld) {
+    const duel = this.duel;
+    if (!duel || duel.outcome) return;
+    duel.outcome = { ending, winner: winner?.ownerPeerId(), leaveAt: this.now + DUEL_RESULT_MS };
+    for (const world of duel.fighters) {
+      if (world.duel !== duel) continue;
+      // Remaining projectiles, traps and poisons stop with the match.
+      world.combat.leaveScene();
+      world.combat.syncMobs([], world.map.bounds, world.now);
+      world.stop();
+      world.dirty = true;
+      world.showDuel();
+    }
+    const foe = this.duelFoe;
+    if (foe) this.wakeDuelPeer(foe.ownerPeerId());
+  }
+
+  /** Walking away from a live match loses it. */
+  leaveDuel() {
+    if (!this.duel) return;
+    const live = !this.duel.outcome;
+    const name = this.duelFoe?.equipment.character.name;
+    this.finishDuel("forfeit", this.duelFoe);
+    this.returnFromDuel();
+    if (live) this.showDuel(`Các hạ đã nhận thua ${name}.`);
+  }
+
+  private returnFromDuel() {
+    const back: DuelReturn | undefined = this.data.duelReturn;
+    this.duel = undefined;
+    this.duelTurn = undefined;
+    this.data.duelReturn = undefined;
+    if (this.state.defeatedAt !== undefined) this.combat.command({ type: "releaseSpirit" }, this.now);
+    this.changeMap(back?.map ?? "luoyang", back?.position ?? RELIVE_POINT);
+    this.lastPosition = this.state.position;
+    if (back) {
+      this.data.heading = back.heading;
+      // The match starts everyone at full strength, so it must not double as free healing.
+      this.combat.applyEncounter(state => ({ ...state, player: { ...state.player, hp: Math.max(1, Math.min(back.hp, state.player.maxHp)),
+        mp: Math.min(back.mp, state.player.maxMp), rage: Math.min(back.rage, state.player.maxRage) } }));
+      const roster = this.data.pets;
+      if (back.petId && roster?.pets.some(pet => pet.id === back.petId)) this.setPetRoster({ ...roster, activePetId: back.petId });
+    }
+    this.showDuel();
+    this.dirty = true;
   }
 
   private resetEncounter() {
@@ -1872,7 +2125,9 @@ export class GameWorld {
 
   private performPrepared(action: GameAction, planned?: ArenaPoint[]): ActionResult {
     const map = this.data.map;
+    this.beginDuelTurn();
     const result = this.applyAction(action, planned);
+    this.endDuelTurn();
     if (result.ok && this.castingHoaDang() && (action.type === "goTo" || action.type === "cancel" || action.type === "jump" ||
         action.type === "cast" || action.type === "attack" || (action.type === "move" && !action.renew && !!(action.direction.x || action.direction.z)) ||
         !this.hoaDangCastPosition())) {
@@ -2016,6 +2271,7 @@ export class GameWorld {
           else this.combat.command({ type: "practiceAction", action: action.command }, this.now);
           return ok;
         }
+        case "duel": return this.duelIntent(action.intent);
         case "challenge": return this.challenge();
         case "confirmThienTuVictory":
           if (!this.thienTuVictory) return reject("invalid_state");
@@ -2070,7 +2326,7 @@ export class GameWorld {
     this.pickups.clear();
   }
   needsFastFrame() {
-    return (!this.town && (!this.multiplayer || this.auto.enabled)) || this.fighting || this.guards.phase() === "returning" ||
+    return !!this.duel || (!this.town && (!this.multiplayer || this.auto.enabled)) || this.fighting || this.guards.phase() === "returning" ||
       !!this.direction || this.path.length > 0 || isPeerRecipient(this.state.selectedTarget) || nextCombatDeadline(this.state) < Infinity ||
       this.huntHits.length > 0 || !!this.hunt?.hasMovingMobNear(this.state.position, MOB_VIEW_EXIT_RANGE) ||
       !!(this.worldPet?.moving || this.worldPet?.followPath || this.worldPet?.followSearch || this.worldPet?.order || this.worldPet?.strike ||
@@ -2107,7 +2363,7 @@ export class GameWorld {
     const peerId = isPeerRecipient(state.selectedTarget) ? state.selectedTarget : undefined;
     const peer = peerId ? state.peers?.[peerId] : undefined;
     const oldPeer = peerId ? before.peers?.[peerId] : undefined;
-    return this.data.map !== previous.map || state.nextId !== before.nextId ||
+    return this.data.map !== previous.map || this.duelInfo !== previous.duel || state.nextId !== before.nextId ||
       this.data.pets !== previous.pets || !samePetDetails(previous.activePet, this.activePetView()) ||
       this.currentWeaponShowcase() !== previous.weaponShowcase ||
       !!this.data.challengeEntry !== previous.challenging || this.fightingBachLamHy !== !!previous.fightingBachLamHy ||
@@ -2232,6 +2488,7 @@ export class GameWorld {
     return {
       type: "snapshot", revision, serverTime: this.now, map: this.data.map, position: state.position, heading: this.data.heading,
       hoaDang: this.data.hoaDang && this.hoaDangStatus(),
+      duel: this.duelInfo,
       challenging: !!this.data.challengeEntry, fightingBachLamHy: this.fightingBachLamHy,
       walkGoal: this.path.at(-1) ?? null,
       combat: { ...state, now: this.now, events: state.events.filter(event => event.at >= this.now - 3_000), randomSeed: 0, pendingHits: [] },

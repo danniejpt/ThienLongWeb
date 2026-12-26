@@ -5,13 +5,13 @@ import { getDefaultAttackSkill } from "./catalog";
 import { lightStepTravelMs } from "./light-step";
 import { canCancelPlayerStatus } from "./manual-status-cancel";
 import { ELEMENTAL_MEDICINE_GROUP, medicineBlocker, medicineCooldownKey, NPC_PHARMACY_ASSETS, npcMedicine } from "../npc-pharmacy";
-import { ARENA_BOUNDS, DUMMY_POSITION, DUMMY_STATS, findCombatSkill, insideArenaBounds, isMobRecipient, isPeerRecipient, RANK_16_MASTERY,
+import { ARENA_BOUNDS, DUMMY_POSITION, DUMMY_STATS, findCombatSkill, insideArenaBounds, isDuelRecipient, isMobRecipient, isPeerRecipient, RANK_16_MASTERY,
   skillTargetsGround } from "./model";
 import { RECOVERY_ITEMS, RECOVERY_ITEM_COOLDOWN_MS, recoveryCooldownKey, recoveryItemBlocker } from "./recovery-items";
 import { canDetonateTrap, placeTrap, stepTrap, type ActiveTrap, type TrapPlacement } from "./traps";
 import type {
   AppliedStatus, ArenaPoint, CombatCatalog, CombatCommand, CombatEffect, CombatEvent,
-  CombatMobTarget, CombatProficiency, CombatResource, CombatSkill, CombatState, CombatStats, CombatStatus, GroundTarget,
+  CombatMobTarget, CombatProficiency, CombatResource, CombatSkill, CombatState, CombatStats, CombatStatus, DuelRecipient, GroundTarget,
   MobCombatTuning, MobRecipient, PeerSupport, PetRecipient, Recipient, Revival,
   SkillEffectModifiers,
 } from "./model";
@@ -98,6 +98,11 @@ export function isHostileTarget(state: CombatState, recipient: Recipient | null)
   }
   return !!recipientPosition(state, recipient) &&
     (recipient !== "dummy" || !state.practice || (state.practice.role === "opponent" && state.practice.hp > 0));
+}
+
+// Another player, either as the challenger seen by an NPC or as an arena opponent.
+function isRivalPlayer(recipient: Recipient | null) {
+  return recipient === MOB_COMBAT_PLAYER || isDuelRecipient(recipient);
 }
 
 function practiceAlly(state: CombatState, target: Recipient | null) {
@@ -540,8 +545,8 @@ function damageEnemy(state: CombatState, catalog: CombatCatalog, target: Enemy, 
   appendEvent(state, { kind: "damage", target, label, amount: actual, ...(mob && { hpBefore: mob.hp }), critical, skillId, pet });
   if (mob?.fighter) {
     if (mob.hp > actual) gainRage(state, target, "hurt");
-    // The challenger uses the main state's death and revival flow.
-    if (target === MOB_COMBAT_PLAYER) return actual;
+    // Players use their own state's death and revival flow.
+    if (isRivalPlayer(target)) return actual;
     if (mob.hp === actual) {
       reviveFromStatus(state, target);
       if (state.mobs?.[mob.id]?.hp) return actual;
@@ -714,6 +719,24 @@ function movePracticeTarget(state: CombatState, mode: "pull" | "swap", skillId?:
   refreshDistance(state);
 }
 
+function moveDuelTarget(state: CombatState, id: DuelRecipient, mode: "pull" | "swap", skillId?: number) {
+  const target = state.mobs?.[id];
+  if (!target || !state.mobs) return;
+  const origin = state.position;
+  const distance = distanceBetween(origin, target.position);
+  const fraction = distance > 1 ? 1 / distance : 1;
+  const position = mode === "swap" ? { ...origin } : {
+    x: origin.x + (target.position.x - origin.x) * fraction,
+    z: origin.z + (target.position.z - origin.z) * fraction,
+  };
+  state.mobs[id] = { ...target, position };
+  if (mode === "swap") {
+    setPosition(state, { ...target.position });
+    appendEvent(state, { kind: "relocate", target: "player", ground: state.position, label: "Hoán đổi vị trí", skillId });
+  }
+  refreshDistance(state);
+}
+
 function awardComboPoints(state: CombatState, skill: CombatSkill | undefined, critical: boolean, draw: () => number) {
   if (state.schoolId !== 2) return;
   let points = skill?.comboGain ?? 0;
@@ -817,7 +840,7 @@ function applyEffects(
             damagingHits.add(target);
             damageDone += amount;
             removeStatuses(state, target, instance => instance.status.breakOnDamage === true, "Phá");
-            if (target === MOB_COMBAT_PLAYER) {
+            if (isRivalPlayer(target)) {
               for (const { status, skillId: reflectSkillId } of statusList(state, target)) {
                 const reflect = status.reflectDamage;
                 if (!reflect || (reflect.chancePercent < 100 && draw() * 100 >= reflect.chancePercent)) continue;
@@ -876,6 +899,7 @@ function applyEffects(
         break;
       case "moveTarget":
         if (target === "dummy") movePracticeTarget(state, effect.mode, skillId);
+        else if (isDuelRecipient(target)) moveDuelTarget(state, target, effect.mode, skillId);
         break;
       case "placeTrap":
         if (target === "player" && state.player.hp > 0 && skillId !== undefined) addTrap(state, effect.placement, skillId);
@@ -1004,11 +1028,11 @@ function blockedReason(state: CombatState, skill: CombatSkill, target: Recipient
     if (skill.targetRule === "fallenAlly" && (!isAlly(state, target) || (peer?.hp ?? practice?.hp ?? mob?.hp) !== 0)) {
       return "Cần đồng đội đã gục";
     }
-    if (skill.targetRule === "opponent" && practice?.role !== "opponent" && target !== MOB_COMBAT_PLAYER) return "Cần chọn đối thủ tập";
-    if (skill.targetRule === "otherPlayer" && !practice && target !== MOB_COMBAT_PLAYER) return "Cần chọn mục tiêu tập là người chơi";
+    if (skill.targetRule === "opponent" && practice?.role !== "opponent" && !isRivalPlayer(target)) return "Cần chọn đối thủ tập";
+    if (skill.targetRule === "otherPlayer" && !practice && !isRivalPlayer(target)) return "Cần chọn mục tiêu tập là người chơi";
     if (skill.targetRule === "friendly" && !isAlly(state, target)) return "Cần chọn đồng đội";
     if (skill.targetRule !== "fallenAlly" && practice?.hp === 0) return "Mục tiêu đã gục";
-    if (skill.npcOnly && (practice || target === MOB_COMBAT_PLAYER)) return "Chọn quái để khiêu khích";
+    if (skill.npcOnly && (practice || isRivalPlayer(target))) return "Chọn quái để khiêu khích";
     if (mob && !mob.fighter?.allied && !isHostileTarget(state, target)) return "Mục tiêu không còn khả dụng";
     if (!skill.targetRule && !isHostileTarget(state, target)) return "Hãy chọn mục tiêu đối địch";
     if (skill.maximumEnemyLevel !== undefined) {
@@ -1038,7 +1062,7 @@ function skillRecipient(state: CombatState, skill: CombatSkill): Recipient {
   const selected = state.selectedTarget;
   if (isPeerRecipient(selected) && directsPeerSupport(skill)) return selected;
   if (skill.targetRule === "opponent" || skill.targetRule === "fallenAlly" || skill.targetRule === "otherPlayer") {
-    return state.mobTurn ? selected ?? "dummy" : "dummy";
+    return state.mobTurn || isDuelRecipient(selected) ? selected ?? "dummy" : "dummy";
   }
   if (selected && !isPeerRecipient(selected) && !skill.area && isAlly(state, selected) &&
       (skill.targetRule === "friendly" || skill.targetRule === "living")) return selected;
@@ -1835,6 +1859,70 @@ export function runMobTurn(previous: CombatState, id: MobRecipient, actions: Mob
       cast: view.cast, pendingHits: view.pendingHits, traps: view.traps, comboPoints: view.comboPoints,
       observedEventId: view.nextId - 1, evadingUntil },
   };
+}
+
+export type DuelOpponent = { id: DuelRecipient; name: string; level: number; portraitUrl?: string; state: CombatState };
+
+// Translate the owner's effects into the opponent's view. IDs change sign, so the two sequences never collide.
+function crossStatuses(list: readonly AppliedStatus[], owner: DuelRecipient, viewer: DuelRecipient): AppliedStatus[] {
+  return list.map(instance => ({
+    ...instance, instanceId: -instance.instanceId,
+    castId: instance.castId === undefined ? undefined : -instance.castId,
+    source: instance.source === undefined ? owner : instance.source === viewer ? undefined : instance.source,
+    ...(instance.target && { target: instance.target === "player" ? owner : instance.target === viewer ? "player" as const : instance.target }),
+  }));
+}
+
+export function combatPosition({ flight, position }: CombatState, now: number): ArenaPoint {
+  if (!flight) return position;
+  const progress = Math.max(0, Math.min(1, (now - flight.startedAt) / (flight.endsAt - flight.startedAt)));
+  return { x: flight.from.x + (flight.to.x - flight.from.x) * progress, z: flight.from.z + (flight.to.z - flight.from.z) * progress };
+}
+
+// Each duelist keeps a separate combat state. Refresh the opponent's stand-in before a turn, then
+// hand the result back with pushDuelOpponent before the other world can run.
+export function pullDuelOpponent(previous: CombatState, self: DuelRecipient, opponent: DuelOpponent): CombatState {
+  const state = cloneState(previous);
+  const { id, name, level, portraitUrl, state: other } = opponent;
+  const { player } = other;
+  state.mobs = { [id]: {
+    id, name, level, portraitUrl, authoritativeHealth: true, hp: player.hp, maxHp: other.baseResourceLimits.hp,
+    position: { ...combatPosition(other, state.now) }, stats: player.stats,
+    fighter: { schoolId: other.schoolId, mp: player.mp, maxMp: player.maxMp, rage: player.rage, maxRage: player.maxRage,
+      proficiency: player.proficiency, baseLimits: other.baseResourceLimits },
+  } };
+  state.statuses = { player: state.statuses.player, dummy: [], [id]: crossStatuses(other.statuses.player, id, self) };
+  if (player.hp <= 0 && state.cast?.target === id) stopCast(state);
+  selectTarget(state, state.selectedTarget);
+  return state;
+}
+
+const DUEL_EVENTS: ReadonlySet<CombatEvent["kind"]> = new Set(["damage", "miss", "immune", "absorb", "status", "heal", "notice"]);
+
+export function pushDuelOpponent(source: CombatState, target: CombatState, self: DuelRecipient, opponent: DuelRecipient,
+  firstEventId: number, catalog: CombatCatalog): CombatState {
+  const body = source.mobs?.[opponent];
+  if (!body?.fighter || target.player.hp <= 0) return target;
+  const state = cloneState(target);
+  // An idle fighter's clock can lag behind the attacker's.
+  state.now = Math.max(state.now, source.now);
+  state.player.hp = body.hp;
+  state.player.mp = body.fighter.mp;
+  state.player.rage = body.fighter.rage;
+  state.statuses.player = crossStatuses(statusList(source, opponent), self, opponent);
+  updateResourceLimits(state);
+  const events = source.events.filter(event => event.id >= firstEventId && event.target === opponent && !event.source && DUEL_EVENTS.has(event.kind))
+    .map(({ castId: _castId, ...event }): CombatEvent => ({ ...event, id: state.nextId++, at: state.now, source: self, target: "player" }));
+  state.events = [...state.events, ...events].slice(-MAX_EVENTS);
+  state.unreadEvents?.push(...events);
+  const damaged = events.some(event => event.kind === "damage" && (event.amount ?? 0) > 0);
+  if (damaged) recordCombatActivity(state);
+  const skill = activeCastSkill(state, catalog);
+  if (state.player.hp <= 0) stopForDeath(state);
+  else if (skill && skillLocked(state, skill)) stopCast(state, "Bị khống chế khi đang thi triển");
+  else if (skill && damaged) disturb(state, skill, combatRandom(state));
+  selectTarget(state, state.selectedTarget);
+  return state;
 }
 
 function combatRandom(state: CombatState, random?: () => number) {

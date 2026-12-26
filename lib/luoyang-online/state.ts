@@ -15,6 +15,7 @@ export const START_POSITION = { x: 186, z: 322 };
 export const START_HEADING = Math.PI;
 
 export type ActiveEncounter = { id: string; openingHp: number; startedAt: number; season: string; cutoff?: number };
+export type DuelReturn = { map: GameMapId; position: ArenaPoint; heading: number; hp: number; mp: number; rage: number; petId?: string };
 export type EncounterResult = "won" | "lost" | "abandoned" | "server_interrupted";
 
 export type WorldState = {
@@ -28,6 +29,8 @@ export type WorldState = {
   arena?: SongshanCheckpoint;
   songshanGeneration?: string;
   collectedLoot?: Record<string, number>;
+  /** Where and how a duelist returns when the arena match is over. */
+  duelReturn?: DuelReturn;
   challengeEntry?: { position: ArenaPoint; heading: number };
   outfitVisible?: false; // Cleared when loading a checkpoint from before outfits became always visible.
   boss?: ThienTuCheckpoint;

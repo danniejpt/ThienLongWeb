@@ -53,7 +53,9 @@ npm run db:import-postgres
 
 ## Quản lý tài khoản
 
-Chạy `npm run admin help` để xem các lệnh. Công cụ đọc thẳng tệp ở `LUOYANG_DATABASE_PATH` và chỉ dùng trên máy chứa tệp đó. Sau khi cập nhật mã, chạy `npm run db:migrate` trước.
+Trang quản trị ở [/admin](http://127.0.0.1:3229/admin). Đặt `LUOYANG_ADMIN_PASSWORD` từ 12 ký tự trong `.env.local` để mở trang, bỏ trống để tắt. Mật khẩu này tách khỏi tài khoản game, và đổi nó sẽ đăng xuất mọi phiên quản trị. Khi đưa web ra mạng, chỉ mở trang này qua HTTPS.
+
+Có thể làm các việc tương tự bằng dòng lệnh. Chạy `npm run admin help` để xem các lệnh. Công cụ đọc thẳng tệp ở `LUOYANG_DATABASE_PATH` và chỉ dùng trên máy chứa tệp đó. Sau khi cập nhật mã, chạy `npm run db:migrate` trước.
 
 ~~~sh
 npm run admin list

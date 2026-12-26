@@ -53,8 +53,8 @@ import { createScenePortal } from "./scene-portal";
 import { SACH_LAM, sachLamDialogue } from "./sach-lam";
 import { createSongshanEncounter } from "./songshan-encounter";
 import { SONGSHAN_PICKUP_RANGE, type SongshanBag, type SongshanState } from "@/lib/lac-duong-combat/songshan";
-import { findCombatSkill, insideArenaBounds, isMobRecipient, isPeerRecipient, isPetRecipient, type ArenaBounds, type MobRecipient,
-  type PetRecipient } from "@/lib/lac-duong-combat/model";
+import { duelRecipient, findCombatSkill, insideArenaBounds, isDuelRecipient, isMobRecipient, isPeerRecipient, isPetRecipient, type ArenaBounds, type MobRecipient,
+  type PetRecipient, publicRecipient } from "@/lib/lac-duong-combat/model";
 import { isThienTuGuard, THIEN_TU_INTERACTION_RANGE, THIEN_TU_NPC_ID } from "@/lib/lac-duong-combat/thien-tu";
 import { MAX_ROUTE_HINT_POINTS, PATH_REQUEST_INTERVAL_MS, type ActionResult, type GameAction, type WorldView } from "@/lib/luoyang-online/protocol";
 import type { OnlinePlayer } from "@/lib/luoyang-online/presence";
@@ -199,6 +199,8 @@ export function startWorld(
   const { layout, city, heightfield } = assets;
   const map = GAME_MAPS[assets.mapId];
   const inTown = assets.mapId === "luoyang";
+  // The arena has no monsters, NPCs or gate. The only enemy is the other player.
+  const inArena = assets.mapId === "loidai";
   let display = initialDisplay;
   let graphics = GRAPHICS_PROFILES[display.quality];
   let effects = GRAPHICS_PROFILES[display.effects];
@@ -307,7 +309,7 @@ export function startWorld(
     if (serverTime !== undefined && clockSample?.serverTime !== serverTime) clockSample = { serverTime, offset: now - serverTime };
     return clockSample ? now - clockSample.offset : Date.now();
   }
-  const hunt = online || (!inTown && assets.songshan && songshan) ? createSongshanEncounter({ scene, bounds: layout.bounds,
+  const hunt = (online && !inArena) || (!inTown && assets.songshan && songshan) ? createSongshanEncounter({ scene, bounds: layout.bounds,
     manifest: assets.songshan,
     state: online ? undefined : songshan, presentation: online ? liveMap : undefined, navigation, heightAt,
     isBachLamHyMap: () => (liveMap()?.bachLamHyMap ?? "songshan") === assets.mapId,
@@ -392,9 +394,9 @@ export function startWorld(
   const diggingSound = inTown && audio ? createHoaDangDiggingSound(audio, playerGender) : undefined;
   const diggingSources: HoaDangDiggingSource[] = [];
   const environment = createEnvironmentEffects(
-    scene, city, lighting.applyNativeLighting, CLIENT_ASSET_ROOT + map.environment, prepareShaders,
+    scene, city, lighting.applyNativeLighting, CLIENT_ASSET_ROOT + map.environment, prepareShaders, inArena,
   );
-  const portalEffect = createScenePortal(scene, assets.mapId);
+  const portalEffect = inArena ? undefined : createScenePortal(scene, assets.mapId);
   const nightSky = inTown ? createNightSky(scene) : undefined;
   const groundProjector = combat && createGroundSkillProjector(scene, shadowReceivers);
   let petGroundAim: { petId: string; skillId: number; radius: number } | undefined;
@@ -679,7 +681,7 @@ export function startWorld(
     const challenging = inChallenge();
     const visiblePresence = !challenging && presence?.map === assets.mapId ? presence : undefined;
     const peers = visiblePresence?.players ?? NO_ONLINE_PLAYERS;
-    const selectedTarget = combat?.current().selectedTarget;
+    const selectedTarget = publicRecipient(combat?.current().selectedTarget);
     if (remotePlayers) {
       remotePlayers.update(visiblePresence, now, delta, camera, viewportHeight, viewFrustum, player, {
         pose: encounter?.peerActionPose, effectsEnabled: effects.actorEffects, nightAmount: lighting.nightAmount,
@@ -741,7 +743,7 @@ export function startWorld(
       diggingEffects?.update(diggingSources, serverNow, player);
     }
     environment.update(delta, camera, player, display.effects, lighting.nightAmount);
-    portalEffect.update(delta, camera);
+    portalEffect?.update(delta, camera);
     nightSky?.update(lighting.nightAmount);
     updateMapInstanceVisibility(viewFrustum, cameraChanged);
     updateGroundProjector(now);
@@ -1094,6 +1096,11 @@ export function startWorld(
     const point = encounter.trainer;
     suspendWalkingKeys();
     return approachNpc({ x: point.x, z: point.z, id: "trainer" });
+  }
+
+  function duelTarget(id: MobRecipient): MapPoint | undefined {
+    const peer = isDuelRecipient(id) && combat && isHostileTarget(combat.current(), id) ? remotePlayers?.target(id.slice(9)) : undefined;
+    return peer && { x: peer.root.position.x, z: peer.root.position.z };
   }
 
   function attackTarget(point: MapPoint, id: "dummy" | MobRecipient) {
@@ -1673,7 +1680,7 @@ export function startWorld(
       nextChaseRefresh = now + 300;
       const moveTarget = hunt?.target(attackingId.slice(4));
       const point = moveTarget ? toWorldPoint(layout.bounds, moveTarget.position) :
-        squad?.chasePosition(attackingId);
+        squad?.chasePosition(attackingId) ?? duelTarget(attackingId);
       if (!point) clearWalk();
       else {
         if (Math.hypot(point.x - approachingNpc.x, point.z - approachingNpc.z) > 0.7) {
@@ -2108,7 +2115,10 @@ export function startWorld(
 
   function updateHoverCursor(event: PointerEvent) {
     aim(event);
-    const { cursor, entityDistance } = pickPointerTargets();
+    const targets = pickPointerTargets();
+    const rival = inArena ? remotePlayers?.pick(raycaster, targets.entityDistance ?? raycaster.far) : undefined;
+    const cursor = rival ? "attack" : targets.cursor;
+    const entityDistance = rival?.distance ?? targets.entityDistance;
     if (entityDistance === undefined || groundAtPointer().distance < entityDistance || npcIsObstructed(entityDistance) ||
       pickSelf(raycaster, avatar.root, entityDistance) !== undefined) {
       delete canvas.dataset.combatCursor;
@@ -2189,7 +2199,10 @@ export function startWorld(
     }
     if (peerHit && encounter && !npcIsObstructed(peerHit.distance)) {
       cityNpcs.select();
-      encounter.select(`peer:${peerHit.id}`);
+      const rival = duelRecipient(`peer:${peerHit.id}`);
+      const point = duelTarget(rival);
+      encounter.select(point ? rival : `peer:${peerHit.id}`);
+      if (point && !orbit) attackTarget(point, rival);
       return;
     }
     if (!orbit && hoaDangHit && !npcIsObstructed(hoaDangHit.distance)) {
@@ -2415,6 +2428,7 @@ export function startWorld(
       return goTo(target.x, target.z);
     },
     guideDestinations() {
+      if (inArena) return [];
       if (!inTown) {
         return listSongshanGuideDestinations(layout.bounds, player, assets.songshan?.placements ?? [],
           liveMap()?.mobs ?? songshan?.mobs(), liveMap()?.bachLamHyMap === "songshan");
@@ -2541,7 +2555,7 @@ export function startWorld(
       encounter?.dispose();
       squad?.dispose();
       environment.dispose();
-      portalEffect.dispose();
+      portalEffect?.dispose();
       hunt?.dispose();
       nightSky?.dispose();
       groundProjector?.dispose();

@@ -305,7 +305,8 @@ function createParticles(scene: THREE.Scene, settings: ParticleManifest, bitmap:
 }
 
 export function createEnvironmentEffects(scene: THREE.Scene, city: THREE.Object3D,
-  onLighting?: (data: EnvironmentLighting) => void, base = BASE, prepareShaders?: (object: THREE.Object3D) => Promise<unknown>) {
+  onLighting?: (data: EnvironmentLighting) => void, base = BASE, prepareShaders?: (object: THREE.Object3D) => Promise<unknown>,
+  lightingOnly = false) {
   const controller = new AbortController();
   const signal = controller.signal;
   const lanterns = createLanterns(scene, city, prepareShaders);
@@ -395,6 +396,10 @@ export function createEnvironmentEffects(scene: THREE.Scene, city: THREE.Object3
     if (!response.ok) return;
     const asset: EnvironmentManifest = await response.json();
     if (signal.aborted || asset.version !== 1) return;
+    if (lightingOnly) {
+      onLighting?.(asset.lighting);
+      return;
+    }
     manifest = asset;
     const center = new THREE.Vector3();
     surfaces = water.map(({ mesh, original }) => {

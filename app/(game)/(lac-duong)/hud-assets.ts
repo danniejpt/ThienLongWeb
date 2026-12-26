@@ -1,3 +1,4 @@
+import { duelArenaMinimap } from "./duel-arena-scene";
 import { THIEN_TU_ROSTER } from "@/lib/lac-duong-combat/thien-tu";
 import { shopAndLootIconUrls, type EquipmentTooltipText } from "./equipment-tooltip";
 import { CLIENT_ASSET_ROOT, GAME_MAPS, type GameMapId } from "./game-maps";
@@ -61,6 +62,7 @@ export function createHudImages() {
   return {
     load: (urls: Iterable<string>) => Promise.all(Array.from(new Set(urls), loadImage)),
     async mapImage(map: GameMapId, mobile: boolean) {
+      if (map === "loidai") return duelArenaMinimap();
       const base = CLIENT_ASSET_ROOT + GAME_MAPS[map].minimap;
       const mobileWebp = base + ".mobile.webp";
       if (mobile && await loadImage(mobileWebp)) return mobileWebp;

@@ -1,3 +1,4 @@
+import { DUEL_ARENA_SIZE } from "./duel-arena";
 import type { CityBounds, MapPoint } from "./navigation";
 
 export const CLIENT_ASSET_ROOT = "/assets/lac-duong-local/";
@@ -29,6 +30,21 @@ export const GAME_MAPS = {
     environment: "songshan/environment/",
     gate: { x: 34, z: 55 },
     arrival: { x: 42, z: 54 },
+    destination: "luoyang",
+  },
+  // Built from duel-arena.ts. Only an accepted duel leads here, so its gate is out of reach.
+  loidai: {
+    name: "Lôi Đài",
+    size: DUEL_ARENA_SIZE,
+    layout: "",
+    model: "",
+    mobileModel: "",
+    nav: "",
+    height: "",
+    minimap: "",
+    environment: "environment/",
+    gate: { x: -1_000, z: -1_000 },
+    arrival: { x: DUEL_ARENA_SIZE / 2, z: DUEL_ARENA_SIZE / 2 },
     destination: "luoyang",
   },
 } as const;

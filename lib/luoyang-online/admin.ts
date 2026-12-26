@@ -14,6 +14,8 @@ export const CURRENCIES = {
 } as const;
 export type Currency = keyof typeof CURRENCIES;
 
+type Wallet = Partial<Record<Currency, number>>;
+
 export type AccountSummary = {
   id: string;
   username: string;
@@ -53,6 +55,23 @@ export async function findAccount(username: string, db: Database = luoyangDataba
   if (!account) throw new AdminError(`Không có tài khoản "${username}".`);
   return account;
 }
+
+/** Recent sign-ins and operator changes, newest first. */
+export async function accountHistory(accountId: string) {
+  const { rows } = await luoyangDatabase().query<{ id: number; type: string; at: number; reason: string | null; wallet: string | null }>(
+    `SELECT id, event_type AS type, occurred_at AS at, reason, details->'$.wallet' AS wallet FROM luoyang_audit_events
+     WHERE account_id = $1 AND (event_type LIKE 'admin\\_%' ESCAPE '\\' OR event_type IN ('session_started', 'session_ended', 'character_created'))
+     ORDER BY occurred_at DESC, id DESC LIMIT 20`, [accountId]);
+  return rows.map(({ wallet, ...event }) => {
+    const change: { before?: Wallet; after?: Wallet } = event.type === "admin_money" && wallet ? JSON.parse(wallet) : {};
+    const money = (Object.keys(CURRENCIES) as Currency[]).flatMap(currency => {
+      const amount = (change.after?.[currency] ?? 0) - (change.before?.[currency] ?? 0);
+      return amount ? [{ currency, amount }] : [];
+    });
+    return { ...event, money };
+  });
+}
+export type AccountEvent = Awaited<ReturnType<typeof accountHistory>>[number];
 
 /** The game server notices at its next checkpoint and closes the connection. */
 async function endSessions(db: Database, accountId: string) {

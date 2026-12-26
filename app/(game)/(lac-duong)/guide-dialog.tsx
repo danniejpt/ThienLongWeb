@@ -69,6 +69,16 @@ const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: "duel",
+    label: "Tỷ võ lôi đài",
+    lines: [
+      "Bấm vào người chơi khác rồi chọn Mời lên lôi đài. Người đó đồng ý thì cả hai sang khu lôi đài riêng.",
+      "Vào trận ai cũng đầy Huyết và Khí. Hết đếm ngược thì bấm vào đối thủ để đánh.",
+      "Ai hết Huyết trước thì thua. Hết 5 phút thì người còn nhiều phần trăm Huyết hơn thắng.",
+      "Xong trận, cả hai trở về chỗ cũ. Bấm Nhận thua để rời trận sớm.",
+    ],
+  },
+  {
     id: "gear",
     label: "Trang bị và bảo thạch",
     lines: [
@@ -112,7 +122,10 @@ export function GuideDialog({ onClose }: { onClose: () => void }) {
         </article> : <>
           <p className="ld-equip-npc-greeting"><BitmapWords className="ld-equip-npc-text" value="Chọn mục muốn xem." /></p>
           <nav className="ld-equip-npc-menu" aria-label="Mục hướng dẫn">
-            {TOPICS.map((entry, index) => <button key={entry.id} type="button" autoFocus={index === 0} onClick={() => setTopic(entry)}>
+            <button type="button" autoFocus onClick={() => window.open("/huong-dan", "_blank", "noopener")}>
+              <BitmapText className="ld-equip-npc-text" value="Xem các sự kiện (mở trang mới)" />
+            </button>
+            {TOPICS.map(entry => <button key={entry.id} type="button" onClick={() => setTopic(entry)}>
               <BitmapText className="ld-equip-npc-text" value={entry.label} />
             </button>)}
           </nav>

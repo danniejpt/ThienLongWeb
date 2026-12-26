@@ -7,7 +7,8 @@ const MAX_VOICES = 32;
 const MAX_CACHED_CLIPS = 96;
 const CLIP_PATH = /^files\/[\da-f]{24}\.(wav|mp3)$/;
 
-export type AudioTrack = GameMapId | "arena" | "bachLamHy";
+type SoundMap = Exclude<GameMapId, "loidai">;
+export type AudioTrack = SoundMap | "arena" | "bachLamHy";
 export type AudioCue = readonly [clip: string, fraction: number];
 export type ActionAudio = { cues?: AudioCue[]; ms?: number; hit?: number };
 export type SkillAudio = { charge?: number[]; release?: number[]; travel?: string; impact?: string };
@@ -15,8 +16,8 @@ export type AmbientEmitter = { clip: string; x: number; z: number; range: number
 export type ImpactFamily = "unarmed" | "long" | "blade" | "fan" | "staff";
 export type AudioManifest = {
   version: number;
-  music: Record<GameMapId | "arena", string> & { bachLamHy?: string };
-  ambience: Record<GameMapId, AmbientEmitter[]>;
+  music: Record<SoundMap | "arena", string> & { bachLamHy?: string };
+  ambience: Record<SoundMap, AmbientEmitter[]>;
   skills: Partial<Record<number, SkillAudio>>;
   npcSkills?: Partial<Record<number, { charge: AudioCue[]; release: AudioCue[] }>>;
   actions: Record<Gender, Partial<Record<number, (ActionAudio | null)[]>>>;

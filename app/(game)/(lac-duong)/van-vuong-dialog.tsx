@@ -7,7 +7,7 @@ import { NpcMenuWindow } from "./npc-menu-window";
 import { VAN_VUONG } from "./van-vuong";
 import "./van-vuong-dialog.css";
 
-const BACH_LAM_HY_AREAS: Record<GameMapId, string> = {
+const BACH_LAM_HY_AREAS: Partial<Record<GameMapId, string>> = {
   luoyang: "Ta nghe tin Bạch Lâm Hy đang quanh khu võ đài Lạc Dương.",
   songshan: "Ta nghe tin Bạch Lâm Hy đang ở vùng thư viện bên Tung Sơn.",
 };
@@ -95,7 +95,7 @@ export function VanVuongDialog({ bachLamHyMap, onRanking, onClose }: {
           </h3>
           {"challenge" in topic ? <dl className="ld-van-vuong-challenge">
             {[
-              ["Khu vực", topic.id === "bach-lam-hy" && bachLamHyMap ? BACH_LAM_HY_AREAS[bachLamHyMap] : topic.challenge.area],
+              ["Khu vực", topic.id === "bach-lam-hy" && (bachLamHyMap && BACH_LAM_HY_AREAS[bachLamHyMap]) || topic.challenge.area],
               ["Phần thưởng", topic.challenge.rewards],
               ["Gợi ý so chiêu", topic.challenge.story],
             ].map(([label, reply]) => <div key={label}>

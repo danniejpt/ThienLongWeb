@@ -5,7 +5,8 @@ import { AutoError } from "../lib/auto-license-types";
 import { hashLuoyangPassword, insertLuoyangCharacter, loginLuoyangAccount, registerLuoyangAccount } from "../lib/luoyang-accounts";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
 import {
-  AdminError, changeMoney, changePassword, findAccount, listAccounts, lockAccountAccess, logoutAccount, unlockAccountAccess,
+  accountHistory, AdminError, changeMoney, changePassword, findAccount, listAccounts, lockAccountAccess, logoutAccount,
+  unlockAccountAccess,
 } from "../lib/luoyang-online/admin";
 import { issueGameTicket, redeemGameTicket, resolveGameSession, startGameSession } from "../lib/luoyang-online/auth";
 import { closeLuoyangDatabase, luoyangDatabase, luoyangTransaction } from "../lib/luoyang-online/db";
@@ -95,4 +96,16 @@ test("money changes only while the character is out of the game", async t => {
   assert.deepEqual(await runLiveActions(lease, {} as GameWorld, [], Date.now(), revision), { rejected: "connection_replaced" });
   const { rows } = await db.query("SELECT 1 FROM luoyang_audit_events WHERE event_type = 'admin_money'");
   assert.equal(rows.length, 3);
+});
+
+test("the history lists sign-ins and operator changes for one account", async t => {
+  const { id, login } = await setup(t);
+  await login();
+  await changeMoney("player", "gold", -1);
+  await lockAccountAccess("player", "thử nghiệm");
+  const history = await accountHistory(id);
+  assert.deepEqual(history.map(event => event.type), ["admin_lock", "admin_money", "session_started"]);
+  assert.equal(history[0].reason, "thử nghiệm");
+  assert.deepEqual(history[1].money, [{ currency: "gold", amount: -10_000 }]);
+  assert.deepEqual(await accountHistory(randomUUID()), []);
 });

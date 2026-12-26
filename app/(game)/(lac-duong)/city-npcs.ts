@@ -108,6 +108,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
   }
 
   async function loadManifest() {
+    if (map === "loidai") return;
     const response = await fetch(PREFIX + "npcs.json", { signal });
     if (!response.ok) return;
     const data: Manifest = await response.json();

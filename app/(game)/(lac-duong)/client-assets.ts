@@ -8,6 +8,9 @@ import type { CityBounds, Grid, GridFile, MapPoint } from "./navigation";
 import { CLIENT_ASSET_ROOT, GAME_MAPS, type GameMapId } from "./game-maps";
 import { applyNativeSurfaceLighting, createOutfitFlowLight } from "./outfit-flow-light";
 
+import { duelArenaLayout } from "./duel-arena";
+import { createDuelArenaScene } from "./duel-arena-scene";
+
 export type CityLayout = {
   bounds: CityBounds;
   spawn: MapPoint;
@@ -538,7 +541,8 @@ export async function loadClientAssets(
   const map = GAME_MAPS[mapId];
   const badLayout = new AbortController();
   const signal = AbortSignal.any([requestSignal, badLayout.signal]);
-  const mapLayout = getFile(map.layout, signal).then(async response => {
+  const arena = mapId === "loidai" ? duelArenaLayout() : undefined;
+  const mapLayout = arena ? Promise.resolve<CityLayout>({ bounds: arena.bounds, spawn: arena.spawn }) : getFile(map.layout, signal).then(async response => {
     const layout: CityLayout = await response.json();
     if (!validBounds(layout.bounds) || !validPosition(layout.spawn, layout.bounds)
       || layout.colliders?.some(bounds => !validBounds(bounds))) {
@@ -592,10 +596,10 @@ export async function loadClientAssets(
 
   const results = await Promise.allSettled([
     // Keep only the map scene so GLTFLoader's source buffers and parser cache can be collected.
-    loadModel(mobile ? map.mobileModel : map.model, signal).then(loaded => loaded.scene),
+    arena ? createDuelArenaScene() : loadModel(mobile ? map.mobileModel : map.model, signal).then(loaded => loaded.scene),
     mapLayout,
     loadPlayerResource(signal, appearance, true),
-    mapLayout.then(layout => grid(layout.navigation, map.nav, Uint8Array)),
+    arena ? { ...arena.navigation, cells: arena.cells } : mapLayout.then(layout => grid(layout.navigation, map.nav, Uint8Array)),
     mapLayout.then(layout => grid(layout.heightfield, map.height, Float32Array)),
     lightStepModel(),
     loadAnimationPack("player-skill-actions.glb", signal),

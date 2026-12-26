@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "game", "runtimeExecutable": "npm", "runtimeArgs": ["run", "game:server"], "port": 3230 },
+    { "name": "web", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3229"], "port": 3229, "url": "http://127.0.0.1:3229" }
+  ]
+}

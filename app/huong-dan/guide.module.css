@@ -1,0 +1,90 @@
+.page {
+  --red: #8f1d1b;
+  --gold: #f3c55b;
+  --ink: #2b1512;
+  --paper: #fff;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.55 var(--sans);
+  overflow-x: clip;
+}
+.page h1, .page h2, .page h3 { font-family: var(--serif); line-height: 1.1; text-wrap: balance; }
+.page h2 { font-size: clamp(30px, 4vw, 44px); }
+.page h3 { font-size: 24px; margin-bottom: 14px; }
+.page ol, .page ul, .page dl, .page dd, .page figure { margin: 0; padding: 0; list-style: none; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: min(78vh, 720px);
+  background: var(--red);
+  color: #fff;
+}
+.intro { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 48px clamp(20px, 5vw, 80px); }
+.intro h1 { font-size: clamp(38px, 5vw, 60px); }
+.intro p { font-size: 18px; max-width: 36ch; }
+.intro nav { display: grid; gap: 8px; margin-top: 8px; max-width: 340px; }
+.intro nav a {
+  display: flex; align-items: center; min-height: 48px; padding: 0 18px;
+  background: #741412; border-radius: 6px; font-weight: 600;
+}
+.intro nav a:hover { background: var(--gold); color: var(--ink); }
+.page a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.map { position: relative; overflow: hidden; background: #12100b; min-height: 380px; container-type: size; }
+.heroMap { min-height: 420px; }
+.sheet { position: absolute; aspect-ratio: 1; top: 50%; transform: translateY(calc(var(--focus) * -100%)); }
+.sheet img { width: 100%; height: 100%; max-width: none; }
+.pin {
+  position: absolute; transform: translate(-50%, calc(-100% - 9px));
+  padding: 4px 11px; border-radius: 4px; background: var(--gold); color: var(--ink);
+  font: 700 15px/1.4 var(--sans); white-space: nowrap; box-shadow: 0 2px 8px #0009;
+}
+.pin::after {
+  content: ""; position: absolute; left: 50%; top: 100%; margin-left: -7px;
+  border: 7px solid transparent; border-top-color: var(--gold); border-bottom: 0;
+}
+.map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.prepare { background: var(--gold); padding: clamp(32px, 5vw, 60px) clamp(20px, 5vw, 80px); }
+.prepare ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+.prepare strong { display: block; font: 700 22px/1.3 var(--serif); margin-bottom: 4px; }
+
+.event {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px);
+  max-width: 1320px; margin: 0 auto; padding: clamp(44px, 6vw, 88px) clamp(20px, 5vw, 80px);
+}
+.event + .event { border-top: 1px solid #e5d8d3; }
+.event .map { border-radius: 8px; }
+.lead > p { margin: 14px 0 24px; font-size: 18px; max-width: 56ch; }
+.lead dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.lead dt { color: #7a5a53; font-size: 15px; }
+.lead dd { font-weight: 600; }
+
+.steps ol { counter-reset: step; display: grid; gap: 16px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; }
+.steps li::before {
+  content: counter(step); display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 50%; background: var(--red); color: #fff; font-weight: 700;
+}
+.steps li { padding-top: 4px; }
+.steps li::before { margin-top: -4px; }
+
+.rewards { margin-bottom: 26px; }
+.rewards p { margin-bottom: 12px; color: #6b4b45; font-size: 16px; }
+.rewards ul { display: grid; gap: 11px; }
+.rewards li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+.rewards i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--red); }
+.tips { display: grid; gap: 10px; }
+.page .tips li { list-style: disc; margin-left: 20px; }
+.footer { background: var(--red); color: #fff; padding: 36px clamp(20px, 5vw, 80px); }
+.footer p { max-width: 70ch; }
+
+@media (max-width: 760px) {
+  .hero, .event { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; }
+  .prepare ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map { min-height: 330px; }
+  .heroMap { min-height: 440px; }
+}
+@media (max-width: 460px) { .prepare ol { grid-template-columns: minmax(0, 1fr); gap: 18px; } }

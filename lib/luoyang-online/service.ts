@@ -54,7 +54,7 @@ const IDLE_FRAME_MS = 900;
 const DISCONNECTED_FRAME_MS = 400;
 const COMBAT_AND_MOVEMENT_ACTIONS: readonly GameAction["type"][] = ["move", "goTo", "select", "attack", "cast", "leap", "jump", "cancel"];
 const IMMEDIATE_ACTIONS = new Set<GameAction["type"]>([
-  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang",
+  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang", "duel",
   "changeAppearance", "cancelBuff", "pet",
 ]);
 const SERVER_ANNOUNCEMENTS = {
@@ -82,7 +82,7 @@ const SERVER_ANNOUNCEMENTS = {
 };
 
 type PresencePlayer = { map: WorldView["map"]; peer: OnlinePlayer; encoded?: string };
-type PresenceViewer = Pick<ReturnType<GameWorld["peerPosition"]>, "map" | "position" | "challenging"> & {
+type PresenceViewer = Pick<ReturnType<GameWorld["peerPosition"]>, "map" | "instance" | "position" | "challenging"> & {
   channel: Channel; order: number; column: number; row: number; player?: PresencePlayer; events?: readonly PeerCombatEvent[];
   petPosition?: NonNullable<OnlinePlayer["pet"]>["position"];
 };
@@ -534,6 +534,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     steeringUpdates.delete(channel);
     channel.routeSearch?.controller.abort();
     channel.world.releaseUncommittedPickups();
+    channel.world.leaveDuel();
     const peerId = `peer:${channel.lease.writerId}` as const;
     if (peerChannels.get(peerId) === channel) peerChannels.delete(peerId);
     if (worlds.get(channel.lease.accountId) === channel) worlds.delete(channel.lease.accountId);
@@ -567,6 +568,8 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       channel.fullView = view;
       channel.visibleMobIds = new Set(visibleMobs.map(mob => mob.id));
       if (channel.compactMobMotion && snapshotId !== undefined) channel.mobMotion = createMobMotion(view.mobs, view.serverTime);
+      // The browser drops a player list that arrives before the snapshot of its map, so send it again.
+      if (previous && !sameMap) channel.publishedPresence = undefined;
       channel.lastMotion = undefined;
       channel.lastSnapshotAt = now;
       channel.equipmentRevision = channel.world.equipment.revision;
@@ -926,18 +929,18 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     const viewers: PresenceViewer[] = [];
     const cells = new Map<string, PresenceViewer[]>();
     function index(viewer: PresenceViewer, column: number, row: number) {
-      const key = `${viewer.map}:${column}:${row}`;
+      const key = `${viewer.map}:${viewer.instance ?? ""}:${column}:${row}`;
       const cell = cells.get(key);
       if (cell) cell.push(viewer);
       else cells.set(key, [viewer]);
     }
     for (const channel of channels) {
       if (channel.socket.readyState !== WebSocket.OPEN && !canResume(channel, now)) continue;
-      const { map, position, challenging } = channel.world.peerPosition();
+      const { map, instance, position, challenging } = channel.world.peerPosition();
       const column = Math.floor(position.x / WORLD_VIEW_EXIT_RANGE);
       const row = Math.floor(position.z / WORLD_VIEW_EXIT_RANGE);
       const petPosition = channel.world.peerPetPosition();
-      const viewer = { channel, map, position, challenging, order: viewers.length, column, row, petPosition };
+      const viewer = { channel, map, instance, position, challenging, order: viewers.length, column, row, petPosition };
       viewers.push(viewer);
       index(viewer, column, row);
       if (petPosition) {
@@ -948,7 +951,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     }
 
     for (const viewer of viewers) {
-      const { channel, map, position, challenging, column, row } = viewer;
+      const { channel, map, instance, position, challenging, column, row } = viewer;
       if (channel.socket.readyState !== WebSocket.OPEN) continue;
       if (channel.socket.bufferedAmount > SOCKET_MAX_BUFFER_BYTES && !canSend(channel.socket, false)) continue;
       const previous = channel.publishedPresence?.map === map ? channel.publishedPresence : undefined;
@@ -956,7 +959,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       if (!challenging) {
         for (let z = row - 1; z <= row + 1; z++) {
           for (let x = column - 1; x <= column + 1; x++) {
-            const cell = cells.get(`${map}:${x}:${z}`);
+            const cell = cells.get(`${map}:${instance ?? ""}:${x}:${z}`);
             if (!cell) continue;
             for (const other of cell) {
               if (other === viewer) continue;

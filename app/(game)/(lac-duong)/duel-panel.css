@@ -1,0 +1,49 @@
+.ld-duel-bar, .ld-duel-ask {
+  position: absolute;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  white-space: nowrap;
+  color: #fdeb78;
+}
+
+.ld-duel-bar {
+  top: 84px;
+  padding: 5px 12px;
+  background: rgb(20 14 8 / 78%);
+  border: 1px solid #a07a35;
+}
+
+.ld-duel-ask { top: 84px; }
+
+.ld-duel-bar button, .ld-duel-ask button {
+  padding: 4px 12px;
+  color: #fff3c4;
+  background: #6d1f17;
+  border: 1px solid #c79a4a;
+  cursor: inherit;
+}
+
+.ld-duel-bar button:hover, .ld-duel-ask button:hover { background: #8b2a1f; }
+
+.ld-duel-call {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  z-index: 6;
+  color: #ffe27a;
+  font: 700 50px/1.2 Tahoma, "Segoe UI", sans-serif;
+  text-align: center;
+  text-shadow: 0 0 4px #3a1204, 0 2px 8px #000;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.ld-duel-call[data-result="lost"] { color: #d9d2c4; }
+.ld-duel-call small { display: block; margin-top: 8px; color: #fff; font-size: 16px; font-weight: 400; }
+
+.ld-duel-invite .ld-equip-npc-actions button:first-child { grid-column: span 2; }

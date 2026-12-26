@@ -27,6 +27,22 @@ export function isPetRecipient(recipient: string | null | undefined): recipient 
   return recipient?.startsWith("peer:pet:") === true;
 }
 
+// During an arena duel, each fighter sees the other as this hostile stand-in.
+export type DuelRecipient = `mob:duel:${string}`;
+
+export function isDuelRecipient(recipient: string | null | undefined): recipient is DuelRecipient {
+  return recipient?.startsWith("mob:duel:") === true;
+}
+
+export function duelRecipient(peer: PeerRecipient): DuelRecipient {
+  return `mob:duel:${peer.slice(5)}`;
+}
+
+// Peers know each other by their public ID, never by the duel stand-in.
+export function publicRecipient<Target extends Recipient | null | undefined>(recipient: Target): Target | PeerRecipient {
+  return isDuelRecipient(recipient) ? `peer:${recipient.slice(9)}` : recipient;
+}
+
 export type ActionGate = "action1" | "action2";
 export type CombatResource = "hp" | "mp" | "rage";
 export type CombatResourceLimits = Record<CombatResource, number>;

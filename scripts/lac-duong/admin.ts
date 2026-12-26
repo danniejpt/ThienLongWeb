@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
+import { GAME_MAPS, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import {
   AdminError, changeMoney, changePassword, CURRENCIES, findAccount, listAccounts, lockAccountAccess, logoutAccount,
   unlockAccountAccess, type AccountSummary, type Currency,
@@ -67,7 +68,7 @@ async function run([command, username, ...rest]: string[]) {
         `Nhân vật:   ${account.character ?? "chưa tạo"}`,
         ...account.character ? [
           `Môn phái:   ${account.school || "chưa gia nhập"}`,
-          `Bản đồ:     ${account.map === "songshan" ? "Tung Sơn" : "Lạc Dương"}`,
+          `Bản đồ:     ${GAME_MAPS[account.map as GameMapId]?.name ?? account.map}`,
           `KNB:        ${amount(account.knb, "knb")}`,
           `Vàng:       ${amount(account.gold, "gold")}`,
           `Giao tử:    ${amount(account.jiaozi, "jiaozi")}`,

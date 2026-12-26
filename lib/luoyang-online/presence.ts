@@ -2,7 +2,7 @@ import type { EquippedAppearance } from "../../app/(game)/(lac-duong)/equipped-a
 import type { GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcase";
 import type { HoaDangBreakView, HoaDangPlaceView } from "../hoa-dang";
-import type { ActiveCast, ArenaPoint, CombatEvent, CombatState, CombatStatusDisplay, MobRecipient, PetRecipient, Recipient } from "../lac-duong-combat/model";
+import type { ActiveCast, ArenaPoint, CombatEvent, CombatState, CombatStatusDisplay, MobRecipient, PeerRecipient, PetRecipient, Recipient } from "../lac-duong-combat/model";
 import type { LuoyangAppearance } from "../luoyang-character";
 
 export const CHALLENGING_TITLE = "Đang khiêu chiến Thiên Tử";
@@ -23,7 +23,7 @@ export type PeerVisualStatus = {
   presentationId: number;
   appliedAt: number;
   expiresAt: number | null;
-  source?: MobRecipient;
+  source?: MobRecipient | PeerRecipient;
 };
 
 export type WorldPet = {

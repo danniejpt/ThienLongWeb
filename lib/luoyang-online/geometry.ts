@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { canTraverseChallenge } from "../../app/(game)/(lac-duong)/challenge-area";
+import { duelArenaLayout } from "../../app/(game)/(lac-duong)/duel-arena";
 import { GAME_MAPS, toWorldPoint, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import { clearsWalkCircle, createNavigation, type CityBounds, type GridFile, type MapPoint, type WalkClearance } from "../../app/(game)/(lac-duong)/navigation";
 import { indexWallObstacles, type WallObstacle } from "../../app/(game)/(lac-duong)/wall-collision";
@@ -17,7 +18,8 @@ export type PackedMap = {
 
 export type PackedWorld = {
   version: string;
-  maps: Record<GameMapId, PackedMap>;
+  // The duel arena is generated, so it is not part of the packed file.
+  maps: Record<Exclude<GameMapId, "loidai">, PackedMap>;
   npcs: (MapPoint & { id: string | number })[];
   songshan: { placements: SongshanSpawn[]; eliteCandidates: Record<string, SongshanSpawnPoint[]> };
 };
@@ -37,8 +39,8 @@ function yieldRoute() {
   });
 }
 
-function prepareMap(packed: PackedMap, town: boolean) {
-  const cells = Buffer.from(packed.cells, "base64");
+function prepareMap(packed: Omit<PackedMap, "cells"> & { cells: string | Uint8Array }, town: boolean) {
+  const cells = typeof packed.cells === "string" ? Buffer.from(packed.cells, "base64") : packed.cells;
   if (cells.length !== packed.navigation.columns * packed.navigation.rows) throw new Error("Invalid server navigation grid");
   const nav = createNavigation(packed.bounds, packed.colliders, { ...packed.navigation, cells }, indexWallObstacles(packed.walls));
   const toNative = ({ x, z }: MapPoint) => ({ x: x - packed.bounds.minX, z: z - packed.bounds.minZ });
@@ -91,7 +93,8 @@ function prepareMap(packed: PackedMap, town: boolean) {
 export async function loadWorldGeometry(path = "data/luoyang-world.v1.json.gz") {
   const packed = JSON.parse(gunzipSync(await readFile(path)).toString("utf8")) as PackedWorld;
   if (!/^[0-9a-f]{64}$/.test(packed.version)) throw new Error("Invalid server map version");
-  const maps = { luoyang: prepareMap(packed.maps.luoyang, true), songshan: prepareMap(packed.maps.songshan, false) };
+  const maps = { luoyang: prepareMap(packed.maps.luoyang, true), songshan: prepareMap(packed.maps.songshan, false),
+    loidai: prepareMap({ ...duelArenaLayout(), colliders: [], walls: [] }, false) };
   if (Object.keys(GAME_MAPS).some(id => !maps[id as GameMapId])) throw new Error("Missing game map");
   return {
     version: packed.version, maps, songshan: packed.songshan,
