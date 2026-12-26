@@ -4,6 +4,7 @@ import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcas
 import type { HoaDangBreakView, HoaDangPlaceView } from "../hoa-dang";
 import type { ActiveCast, ArenaPoint, CombatEvent, CombatState, CombatStatusDisplay, MobRecipient, PeerRecipient, PetRecipient, Recipient } from "../lac-duong-combat/model";
 import type { LuoyangAppearance } from "../luoyang-character";
+import type { GuildId } from "./guilds";
 
 export const CHALLENGING_TITLE = "Đang khiêu chiến Thiên Tử";
 export const PEER_EVENT_WINDOW_MS = 3_000;
@@ -46,6 +47,7 @@ export type WorldPetMotion = Pick<WorldPet, "id" | "position" | "heading" | "mov
 export type OnlinePlayer = {
   id: string;
   name: string;
+  guild?: GuildId;
   appearance: LuoyangAppearance;
   position: ArenaPoint;
   heading: number;

@@ -68,6 +68,22 @@ npm run admin give tenban gold 500
 
 Đổi mật khẩu và khóa tài khoản sẽ ngắt phiên đang mở. Lệnh cộng hoặc trừ tiền chỉ chạy khi nhân vật đã thoát game. Mọi thay đổi được ghi vào `luoyang_audit_events`.
 
+## Tặng trang bị
+
+Quân Nhu Quan ở lôi đài Lạc Dương tặng mỗi nhân vật một lần trọn bộ đồ Tiệm Nguyên Bảo hợp phái, mỗi món tối đa 4 ngọc. Dấu đã nhận nằm trong dữ liệu nhân vật, không cần cập nhật database.
+
+## Bot và bang chiến
+
+Bot chạy ngay trong máy chủ game, mặc định 60 bot chia đều cho Thanh Long Bang và Bạch Hổ Bang. Thêm, bớt, chia bang, đưa bot về Lạc Dương hoặc gọi boss ở [/admin/bot](http://127.0.0.1:3229/admin/bot). Máy chủ nhận thay đổi sau khoảng 2 giây. Tối đa 80 bot. Đồ của bot mua từ Tiệm Nguyên Bảo theo bốn mức, và bot không nhận phần thưởng boss. Bình thường bot đi dạo khắp Lạc Dương. Khi người chơi bấm Gọi bang chiến ở Sứ Giả Bang Chiến, bot chạy về, vào trận theo cổng của bang và đợi nhau 7 đến 10 giây trước mỗi lần lên boss. 30 giây sau khi boss ngã, bot về lại Lạc Dương.
+
+Người chơi vào Cổ Chiến Trường từ Sứ Giả Bang Chiến ở lôi đài Lạc Dương. Bản đồ này cắt từ Tung Sơn. Khi tệp Tung Sơn thay đổi, chạy lại:
+
+~~~sh
+node --import tsx scripts/lac-duong/build-war-map.ts
+~~~
+
+Cấu hình bot nằm trong bảng `luoyang_bot_control`, nên cần chạy `npm run db:migrate` rồi khởi động lại máy chủ game sau khi cập nhật mã.
+
 ## Hướng dẫn cho AI agent
 
 Đọc [AGENTS.md](AGENTS.md) và tài liệu Next.js đi kèm phiên bản đã cài. Xác nhận môi trường, database và tiến trình đang chạy trước khi thay đổi. Giữ nguyên dữ liệu người chơi khi đồng bộ mã. Không đưa tệp môi trường, token hoặc bản sao database vào Git.

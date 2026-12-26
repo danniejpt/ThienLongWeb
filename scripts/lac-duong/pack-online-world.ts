@@ -47,7 +47,7 @@ function geometryOnly(glb: Buffer) {
   return Uint8Array.from(packed).buffer;
 }
 
-async function packMap(id: Exclude<GameMapId, "loidai">): Promise<PackedMap> {
+async function packMap(id: keyof PackedWorld["maps"]): Promise<PackedMap> {
   const files = GAME_MAPS[id];
   const layout = JSON.parse((await read(files.layout)).toString("utf8")) as CityLayout;
   const { navigation, heightfield, bounds, spawn, colliders = [] } = layout;

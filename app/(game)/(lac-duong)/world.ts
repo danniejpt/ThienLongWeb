@@ -64,8 +64,10 @@ import { createHoaDangWorld, type HoaDangTarget } from "./hoa-dang-world";
 import type { ClientPresence } from "./online-client";
 import { createThienTuEncounter } from "./thien-tu-encounter";
 import type { ThienTuSpeech } from "./thien-tu-speech";
-import { listLuoyangGuideDestinations, listSongshanGuideDestinations } from "./travel-guide";
+import { listLuoyangGuideDestinations, listSongshanGuideDestinations, listWarGuideDestinations } from "./travel-guide";
 import { VAN_VUONG } from "./van-vuong";
+import { STARTER_NPC } from "./starter-npc";
+import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
 import { createWorldLighting } from "./world-lighting";
 
@@ -139,6 +141,8 @@ type Feedback = {
   onGemNpcLeave: () => void;
   onHealer?: (open: boolean) => void;
   onVanVuong?: (open: boolean) => void;
+  onWarSteward?: (open: boolean) => void;
+  onStarterNpc?: (open: boolean) => void;
   onServiceNpc?: (id: ServiceNpcId, open: boolean) => void;
   onHoanini?: (open: boolean) => void;
   onHoaDangTarget?: (target: HoaDangTarget) => void;
@@ -201,6 +205,7 @@ export function startWorld(
   const inTown = assets.mapId === "luoyang";
   // The arena has no monsters, NPCs or gate. The only enemy is the other player.
   const inArena = assets.mapId === "loidai";
+  const inWar = assets.mapId === "cochien";
   let display = initialDisplay;
   let graphics = GRAPHICS_PROFILES[display.quality];
   let effects = GRAPHICS_PROFILES[display.effects];
@@ -312,7 +317,7 @@ export function startWorld(
   const hunt = (online && !inArena) || (!inTown && assets.songshan && songshan) ? createSongshanEncounter({ scene, bounds: layout.bounds,
     manifest: assets.songshan,
     state: online ? undefined : songshan, presentation: online ? liveMap : undefined, navigation, heightAt,
-    isBachLamHyMap: () => (liveMap()?.bachLamHyMap ?? "songshan") === assets.mapId,
+    isBachLamHyMap: () => inWar || (liveMap()?.bachLamHyMap ?? "songshan") === assets.mapId,
     initialEffectsEnabled: effects.actorEffects,
     prepareShaders, prepareBossTextures: prepareModelTextures,
     onDamagePlayer: (amount, now, id, skillId) =>
@@ -396,7 +401,7 @@ export function startWorld(
   const environment = createEnvironmentEffects(
     scene, city, lighting.applyNativeLighting, CLIENT_ASSET_ROOT + map.environment, prepareShaders, inArena,
   );
-  const portalEffect = inArena ? undefined : createScenePortal(scene, assets.mapId);
+  const portalEffect = inArena || inWar ? undefined : createScenePortal(scene, assets.mapId);
   const nightSky = inTown ? createNightSky(scene) : undefined;
   const groundProjector = combat && createGroundSkillProjector(scene, shadowReceivers);
   let petGroundAim: { petId: string; skillId: number; radius: number } | undefined;
@@ -484,6 +489,8 @@ export function startWorld(
   let interactingWithGemNpc = false;
   let interactingWithHealer = false;
   let interactingWithVanVuong = false;
+  let interactingWithWarSteward = false;
+  let interactingWithStarterNpc = false;
   let activeServiceNpc: ServiceNpcId | undefined;
   let appearanceRequest: AbortController | undefined;
   let interactingWithHoanini = false;
@@ -686,6 +693,7 @@ export function startWorld(
       remotePlayers.update(visiblePresence, now, delta, camera, viewportHeight, viewFrustum, player, {
         pose: encounter?.peerActionPose, effectsEnabled: effects.actorEffects, nightAmount: lighting.nightAmount,
         selectedPeer: isPeerRecipient(selectedTarget) && !isPetRecipient(selectedTarget) ? selectedTarget.slice(5) : undefined,
+        warGuild: inWar ? liveMap()?.guild : undefined,
       });
     }
     if (pets) {
@@ -916,6 +924,8 @@ export function startWorld(
   const isNearGemNpc = () => isNearNpc(GEM_NPC_ID);
   const isNearHealer = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(LONG_BA_THIEN.id);
   const isNearVanVuong = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(VAN_VUONG.id);
+  const isNearWarSteward = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(WAR_NPC.id);
+  const isNearStarterNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(STARTER_NPC.id);
   const isNearServiceNpc = (id: ServiceNpcId) => inTown && combat?.current().defeatedAt === undefined &&
     !paused && !networkPaused && isNearNpc(id);
   const isNearHoanini = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(HOANINI_ID);
@@ -1023,6 +1033,12 @@ export function startWorld(
     } else if (npc.id === VAN_VUONG.id && isNearVanVuong()) {
       interactingWithVanVuong = true;
       feedback.onVanVuong?.(true);
+    } else if (npc.id === WAR_NPC.id && isNearWarSteward()) {
+      interactingWithWarSteward = true;
+      feedback.onWarSteward?.(true);
+    } else if (npc.id === STARTER_NPC.id && isNearStarterNpc()) {
+      interactingWithStarterNpc = true;
+      feedback.onStarterNpc?.(true);
     } else if (isServiceNpc(npc.id) && isNearServiceNpc(npc.id)) {
       activeServiceNpc = npc.id;
       feedback.onServiceNpc?.(npc.id, true);
@@ -1099,7 +1115,11 @@ export function startWorld(
   }
 
   function duelTarget(id: MobRecipient): MapPoint | undefined {
-    const peer = isDuelRecipient(id) && combat && isHostileTarget(combat.current(), id) ? remotePlayers?.target(id.slice(9)) : undefined;
+    if (!isDuelRecipient(id) || !combat) return;
+    const peerId = id.slice(9);
+    // On the battlefield the server brings a rival into the fight once they are chosen.
+    if (inWar ? !remotePlayers?.isRival(peerId) : !isHostileTarget(combat.current(), id)) return;
+    const peer = remotePlayers?.target(peerId);
     return peer && { x: peer.root.position.x, z: peer.root.position.z };
   }
 
@@ -1907,6 +1927,14 @@ export function startWorld(
       interactingWithVanVuong = false;
       feedback.onVanVuong?.(false);
     }
+    if (interactingWithWarSteward && !isNearWarSteward()) {
+      interactingWithWarSteward = false;
+      feedback.onWarSteward?.(false);
+    }
+    if (interactingWithStarterNpc && !isNearStarterNpc()) {
+      interactingWithStarterNpc = false;
+      feedback.onStarterNpc?.(false);
+    }
     if (activeServiceNpc !== undefined && !isNearServiceNpc(activeServiceNpc)) {
       const id = activeServiceNpc;
       activeServiceNpc = undefined;
@@ -2116,7 +2144,8 @@ export function startWorld(
   function updateHoverCursor(event: PointerEvent) {
     aim(event);
     const targets = pickPointerTargets();
-    const rival = inArena ? remotePlayers?.pick(raycaster, targets.entityDistance ?? raycaster.far) : undefined;
+    const peerHit = inArena || inWar ? remotePlayers?.pick(raycaster, targets.entityDistance ?? raycaster.far) : undefined;
+    const rival = peerHit && (inArena || remotePlayers?.isRival(peerHit.id)) ? peerHit : undefined;
     const cursor = rival ? "attack" : targets.cursor;
     const entityDistance = rival?.distance ?? targets.entityDistance;
     if (entityDistance === undefined || groundAtPointer().distance < entityDistance || npcIsObstructed(entityDistance) ||
@@ -2271,7 +2300,8 @@ export function startWorld(
       encounter?.select(null);
       cityNpcs.select(npc.actor);
       if (npc.actor.placement.id === LONG_BA_THIEN.id || npc.actor.placement.id === VAN_VUONG.id ||
-          npc.actor.placement.id === HOANINI_ID || isServiceNpc(npc.actor.placement.id)) suspendWalkingKeys();
+          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === STARTER_NPC.id ||
+          isServiceNpc(npc.actor.placement.id)) suspendWalkingKeys();
       if (!npc.actor.placement.patrol) approachNpc(npc.actor.placement);
       return;
     }
@@ -2429,6 +2459,7 @@ export function startWorld(
     },
     guideDestinations() {
       if (inArena) return [];
+      if (inWar) return listWarGuideDestinations();
       if (!inTown) {
         return listSongshanGuideDestinations(layout.bounds, player, assets.songshan?.placements ?? [],
           liveMap()?.mobs ?? songshan?.mobs(), liveMap()?.bachLamHyMap === "songshan");

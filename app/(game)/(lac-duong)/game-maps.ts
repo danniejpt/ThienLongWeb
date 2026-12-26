@@ -1,5 +1,6 @@
 import { DUEL_ARENA_SIZE } from "./duel-arena";
 import type { CityBounds, MapPoint } from "./navigation";
+import { WAR_MAP_SIZE, WAR_NPC } from "./war-map";
 
 export const CLIENT_ASSET_ROOT = "/assets/lac-duong-local/";
 
@@ -45,6 +46,21 @@ export const GAME_MAPS = {
     environment: "environment/",
     gate: { x: -1_000, z: -1_000 },
     arrival: { x: DUEL_ARENA_SIZE / 2, z: DUEL_ARENA_SIZE / 2 },
+    destination: "luoyang",
+  },
+  // Cut from Tung Sơn by scripts/lac-duong/build-war-map.ts. Players enter and leave through the guild war steward.
+  cochien: {
+    name: "Cổ Chiến Trường",
+    size: WAR_MAP_SIZE,
+    layout: "cochien/layout.json",
+    model: "cochien/map.glb",
+    mobileModel: "cochien/map.mobile.glb",
+    nav: "cochien/nav.bin",
+    height: "cochien/height.bin",
+    minimap: "cochien/minimap",
+    environment: "songshan/environment/",
+    gate: { x: -1_000, z: -1_000 },
+    arrival: WAR_NPC.point,
     destination: "luoyang",
   },
 } as const;

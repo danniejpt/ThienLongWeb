@@ -13,6 +13,8 @@ import type { CityBounds, MapPoint } from "./navigation";
 import { loadNpcLabelMaker } from "./npc-label";
 import { SACH_LAM } from "./sach-lam";
 import { VAN_VUONG, createVanVuongAura } from "./van-vuong";
+import { STARTER_NPC } from "./starter-npc";
+import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
 
 const PREFIX = "/assets/lac-duong-local/";
@@ -108,7 +110,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
   }
 
   async function loadManifest() {
-    if (map === "loidai") return;
+    if (map === "loidai" || map === "cochien") return;
     const response = await fetch(PREFIX + "npcs.json", { signal });
     if (!response.ok) return;
     const data: Manifest = await response.json();
@@ -120,6 +122,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
       const { id, name, title, point, heading, model } = VAN_VUONG;
       data.models[id] = model;
       data.placements.push({ id, model: id, name, title, heading, ...toWorldPoint(bounds, point) });
+      for (const { point: place, ...npc } of [WAR_NPC, STARTER_NPC]) data.placements.push({ ...npc, ...toWorldPoint(bounds, place) });
     }
     const ids = new Set<Placement["id"]>();
     data.placements = data.placements.filter(spot => {

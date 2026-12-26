@@ -15,7 +15,7 @@ async function main() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
   luoyangDatabase();
   const geometry = await loadWorldGeometry();
-  const service = createGameService(geometry, allowed);
+  const service = createGameService(geometry, allowed, undefined, { bots: true });
   service.server.listen(port, "0.0.0.0", () => console.log(`Lạc Dương online listens on port ${port}`));
   service.server.on("error", () => { console.error("Lạc Dương game listener unavailable"); process.exitCode = 1; });
   let closing = false;

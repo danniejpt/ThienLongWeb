@@ -1,0 +1,39 @@
+{
+  "bounds": {
+    "minX": -128,
+    "maxX": 0,
+    "minZ": -144,
+    "maxZ": -16
+  },
+  "spawn": {
+    "x": -68,
+    "z": -72
+  },
+  "heading": 1.5707963267948966,
+  "groundY": 0,
+  "fog": {
+    "color": [
+      0.560784,
+      0.890196,
+      0.988235
+    ],
+    "near": 35,
+    "far": 59
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/cochien/nav.bin",
+    "columns": 256,
+    "rows": 256,
+    "minX": -128,
+    "minZ": -144,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/cochien/height.bin",
+    "columns": 129,
+    "rows": 129,
+    "minX": -128,
+    "minZ": -144,
+    "cellSize": 1
+  }
+}

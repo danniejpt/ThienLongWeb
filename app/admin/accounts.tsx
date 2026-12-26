@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { AccountEvent, AccountSummary } from "@/lib/luoyang-online/admin";
 import { ActionForm } from "./action-form";
-import { lock, logout, signOut, unlock, updateMoney, updatePassword } from "./actions";
+import { lock, logout, unlock, updateMoney, updatePassword } from "./actions";
 import styles from "./admin.module.css";
 import { formatMoney, formatTime } from "./format";
+import { AdminHeader } from "./header";
 
 const REFRESH_MS = 10_000;
 
@@ -46,10 +47,7 @@ export function Accounts({ accounts, selected, history }: {
   const count = (status: Status) => found.filter(account => statusOf(account) === status).length;
 
   return <div className={styles.page}>
-    <header className={styles.header}>
-      <h1>Quản trị Lạc Dương</h1>
-      <form action={signOut}><button>Đăng xuất</button></form>
-    </header>
+    <AdminHeader current="/admin" />
     <div className={`${styles.layout} ${selected ? styles.open : ""}`}>
       <main className={styles.list}>
         <div className={styles.tools}>

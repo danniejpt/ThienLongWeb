@@ -5,6 +5,7 @@ import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcas
 import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PeerRecipient, type PetRecipient, type Recipient,
   type ShortcutSlots } from "../lac-duong-combat/model";
 import type { DuelView } from "./duel";
+import { isGuildId, type GuildId, type WarIntent, type WarView } from "./guilds";
 import type { MobCombatActions } from "../lac-duong-combat/engine";
 import type { SongshanBag, SongshanMob } from "../lac-duong-combat/songshan";
 import type { FighterCorpse, ThienTuGuardPhase, ThienTuPhase, ThienTuVictory } from "../lac-duong-combat/thien-tu";
@@ -19,7 +20,7 @@ import { NPC_SHOP_MAX_PURCHASE, NPC_PHARMACY_STOCK } from "../npc-pharmacy";
 export const GAME_PROTOCOL_VERSION = 9;
 // This revision is checked when the web page requests a game ticket.
 export const GAME_PAGE_REVISION_HEADER = "X-LD-Game-Page";
-export const GAME_PAGE_REVISION = "6";
+export const GAME_PAGE_REVISION = "7";
 export const SNAPSHOT_DELTA_VERSION = 1;
 export const SNAPSHOT_RESYNC_VERSION = 1;
 export const REALTIME_UPDATES_VERSION = 1;
@@ -36,7 +37,7 @@ export const PET_INSPECT_RANGE = 72;
 export const isCommandId = (value: unknown): value is string =>
   typeof value === "string" && /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i.test(value);
 
-export type EquipmentIntent = Exclude<EquipmentAction, { type: "pickupLoot" | "treatAtHealer" | "grantHoaDang" | "consumeHoaDang" }> |
+export type EquipmentIntent = Exclude<EquipmentAction, { type: "pickupLoot" | "treatAtHealer" | "grantHoaDang" | "consumeHoaDang" | "grantSet" }> |
   { type: "treatAtHealer"; expectedRevision?: number };
 export type PetIntent =
   | { type: "hatch"; itemId: string }
@@ -57,6 +58,8 @@ export type DuelIntent =
   | { type: "leave" };
 export type GameAction =
   | { type: "duel"; intent: DuelIntent }
+  | { type: "war"; intent: WarIntent }
+  | { type: "starterSet" }
   | { type: "move"; direction: ArenaPoint; renew?: boolean }
   | { type: "goTo"; point: ArenaPoint; hint?: ArenaPoint[] }
   | { type: "select"; target: Recipient | null }
@@ -114,6 +117,10 @@ export type WorldView = {
   heading: number;
   challenging: boolean;
   duel?: DuelView;
+  war?: WarView;
+  guild?: GuildId;
+  /** The free set has been handed out. */
+  starterSet?: true;
   fightingBachLamHy?: boolean;
   walkGoal?: ArenaPoint | null;
   combat: CombatState;
@@ -250,6 +257,10 @@ const actionFields = {
   duel: { intent: field(value => exactAction(value, {
     challenge: { target: field(peerTarget) }, answer: { from: field(peerTarget), accept: field(boolean) }, leave: {},
   })) },
+  war: { intent: field(value => exactAction(value, {
+    join: { guild: field(isGuildId) }, enter: { gate: field(value => value === null || integer(0, 3)(value)) }, call: {}, leave: {},
+  })) },
+  starterSet: {},
   move: { direction: field(direction), renew: optional(boolean) },
   goTo: { point: field(point), hint: optional(value =>
     Array.isArray(value) && value.length > 0 && value.length <= MAX_ROUTE_HINT_POINTS && value.every(point)) },

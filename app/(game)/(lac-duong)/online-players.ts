@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
 import { lightStepArcHeight, lightStepGroundHeight, planLightStepAnimation, sampleLightStepAnimation } from "@/lib/lac-duong-combat/light-step";
 import type { LuoyangAppearance } from "@/lib/luoyang-character";
+import { guildName, type GuildId } from "@/lib/luoyang-online/guilds";
 import { CHALLENGING_TITLE, type OnlinePlayer } from "@/lib/luoyang-online/presence";
 import { createActor, hoaDangDiggingPose, hoaDangPlacePose, type ActorPoseSample } from "./actor";
 import { applyHairColor, fitPlayerActions, playerJoint } from "./character-model";
-import { disposeScene, loadMountResource, loadPlayerOutfit, loadPlayerResource, loadPlayerStealthClips, type ActorResource, type HoaDangDiggingAsset,
+import { disposeScene, loadMountResource, loadPlayerOutfit, registerRoleBody, loadPlayerResource, loadPlayerStealthClips, type ActorResource, type HoaDangDiggingAsset,
   type LightStepAsset } from "./client-assets";
 import type { HitTarget } from "./combat-projectiles";
 import type { EffectLightSample } from "./effect-lighting";
@@ -33,6 +34,7 @@ const MOUNT_HALF_STANCE = 1;
 const MAX_MOUNT_PITCH = Math.PI * 0.19;
 const HEAD_LABEL_OFFSET = 0.42;
 const LABEL_STYLE = { color: "#3c00ff", outline: "#ffffff" };
+const RIVAL_LABEL_STYLE = { color: "#ff0000", outline: "#880000" };
 const EMPTY_EQUIPMENT: Readonly<EquippedAppearance> = {};
 
 type LabelMaker = Awaited<ReturnType<typeof loadNpcLabelMaker>>;
@@ -112,6 +114,8 @@ type Options = {
 type Presentation = {
   pose?: (player: OnlinePlayer, now: number, moving: boolean) => ActorPoseSample | undefined;
   selectedPeer?: string;
+  /** The player's own guild while on the battlefield. */
+  warGuild?: GuildId;
   effectsEnabled?: boolean;
   nightAmount?: number;
 };
@@ -168,7 +172,10 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
   let makeLabel: LabelMaker | undefined;
   let activeLoads = 0;
   let lastPresence: ClientPresence | undefined;
+  let ownGuild: GuildId | undefined;
   void loadNpcLabelMaker(controller.signal).then(make => { makeLabel = make; }, () => {});
+
+  const isRival = ({ player }: Peer) => !!ownGuild && !!player.guild && player.guild !== ownGuild;
 
   function trimSources() {
     const idle = [...sources].filter(([, source]) => !source.users && !source.loading);
@@ -309,6 +316,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         // The body, outfit, and mount stay bound when only the hair material changes.
         applyHairColor(peer.base.actor.root, player.appearance.hairColor);
       }
+      if (peer.player.guild !== player.guild) releaseLabel(peer);
       peer.player = player;
       const point = toWorldPoint(bounds, player.position);
       if (newStream) peer.motion.clear();
@@ -382,7 +390,9 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         }
         prepared = { ...prepared, actionClips: actions, info: { ...resource.info, actionSourcePose: undefined } };
       }
-      peer.base = addVisual(peer, prepared, peer.rider, dispose);
+      const visual = addVisual(peer, prepared, peer.rider, dispose);
+      registerRoleBody(visual.actor.root, peer.player.appearance.gender);
+      peer.base = visual;
     } catch {
       dispose();
       peer.actorFailed = true;
@@ -629,6 +639,10 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         synchronize(presence);
         lastPresence = presence;
       }
+      if (ownGuild !== presentation.warGuild) {
+        ownGuild = presentation.warGuild;
+        for (const peer of peers.values()) releaseLabel(peer);
+      }
       if (!peers.size) return;
       chooseDetailedPeers(now, player, frustum, presentation.selectedPeer);
       chooseWeaponEffectPeers(now, player, frustum);
@@ -667,7 +681,8 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
           pendingModels.push({ peer, distanceSquared: (x - player.x) ** 2 + (z - player.z) ** 2 });
         }
         if (!peer.label && makeLabel) {
-          peer.label = makeLabel(peer.player.name, peer.player.challenging ? CHALLENGING_TITLE : undefined, LABEL_STYLE);
+          const { name, guild, challenging } = peer.player;
+          peer.label = makeLabel(name, challenging ? CHALLENGING_TITLE : guild && guildName(guild), isRival(peer) ? RIVAL_LABEL_STYLE : LABEL_STYLE);
           peer.root.add(peer.label.sprite);
         }
         const label = peer.label;
@@ -739,6 +754,11 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         if (distance !== undefined) nearest = { id, distance };
       }
       return nearest;
+    },
+    /** Whether the player fights for another guild on the battlefield. */
+    isRival(id: string) {
+      const peer = peers.get(id);
+      return !!peer && isRival(peer);
     },
     target(id: string): HitTarget | undefined {
       const peer = peers.get(id);

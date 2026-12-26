@@ -290,7 +290,7 @@ export function createWorldAudio(audio: GameAudio, map: GameMapId, {
     nextAmbient = now + 140;
     const audible = new Set<number>();
     if (enabled) {
-      const emitters = (map === "loidai" ? [] : data.ambience[map]).map((emitter, index) => ({ emitter, index,
+      const emitters = (map === "loidai" || map === "cochien" ? [] : data.ambience[map]).map((emitter, index) => ({ emitter, index,
         level: Math.max(0, 1 - distance(player, emitter) / emitter.range) ** 1.5 * 0.42,
       })).filter(entry => entry.level > 0.015).sort((a, b) => b.level - a.level);
       const clips = new Set<string>();
@@ -322,7 +322,7 @@ export function createWorldAudio(audio: GameAudio, map: GameMapId, {
   return {
     update(frame: AudioFrame) {
       const data = audio.manifest;
-      const background = frame.challengeArea || map === "loidai" ? "arena" : map;
+      const background = frame.challengeArea || map === "loidai" || map === "cochien" ? "arena" : map;
       audio.setTrack(frame.fightingBachLamHy && data?.music.bachLamHy ? "bachLamHy" : background);
       if (!data || !audio.active) {
         cancelComboSounds();

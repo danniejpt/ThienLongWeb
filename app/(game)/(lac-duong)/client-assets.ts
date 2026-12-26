@@ -323,7 +323,8 @@ function getFaceSurfaces(face?: THREE.Object3D) {
   return [...surfaces.values()];
 }
 
-function registerRoleBody(root: THREE.Object3D, gender: Gender): RoleBody {
+/** Call this before any weapon is attached. A weapon may bring a skeleton of its own, which must not be taken for the body's. */
+export function registerRoleBody(root: THREE.Object3D, gender: Gender): RoleBody {
   const anchor = root.getObjectByName("Starter");
   const starterMeshes: THREE.SkinnedMesh[] = [];
   for (const child of anchor?.children ?? []) {

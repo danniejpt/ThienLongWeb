@@ -10,6 +10,8 @@ import {
 import {
   ADMIN_COOKIE, ADMIN_SESSION_SECONDS, checkAdminPassword, createAdminSession, isAdminSession,
 } from "@/lib/luoyang-online/admin-session";
+import { callWarBoss, changeBots, MAX_BOTS } from "@/lib/luoyang-online/bots/config";
+import { GUILDS, guildName, isGuildId } from "@/lib/luoyang-online/guilds";
 import { formatMoney } from "./format";
 
 export type ActionResult = { ok: boolean; message: string };
@@ -40,7 +42,7 @@ async function asAdmin(work: () => Promise<string>): Promise<ActionResult> {
   } catch (error) {
     return failure(error);
   } finally {
-    revalidatePath("/admin");
+    revalidatePath("/admin", "layout");
   }
 }
 
@@ -98,4 +100,51 @@ export async function unlock(form: FormData) {
 export async function logout(form: FormData) {
   return asAdmin(async () => await logoutAccount(text(form, "username"))
     ? "Đã buộc đăng xuất." : "Tài khoản không có phiên nào đang mở.");
+}
+
+function whole(form: FormData, name: string, min: number) {
+  const value = Number(text(form, name));
+  if (!text(form, name) || !Number.isInteger(value) || value < min || value > MAX_BOTS) throw new AdminError(`Số bot phải từ ${min} đến ${MAX_BOTS}.`);
+  return value;
+}
+
+function adjustBots(form: FormData, direction: 1 | -1) {
+  return asAdmin(async () => {
+    const guild = text(form, "guild");
+    if (!isGuildId(guild)) throw new AdminError("Hãy chọn bang.");
+    const count = whole(form, "count", 1);
+    const saved = await changeBots(config => ({ ...config,
+      guilds: { ...config.guilds, [guild]: Math.max(0, (config.guilds[guild] ?? 0) + direction * count) } }));
+    if (!saved) throw new AdminError(`Tổng số bot không được quá ${MAX_BOTS}. Hãy bớt bot ở bang khác trước.`);
+    return `${guildName(guild)} giờ có ${saved.guilds[guild]} bot.`;
+  });
+}
+
+export async function addBots(form: FormData) { return adjustBots(form, 1); }
+export async function removeBots(form: FormData) { return adjustBots(form, -1); }
+
+export async function setBotGuilds(form: FormData) {
+  return asAdmin(async () => {
+    const total = whole(form, "total", 0);
+    const sides = text(form, "guilds") === "3" ? 3 : 2;
+    const guilds = Object.fromEntries(GUILDS.map(({ id }, index) =>
+      [id, index < sides ? Math.floor(total / sides) + (index < total % sides ? 1 : 0) : 0]));
+    await changeBots(config => ({ ...config, guilds }));
+    return total ? `Đã chia ${total} bot vào ${sides} bang.` : "Đã tắt hết bot.";
+  });
+}
+
+export async function setBotPlace(form: FormData) {
+  return asAdmin(async () => {
+    const place = text(form, "place") === "city" ? "city" : "war";
+    await changeBots(config => ({ ...config, place }));
+    return place === "city" ? "Bot đang về Lạc Dương." : "Bot đang vào Cổ Chiến Trường.";
+  });
+}
+
+export async function summonWarBoss() {
+  return asAdmin(async () => {
+    await callWarBoss();
+    return "Đã gọi boss. Boss hiện trong vài giây nếu máy chủ game đang chạy.";
+  });
 }

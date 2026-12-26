@@ -25,7 +25,7 @@ type LayerSource = {
   spin: Range;
   polar?: { radius: number; theta: number; thetaStep: number };
 };
-type PortalManifest = { placements: Record<GameMapId, Vector[]>; layers: LayerSource[] };
+type PortalManifest = { placements: Partial<Record<GameMapId, Vector[]>>; layers: LayerSource[] };
 type Particle = {
   position: Vector;
   life: number;
@@ -104,6 +104,7 @@ export function createScenePortal(scene: THREE.Scene, mapId: GameMapId) {
     if (!response.ok) return;
     const manifest: PortalManifest = await response.json();
     const placements = manifest.placements[mapId];
+    if (!placements) return;
     const loader = new THREE.TextureLoader();
     const textures = await Promise.allSettled(manifest.layers.map(layer => loader.loadAsync(PORTAL_ASSETS + layer.file)));
     if (controller.signal.aborted || textures.some(texture => texture.status === "rejected")) {

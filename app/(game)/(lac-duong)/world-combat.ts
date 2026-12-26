@@ -399,7 +399,7 @@ export function createWorldCombat(session: CityCombatSession, scene: Scene, boun
         lastEffectEvent = state.nextId - 1;
       }
       // The opponent's own effects already arrive with their public appearance.
-      const statuses = hunt || squad ? state.statuses
+      const statuses = !state.mobs ? state.statuses
         : Object.fromEntries(Object.entries(state.statuses).filter(([id]) => !isDuelRecipient(id))) as CombatState["statuses"];
       effects.syncStatuses(now, statuses, root, targetObject, id => squad?.target(id)?.root ?? targetObject(id)?.root);
       effects.updateMeleeCombo(now, root, session.defaultAttackSkill()?.id, skillVariant, comboPhase);

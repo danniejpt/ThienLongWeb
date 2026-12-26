@@ -228,7 +228,7 @@ export function runBachLamHyTurn(state: CombatState, mob: SongshanMob, saved: Ba
         statusUntil(enemyStatuses, status => !!status.immuneToControl) <= view.now;
       const closeBlind = canControl ? cast(BLIND_ID, "player") : undefined;
       const inBlindRange = closeBlind && gap <= (closeBlind.skill.area?.radius ?? BACH_LAM_HY_RECOVERY_RANGE);
-      const heal = hpRatio <= RECOVERY_HP_RATIO && cast(HEAL_ID, "player");
+      const heal = !mob.spawn.noHealing && hpRatio <= RECOVERY_HP_RATIO && cast(HEAL_ID, "player");
       const shieldedUntil = statusUntil(view.statuses.player, status => !!status.immuneToDamage);
       if (heal && Math.max(shieldedUntil, controlledUntil) > view.now + heal.skill.chargeMs) return heal;
 

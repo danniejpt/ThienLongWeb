@@ -11,7 +11,7 @@ const TOPICS: readonly Topic[] = [
     label: "Bắt đầu chơi",
     lines: [
       "1. Gặp Triệu Thiên Sư ở lôi đài Lạc Dương để gia nhập một môn phái.",
-      "2. Mở Nguyên bảo cạnh bản đồ nhỏ, chọn Thần khí và mua vũ khí hợp phái. Mở Tay nải và nhấp phải vào vũ khí để cầm. Chưa có vũ khí thì chưa đánh được.",
+      "2. Gặp Quân Nhu Quan ở lôi đài để nhận miễn phí trọn bộ trang bị hợp phái. Mỗi nhân vật nhận một lần. Muốn mua thêm, mở Nguyên bảo cạnh bản đồ nhỏ.",
       "3. Mở Kỹ năng, chọn tâm pháp rồi kéo chiêu thức xuống thanh phím tắt.",
       "4. Thử chiêu với Cọc Gỗ Luyện Võ ở giữa lôi đài.",
       "5. Mua thuốc, rồi sang Tung Sơn đánh quái để kiếm vàng, KNB và trang bị.",
@@ -85,6 +85,17 @@ const TOPICS: readonly Topic[] = [
       "Nhấp phải món đồ trong Tay nải để mặc. Trong bảng Nhân vật, nhấp phải để tháo.",
       "Bành Hoài Ngọc khảm, gỡ và hợp thành bảo thạch. Tiệm Nguyên Bảo cạnh bản đồ nhỏ bán đồ bằng KNB.",
       "Điểm tiềm năng còn dư nằm trong bảng Nhân vật.",
+    ],
+  },
+  {
+    id: "war",
+    label: "Bang chiến",
+    lines: [
+      "Gặp Sứ Giả Bang Chiến ở lôi đài Lạc Dương, chọn bang rồi chọn một trong bốn cổng.",
+      "Bấm Gọi bang chiến để mọi bang ở Lạc Dương chạy về Sứ Giả rồi vào trận. Mỗi bang tập hợp ở một cổng, đợi nhau rồi cùng lên boss.",
+      "Trong Cổ Chiến Trường, người khác bang hiện tên đỏ và đánh được ngay. Mới vào có 10 giây bảo vệ, ra chiêu là hết.",
+      "Đánh Boss Bang Chiến ở giữa bản đồ để nhận phần thưởng. Bang gây nhiều sát thương nhất được thêm cơ hội.",
+      "Ngã xuống thì 15 giây sau hồi sinh tại cổng. Bấm Rời trận để về Lạc Dương.",
     ],
   },
   {

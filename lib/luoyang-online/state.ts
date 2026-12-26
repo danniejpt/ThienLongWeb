@@ -10,6 +10,7 @@ import type { LuoyangCharacter } from "../luoyang-character";
 import type { HoaDangPlayerState } from "../hoa-dang";
 import type { PetRoster } from "../lac-duong-pets";
 import { equipmentCombatCommand } from "./equipment-combat";
+import type { GuildId } from "./guilds";
 
 export const START_POSITION = { x: 186, z: 322 };
 export const START_HEADING = Math.PI;
@@ -31,6 +32,11 @@ export type WorldState = {
   collectedLoot?: Record<string, number>;
   /** Where and how a duelist returns when the arena match is over. */
   duelReturn?: DuelReturn;
+  guild?: GuildId;
+  /** Set once the character has taken the free set. */
+  starterSet?: true;
+  /** The companion waiting outside while its owner is on the battlefield. */
+  warPetId?: string;
   challengeEntry?: { position: ArenaPoint; heading: number };
   outfitVisible?: false; // Cleared when loading a checkpoint from before outfits became always visible.
   boss?: ThienTuCheckpoint;

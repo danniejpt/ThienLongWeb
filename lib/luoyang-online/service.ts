@@ -7,8 +7,11 @@ import type { LuoyangAppearance, LuoyangCharacter } from "../luoyang-character";
 import { redeemGameTicket } from "./auth";
 import type { ChatRequest } from "./chat";
 import { createChatRoom } from "./chat-room";
+import { readBotControl, saveBotStatus } from "./bots/config";
+import { createBotCrowd, type Bot } from "./bots/crowd";
 import { audit, luoyangDatabase, type AuditEvent } from "./db";
 import type { WorldGeometry } from "./geometry";
+import { createWarField } from "./guild-war";
 import { createMobMotion } from "./mob-motion";
 import { createGameMetrics } from "./performance";
 import type { OnlinePlayer, PeerCombatEvent, WorldPresence, WorldPresenceMotion } from "./presence";
@@ -52,9 +55,10 @@ const JOIN_CHECKPOINT_STAGGER_MS = 500;
 const METRICS_LOG_MS = 30_000;
 const IDLE_FRAME_MS = 900;
 const DISCONNECTED_FRAME_MS = 400;
+const BOT_CONTROL_MS = 1_500;
 const COMBAT_AND_MOVEMENT_ACTIONS: readonly GameAction["type"][] = ["move", "goTo", "select", "attack", "cast", "leap", "jump", "cancel"];
 const IMMEDIATE_ACTIONS = new Set<GameAction["type"]>([
-  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang", "duel",
+  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang", "duel", "war",
   "changeAppearance", "cancelBuff", "pet",
 ]);
 const SERVER_ANNOUNCEMENTS = {
@@ -83,12 +87,14 @@ const SERVER_ANNOUNCEMENTS = {
 
 type PresencePlayer = { map: WorldView["map"]; peer: OnlinePlayer; encoded?: string };
 type PresenceViewer = Pick<ReturnType<GameWorld["peerPosition"]>, "map" | "instance" | "position" | "challenging"> & {
-  channel: Channel; order: number; column: number; row: number; player?: PresencePlayer; events?: readonly PeerCombatEvent[];
+  source: PresenceSource; order: number; column: number; row: number; player?: PresencePlayer; events?: readonly PeerCombatEvent[];
   petPosition?: NonNullable<OnlinePlayer["pet"]>["position"];
 };
 type RouteSearch = { command: ActionEnvelope; controller: AbortController; retried?: true; ready?: { plan?: PreparedRoute } };
 
 type Channel = {
+  /** The public ID that other players know this character by. */
+  id: string;
   lease: WorldLease;
   socket: WebSocket;
   world: GameWorld;
@@ -132,10 +138,13 @@ type Channel = {
   issue?: string;
 };
 
+/** Bots appear to other players exactly like a connected character. */
+type PresenceSource = Pick<Channel, "world" | "character" | "presencePlayer"> & { id: string };
+
 type PeerPresentation = Omit<OnlinePlayer, "id" | "name" | "appearance" | "events">;
 
 function samePeerDetails(before: PeerPresentation, after: PeerPresentation, includeMoving = true) {
-  if (before.challenging !== after.challenging || before.inCombat !== after.inCombat || before.mounted !== after.mounted ||
+  if (before.guild !== after.guild || before.challenging !== after.challenging || before.inCombat !== after.inCombat || before.mounted !== after.mounted ||
       (includeMoving && before.moving !== after.moving) || before.defeatedAt !== after.defeatedAt || before.recoveryUntil !== after.recoveryUntil ||
       before.schoolId !== after.schoolId || before.stealthed !== after.stealthed || before.actionBlocked !== after.actionBlocked ||
       before.hoaDangBreaking !== after.hoaDangBreaking || before.hoaDangPlacing !== after.hoaDangPlacing ||
@@ -161,17 +170,17 @@ function sameAppearance(before: LuoyangAppearance, after: LuoyangAppearance) {
     before.hairColor === after.hairColor && before.avatarId === after.avatarId;
 }
 
-function presencePlayer(channel: Channel, now: number): PresencePlayer {
-  const { map, ...presentation } = channel.world.peerPresentation(now);
-  const previous = channel.presencePlayer;
+function presencePlayer(source: PresenceSource, now: number): PresencePlayer {
+  const { map, ...presentation } = source.world.peerPresentation(now);
+  const previous = source.presencePlayer;
   const { x, z } = presentation.position;
-  const { name, ...appearance } = channel.character;
+  const { name, ...appearance } = source.character;
   if (previous?.map === map && previous.peer.position.x === x && previous.peer.position.z === z &&
       previous.peer.heading === presentation.heading && samePeerDetails(previous.peer, presentation) &&
       samePetMotion(previous.peer.pet, presentation.pet) &&
       sameAppearance(previous.peer.appearance, appearance)) return previous;
-  return channel.presencePlayer = {
-    map, peer: { id: channel.lease.writerId, name, appearance, ...presentation, position: { x, z } },
+  return source.presencePlayer = {
+    map, peer: { id: source.id, name, appearance, ...presentation, position: { x, z } },
   };
 }
 
@@ -240,7 +249,8 @@ function nearPeer(viewer: { x: number; z: number }, peer: OnlinePlayer, range: n
   return withinPresenceRange(viewer, peer.position, range) || (!!peer.pet && withinPresenceRange(viewer, peer.pet.position, range));
 }
 
-export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<string>, { songshan, arena } = createGameHunts(geometry)) {
+export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<string>, { songshan, arena } = createGameHunts(geometry),
+  { bots: withBots = false } = {}) {
   const worlds = new Map<string, Channel>();
   const peerChannels = new Map<PeerRecipient, Channel>();
   const steeringUpdates = new Map<Channel, number>();
@@ -248,6 +258,12 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   const commandReceivedAt = metrics && new WeakMap<ActionEnvelope, number>();
   const chat = createChatRoom(WORLD_VIEW_RANGE);
   const songshanGeneration = randomUUID();
+  const war = createWarField(Math.random, announceWar);
+  const crowd = createBotCrowd({ geometry, context: { songshan, arena, songshanGeneration, war, lookupPeer },
+    say: (bot, request, now) => speak(botSpeaker(bot), request, now).ok });
+  let nextControlAt = 0;
+  let controlling = false;
+  let bossCalls: number | undefined;
   let sharedFrameAt = CLOCK();
   let nextSharedFrameAt = sharedFrameAt + LIVE_FRAME_MS;
   let sendDistantMotion = false;
@@ -326,28 +342,57 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   }
 
   function lookupPeer(id: PeerRecipient) {
+    const bot = crowd.find(id);
+    if (bot) return { world: bot.world, character: bot.character, wake() {} };
     const peer = peerChannels.get(id);
     if (!peer || peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt <= CLOCK()) return;
     return { world: peer.world, character: peer.character, wake: () => { peer.nextFrameAt = 0; } };
   }
 
-  function sendChat(channel: Channel, seq: number, request: ChatRequest, now: number) {
-    const players = [...worlds.values()].flatMap(peer => {
+  const botSpeaker = (bot: Bot) => ({ peer: undefined, bot, ...bot.world.peerPosition(), accountId: bot.id, id: bot.id,
+    name: bot.character.name, level: bot.world.equipment.character.level });
+
+  function chatPlayers(now: number) {
+    return [...worlds.values()].flatMap(peer => {
       if (peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt <= now) return [];
-      return [{ peer, ...peer.world.peerPosition(), accountId: peer.lease.accountId, id: peer.lease.writerId,
+      return [{ peer, bot: undefined, ...peer.world.peerPosition(), accountId: peer.lease.accountId, id: peer.lease.writerId,
         name: peer.character.name, level: peer.world.equipment.character.level }];
     });
-    const sender = players.find(player => player.peer === channel);
-    const result = sender ? chat.route(sender, players, request, now) : { ok: false, code: "connection_lost" } as const;
-    if (result.ok) for (const player of result.recipients) {
-      send(player.peer.socket, { ...result.message, mine: player === sender });
+  }
+
+  type Speaker = ReturnType<typeof botSpeaker> | ReturnType<typeof chatPlayers>[number];
+
+  function speak(sender: Speaker, request: ChatRequest, now: number) {
+    // Bots need no copy of what other bots say.
+    const listeners: Speaker[] = sender.bot ? [sender, ...chatPlayers(now)] : [...chatPlayers(now), ...[...crowd.all()].map(botSpeaker)];
+    const self = listeners.find(player => player.id === sender.id) ?? sender;
+    const result = chat.route(self, listeners, request, now);
+    if (!result.ok) return result;
+    let answering: Bot | undefined;
+    for (const player of result.recipients) {
+      if (player.peer) send(player.peer.socket, { ...result.message, mine: player === self });
+      else if (!sender.bot && (result.message.channel === "private" || result.message.channel === "near")) answering ??= player.bot;
     }
+    if (answering) {
+      const bot = answering;
+      setTimeout(() => { if (crowd.find(bot.peerId)) crowd.hear(bot, CLOCK()); }, randomInt(1_200, 3_500)).unref();
+    }
+    return result;
+  }
+
+  function sendChat(channel: Channel, seq: number, request: ChatRequest, now: number) {
+    const sender = chatPlayers(now).find(player => player.peer === channel);
+    const result = sender ? speak(sender, request, now) : { ok: false, code: "connection_lost" } as const;
     send(channel.socket, { type: "result", seq, result: result.ok ? { ok: true, chatTarget: result.message.target } : result });
   }
 
   function announceToServer(kind: keyof typeof SERVER_ANNOUNCEMENTS, name: string) {
     const lines = SERVER_ANNOUNCEMENTS[kind];
-    const message: BossKillAnnouncement = { type: "boss-kill-announcement", text: lines[randomInt(lines.length)](name) };
+    announceWar(lines[randomInt(lines.length)](name));
+  }
+
+  function announceWar(text: string) {
+    const message: BossKillAnnouncement = { type: "boss-kill-announcement", text };
     const now = CLOCK();
     for (const channel of worlds.values()) {
       if (!channel.wake && channel.lease.expiresAt > now) send(channel.socket, message);
@@ -462,7 +507,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
             if (!resumed && existing && existing.revision >= revision) { rejectAuth("connection_replaced"); return; }
             const now = CLOCK();
             const world = resumed?.world ?? new GameWorld(saved!.state, saved!.equipment, geometry, undefined, {
-              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, lookupPeer,
+              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, war, lookupPeer,
               onBachLamHyKill: killer => announceToServer("bach-lam-hy-defeat", killer),
             }, saved!.character);
             if (!resumed) for (const drop of saved!.voucher_drops) world.showVoucherDrop(drop, now);
@@ -476,7 +521,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
               void Promise.allSettled([existing.processing, existing.saving]).then(() => remove(existing));
             }
             if (resumed) steeringUpdates.delete(resumed);
-            channel = { lease, socket, world, character: resumed?.character ?? saved!.character, revision,
+            channel = { id: lease.writerId, lease, socket, world, character: resumed?.character ?? saved!.character, revision,
               pending: [], liveAudit: resumed?.liveAudit ?? [], lastSeq: 0, lastHeardAt: now, nextFrameAt: 0, lastSnapshotAt: 0,
               nextCheckpointAt: resumed ? now + CHECKPOINT_MS : 0, nextMovementCheckpointAt: resumed?.nextMovementCheckpointAt ?? 0,
               nextLeaseAt: resumed ? now + LEASE_REFRESH_MS : 0, savedMap: resumed?.savedMap ?? saved!.state.map,
@@ -535,6 +580,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     channel.routeSearch?.controller.abort();
     channel.world.releaseUncommittedPickups();
     channel.world.leaveDuel();
+    channel.world.leaveWar();
     const peerId = `peer:${channel.lease.writerId}` as const;
     if (peerChannels.get(peerId) === channel) peerChannels.delete(peerId);
     if (worlds.get(channel.lease.accountId) === channel) worlds.delete(channel.lease.accountId);
@@ -888,6 +934,18 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     });
     songshan.updateShared(now, seconds, hunters("songshan"), geometry.maps.songshan, MOB_VIEW_EXIT_RANGE);
     arena?.updateShared(now, seconds, hunters("luoyang"), geometry.maps.luoyang, MOB_VIEW_EXIT_RANGE);
+    war.hunt.updateShared(now, seconds, [...war.fighters.values()].flatMap(({ world }) => world.huntPlayer() ?? []), geometry.maps.cochien,
+      MOB_VIEW_EXIT_RANGE);
+    war.update(now);
+  }
+
+  /** The admin page and this server are separate processes that meet in the database. */
+  async function syncBotControl() {
+    const control = await readBotControl();
+    crowd.configure(control.config);
+    if (bossCalls !== undefined && control.bossCalls > bossCalls) war.summonBoss(CLOCK());
+    bossCalls = control.bossCalls;
+    await saveBotStatus({ bots: crowd.status(), players: worlds.size, war: war.view() ?? null });
   }
 
   function publishSteering(now: number) {
@@ -926,7 +984,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   }
 
   function publishPresence(channels: Channel[], now: number) {
-    const viewers: PresenceViewer[] = [];
+    const viewers: (PresenceViewer & { channel: Channel })[] = [];
     const cells = new Map<string, PresenceViewer[]>();
     function index(viewer: PresenceViewer, column: number, row: number) {
       const key = `${viewer.map}:${viewer.instance ?? ""}:${column}:${row}`;
@@ -934,13 +992,16 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       if (cell) cell.push(viewer);
       else cells.set(key, [viewer]);
     }
-    for (const channel of channels) {
-      if (channel.socket.readyState !== WebSocket.OPEN && !canResume(channel, now)) continue;
-      const { map, instance, position, challenging } = channel.world.peerPosition();
+    function place(source: PresenceSource, order: number) {
+      const { map, instance, position, challenging } = source.world.peerPosition();
       const column = Math.floor(position.x / WORLD_VIEW_EXIT_RANGE);
       const row = Math.floor(position.z / WORLD_VIEW_EXIT_RANGE);
-      const petPosition = channel.world.peerPetPosition();
-      const viewer = { channel, map, instance, position, challenging, order: viewers.length, column, row, petPosition };
+      return { source, map, instance, position, challenging, order, column, row, petPosition: source.world.peerPetPosition() };
+    }
+    for (const channel of channels) {
+      if (channel.socket.readyState !== WebSocket.OPEN && !canResume(channel, now)) continue;
+      const viewer = { ...place(channel, viewers.length), channel };
+      const { column, row, petPosition } = viewer;
       viewers.push(viewer);
       index(viewer, column, row);
       if (petPosition) {
@@ -948,6 +1009,11 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
         const petRow = Math.floor(petPosition.z / WORLD_VIEW_EXIT_RANGE);
         if (column !== petColumn || row !== petRow) index(viewer, petColumn, petRow);
       }
+    }
+
+    if (viewers.length) for (const bot of crowd.all()) {
+      const body = place(bot, channels.length + bot.order);
+      index(body, body.column, body.row);
     }
 
     for (const viewer of viewers) {
@@ -966,7 +1032,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
               // If both cells are visible, read the owner/pet pair once from the owner's cell.
               if ((other.column !== x || other.row !== z) &&
                   Math.abs(other.column - column) <= 1 && Math.abs(other.row - row) <= 1) continue;
-              const range = previous?.playerSlots.has(other.channel.lease.writerId) ? WORLD_VIEW_EXIT_RANGE : WORLD_VIEW_RANGE;
+              const range = previous?.playerSlots.has(other.source.id) ? WORLD_VIEW_EXIT_RANGE : WORLD_VIEW_RANGE;
               if (withinPresenceRange(position, other.position, range) ||
                   (other.petPosition && withinPresenceRange(position, other.petPosition, range))) nearby.push(other);
             }
@@ -977,8 +1043,8 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       const players: PresencePlayer[] = [];
       const events: NonNullable<WorldPresence["events"]> = [];
       for (const other of nearby) {
-        const player = other.player ??= presencePlayer(other.channel, now);
-        const recent = other.events ??= other.channel.world.recentPeerEvents(now);
+        const player = other.player ??= presencePlayer(other.source, now);
+        const recent = other.events ??= other.source.world.recentPeerEvents(now);
         players.push(player);
         const id = player.peer.id;
         const sent = previous?.eventIds.get(id) ?? 0;
@@ -1064,6 +1130,9 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       sendDistantMotion = !sendDistantMotion;
       const startedAt = metrics ? performance.now() : 0;
       advanceSharedHunts(shared, now);
+      const botsAt = metrics ? performance.now() : 0;
+      crowd.advance(now);
+      metrics?.duration("botAdvance", performance.now() - botsAt);
       metrics?.duration("sharedHunts", performance.now() - startedAt);
     }
     for (const channel of worlds.values()) {
@@ -1086,6 +1155,11 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       metrics?.duration("presencePublish", performance.now() - startedAt);
     }
     if (steeringUpdates.size) publishSteering(now);
+    if (withBots && !controlling && now >= nextControlAt) {
+      controlling = true;
+      nextControlAt = now + BOT_CONTROL_MS;
+      void syncBotControl().catch(() => console.error("Lạc Dương bot settings unavailable")).finally(() => { controlling = false; });
+    }
     if (now >= lastPrune + 120_000) {
       lastPrune = now;
       chat.prune(now);
@@ -1112,5 +1186,5 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     return new Promise<void>(resolve => server.close(() => resolve()));
   }
 
-  return { server, shutdown };
+  return { server, shutdown, crowd, war };
 }

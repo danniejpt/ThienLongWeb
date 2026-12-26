@@ -1897,6 +1897,85 @@ export function pullDuelOpponent(previous: CombatState, self: DuelRecipient, opp
   return state;
 }
 
+// Every rival's list is translated once per change. Only entries that name the viewer need a private copy.
+const crossedLists = new WeakMap<readonly AppliedStatus[], AppliedStatus[]>();
+
+function rivalStatuses(list: AppliedStatus[], owner: DuelRecipient, viewer: DuelRecipient) {
+  let shared = crossedLists.get(list);
+  if (!shared) crossedLists.set(list, shared = crossStatuses(list, owner, "mob:duel:"));
+  if (!list.some(entry => entry.source === viewer || entry.target === viewer)) return shared;
+  return shared.map((entry, index) => list[index].source === viewer || list[index].target === viewer
+    ? crossStatuses([list[index]], owner, viewer)[0] : entry);
+}
+
+/** Refresh the stand-ins of every rival in reach. Other mobs of the scene keep their place. */
+export function pullRivals(previous: CombatState, self: DuelRecipient, rivals: readonly DuelOpponent[]): CombatState {
+  const mobs: NonNullable<CombatState["mobs"]> = {};
+  const statuses: CombatState["statuses"] = { player: previous.statuses.player, dummy: previous.statuses.dummy ?? [] };
+  for (const [id, mob] of Object.entries(previous.mobs ?? {})) {
+    if (isDuelRecipient(id)) continue;
+    mobs[mob.id] = mob;
+    if (previous.statuses[mob.id]) statuses[mob.id] = previous.statuses[mob.id];
+  }
+  for (const { id, name, level, portraitUrl, state: other } of rivals) {
+    const { player } = other;
+    mobs[id] = {
+      id, name, level, portraitUrl, authoritativeHealth: true, hp: player.hp, maxHp: other.baseResourceLimits.hp,
+      position: combatPosition(other, previous.now), stats: player.stats,
+      fighter: { schoolId: other.schoolId, mp: player.mp, maxMp: player.maxMp, rage: player.rage, maxRage: player.maxRage,
+        proficiency: player.proficiency, baseLimits: other.baseResourceLimits },
+    };
+    if (player.hp > 0) statuses[id] = rivalStatuses(other.statuses.player, id, self);
+  }
+  const state = { ...previous, mobs, statuses };
+  const target = state.cast?.target;
+  if (isDuelRecipient(target) && !recipientPosition(state, target)) {
+    const stopped = cloneState(state);
+    stopCast(stopped);
+    selectTarget(stopped, stopped.selectedTarget);
+    return stopped;
+  }
+  selectTarget(state, state.selectedTarget);
+  return state;
+}
+
+function sameInstance(left: AppliedStatus, right: AppliedStatus) {
+  return left === right || (left.instanceId === right.instanceId && left.status === right.status && left.source === right.source &&
+    left.appliedAt === right.appliedAt && left.expiresAt === right.expiresAt && left.nextTickAt === right.nextTickAt &&
+    left.absorbRemaining === right.absorbRemaining && left.remainingSkillUses === right.remainingSkillUses &&
+    left.chainHits === right.chainHits && left.chainStage === right.chainStage && left.chainAt === right.chainAt);
+}
+
+/** Whether a turn touched this rival, so that most of a crowd costs nothing to hand back. */
+export function rivalChanged(before: CombatState, after: CombatState, id: DuelRecipient) {
+  const old = before.mobs?.[id], next = after.mobs?.[id];
+  if (!old?.fighter || !next?.fighter) return false;
+  if (old !== next && (old.hp !== next.hp || old.fighter.mp !== next.fighter.mp || old.fighter.rage !== next.fighter.rage ||
+      old.position.x !== next.position.x || old.position.z !== next.position.z)) return true;
+  const left = before.statuses[id] ?? [], right = after.statuses[id] ?? [];
+  return left !== right && (left.length !== right.length || left.some((entry, index) => !sameInstance(entry, right[index])));
+}
+
+/** A boss turn treats other fighters as the boss's allies, so rival players step out of the scene until it ends. */
+export function withoutRivals(state: CombatState): CombatState {
+  const keep = ([id]: [string, unknown]) => !isDuelRecipient(id);
+  return { ...state, mobs: state.mobs && Object.fromEntries(Object.entries(state.mobs).filter(keep)) as CombatState["mobs"],
+    statuses: Object.fromEntries(Object.entries(state.statuses).filter(keep)) as CombatState["statuses"] };
+}
+
+export function restoreRivals(state: CombatState, before: CombatState): CombatState {
+  const mobs = { ...state.mobs }, statuses = { ...state.statuses };
+  for (const [id, mob] of Object.entries(before.mobs ?? {})) {
+    if (!isDuelRecipient(id)) continue;
+    mobs[id] = mob;
+    if (before.statuses[id]) statuses[id] = before.statuses[id];
+  }
+  const next = { ...state, mobs, statuses };
+  // The boss turn could not see a selected rival. A living player keeps the selection.
+  selectTarget(next, next.player.hp > 0 && next.selectedTarget === null ? before.selectedTarget : next.selectedTarget);
+  return next;
+}
+
 const DUEL_EVENTS: ReadonlySet<CombatEvent["kind"]> = new Set(["damage", "miss", "immune", "absorb", "status", "heal", "notice"]);
 
 export function pushDuelOpponent(source: CombatState, target: CombatState, self: DuelRecipient, opponent: DuelRecipient,

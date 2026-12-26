@@ -5,6 +5,8 @@ import { GAME_MAPS, GEM_NPC_ID, type GameMapId } from "./game-maps";
 import { LONG_BA_THIEN } from "./long-ba-thien";
 import type { CityBounds, MapPoint } from "./navigation";
 import { SACH_LAM } from "./sach-lam";
+import { STARTER_NPC } from "./starter-npc";
+import { WAR_BOSS_POINT, WAR_GATES, WAR_NPC } from "./war-map";
 import nativeGuide from "./travel-guide-data.json";
 
 export type GuideCategory = "npc" | "monster" | "elite" | "transfer";
@@ -25,6 +27,8 @@ type GuideSpecies = Pick<SongshanSpawn, "name" | "level" | "elite">;
 type GuideMonster = { hp: number; position: MapPoint; spawn: GuideSpecies };
 
 const LUOYANG_GUIDE_NPCS = [
+  { id: STARTER_NPC.id, summary: "Tặng đồ", tooltip: "Nhận trọn bộ trang bị theo môn phái, một lần", ahead: 2 },
+  { id: WAR_NPC.id, summary: "Bang chiến", tooltip: "Chọn bang hội và vào Cổ Chiến Trường", ahead: -2 },
   { id: GEM_NPC_ID, summary: "Bảo thạch", tooltip: "Khảm, gỡ và hợp thành bảo thạch" },
   { id: LONG_BA_THIEN.id, summary: "Hồi máu", tooltip: "Hồi máu tại lôi đài" },
   { id: "trainer", summary: "Gia nhập phái", tooltip: "Gia nhập hoặc chuyển môn phái" },
@@ -57,6 +61,8 @@ export function listLuoyangGuideDestinations(bounds: CityBounds, npcs: readonly 
     const npc = npcs.find(placement => placement.id === id);
     if (!npc) continue;
     const point = toMapPoint(bounds, npc);
+    // Stop in front of the NPC, not on top of it.
+    if ("ahead" in entry) point.z += entry.ahead;
     if (!withinMap(point, size)) continue;
     destinations.push({
       id: "npc:" + typeof id + ":" + id,
@@ -125,6 +131,14 @@ export function listSongshanGuideDestinations(
   }
   return [...transfers, { id: SACH_LAM.id, category: "npc", group: 2, name: SACH_LAM.name,
     summary: "Thư viện Tung Sơn", point: SACH_LAM.point }, ...Array.from(groups.values(), entry => entry.destination)];
+}
+
+export function listWarGuideDestinations(): GuideDestination[] {
+  return [
+    { id: "war:boss", category: "elite", group: -1, name: "Boss Bang Chiến", summary: "Đầu mục", point: { ...WAR_BOSS_POINT } },
+    ...WAR_GATES.map(({ name, x, z }): GuideDestination =>
+      ({ id: "war:" + name, category: "transfer", group: 99, name, summary: "Cổng vào", point: { x, z } })),
+  ];
 }
 
 export function readGuidePoint(x: string, z: string, mapId: GameMapId): MapPoint | undefined {

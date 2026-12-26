@@ -70,6 +70,10 @@ export type SongshanSpawn = SongshanSpawnPoint & {
   schoolId?: number;
   activity?: ArenaBounds;
   elite: boolean;
+  /** Lines this boss shouts instead of the usual ones. */
+  lines?: readonly string[];
+  /** A boss for a whole crowd keeps its wounds. It neither heals nor starts over when it walks home. */
+  noHealing?: true;
   baseAi: 0 | 1;
   attack: number | PhysicalChannels;
   defense: number | PhysicalChannels;
@@ -135,7 +139,7 @@ type MobState = SongshanMob & {
 
 export type SongshanBag = { id: string; position: ArenaPoint; item: SongshanLootItem; expiresAt: number; groupId?: string };
 type LootCreated = (bag: SongshanBag, owner?: string) => void;
-type BossLootTier = { owner: boolean; damageShare: number };
+export type BossLootTier = { owner: boolean; damageShare: number; playerId?: string };
 export type SongshanCheckpoint = {
   mobs: (Omit<MobState, "spawn"> & { spawnId: string })[];
   bags: SongshanBag[];
@@ -161,7 +165,7 @@ export type SongshanRules = {
   attackRange: number;
   leash: number;
   bagLifetimeMs?: number;
-  respawnMs: { normal: number; elite: number };
+  respawnMs: { normal: number; elite: number; boss?: number };
   dropRules: { normal: readonly SongshanDrop[]; elite: readonly SongshanDrop[] };
 };
 
@@ -400,7 +404,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       mob.bossSpeakAt = undefined;
       if (mob === boss) {
         if (next === "idle") bossEffectEvents = [];
-        if (next === "return") {
+        if (next === "return" && !mob.spawn.noHealing) {
           claims.delete(mob.id);
           mob.claimed = false;
           mob.playerDamage = 0;
@@ -677,7 +681,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
     const actions = turn?.actions;
     if (!challenger || mob.hp >= mob.spawn.maxHp * ice.hpThreshold || mob.phase !== "chase" || mob.flight ||
         mob.bossActionLocked || actions?.cast || actions?.pendingHits.length || (actions?.recoveryUntil ?? 0) > now ||
-        bachLamHyPrioritizesHeal(mob.hp, mob.spawn.maxHp, turn, now) ||
+        (!mob.spawn.noHealing && bachLamHyPrioritizesHeal(mob.hp, mob.spawn.maxHp, turn, now)) ||
         now < (mob.nextIceAt ?? 0) || distance(mob.position, challenger.position) > ice.radius ||
         !terrain.direct(mob.position, challenger.position)) return false;
     const endsAt = now + ice.chargeMs + ice.impactDelayMs;
@@ -748,8 +752,9 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       if (mob.phase !== "return") phase(mob, "return", now);
       if (distance(mob.position, mob.home) > 0.25) move(mob, mob.home, now, seconds, terrain, speedPercent);
       if (distance(mob.position, mob.home) <= 0.25) {
-        if (isBoss) respawn(mob, now);
+        if (isBoss && !mob.spawn.noHealing) respawn(mob, now);
         else {
+          if (isBoss) mob.bossTurn = mob.bossStatuses = mob.bossActionLocked = undefined;
           mob.heading = mob.home.heading;
           phase(mob, "idle", now);
         }
@@ -763,7 +768,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
     if (isBoss) {
       mob.bossSpeakAt ??= now + 3_000;
       if (now >= mob.bossSpeakAt) {
-        const choices = BACH_LAM_HY_ADS.filter(text => text !== mob.speech?.text);
+        const choices = (mob.spawn.lines ?? BACH_LAM_HY_ADS).filter(text => text !== mob.speech?.text);
         mob.speech = { text: choices[Math.floor(random() * choices.length)], at: now };
         mob.bossSpeakAt = now + 22_000;
       }
@@ -904,7 +909,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
     for (const [recipient, damage] of bossDamage) {
       const owned = recipient === owner;
       const id = owned ? mob.id : `${mob.id}:p${++group}`;
-      dropLoot(rollBossLoot({ owner: owned, damageShare: damage / total }), id, mob.position, now, recipient, onLootCreated);
+      dropLoot(rollBossLoot({ owner: owned, damageShare: damage / total, playerId: recipient }), id, mob.position, now, recipient, onLootCreated);
     }
     bossDamage.clear();
   }
@@ -1048,6 +1053,12 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       const next = boss.cast || boss.strike || (actions?.recoveryUntil ?? 0) > now ? "attack" : "chase";
       if (boss.phase !== next) phase(boss, next, now);
     },
+    /** Bring a fallen boss back without waiting for its timer. */
+    summonBoss(now: number) {
+      if (!boss || boss.phase !== "dead") return false;
+      respawn(boss, now);
+      return true;
+    },
     updateShared,
     update(now: number, seconds: number, player: ArenaPoint, playerAlive: boolean, terrain: Terrain,
       damagePlayer: (amount: number, targetId: string, skillId?: number) => void, playerStats?: CombatStats, statusFor?: SongshanStatusSource,
@@ -1087,7 +1098,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       }
       const rank = mob.spawn.elite ? "elite" : "normal";
       phase(mob, "dead", now);
-      mob.respawnAt = now + (mob === boss ? BACH_LAM_HY_RESPAWN_MS : rules.respawnMs[rank]);
+      mob.respawnAt = now + (mob === boss ? rules.respawnMs.boss ?? BACH_LAM_HY_RESPAWN_MS : rules.respawnMs[rank]);
       if (mob === boss) dropBossLoot(mob, now, playerId, onLootCreated);
       else {
         const owner = claims.get(id)?.owner;

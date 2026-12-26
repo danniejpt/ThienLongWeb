@@ -30,6 +30,10 @@
   padding: 12px clamp(16px, 3vw, 32px); background: var(--red); color: #fff;
 }
 .header h1 { font-size: 24px; }
+.header nav { display: flex; gap: 4px; margin-right: auto; }
+.header nav a { padding: 8px 12px; border-radius: 6px; }
+.header nav a:hover { background: #741412; }
+.header nav a[aria-current] { background: #5d100e; font-weight: 600; }
 .page .header button { background: transparent; border-color: #ffffff80; color: #fff; }
 .page .header button:hover { background: #741412; }
 
@@ -89,7 +93,21 @@
 .history time { color: var(--muted); font-size: 14px; line-height: 24px; }
 .history span { overflow-wrap: anywhere; }
 
+.bots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px clamp(24px, 4vw, 56px); padding: 24px clamp(16px, 3vw, 32px) 48px; }
+.bots > :is(.warning, section:first-of-type) { grid-column: 1 / -1; }
+.bots h2 { margin-bottom: 12px; font-size: 24px; }
+.bots h3 { margin: 24px 0 12px; font-size: 20px; }
+.bots table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.bots :is(th, td) { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.bots th { color: var(--muted); font-size: 14px; font-weight: 500; }
+.bots .number { text-align: right; font-variant-numeric: tabular-nums; }
+.warning { padding: 12px 16px; border-radius: 6px; background: #fbeed3; }
+.facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 0 16px; }
+.facts dt { color: var(--muted); font-size: 14px; }
+.facts dd { margin: 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
 @media (max-width: 960px) {
+  .header { flex-wrap: wrap; }
   .open { grid-template-columns: minmax(0, 1fr); }
   .open .list { display: none; }
   .detail { position: static; max-height: none; border-left: 0; }

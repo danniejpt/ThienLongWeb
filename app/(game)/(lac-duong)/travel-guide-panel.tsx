@@ -54,7 +54,7 @@ function TravelGuide({ panelId, mapId, readDestinations, onNavigate, onClose }: 
 
   const filters: { value: GuideFilter; label: string }[] = (mapId === "luoyang" ? [0, 5, 6, 7] : [0, 1])
     .map((value, index) => ({ value, label: labels[mapId === "luoyang" ? "luoyang" : "songshan"][index] }));
-  if (mapId === "songshan") filters.push({ value: "elite", label: "Đầu mục" }, { value: "transfer", label: "Trạm" });
+  if (mapId !== "luoyang") filters.push({ value: "elite", label: "Đầu mục" }, { value: "transfer", label: "Trạm" });
 
   const matches = useMemo(() => destinations.filter(entry => filter === 0
     || (typeof filter === "number" ? entry.group === filter : entry.category === filter)), [destinations, filter]);

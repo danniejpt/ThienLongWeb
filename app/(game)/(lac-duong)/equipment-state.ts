@@ -126,6 +126,7 @@ export type EquipmentAction = (
   | { type: "allocatePoints"; points: PrimaryAllocation }
   | { type: "pickupLoot"; item: HoaDangDrop }
   | { type: "grantHoaDang" }
+  | { type: "grantSet"; items: readonly EquipmentItem[] }
   | { type: "consumeHoaDang"; itemId: HoaDangItemId }
   | { type: "useLoot"; itemId: string }
   | { type: "submitAutoVoucher"; itemId: string; zaloPhone: string }
@@ -836,6 +837,23 @@ export function applyEquipmentAction(
       if (blocker) return reject(blocker);
       consumeStack(draft, item);
       return { ...accept("Đã dùng " + definition.name + "."), medicineId: definition.id };
+    }
+
+    case "grantSet": {
+      // Worn gear stays on. Pieces for a slot in use go to the bag.
+      let packed = 0;
+      for (const piece of action.items) {
+        const item = { ...structuredClone(piece), id: issueId(draft) };
+        const template = EQUIPMENT_TEMPLATES.get(item.itemId);
+        if (!template || !validateSavedItem(item)) return reject("Trang bị không hợp lệ.");
+        const slot = equipmentSlotIds(template.equipPoint).find(point => !draft.equipped[point]);
+        if (slot !== undefined && draft.character.level >= template.requiredLevel) { draft.equipped[slot] = item; continue; }
+        const index = draft.bag.items.indexOf(null);
+        if (index < 0) return reject("Ngăn Đạo cụ không đủ chỗ. Hãy dọn bớt rồi quay lại nhận.");
+        draft.bag.items[index] = item;
+        packed++;
+      }
+      return accept(packed ? `Đã nhận bộ trang bị. ${packed} món nằm trong Tay nải.` : "Đã nhận và mặc trọn bộ trang bị.");
     }
 
     case "grantHoaDang": {

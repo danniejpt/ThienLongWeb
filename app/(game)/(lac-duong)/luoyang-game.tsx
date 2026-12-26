@@ -73,9 +73,12 @@ import { ThienTuVictoryDialog } from "./thien-tu-victory-dialog";
 import { SoundSettingsDialog } from "./sound-settings-dialog";
 import type { ThienTuSpeech } from "./thien-tu-speech";
 import { VanVuongDialog } from "./van-vuong-dialog";
+import { StarterDialog } from "./starter-dialog";
+import { WarDialog, WarPanel } from "./war-panel";
 import { startWorld, type HuntSpeech } from "./world";
 import { useGameAudio } from "./use-game-audio";
 import type { DuelView } from "@/lib/luoyang-online/duel";
+import type { GuildId, WarIntent, WarView } from "@/lib/luoyang-online/guilds";
 import { gameMessage, openGameConnection, type ClientPresence, type OnlineGameConnection } from "./online-client";
 import "./creature-board.css";
 
@@ -207,6 +210,11 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [hoaDangPlayer, setHoaDangPlayer] = useState<HoaDangPlayerView>();
   const [bachLamHyMap, setBachLamHyMap] = useState<GameMapId>();
   const [thienTuOpen, setThienTuOpen] = useState<"challenge" | "refused" | "completed">();
+  const [warOpen, setWarOpen] = useState(false);
+  const [starterOpen, setStarterOpen] = useState(false);
+  const [starterTaken, setStarterTaken] = useState(false);
+  const [guild, setGuild] = useState<GuildId>();
+  const [war, setWar] = useState<{ view: WarView; clockOffset: number }>();
   const [duel, setDuel] = useState<{ view: DuelView; clockOffset: number }>();
   const [thienTuVictory, setThienTuVictory] = useState<WorldView["boss"]["victory"]>();
   const [rankingOpen, setRankingOpen] = useState(false);
@@ -334,6 +342,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
     if (sent) reloadHoaDang();
     return sent;
   }, [send, reloadHoaDang]);
+  const sendWar = useCallback((intent: WarIntent) => { void sendAction({ type: "war", intent }); }, [sendAction]);
+  const takeStarterSet = useCallback(() => sendAction({ type: "starterSet" }), [sendAction]);
   const sendChat = useCallback((request: ChatRequest): Promise<ActionResult> =>
     (!connectionPaused.current ? connection.current?.sendChat(request) : undefined) ??
       Promise.resolve({ ok: false, code: "connection_lost" }), []);
@@ -341,7 +351,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const releaseSpirit = useCallback(() => { void send({ type: "rebirth" }); }, [send]);
 
   const act = useCallback((action: EquipmentAction) => {
-    if (action.type === "pickupLoot" || action.type === "grantHoaDang" || action.type === "consumeHoaDang") return Promise.resolve(false);
+    if (action.type === "pickupLoot" || action.type === "grantHoaDang" || action.type === "consumeHoaDang" || action.type === "grantSet") return Promise.resolve(false);
     if (action.type === "useLoot") {
       const item = currentEquipment.current.bag.items.find(entry => entry?.id === action.itemId);
       const petItem = item?.kind === "loot" && PET_SHOP_ITEMS.get(item.itemId);
@@ -796,6 +806,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onVanVuong(open) {
             setVanVuongOpen(open);
           },
+          onWarSteward: setWarOpen,
+          onStarterNpc: setStarterOpen,
           onServiceNpc(id, open) {
             closeServiceNpc();
             if (!open) return;
@@ -921,6 +933,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
       setSchoolDialogOpen(false);
       setHealerOpen(false);
       setVanVuongOpen(false);
+      setWarOpen(false);
       closeServiceNpc();
       setHoaniniPage(undefined);
       setHoaDangTarget(undefined);
@@ -990,6 +1003,9 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
         const notice = view.duel?.notice;
         if (previous && notice && notice.id !== previous.duel?.notice?.id) showMessage(notice.text);
       }
+      if (view.guild !== previous?.guild) setGuild(view.guild);
+      if (view.starterSet !== previous?.starterSet) setStarterTaken(!!view.starterSet);
+      if (view.war !== previous?.war) setWar(view.war && { view: view.war, clockOffset: performance.now() - view.serverTime });
       setThienTuVictory(view.boss.victory);
       if (view.boss.victory === "pending") {
         setThienTuOpen(undefined);
@@ -1123,6 +1139,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
     setSchoolDialogOpen(false);
     setHealerOpen(false);
     setVanVuongOpen(false);
+    setWarOpen(false);
     closeServiceNpc();
     setHoaniniPage(undefined);
     setHoaDangTarget(undefined);
@@ -1364,6 +1381,11 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onConfirm={() => send({ type: "confirmThienTuVictory" })} />}
         {ready && vanVuongOpen && !rankingOpen && !victoryOpen && <VanVuongDialog bachLamHyMap={bachLamHyMap}
           onRanking={() => setRankingOpen(true)} onClose={() => setVanVuongOpen(false)} />}
+        {ready && starterOpen && !victoryOpen && <StarterDialog taken={starterTaken} take={takeStarterSet} onClose={() => setStarterOpen(false)}
+          school={school?.name} />}
+        {ready && warOpen && !victoryOpen && <WarDialog guild={guild} war={war?.view} send={sendWar} onClose={() => setWarOpen(false)} />}
+        {status === "ready" && !reconnecting && !travelling && war?.view.self &&
+          <WarPanel guild={guild} war={war.view} clockOffset={war.clockOffset} send={sendWar} />}
         {ready && guideOpen && !rankingOpen && !victoryOpen && <GuideDialog onClose={() => setGuideOpen(false)} />}
         {canInteract && mapId === "luoyang" && <HoaDangWindows npcPage={hoaniniPage} onNpcPageChange={setHoaniniPage}
           scene={hoaDangScene} player={hoaDangPlayer} target={hoaDangTarget} closeTarget={() => setHoaDangTarget(undefined)}
@@ -1377,7 +1399,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onChallenge={() => {
             if (!world.current?.beginThienTu()) setThienTuOpen(undefined);
           }} />}
-        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined && !duel?.view.match &&
+        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined && !duel?.view.match && !war?.view.self && mapId !== "cochien" &&
           <RelivePanel key={combatState.defeatedAt} defeatedAt={combatState.defeatedAt} busy={!!travelling} onRelease={releaseSpirit} />}
         {status === "ready" && !reconnecting && !travelling && <DuelPanel duel={duel?.view} clockOffset={duel?.clockOffset ?? 0}
           selectedPeer={selectedPeer && !selectedPeer.challenging ? selectedPeer : undefined}

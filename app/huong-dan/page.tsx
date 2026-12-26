@@ -8,11 +8,14 @@ import { BACH_LAM_HY_ICE, BACH_LAM_HY_LIBRARY, BACH_LAM_HY_RESPAWN_MS } from "@/
 import { SONGSHAN_BAG_LIFETIME_MS, SONGSHAN_DROP_RULES } from "@/lib/lac-duong-combat/songshan";
 import { THIEN_TU_GUARDS, THIEN_TU_ROSTER } from "@/lib/lac-duong-combat/thien-tu";
 import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS } from "@/lib/luoyang-online/duel";
+import { GUILDS } from "@/lib/luoyang-online/guilds";
+import { WAR_BOSS_RESPAWN_MS, WAR_PROTECT_MS, WAR_RELIVE_MS } from "@/lib/luoyang-online/guild-war";
+import { WAR_BOSS_POINT, WAR_GATES, WAR_MAP_SIZE } from "@/app/(game)/(lac-duong)/war-map";
 import styles from "./guide.module.css";
 
 export const metadata: Metadata = {
   title: "Hướng dẫn sự kiện Lạc Dương",
-  description: "Cách tham gia Hội Hoa Đăng, Bạch Lâm Hy, Kích Sát Thiên Tử, săn quái Tung Sơn và tỷ võ lôi đài.",
+  description: "Cách tham gia Hội Hoa Đăng, Bạch Lâm Hy, Kích Sát Thiên Tử, săn quái Tung Sơn, bang chiến và tỷ võ lôi đài.",
 };
 
 const ASSETS = "/assets/lac-duong-local/";
@@ -23,6 +26,7 @@ const seconds = (ms: number) => `${ms / 1_000} giây`;
 const MAPS = {
   luoyang: { image: ASSETS + "ui-map-luoyang.webp", size: 512, name: "Lạc Dương" },
   songshan: { image: ASSETS + "songshan/minimap.webp", size: 320, name: "Tung Sơn" },
+  cochien: { image: ASSETS + "cochien/minimap.webp", size: WAR_MAP_SIZE, name: "Cổ Chiến Trường" },
 } as const;
 
 type Pin = { x: number; z: number; label: string };
@@ -146,6 +150,30 @@ const EVENTS: readonly Event[] = [
       { note: "Đầu mục.", items: [["Cao Cấp Bảo Thạch Hợp Thành Phù", eliteCharm.percent], ["1.000 hoặc 5.000 KNB", eliteKnb.percent], ["10 hoặc 20 vàng", eliteGold.percent], ["Hoa Đăng", lantern.percent]] },
     ],
     tips: ["Nút Auto Rồng Việt cạnh bản đồ nhỏ có thể tự đánh, tự dùng thuốc và tự nhặt túi."],
+  },
+  {
+    id: "bang-chien",
+    name: "Bang chiến",
+    summary: "Chọn một bang, vào Cổ Chiến Trường đánh với các bang khác và giành boss. Ai khác bang đều hiện tên đỏ.",
+    facts: [["Khi nào", "Bất cứ lúc nào"], ["Ở đâu", "Vào từ Sứ Giả Bang Chiến ở lôi đài Lạc Dương"], ["Boss", `Trở lại sau ${minutes(WAR_BOSS_RESPAWN_MS)}`],
+      ["Các bang", GUILDS.map(guild => guild.short).join(", ")]],
+    map: "cochien", center: { x: WAR_MAP_SIZE / 2, z: WAR_MAP_SIZE / 2 }, zoom: 1.1,
+    pins: [{ ...WAR_BOSS_POINT, label: "Boss" }, ...WAR_GATES.map(({ name, x, z }) => ({ x, z, label: name }))],
+    steps: [
+      "Gặp Sứ Giả Bang Chiến ở lôi đài Lạc Dương và chọn bang.",
+      "Bấm Gọi bang chiến để mọi bang ở Lạc Dương chạy về vào trận. Mỗi bang tập hợp ở một cổng riêng.",
+      "Chọn một trong bốn cổng, hoặc để cổng ngẫu nhiên.",
+      `Mới vào được bảo vệ ${seconds(WAR_PROTECT_MS)}. Ra chiêu là hết bảo vệ.`,
+      "Bấm vào người tên đỏ để đánh. Người cùng bang có thể trị thương cho nhau.",
+      "Cùng bang đánh boss ở giữa bản đồ, rồi nhặt túi của mình.",
+    ],
+    tips: [
+      "Phần thưởng giống Bạch Lâm Hy: đồ chế 8x 10 sao, ngọc 8 hoặc 9, Phiếu KNB và Hợp Thành Phù. Đánh boss càng nhiều thì cơ hội càng cao.",
+      "Bang gây nhiều sát thương lên boss nhất được cộng thêm cơ hội nhận đồ.",
+      `Ngã xuống thì ${seconds(WAR_RELIVE_MS)} sau hồi sinh tại cổng, không mất tiền hay đồ.`,
+      "Trân thú không được vào. Bấm Rời trận để về Lạc Dương.",
+      "Trong trận có bot chơi cùng, nên một mình vẫn chơi được.",
+    ],
   },
   {
     id: "loi-dai",
