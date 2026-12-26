@@ -4,4 +4,7 @@ node_modules/
 .env.*
 !.env.example
 .vercel/
+.data/
+*.sqlite
+*.sqlite-*
 *.tsbuildinfo

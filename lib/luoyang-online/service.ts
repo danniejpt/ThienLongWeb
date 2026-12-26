@@ -7,7 +7,7 @@ import type { LuoyangAppearance, LuoyangCharacter } from "../luoyang-character";
 import { redeemGameTicket } from "./auth";
 import type { ChatRequest } from "./chat";
 import { createChatRoom } from "./chat-room";
-import { audit, luoyangPool, type AuditEvent } from "./db";
+import { audit, luoyangDatabase, type AuditEvent } from "./db";
 import type { WorldGeometry } from "./geometry";
 import { createMobMotion } from "./mob-motion";
 import { createGameMetrics } from "./performance";
@@ -47,6 +47,7 @@ const CHECKPOINT_MS = 650;
 const MOVEMENT_CHECKPOINT_MS = 2_500;
 const LEASE_REFRESH_MS = 2_500;
 const ROUTINE_SAVE_RETRY_MS = 100;
+const MAX_ROUTINE_SAVES = 2;
 const JOIN_CHECKPOINT_STAGGER_MS = 500;
 const METRICS_LOG_MS = 30_000;
 const IDLE_FRAME_MS = 900;
@@ -321,18 +322,18 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
 
   function canResume(channel: Channel, now: number) {
     return !draining && !channel.wake && !channel.issue && channel.detachedAt !== undefined &&
-      now < channel.detachedAt + RECONNECT_GRACE_MS && now < channel.lease.expiresAt.getTime();
+      now < channel.detachedAt + RECONNECT_GRACE_MS && now < channel.lease.expiresAt;
   }
 
   function lookupPeer(id: PeerRecipient) {
     const peer = peerChannels.get(id);
-    if (!peer || peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt.getTime() <= CLOCK()) return;
+    if (!peer || peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt <= CLOCK()) return;
     return { world: peer.world, character: peer.character, wake: () => { peer.nextFrameAt = 0; } };
   }
 
   function sendChat(channel: Channel, seq: number, request: ChatRequest, now: number) {
     const players = [...worlds.values()].flatMap(peer => {
-      if (peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt.getTime() <= now) return [];
+      if (peer.wake || peer.socket.readyState !== WebSocket.OPEN || peer.lease.expiresAt <= now) return [];
       return [{ peer, ...peer.world.peerPosition(), accountId: peer.lease.accountId, id: peer.lease.writerId,
         name: peer.character.name, level: peer.world.equipment.character.level }];
     });
@@ -349,7 +350,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     const message: BossKillAnnouncement = { type: "boss-kill-announcement", text: lines[randomInt(lines.length)](name) };
     const now = CLOCK();
     for (const channel of worlds.values()) {
-      if (!channel.wake && channel.lease.expiresAt.getTime() > now) send(channel.socket, message);
+      if (!channel.wake && channel.lease.expiresAt > now) send(channel.socket, message);
     }
   }
 
@@ -606,7 +607,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   function failFrame(channel: Channel, error: unknown, queuedActions: number) {
     metrics?.count("frameFailed");
     console.error("Lạc Dương transaction interrupted", error instanceof Error ? error.name : "UnknownError");
-    void audit(luoyangPool(), { accountId: channel.lease.accountId, sessionId: channel.lease.id,
+    void audit(luoyangDatabase(), { accountId: channel.lease.accountId, sessionId: channel.lease.id,
       type: "game_frame", outcome: "rejected", reason: "transaction_error", details: { queuedActions } }).catch(() => {});
     close(channel.socket, "game_unavailable");
     remove(channel);
@@ -694,7 +695,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   async function advanceChannel(channel: Channel, now: number, finalizing: boolean) {
     let active = channel.socket.readyState === WebSocket.OPEN && channel.lastHeardAt + SOCKET_IDLE_MS >= now;
     if (!active && channel.socket.readyState === WebSocket.OPEN) close(channel.socket, "connection_lost");
-    if (active && channel.lease.expiresAt.getTime() <= now) {
+    if (active && channel.lease.expiresAt <= now) {
       close(channel.socket, "login_required");
       active = false;
     }
@@ -828,10 +829,9 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       // Routine saves can follow the reply. Commands that need receipts already committed above.
       const nextAction = channel.pending[0]?.action;
       if (!frame && !channel.saving && now >= routineSaveDueAt(channel) && (!nextAction || !needsReceipt(nextAction))) {
-        const limit = Math.min(2, Math.max(1, (luoyangPool().options.max ?? 1) - 2));
         const lateLease = refreshLease && now >= channel.nextLeaseAt + LEASE_REFRESH_MS;
-        // Leave pool capacity for joins and protected actions, even when many players are walking.
-        if (routineSaves < limit + Number(lateLease)) {
+        // Keep the write queue short for joins and protected actions, even when many players are walking.
+        if (routineSaves < MAX_ROUTINE_SAVES + Number(lateLease)) {
           channel.nextSaveAttemptAt = undefined;
           saveDuringPlay(channel, now, refreshLease, now >= checkpointDueAt(channel), true);
         } else {
@@ -1087,7 +1087,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
       lastPrune = now;
       chat.prune(now);
       for (const [peer, state] of upgrades) if (now - state.at > 60_000) upgrades.delete(peer);
-      if (worlds.size) void pruneOnlineHistory(luoyangPool()).catch(() => console.error("Lạc Dương maintenance deferred"));
+      if (worlds.size) void pruneOnlineHistory(luoyangDatabase()).catch(() => console.error("Lạc Dương maintenance deferred"));
     }
   }, FRAME_POLL_MS);
   scheduler.unref();

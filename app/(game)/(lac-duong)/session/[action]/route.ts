@@ -1,23 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_SECONDS } from "@/lib/auth";
-import { autoRateLimit, createPostgresAutoLimitDriver } from "@/lib/auto-license-rate-limit";
+import { autoRateLimit, createSqliteAutoLimitDriver } from "@/lib/auto-license-rate-limit";
 import { autoJson } from "@/lib/auto-license-security";
 import { AutoError } from "@/lib/auto-license-types";
 import { verifyEventHuman } from "@/lib/event-human";
 import { clientIp } from "@/lib/event-security";
 import { EventError } from "@/lib/event-types";
-import { insertLuoyangCharacter, loginLuoyangAccount, registerLuoyangAccount } from "@/lib/luoyang-accounts";
+import { hashLuoyangPassword, insertLuoyangCharacter, loginLuoyangAccount, registerLuoyangAccount } from "@/lib/luoyang-accounts";
 import { LUOYANG_COOKIE, LUOYANG_COOKIE_OPTIONS } from "@/lib/luoyang-session";
 import { checkLockedSession, endGameSession, resolveGameSession, startGameSession } from "@/lib/luoyang-online/auth";
-import { audit, lockAccount, luoyangPool, luoyangTransaction } from "@/lib/luoyang-online/db";
+import { audit, lockAccount, luoyangDatabase, luoyangTransaction } from "@/lib/luoyang-online/db";
 import { SESSION_REPLACED_MESSAGE } from "@/lib/luoyang-online/protocol";
 import { initialWorld } from "@/lib/luoyang-online/state";
 import { validateLuoyangCharacter, validateLuoyangCredentials } from "@/lib/luoyang-validation";
 import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
-const limit = createPostgresAutoLimitDriver((text, values) => luoyangPool().query(text, values));
+const limit = createSqliteAutoLimitDriver((text, values) => luoyangDatabase().query(text, values));
 
 function reply(status: number, message: string, code?: string, retryAfter?: number) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -73,10 +73,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (onVercel) await verifyEventHuman();
     if (action === "login") await autoRateLimit("luoyangLoginAccount", username, 1, limit);
 
-    const id = action === "login" ? await loginLuoyangAccount(username, password, luoyangPool()) : randomUUID();
+    const id = action === "login" ? await loginLuoyangAccount(username, password, luoyangDatabase()) : randomUUID();
     if (!id) return reply(401, "Tên đăng nhập hoặc mật khẩu không đúng.");
+    const secret = action === "register" ? await hashLuoyangPassword(password) : undefined;
     const token = await luoyangTransaction(async db => {
-      if (action === "register" && !await registerLuoyangAccount(id, username, password, db)) return null;
+      if (secret && !await registerLuoyangAccount(id, username, secret, db)) return null;
       return startGameSession(db, id);
     });
     if (!token) return reply(409, "Tên đăng nhập đã được sử dụng.");

@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { NextRequest } from "next/server";
 import { WebSocket } from "ws";
+import { migrateDatabase } from "../db/schema";
 import { INITIAL_AUTO_SETTINGS } from "../app/(game)/(lac-duong)/auto-rong-viet";
 import { createCityCombatSession } from "../app/(game)/(lac-duong)/combat-session";
 import { POST as accountRoute } from "../app/(game)/(lac-duong)/session/[action]/route";
@@ -35,7 +38,7 @@ import { getCombatCatalog, getDefaultAttackSkill } from "../lib/lac-duong-combat
 import type { ArenaPoint, ShortcutSlots } from "../lib/lac-duong-combat/model";
 import { BASIC_SHORTCUT_PROFILE, EMPTY_SHORTCUTS } from "../lib/lac-duong-combat/shortcuts";
 import { createSongshanState } from "../lib/lac-duong-combat/songshan";
-import { lockAccount, luoyangPool } from "../lib/luoyang-online/db";
+import { closeLuoyangDatabase, lockAccount, luoyangDatabase } from "../lib/luoyang-online/db";
 import { issueGameTicket, redeemGameTicket, resolveGameSession } from "../lib/luoyang-online/auth";
 import { claimWorld, runLiveActions, runWorldFrame } from "../lib/luoyang-online/store";
 
@@ -1041,21 +1044,21 @@ test("an outdated game page must load the current page before reconnecting", asy
 
 test("Vercel login and registration require BotID before accessing accounts", async t => {
   const settings = { NODE_ENV: "production", VERCEL: "1", VERCEL_ENV: "production", VERCEL_OIDC_TOKEN: "",
-    LUOYANG_DATABASE_URL: "postgres://unused.invalid/test", SESSION_SECRET: randomBytes(32).toString("base64url") };
+    LUOYANG_DATABASE_PATH: "unused.invalid", SESSION_SECRET: randomBytes(32).toString("base64url") };
   const previous = Object.keys(settings).map(key => [key, process.env[key]] as const);
   Object.assign(process.env, settings);
-  const runtime = globalThis as typeof globalThis & { luoyangGamePool?: unknown };
-  const previousPool = runtime.luoyangGamePool;
+  const runtime = globalThis as typeof globalThis & { luoyangGameDatabase?: unknown };
+  const previousDatabase = runtime.luoyangGameDatabase;
   t.after(() => {
     for (const [key, value] of previous) {
       if (value === undefined) delete process.env[key];
       else Reflect.set(process.env, key, value);
     }
-    if (previousPool === undefined) delete runtime.luoyangGamePool;
-    else runtime.luoyangGamePool = previousPool;
+    if (previousDatabase === undefined) delete runtime.luoyangGameDatabase;
+    else runtime.luoyangGameDatabase = previousDatabase;
   });
   const bucketKeys: unknown[] = [];
-  runtime.luoyangGamePool = {
+  runtime.luoyangGameDatabase = {
     async query(sql: string, values: unknown[]) {
       if (sql.includes("DELETE FROM auto_rate_limits")) return { rows: [] };
       assert.match(sql, /INSERT INTO auto_rate_limits/);
@@ -1104,10 +1107,11 @@ function openChannel(port: number) {
   };
 }
 
-const database = process.env.TEST_LUOYANG_DATABASE_URL;
 test("fresh signup, character creation, saved purchases, reconnect and session replacement use the same database",
-  { skip: !database, timeout: 50_000 }, async () => {
-    process.env.LUOYANG_DATABASE_URL = database;
+  { timeout: 50_000 }, async () => {
+    const directory = mkdtempSync(join(tmpdir(), "luoyang-online-"));
+    process.env.LUOYANG_DATABASE_PATH = join(directory, "game.sqlite");
+    migrateDatabase(process.env.LUOYANG_DATABASE_PATH);
     process.env.SESSION_SECRET = randomBytes(32).toString("base64url");
     const account = { username: "online_" + randomBytes(6).toString("hex"), password: "local-game-test" };
     const character = { ...avatar, name: "Kiếm " + randomBytes(2).toString("hex") };
@@ -1171,7 +1175,7 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       assert.ok(peerToken);
       const peerSession = await resolveGameSession(peerToken);
       assert.ok(peerSession);
-      const selection = () => loadLuoyangPlayer(peerSession.accountId, luoyangPool());
+      const selection = () => loadLuoyangPlayer(peerSession.accountId, luoyangDatabase());
       assert.equal((await selection())?.character, null);
       const peerCreated = await accountRoute(request("/session/character", peerCharacter, peerToken), { params: Promise.resolve({ action: "character" }) });
       assert.equal(peerCreated.status, 201);
@@ -1180,7 +1184,7 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       fixture.state.combat.schoolId = 4;
       fixture.state.combat.player.hp -= 10_000;
       fixture.state.combat.position.x += 1;
-      await luoyangPool().query(`UPDATE luoyang_world_state SET state = $1, equipment = $2
+      await luoyangDatabase().query(`UPDATE luoyang_world_state SET state = $1, equipment = $2
         WHERE account_id = (SELECT id FROM luoyang_accounts WHERE username = $3)`,
       [fixture.state, fixture.equipment, peerAccount.username]);
       const peerChannel = await play(peerToken, randomUUID());
@@ -1256,9 +1260,8 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
         action: { type: "equipment", intent: { type: "purchase", offerId: shop.id } } };
       const firstSession = await resolveGameSession(token);
       assert.ok(firstSession);
-      const blocking = await luoyangPool().connect();
+      const blocking = await luoyangDatabase().begin();
       try {
-        await blocking.query("BEGIN");
         await lockAccount(blocking, firstSession.accountId);
         first.send({ type: "action", seq: 1, action: { type: "move", direction: { x: 0, z: 1 } } });
         first.send(purchase);
@@ -1268,7 +1271,7 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
         assert.ok(firstMove.result.ok);
         assert.ok(!first.messages.some(message => message.type === "result" && message.seq >= 2));
       } finally {
-        try { await blocking.query("ROLLBACK"); } finally { blocking.release(); }
+        blocking.rollback();
       }
       const accepted = await first.wait(message => message.type === "result" && message.seq === purchase.seq);
       assert.equal(accepted.type, "result");
@@ -1317,13 +1320,13 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       const savedHotbar = await resumed.wait(message => message.type === "result" && message.seq === saveHotbar.seq);
       assert.equal(savedHotbar.type, "result");
       assert.ok(savedHotbar.result.ok, savedHotbar.result.code ?? "Hotbar save was rejected");
-      const { rows: hotbars } = await luoyangPool().query<{ username: string; slots: ShortcutSlots | null }>(
-        `SELECT accounts.username, worlds.state->'shortcuts'->($3::text) AS slots
+      const { rows: hotbars } = await luoyangDatabase().query<{ username: string; slots: string | null }>(
+        `SELECT accounts.username, worlds.state->'shortcuts'->$3 AS slots
          FROM luoyang_world_state worlds JOIN luoyang_accounts accounts ON accounts.id = worlds.account_id
          WHERE accounts.username IN ($1, $2)`,
         [account.username, peerAccount.username, String(BASIC_SHORTCUT_PROFILE)],
       );
-      assert.deepEqual(hotbars.find(row => row.username === account.username)?.slots, hotbar);
+      assert.deepEqual(JSON.parse(hotbars.find(row => row.username === account.username)?.slots ?? "null"), hotbar);
       assert.equal(hotbars.find(row => row.username === peerAccount.username)?.slots, null);
 
       const login = await accountRoute(request("/session/login", account), { params: Promise.resolve({ action: "login" }) });
@@ -1368,7 +1371,7 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       const unchangedState = await unchanged.json();
       assert.equal(unchangedState.revision, beforeFailure);
       assert.equal(unchangedState.equipment.wallet.knb, 1_000_000 - shop.price);
-      const rolledBack = await luoyangPool().query(
+      const rolledBack = await luoyangDatabase().query(
         "SELECT 1 FROM luoyang_audit_events WHERE command_id = $1 UNION ALL SELECT 1 FROM luoyang_action_receipts WHERE command_id = $1",
         [secondPurchase.id],
       );
@@ -1406,29 +1409,29 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       assert.ok(live.results[0]?.ok);
       assert.equal((await (await stateRoute(request("/game/state", undefined, activeToken))).json()).revision, opened.revision);
       await runWorldFrame(lease, simulation, [], start + 8000, opened.revision, { connected: true, liveAudit: live.events });
-      const { rows: [castAudit] } = await luoyangPool().query<{ occurred_at: Date }>(
+      const { rows: [castAudit] } = await luoyangDatabase().query<{ occurred_at: number }>(
         "SELECT occurred_at FROM luoyang_audit_events WHERE account_id = $1 AND event_type = 'cast' ORDER BY id DESC LIMIT 1",
         [lease.accountId],
       );
-      assert.equal(castAudit.occurred_at.getTime(), start);
+      assert.equal(castAudit.occurred_at, start);
       const ranked = await rankingRoute(request("/game/ranking", undefined, activeToken));
       assert.equal(ranked.status, 200);
       const { entries } = await ranked.json();
       const entry = entries.find((value: { name: string }) => value.name === character.name);
       assert.ok(entry?.score > 0);
       assert.equal(entry.result, "lost");
-      const { rows: [damage] } = await luoyangPool().query<{ total: string }>(
+      const { rows: [damage] } = await luoyangDatabase().query<{ total: number }>(
         `SELECT sum(hit.damage) AS total FROM luoyang_boss_damage AS hit
          JOIN luoyang_encounters AS battle ON battle.id = hit.encounter_id WHERE battle.account_id = $1`,
         [lease.accountId],
       );
-      assert.equal(entry.seasonDamage, Number(damage.total));
+      assert.equal(entry.seasonDamage, damage.total);
 
-      await luoyangPool().query(
+      await luoyangDatabase().query(
         `INSERT INTO luoyang_encounters
           (id, account_id, character_name, season, started_at, opening_hp, ended_at, result, total_damage, score, score_at, ranked)
-         SELECT $2, account_id, character_name, season, started_at, opening_hp, ended_at + INTERVAL '10 seconds',
-           'won', total_damage, score, score_at + INTERVAL '10 seconds', true
+         SELECT $2, account_id, character_name, season, started_at, opening_hp, ended_at + 10000,
+           'won', total_damage, score, score_at + 10000, true
          FROM luoyang_encounters WHERE account_id = $1 AND result = 'lost'`,
         [lease.accountId, randomUUID()],
       );
@@ -1449,7 +1452,7 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       const lootState = initialWorld(character, Date.now()).state;
       lootState.map = "songshan";
       lootState.combat.position = position;
-      await luoyangPool().query("UPDATE luoyang_world_state SET state = $2 WHERE account_id = $1", [lease.accountId, lootState]);
+      await luoyangDatabase().query("UPDATE luoyang_world_state SET state = $2 WHERE account_id = $1", [lease.accountId, lootState]);
       const looter = await play(activeToken, lease.tabId);
       const beforeLoot = await looter.wait(message => message.type === "snapshot" && message.map === "songshan");
       assert.equal(beforeLoot.type, "snapshot");
@@ -1478,13 +1481,13 @@ test("fresh signup, character creation, saved purchases, reconnect and session r
       assert.equal(repeated.type, "result");
       assert.ok(repeated.result.ok);
       assert.deepEqual((await (await stateRoute(request("/game/state", undefined, activeToken))).json()).equipment, afterLoot.equipment);
-      const receipts = await luoyangPool().query("SELECT 1 FROM luoyang_action_receipts WHERE account_id = $1 AND command_id = $2",
+      const receipts = await luoyangDatabase().query("SELECT 1 FROM luoyang_action_receipts WHERE account_id = $1 AND command_id = $2",
         [lease.accountId, pickup.id]);
       assert.equal(receipts.rowCount, 1);
     } finally {
       for (const socket of sockets) socket.terminate();
       await service.shutdown();
-      await luoyangPool().query("DELETE FROM luoyang_accounts WHERE username IN ($1, $2)", [account.username, peerAccount.username]);
-      await luoyangPool().end();
+      closeLuoyangDatabase();
+      rmSync(directory, { recursive: true });
     }
   });

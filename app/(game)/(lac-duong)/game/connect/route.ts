@@ -1,15 +1,15 @@
 import type { NextRequest } from "next/server";
-import { autoRateLimit, createPostgresAutoLimitDriver } from "@/lib/auto-license-rate-limit";
+import { autoRateLimit, createSqliteAutoLimitDriver } from "@/lib/auto-license-rate-limit";
 import { autoJson } from "@/lib/auto-license-security";
 import { AutoError } from "@/lib/auto-license-types";
 import { issueGameTicket, resolveGameSession } from "@/lib/luoyang-online/auth";
-import { luoyangPool } from "@/lib/luoyang-online/db";
+import { luoyangDatabase } from "@/lib/luoyang-online/db";
 import { GAME_PAGE_REVISION, GAME_PAGE_REVISION_HEADER, isCommandId } from "@/lib/luoyang-online/protocol";
 import { LUOYANG_COOKIE } from "@/lib/luoyang-session";
 import { isSameOriginRequest } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
-const limit = createPostgresAutoLimitDriver((text, values) => luoyangPool().query(text, values));
+const limit = createSqliteAutoLimitDriver((text, values) => luoyangDatabase().query(text, values));
 
 function reply(body: object, status = 200, retryAfter?: number) {
   const headers = new Headers({ "Cache-Control": "no-store" });

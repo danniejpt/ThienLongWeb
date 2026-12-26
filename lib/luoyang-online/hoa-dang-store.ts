@@ -1,5 +1,4 @@
 import { randomInt, randomUUID } from "node:crypto";
-import type { PoolClient } from "pg";
 import {
   HOA_DANG_ASCENT_MS, HOA_DANG_BAG_MS, HOA_DANG_BREAK_MS, HOA_DANG_FLIGHT_MS, HOA_DANG_HAMMER, HOA_DANG_ITEM,
   HOA_DANG_PLACE_MS, HOA_DANG_PROTECTION, HOA_DANG_PROTECTION_MS, HOA_DANG_REACH,
@@ -10,22 +9,23 @@ import type { ArenaPoint } from "../lac-duong-combat/model";
 import { luoyangTransaction } from "./db";
 import { rollBreakReward, rollFlightRewards } from "./hoa-dang-loot";
 import type { ActionResult } from "./protocol";
+import type { Database } from "./sqlite";
 import type { GameWorld } from "./world";
 
-type Database = Pick<PoolClient, "query">;
 type LampRow = {
   id: string;
   account_id: string;
   character_name: string;
   x: number;
   z: number;
-  flies_at: string;
-  protected_until: string;
+  flies_at: number;
+  protected_until: number;
   outcome: "flown" | "broken" | null;
   bag_owner_id: string | null;
-  bag_spawned_at: string | null;
-  bag_items: HoaDangDrop[] | null;
-  collected: boolean;
+  bag_spawned_at: number | null;
+  /** JSON list of HoaDangDrop. */
+  bag_items: string | null;
+  collected: number;
 };
 
 const fail = (message: string): ActionResult => ({ ok: false, code: "hoa_dang_rejected", message });
@@ -34,14 +34,10 @@ const near = (a: ArenaPoint, b: ArenaPoint) => Math.hypot(a.x - b.x, a.z - b.z) 
 const dropKey = (id: string) => "hoa-dang:" + id;
 const random = () => randomInt(1 << 24) / (1 << 24);
 
-function lockEvent(db: Database) {
-  return db.query("SELECT pg_advisory_xact_lock(hashtext('luoyang-hoa-dang'))");
-}
-
 async function occupied(db: Database, { x, z }: ArenaPoint, now: number) {
   const { rowCount } = await db.query(
     `SELECT 1 FROM luoyang_hoa_dang_lamps
-     WHERE outcome IS NULL AND flies_at > $3 AND (x - $1)^2 + (z - $2)^2 < $4 LIMIT 1`,
+     WHERE outcome IS NULL AND flies_at > $3 AND (x - $1) * (x - $1) + (z - $2) * (z - $2) < $4 LIMIT 1`,
     [x, z, now, HOA_DANG_SPACING ** 2],
   );
   return rowCount === 1;
@@ -52,12 +48,11 @@ async function settleDue(db: Database, now: number) {
     "SELECT 1 FROM luoyang_hoa_dang_lamps WHERE outcome IS NULL AND flies_at <= $1 LIMIT 1", [now],
   );
   if (!rowCount) return;
-  await lockEvent(db);
   const { rows } = await db.query<LampRow>(
     "SELECT * FROM luoyang_hoa_dang_lamps WHERE outcome IS NULL AND flies_at <= $1 ORDER BY flies_at, id", [now],
   );
   for (const row of rows) {
-    const expiresAt = Number(row.flies_at) + HOA_DANG_BAG_MS;
+    const expiresAt = row.flies_at + HOA_DANG_BAG_MS;
     const available = expiresAt > now;
     const items = available ? rollFlightRewards(random) : [];
     if (available && random() < HOA_DANG_VOUCHER_DROP_PERCENT / 100) {
@@ -72,7 +67,7 @@ async function settleDue(db: Database, now: number) {
       }
     }
     await db.query(`UPDATE luoyang_hoa_dang_lamps
-      SET outcome = 'flown', bag_owner_id = account_id, bag_spawned_at = flies_at, bag_items = $2::jsonb WHERE id = $1`,
+      SET outcome = 'flown', bag_owner_id = account_id, bag_spawned_at = flies_at, bag_items = $2 WHERE id = $1`,
       [row.id, JSON.stringify(items)]);
   }
 }
@@ -89,15 +84,15 @@ export async function readHoaDangScene(accountId: string, now = Date.now()): Pro
     const lamps: HoaDangScene["lamps"] = [];
     const bags: HoaDangScene["bags"] = [];
     for (const { id, account_id, character_name, x, z, flies_at, outcome, bag_items, bag_owner_id, bag_spawned_at, protected_until, collected } of rows) {
-      const fliesAt = Number(flies_at);
+      const fliesAt = flies_at;
       const mine = accountId === account_id;
       const position = { x, z };
       if (outcome === null || (outcome === "flown" && now < fliesAt + HOA_DANG_ASCENT_MS)) {
-        lamps.push({ id, position, name: character_name, mine, fliesAt, flying: outcome === "flown", protectedUntil: Number(protected_until) });
+        lamps.push({ id, position, name: character_name, mine, fliesAt, flying: outcome === "flown", protectedUntil: protected_until });
       }
       if (bag_owner_id === accountId && bag_spawned_at !== null && !collected && bag_items) {
-        const expiresAt = Number(bag_spawned_at) + HOA_DANG_BAG_MS;
-        if (expiresAt > now) bags.push({ id, position, items: bag_items, expiresAt });
+        const expiresAt = bag_spawned_at + HOA_DANG_BAG_MS;
+        if (expiresAt > now) bags.push({ id, position, items: JSON.parse(bag_items), expiresAt });
       }
     }
     return { lamps, bags, serverTime: now };
@@ -107,21 +102,21 @@ export async function readHoaDangScene(accountId: string, now = Date.now()): Pro
 export async function readHoaDangRanking(now = Date.now()): Promise<HoaDangRankingEntry[]> {
   return luoyangTransaction(async db => {
     await settleDue(db, now);
-    const { rows } = await db.query<{ name: string; score: number; reachedAt: string }>(
-      `SELECT min(character_name) AS name, count(*)::int AS score, max(flies_at) AS "reachedAt"
+    const { rows } = await db.query<{ name: string; score: number; reachedAt: number }>(
+      `SELECT min(character_name) AS name, count(*) AS score, max(flies_at) AS "reachedAt"
        FROM luoyang_hoa_dang_lamps WHERE outcome = 'flown'
        GROUP BY account_id ORDER BY score DESC, "reachedAt", account_id LIMIT 50`,
     );
-    return rows.map(row => ({ ...row, reachedAt: Number(row.reachedAt) }));
+    return rows;
   });
 }
 
 async function breakableLamp(db: Database, lampId: string, accountId: string, position: ArenaPoint, now: number) {
   const { rows: [lamp] } = await db.query<LampRow>("SELECT * FROM luoyang_hoa_dang_lamps WHERE id = $1", [lampId]);
-  if (!lamp || lamp.outcome || Number(lamp.flies_at) <= now) return { error: "Đèn này đã bay hoặc đã bị phá." };
+  if (!lamp || lamp.outcome || lamp.flies_at <= now) return { error: "Đèn này đã bay hoặc đã bị phá." };
   if (!near(position, lamp)) return { error: "Hãy đến gần đèn để phá Long Đăng." };
   if (lamp.account_id === accountId) return { error: "Hãy chọn đèn của người chơi khác." };
-  if (Number(lamp.protected_until) > now) return { error: "Đèn này đang được bảo vệ." };
+  if (lamp.protected_until > now) return { error: "Đèn này đang được bảo vệ." };
   return { lamp };
 }
 
@@ -136,7 +131,6 @@ async function finishDueHoaDangPlace(db: Database, accountId: string, world: Gam
   if (!position || position.x !== placing.position.x || position.z !== placing.position.z) {
     return finish(fail("Đã hủy thắp Hoa Đăng."));
   }
-  await lockEvent(db);
   if (await occupied(db, position, now)) return finish(fail("Vị trí này vừa có đèn. Hãy chọn chỗ khác."));
   const paid = world.applyInventoryActions([{ type: "consumeHoaDang", itemId: HOA_DANG_ITEM }]);
   if (!paid.ok) return finish(paid);
@@ -159,14 +153,13 @@ async function finishDueHoaDangBreak(db: Database, accountId: string, world: Gam
   };
   const position = world.hoaDangCastPosition();
   if (!position) return finish(fail("Đã hủy vận khí phá Long Đăng."));
-  await lockEvent(db);
   const target = await breakableLamp(db, breaking.lampId, accountId, position, now);
   if (!target.lamp) return finish(fail(target.error));
   const paid = world.applyInventoryActions([{ type: "consumeHoaDang", itemId: HOA_DANG_HAMMER }]);
   if (!paid.ok) return finish(paid);
   const { lamp } = target;
   await db.query(`UPDATE luoyang_hoa_dang_lamps
-    SET outcome = 'broken', bag_owner_id = $2, bag_spawned_at = $3, bag_items = $4::jsonb WHERE id = $1`,
+    SET outcome = 'broken', bag_owner_id = $2, bag_spawned_at = $3, bag_items = $4 WHERE id = $1`,
   [lamp.id, accountId, now, JSON.stringify([rollBreakReward(random)])]);
   return finish(success("Đã phá Long Đăng của " + lamp.character_name + "."));
 }
@@ -201,8 +194,7 @@ export async function performHoaDang(db: Database, accountId: string, world: Gam
       return view({ ok: true, walkStopped: true });
     }
     case "protect": {
-      await lockEvent(db);
-      const paid = world.applyInventoryActions([{ type: "consumeHoaDang", itemId: HOA_DANG_PROTECTION }]);
+          const paid = world.applyInventoryActions([{ type: "consumeHoaDang", itemId: HOA_DANG_PROTECTION }]);
       if (!paid.ok) return paid;
       const protectedUntil = now + HOA_DANG_PROTECTION_MS;
       await db.query("UPDATE luoyang_hoa_dang_lamps SET protected_until = $2 WHERE account_id = $1 AND outcome IS NULL",
@@ -225,13 +217,13 @@ export async function performHoaDang(db: Database, accountId: string, world: Gam
     case "collect": {
       await settleDue(db, now);
       const { rows: [lamp] } = await db.query<LampRow>(
-        "SELECT * FROM luoyang_hoa_dang_lamps WHERE id = $1 AND bag_owner_id = $2 FOR UPDATE", [intent.lampId, accountId],
+        "SELECT * FROM luoyang_hoa_dang_lamps WHERE id = $1 AND bag_owner_id = $2", [intent.lampId, accountId],
       );
       if (!lamp || !lamp.bag_items || lamp.bag_spawned_at === null || lamp.collected || !near(position, lamp)) {
         return fail("Hãy đến gần bọc đồ Hoa Đăng của bạn.");
       }
-      if (Number(lamp.bag_spawned_at) + HOA_DANG_BAG_MS <= now) return fail("Bọc Hoa Đăng đã hết hạn.");
-      let items = lamp.bag_items;
+      if (lamp.bag_spawned_at + HOA_DANG_BAG_MS <= now) return fail("Bọc Hoa Đăng đã hết hạn.");
+      let items: HoaDangDrop[] = JSON.parse(lamp.bag_items);
       let remaining: HoaDangDrop[] = [];
       if (intent.itemId !== undefined) {
         const index = items.findIndex(item => item.itemId === intent.itemId);
@@ -246,7 +238,7 @@ export async function performHoaDang(db: Database, accountId: string, world: Gam
       if (items.some(item => "voucherSerial" in item && item.voucherSerial === HOA_DANG_VOUCHER_SERIAL)) {
         world.recordVoucherPickup(HOA_DANG_VOUCHER_SERIAL, dropKey(lamp.id), now);
       }
-      await db.query("UPDATE luoyang_hoa_dang_lamps SET bag_items = $2::jsonb, collected = $3 WHERE id = $1",
+      await db.query("UPDATE luoyang_hoa_dang_lamps SET bag_items = $2, collected = $3 WHERE id = $1",
         [lamp.id, JSON.stringify(remaining), remaining.length === 0]);
       return success(items.length ? "Đã nhặt vật phẩm Hoa Đăng." : "Bọc Hoa Đăng này trống.");
     }

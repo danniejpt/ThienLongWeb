@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { PoolClient } from "pg";
 import type { BagItem, EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 import { HOA_DANG_VOUCHER_SERIAL } from "../lac-duong-combat/auto-rong-viet-voucher";
 import type { LuoyangCharacter } from "../luoyang-character";
 import { checkLockedSession, type GameSession, type GameTicket } from "./auth";
-import { audit, auditBatch, lockAccount, luoyangPool, luoyangTransaction, type AuditEvent, type DatabaseTiming } from "./db";
+import { audit, auditBatch, lockAccount, luoyangDatabase, luoyangTransaction, type AuditEvent, type DatabaseTiming } from "./db";
 import { finishDueHoaDangCast, performHoaDang } from "./hoa-dang-store";
 import { needsReceipt, type ActionEnvelope, type ActionResult, type GameAction } from "./protocol";
+import { NOW_MS, type Database } from "./sqlite";
 import type { WorldState } from "./state";
 import { issueAutoVoucher, recordAutoVoucherPickup, saveAutoVoucherContact, type IssuedVoucherDrop } from "./voucher-store";
 import { GameWorld, type PreparedRoute, type WorldChange } from "./world";
@@ -15,39 +15,40 @@ const LEASE_MS = 8_000;
 export type WorldLease = GameSession & { writerId: string; tabId: string };
 type ScheduledRoute = { plan?: PreparedRoute; signal: AbortSignal };
 type StoredWorld = {
-  revision: string;
-  state: WorldState;
-  equipment: EquipmentState;
-  character: LuoyangCharacter;
-  voucher_drops: IssuedVoucherDrop[];
+  revision: number;
+  /** These four columns hold JSON. */
+  state: string;
+  equipment: string;
+  character: string;
+  voucher_drops: string;
   writer_session_id: string | null;
   writer_tab_id: string | null;
-  active_writer: boolean | null;
-  previously_won: boolean;
+  active_writer: number | null;
+  previously_won: number;
 };
 
-async function authorizeWorld(db: Pick<PoolClient, "query">, lease: WorldLease, revision: number, readEquipment = false) {
+async function authorizeWorld(db: Database, lease: WorldLease, revision: number, readEquipment = false) {
   const { rows: [row] } = await db.query<{
-    writer_id: string | null; revision: string; equipment_revision: string | null; rejected: string | null;
+    writer_id: string | null; revision: number; equipment_revision: number | null; rejected: string | null;
   }>(
     `SELECT world.writer_id, world.revision,
-       CASE WHEN $4::boolean THEN world.equipment->>'revision' END AS equipment_revision,
+       CASE WHEN $4 THEN world.equipment->>'revision' END AS equipment_revision,
        CASE
-         WHEN account.session_generation <> $3::bigint THEN 'session_replaced'
-         WHEN session.id IS NULL OR session.expires_at <= clock_timestamp() THEN 'login_required'
+         WHEN account.session_generation <> $3 THEN 'session_replaced'
+         WHEN session.id IS NULL OR session.expires_at <= ${NOW_MS} THEN 'login_required'
          WHEN session.revoked_at IS NOT NULL THEN COALESCE(NULLIF(session.revoke_reason, ''), 'login_required')
        END AS rejected
      FROM luoyang_world_state AS world
      JOIN luoyang_accounts AS account ON account.id = world.account_id
      LEFT JOIN luoyang_sessions AS session
-       ON session.id = $2 AND session.account_id = account.id AND session.generation = $3::bigint
+       ON session.id = $2 AND session.account_id = account.id AND session.generation = $3
      WHERE world.account_id = $1`, [lease.accountId, lease.id, lease.generation, readEquipment],
   );
   if (row?.rejected != null) return { rejected: row.rejected } as const;
-  if (!row || row.writer_id !== lease.writerId || Number(row.revision) !== revision) {
+  if (!row || row.writer_id !== lease.writerId || row.revision !== revision) {
     return { rejected: "connection_replaced" } as const;
   }
-  return { equipmentRevision: row.equipment_revision === null ? undefined : Number(row.equipment_revision) };
+  return { equipmentRevision: row.equipment_revision ?? undefined };
 }
 
 export async function claimWorld(ticket: GameTicket, signal?: AbortSignal, resume?: { writerId: string; revision: number }) {
@@ -61,27 +62,27 @@ export async function claimWorld(ticket: GameTicket, signal?: AbortSignal, resum
       return { code: rejected };
     }
     if (resume) {
-      const { rows: [claimed] } = await db.query<{ revision: string }>(
+      const { rows: [claimed] } = await db.query<{ revision: number }>(
         `UPDATE luoyang_world_state SET revision = revision + 1,
-           writer_lease_until = clock_timestamp() + $6::integer * interval '1 millisecond'
+           writer_lease_until = ${NOW_MS} + $6
          WHERE account_id = $1 AND writer_id = $2 AND writer_session_id = $3 AND writer_tab_id = $4
-           AND revision = $5 AND writer_lease_until > clock_timestamp()
+           AND revision = $5 AND writer_lease_until > ${NOW_MS}
          RETURNING revision`,
         [ticket.accountId, resume.writerId, ticket.id, ticket.tabId, resume.revision, LEASE_MS],
       );
       signal?.throwIfAborted();
-      if (claimed) return { lease: { ...ticket, writerId: resume.writerId }, resumedRevision: Number(claimed.revision) };
+      if (claimed) return { lease: { ...ticket, writerId: resume.writerId }, resumedRevision: claimed.revision };
     }
     const { rows: [saved] } = await db.query<StoredWorld>(
-      `SELECT revision, state, equipment, writer_session_id, writer_tab_id, writer_lease_until > clock_timestamp() AS active_writer,
+      `SELECT revision, state, equipment, writer_session_id, writer_tab_id, writer_lease_until > ${NOW_MS} AS active_writer,
          CASE WHEN world.state->>'thienTuVictory' IS NULL THEN EXISTS (
            SELECT 1 FROM luoyang_encounters WHERE account_id = world.account_id AND result = 'won'
-         ) ELSE false END AS previously_won,
-         jsonb_build_object('name', character.name, 'gender', character.gender, 'hairId', character.hair_id,
+         ) ELSE 0 END AS previously_won,
+         json_object('name', character.name, 'gender', character.gender, 'hairId', character.hair_id,
            'faceId', character.face_id, 'hairColor', character.hair_color, 'avatarId', character.avatar_id) AS character,
-         (SELECT COALESCE(jsonb_agg(jsonb_build_object('serial', serial, 'dropKey', drop_key, 'ground', ground)), '[]'::jsonb)
+         (SELECT json_group_array(json_object('serial', serial, 'dropKey', drop_key, 'ground', json(ground)))
           FROM luoyang_auto_rong_viet_vouchers WHERE serial IN (1, 2) AND account_id = world.account_id AND picked_up_at IS NULL
-            AND (ground->>'expiresAt')::bigint > extract(epoch FROM clock_timestamp()) * 1000) AS voucher_drops
+            AND ground->>'expiresAt' > ${NOW_MS}) AS voucher_drops
        FROM luoyang_world_state AS world JOIN luoyang_characters AS character ON character.account_id = world.account_id
        WHERE world.account_id = $1`, [ticket.accountId],
     );
@@ -90,15 +91,19 @@ export async function claimWorld(ticket: GameTicket, signal?: AbortSignal, resum
       return { code: "tab_active" };
     }
     signal?.throwIfAborted();
-    if (saved.previously_won) saved.state.thienTuVictory = "pending";
+    const state: WorldState = JSON.parse(saved.state);
+    const equipment: EquipmentState = JSON.parse(saved.equipment);
+    const character: LuoyangCharacter = JSON.parse(saved.character);
+    const voucherDrops: IssuedVoucherDrop[] = JSON.parse(saved.voucher_drops);
+    if (saved.previously_won) state.thienTuVictory = "pending";
     const lease: WorldLease = { ...ticket, writerId: randomUUID() };
-    const { rows: [claimed] } = await db.query<{ revision: string }>(
+    const { rows: [claimed] } = await db.query<{ revision: number }>(
       `UPDATE luoyang_world_state SET revision = revision + 1, writer_id = $2, writer_session_id = $3, writer_tab_id = $4,
-        writer_lease_until = clock_timestamp() + $5::integer * interval '1 millisecond'
+        writer_lease_until = ${NOW_MS} + $5
        WHERE account_id = $1 RETURNING revision`, [lease.accountId, lease.writerId, lease.id, lease.tabId, LEASE_MS],
     );
     signal?.throwIfAborted();
-    return { lease, saved: { ...saved, revision: claimed.revision } };
+    return { lease, saved: { state, equipment, character, voucher_drops: voucherDrops, revision: claimed.revision } };
   });
 }
 
@@ -175,18 +180,18 @@ export async function applyLiveActions(lease: WorldLease, world: GameWorld, comm
 }
 
 export async function runLiveActions(lease: WorldLease, world: GameWorld, commands: ActionEnvelope[], now: number, revision: number) {
-  const authority = await authorizeWorld(luoyangPool(), lease, revision);
+  const authority = await authorizeWorld(luoyangDatabase(), lease, revision);
   if (authority.rejected !== undefined) return { rejected: authority.rejected };
   return applyLiveActions(lease, world, commands, now);
 }
 
-async function performProtected(db: PoolClient, lease: WorldLease, world: GameWorld, envelope: ActionEnvelope,
+async function performProtected(db: Database, lease: WorldLease, world: GameWorld, envelope: ActionEnvelope,
   now: number, events: AuditEvent[], route?: ScheduledRoute) {
   const { action, id: commandId } = envelope;
   let digest: Buffer | undefined;
   if (commandId) {
     digest = digestAction(action);
-    const { rows: [previous] } = await db.query<{ request_digest: Buffer; result: ActionResult }>(
+    const { rows: [previous] } = await db.query<{ request_digest: Buffer; result: string }>(
       "SELECT request_digest, result FROM luoyang_action_receipts WHERE account_id = $1 AND command_id = $2",
       [lease.accountId, commandId],
     );
@@ -194,7 +199,7 @@ async function performProtected(db: PoolClient, lease: WorldLease, world: GameWo
       const same = previous.request_digest.equals(digest);
       events.push({ accountId: lease.accountId, sessionId: lease.id, type: "duplicate_command", commandId,
         outcome: same ? "ok" : "rejected", reason: same ? undefined : "changed_payload", occurredAt: now });
-      return same ? previous.result : { ok: false, code: "duplicate_command" };
+      return same ? JSON.parse(previous.result) as ActionResult : { ok: false, code: "duplicate_command" };
     }
   }
   const result = action.type === "hoaDang"
@@ -216,7 +221,7 @@ type WorldAnnouncement = {
   name: string;
 };
 
-async function persistChange(db: PoolClient, lease: WorldLease, change: Exclude<WorldChange, { type: "auto_voucher_drop" }>): Promise<WorldAnnouncement | undefined> {
+async function persistChange(db: Database, lease: WorldLease, change: Exclude<WorldChange, { type: "auto_voucher_drop" }>): Promise<WorldAnnouncement | undefined> {
   const base = { accountId: lease.accountId, sessionId: lease.id, type: change.type, outcome: "ok" as const };
   switch (change.type) {
     case "appearance": {
@@ -247,8 +252,8 @@ async function persistChange(db: PoolClient, lease: WorldLease, change: Exclude<
       );
       if (written.rowCount) {
         await db.query(
-          `UPDATE luoyang_encounters SET total_damage = total_damage + $2::integer,
-           score = LEAST(opening_hp, total_damage + $2::integer),
+          `UPDATE luoyang_encounters SET total_damage = total_damage + $2,
+           score = min(opening_hp, total_damage + $2),
            score_at = CASE WHEN score < opening_hp THEN $3 ELSE score_at END
            WHERE id = $1 AND result IS NULL`, [encounterId, event.amount, at],
         );
@@ -341,24 +346,30 @@ export async function runWorldFrame(lease: WorldLease, world: GameWorld, command
         if (announcement) announcements.push(announcement);
       }
       const changedEquipment = authority.equipmentRevision !== equipment.revision ? equipment : null;
-      const written = await db.query<{ revision: string }>(
+      const written = await db.query<{ revision: number }>(
         `UPDATE luoyang_world_state SET revision = revision + 1, state = $2, equipment = COALESCE($3, equipment),
-         writer_lease_until = COALESCE(clock_timestamp() + $5::integer * interval '1 millisecond', writer_lease_until),
-         updated_at = clock_timestamp() WHERE account_id = $1 AND writer_id = $4 RETURNING revision`,
+         writer_lease_until = COALESCE(${NOW_MS} + $5, writer_lease_until),
+         updated_at = ${NOW_MS} WHERE account_id = $1 AND writer_id = $4 RETURNING revision`,
         [lease.accountId, state, changedEquipment, lease.writerId, leaseDuration],
       );
       if (written.rowCount !== 1) throw new Error("World writer was replaced");
-      revision = Number(written.rows[0].revision);
+      revision = written.rows[0].revision;
     } else if (movement) {
-      const written = await db.query<{ revision: string }>(
+      // Replace whole values. json_patch would merge nested objects and drop nulls.
+      const replaced = [
+        ...Object.entries(JSON.parse(movement.state)).map(([key, value]) => ["$." + key, value] as const),
+        ...Object.entries(JSON.parse(movement.combat)).map(([key, value]) => ["$.combat." + key, value] as const),
+      ];
+      const assignments = replaced.map((_, index) => `$${index * 2 + 4}, json($${index * 2 + 5})`);
+      const written = await db.query<{ revision: number }>(
         `UPDATE luoyang_world_state SET revision = revision + 1,
-         state = jsonb_set(state || $2::jsonb, '{combat}', (state->'combat') || $3::jsonb),
-         writer_lease_until = COALESCE(clock_timestamp() + $5::integer * interval '1 millisecond', writer_lease_until),
-         updated_at = clock_timestamp() WHERE account_id = $1 AND writer_id = $4 RETURNING revision`,
-        [lease.accountId, movement.state, movement.combat, lease.writerId, leaseDuration],
+         state = json_set(state, ${assignments.join(", ")}),
+         writer_lease_until = COALESCE(${NOW_MS} + $2, writer_lease_until),
+         updated_at = ${NOW_MS} WHERE account_id = $1 AND writer_id = $3 RETURNING revision`,
+        [lease.accountId, leaseDuration, lease.writerId, ...replaced.flatMap(([path, value]) => [path, JSON.stringify(value)])],
       );
       if (written.rowCount !== 1) throw new Error("World writer was replaced");
-      revision = Number(written.rows[0].revision);
+      revision = written.rows[0].revision;
     }
     if (idle) {
       await db.query(
@@ -367,7 +378,7 @@ export async function runWorldFrame(lease: WorldLease, world: GameWorld, command
       );
     } else if (leaseDuration && !checkpoint && !movement) {
       await db.query(
-        `UPDATE luoyang_world_state SET writer_lease_until = clock_timestamp() + $3::integer * interval '1 millisecond'
+        `UPDATE luoyang_world_state SET writer_lease_until = ${NOW_MS} + $3
          WHERE account_id = $1 AND writer_id = $2`, [lease.accountId, lease.writerId, leaseDuration],
       );
     }
@@ -384,14 +395,14 @@ export async function runWorldFrame(lease: WorldLease, world: GameWorld, command
   });
 }
 
-export async function pruneOnlineHistory(db: Pick<PoolClient, "query">) {
+export async function pruneOnlineHistory(db: Database) {
   await db.query(`DELETE FROM luoyang_game_tickets WHERE token_digest IN (
-    SELECT token_digest FROM luoyang_game_tickets WHERE expires_at < clock_timestamp() ORDER BY expires_at LIMIT 100)`);
+    SELECT token_digest FROM luoyang_game_tickets WHERE expires_at < ${NOW_MS} ORDER BY expires_at LIMIT 100)`);
   await db.query(`DELETE FROM luoyang_sessions WHERE id IN (
-    SELECT id FROM luoyang_sessions WHERE expires_at < clock_timestamp() - interval '7 days' ORDER BY expires_at LIMIT 100)`);
+    SELECT id FROM luoyang_sessions WHERE expires_at < ${NOW_MS} - 604800000 ORDER BY expires_at LIMIT 100)`);
   await db.query(`DELETE FROM luoyang_action_receipts WHERE (account_id, command_id) IN (
-    SELECT account_id, command_id FROM luoyang_action_receipts WHERE created_at < clock_timestamp() - interval '7 days'
+    SELECT account_id, command_id FROM luoyang_action_receipts WHERE created_at < ${NOW_MS} - 604800000
     ORDER BY created_at LIMIT 100)`);
   await db.query(`DELETE FROM luoyang_audit_events WHERE id IN (
-    SELECT id FROM luoyang_audit_events WHERE occurred_at < clock_timestamp() - interval '90 days' ORDER BY occurred_at LIMIT 100)`);
+    SELECT id FROM luoyang_audit_events WHERE occurred_at < ${NOW_MS} - 7776000000 ORDER BY occurred_at LIMIT 100)`);
 }

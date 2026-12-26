@@ -10,6 +10,7 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "db:migrate": "node --import tsx db/migrate.ts",
+    "db:import-postgres": "node --import tsx db/import-postgres.ts",
     "game:pack": "node --import tsx scripts/lac-duong/pack-online-world.ts",
     "game:server": "node --import tsx scripts/lac-duong/game-server.ts"
   },
@@ -17,7 +18,6 @@
     "botid": "^1.5.12",
     "htmlparser2": "^12.0.0",
     "next": "16.4.6",
-    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "redis": "^6.3.1",
@@ -31,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "@types/ws": "^8.18.2",
+    "pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },

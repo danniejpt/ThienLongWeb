@@ -1,46 +1,51 @@
-import { Pool, type PoolClient } from "pg";
+import { existsSync } from "node:fs";
+import { NOW_MS, SqliteDatabase, type Database, type Transaction } from "./sqlite";
 
-const pools = globalThis as typeof globalThis & { luoyangGamePool?: Pool };
+const runtime = globalThis as typeof globalThis & { luoyangGameDatabase?: SqliteDatabase };
 
-export function luoyangPool(): Pool {
-  const connectionString = process.env.LUOYANG_DATABASE_URL;
-  if (!connectionString) throw new Error("LUOYANG_DATABASE_URL is missing");
-  if (!pools.luoyangGamePool) {
-    const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 20_000, connectionTimeoutMillis: 8_000 });
-    pool.on("error", () => console.error("Lạc Dương database connection interrupted"));
-    pools.luoyangGamePool = pool;
+export function luoyangDatabase(): SqliteDatabase {
+  if (!runtime.luoyangGameDatabase) {
+    const path = process.env.LUOYANG_DATABASE_PATH;
+    if (!path) throw new Error("LUOYANG_DATABASE_PATH is missing");
+    // Opening a missing file would silently start an empty database.
+    if (!existsSync(/* turbopackIgnore: true */ path)) throw new Error("Lạc Dương database not found. Run npm run db:migrate.");
+    runtime.luoyangGameDatabase = new SqliteDatabase(path);
   }
-  return pools.luoyangGamePool;
+  return runtime.luoyangGameDatabase;
+}
+
+export function closeLuoyangDatabase() {
+  runtime.luoyangGameDatabase?.close();
+  delete runtime.luoyangGameDatabase;
 }
 
 export type DatabaseTiming = (phase: "dbPoolWait" | "dbTransaction", milliseconds: number) => void;
 
-export async function luoyangTransaction<T>(work: (db: PoolClient) => Promise<T>, observe?: DatabaseTiming): Promise<T> {
+export async function luoyangTransaction<T>(work: (db: Database) => Promise<T>, observe?: DatabaseTiming): Promise<T> {
   const queuedAt = observe ? performance.now() : 0;
-  let client: PoolClient;
+  let transaction: Transaction;
   try {
-    client = await luoyangPool().connect();
+    transaction = await luoyangDatabase().begin();
   } finally {
     observe?.("dbPoolWait", performance.now() - queuedAt);
   }
   const startedAt = observe ? performance.now() : 0;
   try {
-    await client.query("BEGIN; SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '8s'; SET LOCAL synchronous_commit = on");
-    const result = await work(client);
-    await client.query("COMMIT");
+    const result = await work(transaction);
+    transaction.commit();
     return result;
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    transaction.rollback();
     throw error;
   } finally {
-    client.release();
     observe?.("dbTransaction", performance.now() - startedAt);
   }
 }
 
-export async function lockAccount(db: PoolClient, accountId: string) {
-  return (await db.query<{ session_generation: string }>(
-    "SELECT session_generation FROM luoyang_accounts WHERE id = $1 FOR UPDATE", [accountId],
+/** The transaction already holds SQLite's write lock, so the account cannot change until it ends. */
+export async function lockAccount(db: Database, accountId: string) {
+  return (await db.query<{ session_generation: number }>(
+    "SELECT session_generation FROM luoyang_accounts WHERE id = $1", [accountId],
   )).rows[0];
 }
 
@@ -56,23 +61,22 @@ export type AuditEvent = {
   occurredAt?: number;
 };
 
-export async function auditBatch(db: Pick<PoolClient, "query">, events: AuditEvent[]) {
+export async function auditBatch(db: Database, events: AuditEvent[]) {
   if (!events.length) return;
   const rows = events.map(event => ({
     account_id: event.accountId, session_id: event.sessionId, event_type: event.type, command_id: event.commandId,
     entity_id: event.entityId, outcome: event.outcome, reason: event.reason, details: event.details ?? {},
-    occurred_at: event.occurredAt === undefined ? undefined : new Date(event.occurredAt),
+    occurred_at: event.occurredAt === undefined ? undefined : Math.trunc(event.occurredAt),
   }));
   await db.query(
     `INSERT INTO luoyang_audit_events (account_id, session_id, event_type, command_id, entity_id, outcome, reason, details, occurred_at)
-     SELECT account_id, session_id, event_type, command_id, entity_id, outcome, reason, details,
-       COALESCE(occurred_at, clock_timestamp())
-     FROM jsonb_to_recordset($1::jsonb) AS entry(account_id uuid, session_id uuid, event_type text, command_id uuid,
-       entity_id text, outcome text, reason text, details jsonb, occurred_at timestamptz)`,
-    [JSON.stringify(rows)],
+     SELECT value->>'account_id', value->>'session_id', value->>'event_type', value->>'command_id', value->>'entity_id',
+       value->>'outcome', value->>'reason', value->'details', COALESCE(value->>'occurred_at', ${NOW_MS})
+     FROM json_each($1) ORDER BY key`,
+    [rows],
   );
 }
 
-export function audit(db: Pick<PoolClient, "query">, event: AuditEvent) {
+export function audit(db: Database, event: AuditEvent) {
   return auditBatch(db, [event]);
 }

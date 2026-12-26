@@ -1,7 +1,8 @@
 import { createHmac } from "node:crypto";
 import { createClient } from "redis";
-import { eventPool } from "./event-db";
 import { AutoError } from "./auto-license-types";
+import { luoyangDatabase } from "./luoyang-online/db";
+import { NOW_MS } from "./luoyang-online/sqlite";
 
 const rules = {
   syncIp: [120, 60_000], syncBurst: [12, 3000], syncInstallation: [6, 60_000],
@@ -12,23 +13,20 @@ const rules = {
 } as const;
 export type AutoLimitRule = keyof typeof rules;
 export type AutoLimitDriver = (rule: AutoLimitRule, identifier: string, cost: number) => Promise<{ success: boolean; retryAfter: number }>;
-export type AutoLimitQuery = (text: string, values: unknown[]) => Promise<{ rows: { remaining_seconds?: string | number }[] }>;
-const POSTGRES_WINDOW = `
+export type AutoLimitQuery = (text: string, values: unknown[]) => Promise<{ rows: { remaining_seconds?: number }[] }>;
+const SQLITE_WINDOW = `
 INSERT INTO auto_rate_limits (bucket_key,request_count,expires_at)
-SELECT $1::text,$2::integer,statement_timestamp()+$3::double precision*interval '1 millisecond' WHERE $2::integer<=$4::integer
+SELECT $1,$2,${NOW_MS}+$3 WHERE $2<=$4
 ON CONFLICT (bucket_key) DO UPDATE SET
-  request_count=CASE WHEN auto_rate_limits.expires_at<=statement_timestamp() THEN $2::integer ELSE auto_rate_limits.request_count+$2::integer END,
-  expires_at=CASE WHEN auto_rate_limits.expires_at<=statement_timestamp()
-    THEN statement_timestamp()+$3::double precision*interval '1 millisecond' ELSE auto_rate_limits.expires_at END
-WHERE auto_rate_limits.expires_at<=statement_timestamp() OR auto_rate_limits.request_count+$2::integer<=$4::integer
-RETURNING EXTRACT(EPOCH FROM expires_at-statement_timestamp()) AS remaining_seconds
+  request_count=CASE WHEN auto_rate_limits.expires_at<=${NOW_MS} THEN $2 ELSE auto_rate_limits.request_count+$2 END,
+  expires_at=CASE WHEN auto_rate_limits.expires_at<=${NOW_MS} THEN ${NOW_MS}+$3 ELSE auto_rate_limits.expires_at END
+WHERE auto_rate_limits.expires_at<=${NOW_MS} OR auto_rate_limits.request_count+$2<=$4
+RETURNING (expires_at-${NOW_MS})/1000.0 AS remaining_seconds
 `;
-const POSTGRES_CLEANUP = `
-WITH expired AS (
-  SELECT bucket_key FROM auto_rate_limits WHERE expires_at<=statement_timestamp()
-  ORDER BY expires_at,bucket_key LIMIT 100 FOR UPDATE SKIP LOCKED
+const SQLITE_CLEANUP = `
+DELETE FROM auto_rate_limits WHERE bucket_key IN (
+  SELECT bucket_key FROM auto_rate_limits WHERE expires_at<=${NOW_MS} ORDER BY expires_at,bucket_key LIMIT 100
 )
-DELETE FROM auto_rate_limits AS bucket USING expired WHERE bucket.bucket_key=expired.bucket_key
 `;
 function bucketKey(rule: AutoLimitRule, identifier: string): string {
   const secret = process.env.SESSION_SECRET || "";
@@ -37,24 +35,24 @@ function bucketKey(rule: AutoLimitRule, identifier: string): string {
   return `ld:ech-auto:limits:v1:${rule}:${id}`;
 }
 /** The same query function can bind counters to an already-held registration transaction. */
-export function createPostgresAutoLimitDriver(
-  query: AutoLimitQuery = (text, values) => eventPool().query(text, values),
+export function createSqliteAutoLimitDriver(
+  query: AutoLimitQuery = (text, values) => luoyangDatabase().query(text, values),
   shouldCleanup: () => boolean = () => Math.random() < 0.01,
 ): AutoLimitDriver {
   return async (rule, identifier, cost) => {
     const [maximum, window] = rules[rule];
-    const result = await query(POSTGRES_WINDOW, [bucketKey(rule, identifier), cost, window, maximum]);
+    const result = await query(SQLITE_WINDOW, [bucketKey(rule, identifier), cost, window, maximum]);
     const success = result.rows.length === 1;
     const seconds = success ? Number(result.rows[0].remaining_seconds) : window / 1000;
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error();
     // A bounded indexed cleanup needs no scheduler, global in-memory map, or unbounded scan.
-    if (shouldCleanup()) await query(POSTGRES_CLEANUP, []);
+    if (shouldCleanup()) await query(SQLITE_CLEANUP, []);
     return { success, retryAfter: Math.max(1, Math.ceil(seconds)) };
   };
 }
-export function autoRateLimitStore(): "postgres" | "redis" {
-  const value = process.env.AUTO_RATE_LIMIT_STORE || "postgres";
-  if (value !== "postgres" && value !== "redis") throw new Error("Unsupported auto rate-limit store");
+export function autoRateLimitStore(): "sqlite" | "redis" {
+  const value = process.env.AUTO_RATE_LIMIT_STORE || "sqlite";
+  if (value !== "sqlite" && value !== "redis") throw new Error("Unsupported auto rate-limit store");
   return value;
 }
 const WINDOW = `
@@ -88,9 +86,9 @@ const redisDriver: AutoLimitDriver = async (rule, identifier, cost) => {
   if (!Array.isArray(result) || result.length !== 2) throw new Error();
   return { success: Number(result[0]) === 1, retryAfter: Math.max(1, Math.ceil(Number(result[1]) / 1000)) };
 };
-const postgresDriver = createPostgresAutoLimitDriver();
+const sqliteDriver = createSqliteAutoLimitDriver();
 const defaultDriver: AutoLimitDriver = (rule, identifier, cost) => autoRateLimitStore() === "redis"
-  ? redisDriver(rule, identifier, cost) : postgresDriver(rule, identifier, cost);
+  ? redisDriver(rule, identifier, cost) : sqliteDriver(rule, identifier, cost);
 export async function autoRateLimit(rule: AutoLimitRule, identifier: string, cost = 1, driver: AutoLimitDriver = defaultDriver): Promise<void> {
   if (!Number.isSafeInteger(cost) || cost < 1) throw new Error("Invalid limit cost");
   let result;

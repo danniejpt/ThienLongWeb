@@ -1,9 +1,9 @@
-import { luoyangPool } from "../../lib/luoyang-online/db";
+import { closeLuoyangDatabase, luoyangDatabase } from "../../lib/luoyang-online/db";
 import { loadWorldGeometry } from "../../lib/luoyang-online/geometry";
 import { createGameService } from "../../lib/luoyang-online/service";
 
 async function main() {
-  if (!process.env.LUOYANG_DATABASE_URL) {
+  if (!process.env.LUOYANG_DATABASE_PATH) {
     try { process.loadEnvFile(".env.local"); } catch { /* Runtime providers inject environment variables. */ }
   }
   const allowed = new Set((process.env.LUOYANG_WEB_ORIGINS ?? "").split(",").map(value => value.trim()).filter(Boolean));
@@ -13,7 +13,7 @@ async function main() {
   })) throw new Error("Set LUOYANG_WEB_ORIGINS to the web origins");
   const port = Number(process.env.PORT ?? 3230);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT");
-  luoyangPool();
+  luoyangDatabase();
   const geometry = await loadWorldGeometry();
   const service = createGameService(geometry, allowed);
   service.server.listen(port, "0.0.0.0", () => console.log(`Lạc Dương online listens on port ${port}`));
@@ -22,10 +22,10 @@ async function main() {
   function stop() {
     if (closing) return;
     closing = true;
-    void service.shutdown().finally(() => luoyangPool().end());
+    void service.shutdown().finally(() => closeLuoyangDatabase());
   }
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }
 
-void main().catch(() => { console.error("Cannot start Lạc Dương online. Check the game environment and geometry pack."); process.exitCode = 1; });
+void main().catch(() => { console.error("Cannot start Lạc Dương online. Check the game environment, database file and geometry pack."); process.exitCode = 1; });

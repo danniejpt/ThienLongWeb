@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { loadLuoyangPlayer } from "@/lib/luoyang-accounts";
 import { LUOYANG_COOKIE } from "@/lib/luoyang-session";
 import { resolveGameSession } from "@/lib/luoyang-online/auth";
-import { luoyangPool } from "@/lib/luoyang-online/db";
+import { luoyangDatabase } from "@/lib/luoyang-online/db";
 import { LandscapeGate } from "./landscape-gate";
 import LuoyangLobby from "./lobby";
 import LuoyangGame from "./luoyang-game";
@@ -20,7 +20,7 @@ export default async function LuoyangPage({ searchParams }: {
 }) {
   try {
     const session = await resolveGameSession((await cookies()).get(LUOYANG_COOKIE)?.value);
-    const player = session ? await loadLuoyangPlayer(session.accountId, luoyangPool()) : null;
+    const player = session ? await loadLuoyangPlayer(session.accountId, luoyangDatabase()) : null;
     if (player?.character && (await searchParams).play === "1") {
       return <LandscapeGate>
         <LuoyangGame key={player.id} profile={player.character} gameUrl={process.env.LUOYANG_GAME_WS_URL ?? ""} />
