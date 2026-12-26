@@ -11,6 +11,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "db:migrate": "node --import tsx db/migrate.ts",
     "db:import-postgres": "node --import tsx db/import-postgres.ts",
+    "admin": "node --import tsx scripts/lac-duong/admin.ts",
     "game:pack": "node --import tsx scripts/lac-duong/pack-online-world.ts",
     "game:server": "node --import tsx scripts/lac-duong/game-server.ts"
   },

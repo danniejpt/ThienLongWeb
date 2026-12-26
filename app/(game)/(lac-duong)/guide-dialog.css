@@ -1,0 +1,30 @@
+.ld-guide-dialog {
+  top: 50%;
+  left: 50%;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 36px);
+  transform: translate(-50%, -50%);
+}
+
+.ld-guide-dialog .ld-equip-npc-content { overflow: auto; }
+
+.ld-guide-topic {
+  margin: 0 0 12px;
+  color: #fdeb78;
+  font: inherit;
+}
+
+.ld-guide-topic:focus { outline: none; }
+
+.ld-guide-keys { margin: 0; }
+.ld-guide-keys > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+}
+.ld-guide-keys > div + div { margin-top: 6px; }
+.ld-guide-keys dt { color: #fdeb78; }
+:is(.ld-guide-topic, .ld-guide-keys dt) .ld-native-bitmap-text { justify-content: start; }
+.ld-guide-keys .ld-equip-npc-greeting { margin: 0; }
+
+.ld-guide-back { grid-column: span 2; }

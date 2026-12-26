@@ -58,6 +58,7 @@ import { quoteTreatment } from "./long-ba-thien";
 import { LootWindow } from "./loot-window";
 import { NativeAction } from "./native-action";
 import { NativeTop } from "./native-top";
+import { GuideDialog } from "./guide-dialog";
 import { NativeTooltips } from "./native-tooltip";
 import { WEAPON_SKIN_SLOT } from "./shop-appearance";
 import { NpcPharmacyPanel } from "./npc-pharmacy-panel";
@@ -197,6 +198,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [schoolDialogOpen, setSchoolDialogOpen] = useState(false);
   const [healerOpen, setHealerOpen] = useState(false);
   const [vanVuongOpen, setVanVuongOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [nearHoaDang, setNearHoaDang] = useState(false);
   const [hoaniniPage, setHoaniniPage] = useState<HoaniniPage>();
   const [hoaDangTarget, setHoaDangTarget] = useState<HoaDangTarget>();
@@ -1254,6 +1256,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
             onSelectPet={ownPet ? () => world.current?.selectPet(ownPet.id) : undefined} onTogglePet={openFightingPet}
             onPetAction={ownPetRecord && canInteract ? type => { void sendPet({ type, petId: ownPetRecord.id }); } : undefined}
             autoOpen={autoOpen && ready} autoEnabled={autoSettings.enabled} onOpenAuto={() => setAutoOpen(true)}
+            guideOpen={guideOpen && ready} onToggleGuide={() => setGuideOpen(open => !open)}
             mapOpen={mapOpen} shopOpen={!!windows.shop} ready={ready} onMapOpenChange={setMapOpen}
             onToggleShop={() => toggleWindow("shop")} onSelectPlayer={() => world.current?.selectPlayer()}
             onTravel={travelOnMap} mapLayerRef={mapLayer} mapCoordinates={mapCoordinates} gameHour={gameHour}
@@ -1352,6 +1355,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onConfirm={() => send({ type: "confirmThienTuVictory" })} />}
         {ready && vanVuongOpen && !rankingOpen && !victoryOpen && <VanVuongDialog bachLamHyMap={bachLamHyMap}
           onRanking={() => setRankingOpen(true)} onClose={() => setVanVuongOpen(false)} />}
+        {ready && guideOpen && !rankingOpen && !victoryOpen && <GuideDialog onClose={() => setGuideOpen(false)} />}
         {canInteract && mapId === "luoyang" && <HoaDangWindows npcPage={hoaniniPage} onNpcPageChange={setHoaniniPage}
           scene={hoaDangScene} player={hoaDangPlayer} target={hoaDangTarget} closeTarget={() => setHoaDangTarget(undefined)}
           hasHammer={equipmentState.bag.items.some(item => item?.kind === "loot" && item.itemId === HOA_DANG_HAMMER && !item.locked)}

@@ -44,8 +44,8 @@ export async function luoyangTransaction<T>(work: (db: Database) => Promise<T>, 
 
 /** The transaction already holds SQLite's write lock, so the account cannot change until it ends. */
 export async function lockAccount(db: Database, accountId: string) {
-  return (await db.query<{ session_generation: number }>(
-    "SELECT session_generation FROM luoyang_accounts WHERE id = $1", [accountId],
+  return (await db.query<{ session_generation: number; locked_at: number | null }>(
+    "SELECT session_generation, locked_at FROM luoyang_accounts WHERE id = $1", [accountId],
   )).rows[0];
 }
 

@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { SESSION_SECONDS } from "../auth";
+import { AutoError } from "../auto-license-types";
 import { audit, lockAccount, luoyangDatabase, luoyangTransaction } from "./db";
 import { NOW_MS, type Database } from "./sqlite";
 
@@ -25,7 +26,9 @@ export async function resolveGameSession(token: string | undefined): Promise<Gam
 }
 
 export async function startGameSession(db: Database, accountId: string) {
-  if (!await lockAccount(db, accountId)) throw new Error("Account unavailable");
+  const account = await lockAccount(db, accountId);
+  if (!account) throw new Error("Account unavailable");
+  if (account.locked_at !== null) throw new AutoError(403, "Tài khoản đã bị khóa.", "account_locked");
   await db.query(
     `UPDATE luoyang_sessions SET revoked_at = ${NOW_MS}, revoke_reason = 'session_replaced'
      WHERE account_id = $1 AND revoked_at IS NULL`, [accountId],

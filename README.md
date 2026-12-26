@@ -51,6 +51,21 @@ Game server mặc định lắng nghe trên mọi giao diện mạng. Khi chỉ 
 npm run db:import-postgres
 ~~~
 
+## Quản lý tài khoản
+
+Chạy `npm run admin help` để xem các lệnh. Công cụ đọc thẳng tệp ở `LUOYANG_DATABASE_PATH` và chỉ dùng trên máy chứa tệp đó. Sau khi cập nhật mã, chạy `npm run db:migrate` trước.
+
+~~~sh
+npm run admin list
+npm run admin password tenban
+npm run admin lock tenban lý do khóa
+npm run admin unlock tenban
+npm run admin give tenban knb 5000
+npm run admin give tenban gold 500
+~~~
+
+Đổi mật khẩu và khóa tài khoản sẽ ngắt phiên đang mở. Lệnh cộng hoặc trừ tiền chỉ chạy khi nhân vật đã thoát game. Mọi thay đổi được ghi vào `luoyang_audit_events`.
+
 ## Hướng dẫn cho AI agent
 
 Đọc [AGENTS.md](AGENTS.md) và tài liệu Next.js đi kèm phiên bản đã cài. Xác nhận môi trường, database và tiến trình đang chạy trước khi thay đổi. Giữ nguyên dữ liệu người chơi khi đồng bộ mã. Không đưa tệp môi trường, token hoặc bản sao database vào Git.
@@ -59,4 +74,4 @@ npm run db:import-postgres
 - Mã game server ở [luoyang-online](lib/luoyang-online). Lệnh khởi động dùng [game-server.ts](scripts/lac-duong/game-server.ts).
 - Kiểm tra kết nối theo thứ tự tệp SQLite, game server, web. Nếu đăng nhập trả 503, kiểm tra migration và định dạng SESSION_SECRET. Nếu không vào được game, kiểm tra origin, cổng và WebSocket.
 - Chạy `npm run check`, `npm test` và `npm run build` trong bản sao kiểm thử. Các bài tích hợp tự tạo và xóa database tạm.
-- Khi được yêu cầu cấp tiền trên database thử nghiệm, xác nhận đúng tài khoản, cho nhân vật thoát và chờ hết phiên ghi. Ví nằm trong `luoyang_world_state.equipment.wallet`. KNB dùng đơn vị nguyên, vàng và giao tử lưu theo đồng. Đối chiếu số dư qua API trạng thái sau khi đăng nhập lại.
+- Khi được yêu cầu cấp tiền trên database thử nghiệm, xác nhận đúng tài khoản rồi dùng `npm run admin give`. Ví nằm trong `luoyang_world_state.equipment.wallet`. KNB dùng đơn vị nguyên, vàng và giao tử lưu theo đồng. Đối chiếu số dư qua API trạng thái sau khi đăng nhập lại.

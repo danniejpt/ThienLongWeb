@@ -31,7 +31,7 @@ const MAP_ORNAMENTS = [
   { art: "north", label: "Hướng Bắc", x: 108, y: 0, width: 20, height: 22 },
   { art: "mode", label: "Chế độ chiến đấu", x: 159, y: 4, width: 32, height: 32 },
   { art: "jianghu", label: "Giang hồ", x: 69, y: 4, width: 30, height: 30 },
-  { art: "helper", label: "Trợ giúp", x: 41, y: 23, width: 30, height: 30 },
+  { art: "helper", label: "Hướng dẫn chơi", x: 41, y: 23, width: 30, height: 30 },
   { art: "eye", label: "Bản đồ thế giới", x: 32, y: 83, width: 20, height: 22 },
   { art: "auto", label: "Auto Rồng Việt", x: 36, y: 107, width: 31, height: 32 },
   { art: "currency", label: "Nguyên bảo", x: 64, y: 132, width: 31, height: 32 },
@@ -52,6 +52,8 @@ type NativeTopProps = {
   onMapOpenChange: (open: boolean) => void;
   onToggleShop: () => void;
   onOpenAuto: () => void;
+  guideOpen: boolean;
+  onToggleGuide: () => void;
   onSelectPlayer?: () => void;
   onTravel: (event: MouseEvent<HTMLButtonElement>) => void;
   mapLayerRef: RefObject<HTMLDivElement | null>;
@@ -156,7 +158,7 @@ function NativePetFrame({ pet, onSelect, onToggle, onAction }: {
 }
 
 export function NativeTop({
-  player, portrait, pet, onSelectPet, onTogglePet, onPetAction, mapOpen, shopOpen, autoOpen, autoEnabled, onMapOpenChange, onToggleShop, onOpenAuto,
+  player, portrait, pet, onSelectPet, onTogglePet, onPetAction, mapOpen, shopOpen, autoOpen, autoEnabled, onMapOpenChange, onToggleShop, onOpenAuto, guideOpen, onToggleGuide,
   onSelectPlayer, onTravel,
   mapLayerRef, mapCoordinates, gameHour, onSetGameHour, ready, mapId, onGate, readGuideDestinations, onGuideNavigate,
 }: NativeTopProps) {
@@ -225,11 +227,11 @@ export function NativeTop({
             return <TravelGuideControl key={icon + mapId} style={style} ready={ready} mapId={mapId}
               readDestinations={readGuideDestinations} onNavigate={onGuideNavigate} />;
           }
-          const onClick = icon === "currency" ? onToggleShop : undefined;
+          const onClick = icon === "currency" ? onToggleShop : icon === "helper" ? onToggleGuide : undefined;
           return <button key={icon} className={`ld-native-map-button ld-native-map-button--${icon}`}
             type="button" aria-label={label} data-ld-tooltip={label}
             disabled={!ready} aria-disabled={!onClick || undefined} tabIndex={onClick ? undefined : -1}
-            aria-expanded={icon === "currency" ? shopOpen : undefined} onClick={onClick} style={style} />;
+            aria-expanded={icon === "currency" ? shopOpen : icon === "helper" ? guideOpen : undefined} onClick={onClick} style={style} />;
         })}
         <button className="ld-native-map-plot ld-native-map-button" type="button" aria-label={toggleLabel}
           aria-keyshortcuts="Tab" data-ld-tooltip="Bản đồ khu vực TAB"
