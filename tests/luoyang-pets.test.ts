@@ -274,8 +274,8 @@ test("Lục Nhĩ Mỹ Hầu costs 500,000 KNB and rolls both vitality ranges and
   for (const { rankDraw, vitalityDraw, rank, vitality } of outcomes) {
     const { state, equipment } = initialWorld(character, now);
     equipment.wallet.knb = 1_000_000 - 1;
-    equipment.character.level = 84;
     const world = new GameWorld(state, equipment, map);
+    world.equipment.character.level = 84;
     const egg = buy(world, itemId);
     assert.equal(world.equipment.wallet.knb, 499_999);
     assert.equal(world.perform({ type: "equipment", intent: { type: "purchase", offerId: `knb-${itemId}` } }).ok, false);

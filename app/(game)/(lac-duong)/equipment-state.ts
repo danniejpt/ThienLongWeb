@@ -1,4 +1,5 @@
 import equipmentCatalog from "../../../research/lac-duong-equipment/equipment-8x.json";
+import highLevelCatalog from "../../../research/lac-duong-equipment/equipment-11x.json";
 import gemCatalog from "../../../research/lac-duong-equipment/gem-catalog.json";
 import gemComposeClient from "./gem-compose-client.json";
 import { AUTO_RONG_VIET_VOUCHER_ID, AUTO_RONG_VIET_VOUCHER_NAME, AUTO_RONG_VIET_VOUCHER_PENDING,
@@ -193,6 +194,9 @@ const STAR_VALUES = [6, 7, 8, 9, 10] as const;
 export const PRIMARY_STATS = ["strength", "spirit", "vitality", "willpower", "agility"] as const;
 export type PrimaryAllocation = Partial<Record<(typeof PRIMARY_STATS)[number], number>>;
 
+/** Every character plays at the level cap. */
+export const CHARACTER_LEVEL = 119;
+
 function potentialAtLevel(level: number) {
   return Math.max(0, Math.min(level, 39) - 29) +
     2 * Math.max(0, Math.min(level, 49) - 39) + 3 * Math.max(0, level - 49);
@@ -255,6 +259,9 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
   ...equipmentCatalog.templates.map((item): [number, EquipmentTemplate] => [item.itemId, {
     ...item, baseStats: catalogStats(item.baseStats), rollOptions: catalogStats(item.rollOptions),
   }]),
+  ...highLevelCatalog.templates.map(({ artifact, ...item }): [number, EquipmentTemplate] => [item.itemId, {
+    ...item, ...(artifact && { artifact: true }), baseStats: catalogStats(item.baseStats), rollOptions: catalogStats(item.rollOptions),
+  }]),
   ...artifactWeapons.map((item): [number, EquipmentTemplate] => [item.itemId, item]),
   ...SHOP_APPEARANCE.map((item): [number, EquipmentTemplate] => [item.itemId, {
     itemId: item.itemId, name: item.name, icon: item.icon, requiredLevel: item.requiredLevel,
@@ -266,10 +273,15 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
 ]);
 const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && template.requiredLevel >= 80 && template.requiredLevel <= 89);
-const LEVEL_8X_EQUIPMENT_IDS = new Set(LEVEL_8X_EQUIPMENT.map(template => template.itemId));
+/** Only bosses drop gear above 8x. */
+const BOSS_ONLY_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
+  !template.fixedStats && template.requiredLevel >= 100);
+const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact);
+const HIGH_ARTIFACTS = BOSS_ONLY_EQUIPMENT.filter(template => template.artifact);
+const NINE_STAR_EQUIPMENT_IDS = new Set([...LEVEL_8X_EQUIPMENT, ...highLevelCatalog.templates].map(template => template.itemId));
 
 export function shopEquipmentStars(itemId: number): Stars | undefined {
-  return LEVEL_8X_EQUIPMENT_IDS.has(itemId) ? 9 : undefined;
+  return NINE_STAR_EQUIPMENT_IDS.has(itemId) ? 9 : undefined;
 }
 
 export const GEM_ITEMS: ReadonlyMap<number, Gem> = new Map(
@@ -333,7 +345,7 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
   { id: "knb-" + HOA_DANG_PROTECTION, itemId: HOA_DANG_PROTECTION, kind: "loot", level: 1,
     ...HOA_DANG_ITEMS[HOA_DANG_PROTECTION], price: HOA_DANG_PROTECTION_PRICE },
   ...Array.from(EQUIPMENT_TEMPLATES.values())
-    .filter(item => !item.fixedStats && (item.equipPoint !== 0 || item.artifact))
+    .filter(item => !item.fixedStats && (item.equipPoint !== 0 || item.artifact) && !BOSS_ONLY_EQUIPMENT.includes(item))
     .map(item => ({
       id: "knb-" + item.itemId, itemId: item.itemId, name: item.name, icon: item.icon,
       price: 350, kind: "equipment" as const, level: item.requiredLevel,
@@ -368,7 +380,7 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
 
 const offersById = new Map(SHOP_OFFERS.map(offer => [offer.id, offer]));
 const valueSegments: ReadonlyMap<number, Stats> = new Map([
-  ...equipmentCatalog.valueSegments.map((segment): [number, Stats] => [segment.segmentId, catalogStats(segment.values)]),
+  ...[...equipmentCatalog.valueSegments, ...highLevelCatalog.valueSegments].map((segment): [number, Stats] => [segment.segmentId, catalogStats(segment.values)]),
   [92, { externalAttack: 1021, internalAttack: 1021, accuracy: 1134, criticalAttack: 9, strength: 107,
     spirit: 107, vitality: 106, willpower: 106, agility: 58, allPrimaryAttributes: 20 }],
 ]);
@@ -382,12 +394,12 @@ const BASE_STATS: Stats = {
 const BASE_CHARACTER: EquipmentState["character"] = {
   name: "ThiênNhật",
   school: "Tinh Túc",
-  level: 89,
+  level: CHARACTER_LEVEL,
   hp: BASE_STATS.maxHp,
   mp: BASE_STATS.maxMp,
   rage: 1000,
   maxRage: 1000,
-  unspentPoints: potentialAtLevel(89),
+  unspentPoints: potentialAtLevel(CHARACTER_LEVEL),
   allocatedPoints: {},
 };
 
@@ -612,8 +624,12 @@ const gemsAtLevel = (level: 8 | 9) => [...GEM_ITEMS.values()].filter(gem =>
   gem.catalogVariant === "standard" && gem.level === level && (gem.secondaryLevel ?? level) === level);
 const HIGH_LEVEL_GEMS = { 8: gemsAtLevel(8), 9: gemsAtLevel(9) };
 
-export function rollTenStarLoot(random: () => number): BossEquipmentDrop {
-  const template = LEVEL_8X_EQUIPMENT[randomInt(0, LEVEL_8X_EQUIPMENT.length - 1, random)];
+/** Chances, in percent, that the player who holds the claim on a boss also gets an 11x item or a level 102 artifact. */
+export const BOSS_11X_DROP_PERCENT = 10;
+export const BOSS_ARTIFACT_DROP_PERCENT = 3;
+
+export function rollTenStarLoot(random: () => number, pool = LEVEL_8X_EQUIPMENT): BossEquipmentDrop {
+  const template = pool[randomInt(0, pool.length - 1, random)];
   return { itemId: template.itemId, quantity: 1, affixes: rollAffixes(template, 10, random) };
 }
 
@@ -630,6 +646,10 @@ export function rollBachLamHyLoot(random: () => number, { owner, damageShare }: 
   if (owner || roll(0.30, 0.70)) items.push({ itemId: SONGSHAN_KNB, quantity: 1, knbValue: 10_000 });
   if (owner || roll(0.05, 0.30)) items.push(rollTenStarLoot(random));
   if (owner ? random() < 0.20 : roll(0.05, 0.30)) items.push(rollHighLevelGemLoot(owner ? 9 : 8, random));
+  // On top of the 8x item, and always about a fifth as likely or less.
+  const chance = owner ? BOSS_11X_DROP_PERCENT / 100 : Math.min(0.06, 0.01 + damageShare / 5);
+  if (random() < chance) items.push(rollTenStarLoot(random, LEVEL_11X_EQUIPMENT));
+  if (random() < chance * BOSS_ARTIFACT_DROP_PERCENT / BOSS_11X_DROP_PERCENT) items.push(rollTenStarLoot(random, HIGH_ARTIFACTS));
   return items;
 }
 
@@ -1258,7 +1278,7 @@ function validateSavedItem(value: unknown): value is BagItem {
   } else {
     const stars = item.stars;
     if (item.sockets.length !== 4 || !STAR_VALUES.includes(stars) ||
-      (stars >= 9 && !LEVEL_8X_EQUIPMENT_IDS.has(item.itemId))) return false;
+      (stars >= 9 && !NINE_STAR_EQUIPMENT_IDS.has(item.itemId))) return false;
     const [min, max] = attributeCountLimits(template, stars);
     if (item.affixes.length < min || item.affixes.length > max) return false;
     for (const affix of item.affixes) {
@@ -1355,6 +1375,16 @@ export function upgradeWeaponSkinStats(state: EquipmentState) {
   }
   if (changed) state.revision++;
   return changed;
+}
+
+/** Brings a character saved below the level cap up to it. Points already spent stay where they are. */
+export function raiseCharacterLevel(state: EquipmentState) {
+  const { character } = state;
+  if (character.level >= CHARACTER_LEVEL) return false;
+  character.unspentPoints = potentialAtLevel(CHARACTER_LEVEL) - (allocationTotal(character.allocatedPoints ?? {}) ?? 0);
+  character.level = CHARACTER_LEVEL;
+  state.revision++;
+  return true;
 }
 
 export function restoreEquipmentState(raw: string | null): EquipmentState {

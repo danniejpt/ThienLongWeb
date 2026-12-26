@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { EQUIPMENT_TEMPLATES } from "../app/(game)/(lac-duong)/equipment-state";
+import { EQUIPMENT_TEMPLATES, SHOP_OFFERS } from "../app/(game)/(lac-duong)/equipment-state";
 import { WAR_BOSS_POINT, WAR_GATES, warMapBounds, warNavigation, WAR_NPC } from "../app/(game)/(lac-duong)/war-map";
 import { getCombatCatalog } from "../lib/lac-duong-combat/catalog";
 import { duelRecipient, skillTargetsGround, type CombatState, type MobRecipient, type PeerRecipient } from "../lib/lac-duong-combat/model";
@@ -15,7 +15,7 @@ import { parseGameMessage } from "../lib/luoyang-online/protocol";
 import { initialWorld } from "../lib/luoyang-online/state";
 import { GameWorld } from "../lib/luoyang-online/world";
 
-const weapon = [...EQUIPMENT_TEMPLATES.values()].find(item => item.artifact && item.equipPoint === 0)!;
+const weapon = [...EQUIPMENT_TEMPLATES.values()].find(item => item.artifact && SHOP_OFFERS.some(offer => offer.itemId === item.itemId))!;
 const geometry = loadWorldGeometry();
 const start = 1_800_000_000_000;
 const character: LuoyangCharacter = { ...defaultLuoyangAppearance("male"), name: "" };

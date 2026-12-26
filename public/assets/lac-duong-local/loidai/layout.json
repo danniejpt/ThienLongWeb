@@ -1,0 +1,38 @@
+{
+  "bounds": {
+    "minX": -88,
+    "maxX": -24,
+    "minZ": -4,
+    "maxZ": 60
+  },
+  "spawn": {
+    "x": -58,
+    "z": 31
+  },
+  "groundY": 8,
+  "fog": {
+    "color": [
+      0.305882,
+      0.752941,
+      0.972549
+    ],
+    "near": 25,
+    "far": 34
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/loidai/nav.bin",
+    "columns": 128,
+    "rows": 128,
+    "minX": -88,
+    "minZ": -4,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/loidai/height.bin",
+    "columns": 65,
+    "rows": 65,
+    "minX": -88,
+    "minZ": -4,
+    "cellSize": 1
+  }
+}

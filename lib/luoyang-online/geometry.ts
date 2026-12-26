@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { canTraverseChallenge } from "../../app/(game)/(lac-duong)/challenge-area";
-import { duelArenaLayout } from "../../app/(game)/(lac-duong)/duel-arena";
 import { GAME_MAPS, toWorldPoint, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import { clearsWalkCircle, createNavigation, type CityBounds, type GridFile, type MapPoint, type WalkClearance } from "../../app/(game)/(lac-duong)/navigation";
 import { warMapBounds, warNavigation } from "../../app/(game)/(lac-duong)/war-map";
@@ -19,8 +18,8 @@ export type PackedMap = {
 
 export type PackedWorld = {
   version: string;
-  // The duel arena is generated and the battlefield is cut from Tung Sơn, so neither is part of the packed file.
-  maps: Record<Exclude<GameMapId, "loidai" | "cochien">, PackedMap>;
+  // The battlefield is cut from Tung Sơn, so it is not part of the packed file.
+  maps: Record<Exclude<GameMapId, "cochien">, PackedMap>;
   npcs: (MapPoint & { id: string | number })[];
   songshan: { placements: SongshanSpawn[]; eliteCandidates: Record<string, SongshanSpawnPoint[]> };
 };
@@ -102,7 +101,7 @@ export async function loadWorldGeometry(path = "data/luoyang-world.v1.json.gz") 
   const packed = JSON.parse(gunzipSync(await readFile(path)).toString("utf8")) as PackedWorld;
   if (!/^[0-9a-f]{64}$/.test(packed.version)) throw new Error("Invalid server map version");
   const maps = { luoyang: prepareMap(packed.maps.luoyang, true), songshan: prepareMap(packed.maps.songshan, false),
-    loidai: prepareMap({ ...duelArenaLayout(), colliders: [], walls: [] }, false), cochien: warMap(packed.maps.songshan) };
+    loidai: prepareMap(packed.maps.loidai, false), cochien: warMap(packed.maps.songshan) };
   if (Object.keys(GAME_MAPS).some(id => !maps[id as GameMapId])) throw new Error("Missing game map");
   return {
     version: packed.version, maps, songshan: packed.songshan,

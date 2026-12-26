@@ -190,6 +190,8 @@ function tend(body: BotBody, kit: Kit, war: WarField, self: WarFighter, now: num
 function chooseFoe(body: BotBody, state: CombatState, now: number, random: () => number) {
   const current = body.target && state.mobs?.[body.target];
   const atWar = !!body.world.warState();
+  // A duel has one rival and no boss to save strength for, so distance never matters there.
+  const dueling = !!body.world.duelState()?.match;
   if (current && current.hp > 0 && now < body.retargetAt && gapBetween(state.position, current.position) < FIGHT_RANGE &&
     (!atWar || !isDuelRecipient(current.id) || !nearGate(current.position))) return current;
   let best: NonNullable<typeof state.mobs>[MobRecipient] | undefined, score = Infinity;
@@ -199,7 +201,7 @@ function chooseFoe(body: BotBody, state: CombatState, now: number, random: () =>
     const rival = isDuelRecipient(mob.id);
     if (atWar && rival && gap > GATE_GUARD && nearGate(mob.position)) continue;
     // Boss hunters march on, and only turn on a rival who stands in their way.
-    if (gap > (body.holding || (rival && body.temper.bossLove > BOSS_HUNTER) ? AMBUSH_RANGE : FIGHT_RANGE)) continue;
+    if (!dueling && gap > (body.holding || (rival && body.temper.bossLove > BOSS_HUNTER) ? AMBUSH_RANGE : FIGHT_RANGE)) continue;
     const value = gap + mob.hp / mob.maxHp * 6 + random() * 6 + (rival ? 0 : body.temper.bossLove > BOSS_HUNTER ? -26 : 6);
     if (value < score) { best = mob; score = value; }
   }

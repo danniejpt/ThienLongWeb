@@ -1,6 +1,6 @@
 import type { SongshanSpawn } from "./songshan";
 
-// The Web 3D character starts at level 89.
+// Tuned for the 8x gear every character can buy.
 const SONGSHAN_BALANCE = {
   normal: { health: 5, attack: 3, defense: 3 },
   elite: { health: 7, attack: 3.25, defense: 4 },

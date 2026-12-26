@@ -18,6 +18,8 @@ export { equipmentAppearance, type EquippedAppearance } from "./equipped-appeara
 const WEAPONS = new Set([
   10200018, 10201018, 10202018, 10203018, 10204018, 10205018,
   10300004, 10302004, 10304004, 10305004,
+  10200026, 10201026, 10202026, 10203026, 10204026, 10205026,
+  10300100, 10301100, 10301200, 10302100, 10303100, 10303200, 10304100, 10305100, 10305200,
 ]);
 const WEAPON_ASSETS = "/assets/lac-duong-local/equipment-weapons/";
 

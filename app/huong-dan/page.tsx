@@ -10,6 +10,7 @@ import { THIEN_TU_GUARDS, THIEN_TU_ROSTER } from "@/lib/lac-duong-combat/thien-t
 import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS } from "@/lib/luoyang-online/duel";
 import { GUILDS } from "@/lib/luoyang-online/guilds";
 import { WAR_BOSS_RESPAWN_MS, WAR_PROTECT_MS, WAR_RELIVE_MS } from "@/lib/luoyang-online/guild-war";
+import { BOSS_11X_DROP_PERCENT, BOSS_ARTIFACT_DROP_PERCENT } from "@/app/(game)/(lac-duong)/equipment-state";
 import { WAR_BOSS_POINT, WAR_GATES, WAR_MAP_SIZE } from "@/app/(game)/(lac-duong)/war-map";
 import styles from "./guide.module.css";
 
@@ -94,7 +95,7 @@ const EVENTS: readonly Event[] = [
     ],
     rewards: [{
       note: "Phần của người giữ quyền. Muốn giữ quyền, hãy gây sát thương sớm và đều tay.",
-      items: [["Đồ 8x, 10 sao", 100], ["10.000 KNB", 100], ["Cao Cấp Bảo Thạch Hợp Thành Phù", 100], ["Ngọc cấp 9", 20]],
+      items: [["Đồ 8x, 10 sao", 100], ["10.000 KNB", 100], ["Cao Cấp Bảo Thạch Hợp Thành Phù", 100], ["Ngọc cấp 9", 20], ["Đồ 11x, 10 sao", BOSS_11X_DROP_PERCENT], ["Thần khí 102, 10 sao", BOSS_ARTIFACT_DROP_PERCENT]],
     }],
     tips: [
       "Người góp sát thương mà không giữ quyền vẫn có cơ hội nhận phần riêng. Đánh càng nhiều, cơ hội càng cao.",
@@ -168,7 +169,7 @@ const EVENTS: readonly Event[] = [
       "Cùng bang đánh boss ở giữa bản đồ, rồi nhặt túi của mình.",
     ],
     tips: [
-      "Phần thưởng giống Bạch Lâm Hy: đồ chế 8x 10 sao, ngọc 8 hoặc 9, Phiếu KNB và Hợp Thành Phù. Đánh boss càng nhiều thì cơ hội càng cao.",
+      "Phần thưởng giống Bạch Lâm Hy: đồ chế 8x 10 sao, hiếm hơn là đồ 11x và thần khí 102, ngọc 8 hoặc 9, Phiếu KNB và Hợp Thành Phù. Đánh boss càng nhiều thì cơ hội càng cao.",
       "Bang gây nhiều sát thương lên boss nhất được cộng thêm cơ hội nhận đồ.",
       `Ngã xuống thì ${seconds(WAR_RELIVE_MS)} sau hồi sinh tại cổng, không mất tiền hay đồ.`,
       "Trân thú không được vào. Bấm Rời trận để về Lạc Dương.",

@@ -760,6 +760,11 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
       const peer = peers.get(id);
       return !!peer && isRival(peer);
     },
+    /** Where a player stands, on screen or not. The model under `target` only has a position relative to this. */
+    position(id: string): MapPoint | undefined {
+      const point = peers.get(id)?.root.position;
+      return point && { x: point.x, z: point.z };
+    },
     target(id: string): HitTarget | undefined {
       const peer = peers.get(id);
       if (!peer?.root.visible) return;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
-import { EQUIPMENT_TEMPLATES } from "../app/(game)/(lac-duong)/equipment-state";
+import { EQUIPMENT_TEMPLATES, SHOP_OFFERS } from "../app/(game)/(lac-duong)/equipment-state";
 import { getCombatCatalog } from "../lib/lac-duong-combat/catalog";
 import { duelRecipient, skillTargetsGround, type PeerRecipient } from "../lib/lac-duong-combat/model";
 import { createSongshanState } from "../lib/lac-duong-combat/songshan";
@@ -12,7 +12,7 @@ import { parseGameMessage } from "../lib/luoyang-online/protocol";
 import { initialWorld } from "../lib/luoyang-online/state";
 import { GameWorld } from "../lib/luoyang-online/world";
 
-const weapon = [...EQUIPMENT_TEMPLATES.values()].find(item => item.artifact && item.equipPoint === 0)!;
+const weapon = [...EQUIPMENT_TEMPLATES.values()].find(item => item.artifact && SHOP_OFFERS.some(offer => offer.itemId === item.itemId))!;
 const geometry = loadWorldGeometry();
 const start = 1_800_000_000_000;
 const character: LuoyangCharacter = { ...defaultLuoyangAppearance("male"), name: "" };
@@ -118,7 +118,7 @@ test("accepting moves both players to a separate map and nobody can strike durin
   assert.equal(look(first).combat.selectedTarget, duelRecipient(ids[1]));
 });
 
-test("the stage edge stops a fighter", async () => {
+test("the yard wall stops a fighter", async () => {
   const { first, map, advance } = await arena();
   first.perform({ type: "move", direction: { x: -1, z: 0 } });
   for (let step = 0; step < 40; step++) {
@@ -126,7 +126,7 @@ test("the stage edge stops a fighter", async () => {
     first.perform({ type: "move", direction: { x: -1, z: 0 }, renew: true });
   }
   const { position } = look(first);
-  assert.ok(position.x >= 30 && position.x < 31, String(position.x));
+  assert.ok(position.x >= 13 && position.x < 14.5, String(position.x));
   assert.ok(map.maps.loidai.canStand(position));
 });
 
@@ -134,7 +134,7 @@ test("damage reaches the opponent's own state, and a knockout returns both playe
   const { first, second, ids, advance } = await arena();
   const before = look(second).combat.player.hp;
   assert.equal(before, look(second).combat.player.maxHp);
-  first.perform({ type: "goTo", point: { x: 55.5, z: 48 } });
+  first.perform({ type: "goTo", point: { x: 37.5, z: 35 } });
   advance(4_000);
   assert.equal(first.perform({ type: "attack", target: duelRecipient(ids[1]) }).ok, true);
   for (let waited = 0; look(second).combat.player.hp === before && waited < 5_000; waited += 50) advance(50);
@@ -184,6 +184,9 @@ test("poison, control and stolen resources cross between the two states without 
     const match = await arena({ schools: [school, (school + 1) % catalog.schools.length], random: seeded(school + 1) });
     const { first, second, ids, advance } = match;
     const worlds = [first, second] as const;
+    // Meet in the middle first, or a ranged school can win before a melee one arrives.
+    for (const [index, world] of worlds.entries()) world.perform({ type: "goTo", point: { x: 29.1 + index * 1.8, z: 35 } });
+    advance(3_000);
     for (let round = 0; round < 120 && !look(first).duel?.match?.outcome; round++) {
       for (const [index, world] of worlds.entries()) {
         const { combat } = look(world);
@@ -193,7 +196,7 @@ test("poison, control and stolen resources cross between the two states without 
         const skill = skills[(round + index) % skills.length];
         const foe = combat.mobs?.[rival]?.position ?? combat.position;
         world.perform({ type: "cast", skillId: skill.id, ground: skillTargetsGround(skill) ? foe : undefined });
-        if (round % 5 === 0) world.perform({ type: "goTo", point: { x: 47 + index * 2, z: 48 } });
+        if (round % 5 === 0) world.perform({ type: "goTo", point: { x: 29.1 + index * 1.8, z: 35 } });
       }
       advance(250);
       for (const [index, world] of worlds.entries()) {

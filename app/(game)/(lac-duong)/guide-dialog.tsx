@@ -51,10 +51,11 @@ const TOPICS: readonly Topic[] = [
     id: "weapon",
     label: "Chọn vũ khí theo phái",
     lines: [
-      "Bấm Nguyên bảo cạnh bản đồ nhỏ, vào Tiệm Trang Bị rồi chọn mục Thần khí. Mỗi món 350 KNB. Đúng loại thì được thêm sức công.",
-      "Thiếu Lâm, Minh Giáo, Cái Bang: Dung Kim Lạc Nhật Đao.",
-      "Võ Đang, Nga My, Tinh Túc: Thu Thủy Vô Ngấn Kiếm.",
-      "Thiên Long, Thiên Sơn, Tiêu Dao: Vạn Hác Tùng Phong Phiến hoặc Bích Hải Ngân Đào Hoàn.",
+      "Bấm Nguyên bảo cạnh bản đồ nhỏ, vào Tiệm Trang Bị rồi chọn mục Thần khí. Mỗi món cấp 82 giá 350 KNB. Đúng loại thì được thêm sức công.",
+      "Thiếu Lâm, Minh Giáo, Cái Bang: Dung Kim Lạc Nhật Đao. Bản cấp 102 là Đại Đường Côn Nhạc, Đại Hạ Long Tước, Đại Tần Phong Đích.",
+      "Võ Đang, Nga My, Tinh Túc: Thu Thủy Vô Ngấn Kiếm. Bản cấp 102 là Đại Thương Trần Ảnh, Đại Chu Lam Dạ, Đại Tấn Tinh Ngân.",
+      "Thiên Long, Thiên Sơn, Tiêu Dao: Vạn Hác Tùng Phong Phiến hoặc Bích Hải Ngân Đào Hoàn. Bản cấp 102 là Đại Hán Hoằng Cương, Đại Tùy Ngưng Sương, Đại Tống Quân Sầm.",
+      "Thần khí cấp 102 không bán, chỉ boss sự kiện mới rơi.",
     ],
   },
   {
@@ -84,6 +85,7 @@ const TOPICS: readonly Topic[] = [
     lines: [
       "Nhấp phải món đồ trong Tay nải để mặc. Trong bảng Nhân vật, nhấp phải để tháo.",
       "Bành Hoài Ngọc khảm, gỡ và hợp thành bảo thạch. Tiệm Nguyên Bảo cạnh bản đồ nhỏ bán đồ bằng KNB.",
+      "Đồ 11x và thần khí 102 không bán. Bạch Lâm Hy và boss bang chiến có thể rơi. Đồ 11x hiếm hơn đồ 8x, thần khí 102 hiếm nhất.",
       "Điểm tiềm năng còn dư nằm trong bảng Nhân vật.",
     ],
   },

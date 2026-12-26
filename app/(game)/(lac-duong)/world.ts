@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { CHARACTER_LEVEL } from "./equipment-state";
 import { createActor, hoaDangDiggingPose, hoaDangPlacePose, type ActorPoseSample } from "./actor";
 import { autoAttackOptions, nearbyAutoTargets, shouldCheckAuto, type AutoRongVietSettings } from "./auto-rong-viet";
 import { BLIND_WALK_SPEED_MULTIPLIER, createBlindWalk } from "./blind-walk";
@@ -363,7 +364,7 @@ export function startWorld(
   }
   const squad = inTown && combat ? createThienTuEncounter({ scene, combat, assets, navigation, heightAt, shade: lighting.addActor,
     playerHeadHeight: avatar.standingHeadHeight,
-    playerLevel: playerLevel ?? (() => 89),
+    playerLevel: playerLevel ?? (() => CHARACTER_LEVEL),
     presentation: online?.current,
     enabled: () => !online || inChallenge(),
     prepareShaders,
@@ -1119,8 +1120,7 @@ export function startWorld(
     const peerId = id.slice(9);
     // On the battlefield the server brings a rival into the fight once they are chosen.
     if (inWar ? !remotePlayers?.isRival(peerId) : !isHostileTarget(combat.current(), id)) return;
-    const peer = remotePlayers?.target(peerId);
-    return peer && { x: peer.root.position.x, z: peer.root.position.z };
+    return remotePlayers?.position(peerId);
   }
 
   function attackTarget(point: MapPoint, id: "dummy" | MobRecipient) {

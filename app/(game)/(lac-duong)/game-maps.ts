@@ -1,4 +1,4 @@
-import { DUEL_ARENA_SIZE } from "./duel-arena";
+import { DUEL_ARENA_SIZE, DUEL_CENTER } from "./duel-arena";
 import type { CityBounds, MapPoint } from "./navigation";
 import { WAR_MAP_SIZE, WAR_NPC } from "./war-map";
 
@@ -33,19 +33,19 @@ export const GAME_MAPS = {
     arrival: { x: 42, z: 54 },
     destination: "luoyang",
   },
-  // Built from duel-arena.ts. Only an accepted duel leads here, so its gate is out of reach.
+  // The original arena, converted by scripts/lac-duong/import-tlbb-map.ts. Only an accepted duel leads here, so its gate is out of reach.
   loidai: {
     name: "Lôi Đài",
     size: DUEL_ARENA_SIZE,
-    layout: "",
-    model: "",
-    mobileModel: "",
-    nav: "",
-    height: "",
-    minimap: "",
-    environment: "environment/",
+    layout: "loidai/layout.json",
+    model: "loidai/map.glb",
+    mobileModel: "loidai/map.mobile.glb",
+    nav: "loidai/nav.bin",
+    height: "loidai/height.bin",
+    minimap: "loidai/minimap",
+    environment: "loidai/environment/",
     gate: { x: -1_000, z: -1_000 },
-    arrival: { x: DUEL_ARENA_SIZE / 2, z: DUEL_ARENA_SIZE / 2 },
+    arrival: DUEL_CENTER,
     destination: "luoyang",
   },
   // Cut from Tung Sơn by scripts/lac-duong/build-war-map.ts. Players enter and leave through the guild war steward.

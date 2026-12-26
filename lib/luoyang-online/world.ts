@@ -5,7 +5,7 @@ import { canTraverseChallenge, CHALLENGE_STAIRS_OUTSIDE, isChallengePosition, st
 import { createCityCombatSession } from "../../app/(game)/(lac-duong)/combat-session";
 import { DUEL_CORNERS } from "../../app/(game)/(lac-duong)/duel-arena";
 import { equipmentAppearance, type EquippedAppearance } from "../../app/(game)/(lac-duong)/equipped-appearance";
-import { applyEquipmentAction, consumePetItem, rollBachLamHyLoot, upgradeWeaponSkinStats,
+import { applyEquipmentAction, consumePetItem, raiseCharacterLevel, rollBachLamHyLoot, upgradeWeaponSkinStats,
   type EquipmentAction, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 import { GAME_MAPS, GEM_NPC_ID, PORTAL_RADIUS, RELIVE_POINT, RELIVE_WAIT_MS, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import { LONG_BA_THIEN, quoteTreatment } from "../../app/(game)/(lac-duong)/long-ba-thien";
@@ -222,6 +222,7 @@ export class GameWorld {
       this.combat.command({ type: "clearPetStatuses", pet }, this.now);
     }
     this.cancelHoaDangCasts();
+    if (raiseCharacterLevel(equipment)) this.dirty = true;
     if (upgradeWeaponSkinStats(equipment)) {
       this.combat.syncEquipment(equipment);
       this.dirty = true;
