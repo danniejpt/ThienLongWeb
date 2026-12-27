@@ -12,6 +12,7 @@ import { canCancelPlayerStatus } from "./manual-status-cancel";
 import { ELEMENTAL_MEDICINE_GROUP, medicineBlocker, medicineCooldownKey, NPC_PHARMACY_ASSETS, npcMedicine } from "../npc-pharmacy";
 import { ARENA_BOUNDS, DUMMY_POSITION, DUMMY_STATS, findCombatSkill, insideArenaBounds, isDuelRecipient, isMobRecipient, isPeerRecipient, RANK_16_MASTERY,
   skillTargetsGround } from "./model";
+import { provisionStatus } from "../secret-provisions";
 import { RECOVERY_ITEMS, RECOVERY_ITEM_COOLDOWN_MS, recoveryCooldownKey, recoveryItemBlocker } from "./recovery-items";
 import { canDetonateTrap, placeTrap, stepTrap, type ActiveTrap, type TrapPlacement } from "./traps";
 import type {
@@ -189,6 +190,12 @@ function appendEvent(state: CombatState, event: Omit<CombatEvent, "id" | "at">) 
   if (state.events.length > MAX_EVENTS) state.events.shift();
 }
 
+function addNumbers(first: Readonly<Record<string, number>> | undefined, second: Readonly<Record<string, number>>) {
+  const sum: Record<string, number> = { ...first };
+  for (const [key, value] of Object.entries(second)) sum[key] = (sum[key] ?? 0) + value;
+  return sum;
+}
+
 export function combatStatsFor(state: CombatState, recipient: Recipient) {
   const base = isMobRecipient(recipient) ? state.mobs?.[recipient]?.stats : recipient === "player" ? state.player.stats : DUMMY_STATS;
   const result = copyStats(base ?? DUMMY_STATS);
@@ -203,6 +210,14 @@ export function combatStatsFor(state: CombatState, recipient: Recipient) {
     for (const stat of ["accuracy", "evasion", "critical", "criticalDefense"] as const) {
       result[stat] += changes[stat] ?? 0;
     }
+    for (const element of ELEMENTS) result.penetration[element] += changes.penetration?.[element] ?? 0;
+    if (changes.resistanceFloor) {
+      const floor = result.resistanceFloor ?? { ice: 0, fire: 0, mystic: 0, poison: 0 };
+      result.resistanceFloor = { ice: floor.ice + (changes.resistanceFloor.ice ?? 0), fire: floor.fire + (changes.resistanceFloor.fire ?? 0),
+        mystic: floor.mystic + (changes.resistanceFloor.mystic ?? 0), poison: floor.poison + (changes.resistanceFloor.poison ?? 0) };
+    }
+    if (changes.features) result.features = addNumbers(result.features, changes.features);
+    if (changes.taken) result.channelRates = { ...result.channelRates, taken: addNumbers(result.channelRates?.taken, changes.taken) };
   }
   for (const stat of ["attack", "defense"] as const) {
     for (const channel of DAMAGE_CHANNELS) {
@@ -711,6 +726,10 @@ function useNpcMedicine(state: CombatState, itemId: number, catalog: CombatCatal
   const { effect } = item;
   removeStatuses(state, "player", ({ status }) => status.breakOnAction === true, "Phá");
   state.cooldowns[medicineCooldownKey(item)] = state.now + item.cooldownMs;
+  if (effect.kind === "provision") {
+    grantStatus(state, "player", provisionStatus(effect.provision, state.schoolId, state.player.stats.features, NPC_PHARMACY_ASSETS + item.icon + ".png"), activeCastSkill(state, catalog));
+    return;
+  }
   const attribute = { ice: "Băng công", fire: "Hỏa công", mystic: "Huyền công", poison: "Độc công" }[effect.element];
   grantStatus(state, "player", {
     id: effect.impactId, presentationId: effect.presentationId, label: item.name, kind: "buff",
@@ -812,7 +831,7 @@ function applyEffects(
     const learned = soulSkillEffect(state.player.equipmentEffects, skillId, state.schoolId);
     effects = effects.flatMap(effect => effect.kind !== "martialSoul" ? [effect] : learned ? [learned] : []);
   }
-  const { features, engravedSkill } = state.player.stats;
+  const { features, engravedSkill } = combatStatsFor(state, "player");
   const firstSkill = !!features && state.schoolId !== null && skillId === engravedSkillId(state.schoolId, "skill1");
   const hit = new Map<Recipient, boolean>();
   const onHit = checkHit ? state.statuses.player.filter(({ status }) => status.onHit) : [];
@@ -885,6 +904,8 @@ function applyEffects(
         if (engravedSkill && checkHit && target !== "player" && skillId === engravedSkill.skillId) {
           total = snapshotRound(total * (100 + (engravedSkill.percent ?? 0)) / 100) + (engravedSkill.flat ?? 0);
         }
+        const strongCritical = critical && checkHit && target !== "player" ? state.statuses.player.reduce((sum, { status }) => sum + (status.criticalDamagePercent ?? 0), 0) : 0;
+        if (strongCritical) total = snapshotRound(total * (100 + strongCritical) / 100);
         if (features && checkHit && target !== "player" && total > 0) {
           if (firstSkill && features[3] && draw() * 100 < features[3]) total *= 2;
           if (critical && features[20] && draw() < 0.25) total = snapshotRound(total * (100 + features[20]) / 100);
@@ -919,8 +940,8 @@ function applyEffects(
               }
             }
             if (features?.[14] && checkHit && state.player.hp > 0 && draw() < 0.06) {
-              // The original only says that monsters give less.
-              const drained = Math.min(amount * features[14] / 100 * (isRivalPlayer(target) ? 1 : 0.5), state.player.maxHp * 0.05);
+              // The rebuilt server code of the original divides the share by five for monsters.
+              const drained = Math.min(amount * features[14] / 100 * (isRivalPlayer(target) ? 1 : 0.2), state.player.maxHp * 0.05);
               const restored = changeResource(state, "hp", Math.trunc(drained));
               if (restored > 0) appendEvent(state, { kind: "heal", target: "player", label: "Cấp Thủ", amount: restored, skillId });
             }
@@ -2282,7 +2303,12 @@ export function updateCombat(
           command.reason === "control" ? "Khống chế ngắt thi triển" : "Đã dừng thi triển");
       }
       break;
-    case "takeDamage":
+    case "takeDamage": {
+      const immune = command.source ? combatStatsFor(state, "player").features?.[13] : undefined;
+      if (immune && state.player.hp > 0 && draw() * 100 < immune) {
+        appendEvent(state, { kind: "immune", target: "player", label: "Ngự Kháng", skillId: command.skillId });
+        break;
+      }
       if (Number.isFinite(command.amount) && command.amount > 0 &&
           damagePlayer(state, catalog, Math.round(command.amount), command.skillId, false,
             command.source && { source: command.source, draw }) > 0) {
@@ -2290,6 +2316,7 @@ export function updateCombat(
         if (skill) disturb(state, skill, draw);
       }
       break;
+    }
     case "forfeit":
       state.player.hp = 0;
       stopForDeath(state, false);

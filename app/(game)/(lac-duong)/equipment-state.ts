@@ -39,7 +39,8 @@ import type { CombatState, Elements } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
 import { SONGSHAN_CHARM, SONGSHAN_GOLD, SONGSHAN_KNB, type BossEquipmentDrop, type HiddenWeaponDrop, type SongshanLootItem } from "@/lib/lac-duong-combat/songshan";
 import { PET_FOOD, PET_SHOP_ITEMS } from "@/lib/lac-duong-pets/catalog";
-import { medicineBlocker, npcMedicine, npcResalePrice, NPC_SHOP_BUYBACK_SLOTS, NPC_SHOP_MAX_PURCHASE } from "@/lib/npc-pharmacy";
+import { medicineBlocker, NPC_PHARMACY_STOCK, npcMedicine, npcResalePrice, NPC_SHOP_BUYBACK_SLOTS, NPC_SHOP_MAX_PURCHASE } from "@/lib/npc-pharmacy";
+import { PROVISION_LEVEL, PROVISIONS, SECRET_FOOD_GROUP } from "@/lib/secret-provisions";
 import { normalizeZaloPhoneNumber } from "@/lib/zalo-phone";
 import { LONG_BA_THIEN, quoteTreatment } from "./long-ba-thien";
 
@@ -258,8 +259,8 @@ export type EquipmentAction = (
 export type ShopOffer = {
   id: string;
   itemId: number;
-  kind: Exclude<BagItem["kind"], "voucher" | "medicine">;
-  category?: ShopAppearanceCategory | "token" | "hiddenWeapon" | "tattoo" | "refine" | "engraving" | "soul" | "petEgg" | "petSkill" | "petChest";
+  kind: Exclude<BagItem["kind"], "voucher">;
+  category?: ShopAppearanceCategory | "token" | "hiddenWeapon" | "tattoo" | "refine" | "engraving" | "soul" | "provision" | "petEgg" | "petSkill" | "petChest";
   price: number;
   name: string;
   level: number;
@@ -534,6 +535,7 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
     price: UPGRADE_MATERIAL_PRICES.get(material.itemId) ?? (material.service === "socket" ? 16 : REMOVE_PRICES[material.level]),
     kind: "material" as const, level: material.level, ...(material.service !== "socket" && material.service !== "remove" && { category: material.service }),
   })),
+  ...PROVISIONS.flatMap(({ id, name, icon, knb }): ShopOffer[] => knb === undefined ? [] : [{ id: "knb-" + id, itemId: id, name, icon, price: knb, kind: "medicine", category: "provision", level: PROVISION_LEVEL }]),
   ...Array.from(RECOVERY_ITEMS.values(), item => ({
     id: "knb-" + item.id, itemId: item.id, name: item.name, icon: item.icon,
     price: item.price, kind: "recovery" as const, level: item.level,
@@ -850,6 +852,7 @@ export function rollKimSiLoot(random: () => number): HiddenWeaponDrop {
 }
 
 /** Upgrade materials the shop does not sell. The sizes and the odds are ours. */
+const BEST_PROVISIONS = PROVISIONS.filter(({ knb }) => knb === undefined).map(({ id, food }) => ({ itemId: id, food }));
 export const UPGRADE_BUNDLES = [
   [TATTOO_MATERIALS.brush3, 20], [TATTOO_MATERIALS.brush4, 10], [TATTOO_MATERIALS.life, 40], [TATTOO_MATERIALS.pierce, 40], [TATTOO_MATERIALS.attack, 40],
   [TATTOO_MATERIALS.fineGrowth, 10], [HIDDEN_WEAPON_MATERIALS.fineQuality, 3], [HIDDEN_WEAPON_MATERIALS.combo, 3],
@@ -860,18 +863,19 @@ export const UPGRADE_BUNDLES = [
   [SOUL_MATERIALS.fineArrow, 20], [SOUL_MATERIALS.fineGrowth, 20], [SOUL_BEADS[3], 2], [SOUL_BEADS[4], 1],
   [PHANTOM_DUST.sand, 100], [PHANTOM_DUST.stone, 100], ...PHANTOM_SHARDS.map(shard => [shard, 200] as const),
   ...SOUL_STONES.filter(({ level }) => level >= 7).map(stone => [stone, 1] as const),
+  ...BEST_PROVISIONS.map(item => [item, item.food ? 5 : 10] as const),
 ] as const;
 /** Bundles of one group are together as likely as one of the first eleven kinds. */
 const BUNDLE_GROUPS: readonly (readonly (typeof UPGRADE_BUNDLES[number])[])[] = (() => {
-  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES, ...PHANTOM_SHARDS].map(({ itemId }) => itemId));
+  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES, ...PHANTOM_SHARDS, ...BEST_PROVISIONS].map(({ itemId }) => itemId));
   const of = (items: readonly { itemId: number }[]) => UPGRADE_BUNDLES.filter(([bundle]) => items.some(({ itemId }) => itemId === bundle.itemId));
   return [...UPGRADE_BUNDLES.filter(([bundle]) => !single.has(bundle.itemId)).map(bundle => [bundle]), of(ADVANCE_TOOL_ITEMS), of(ADVANCE_TOOL_ITEMS), of(FEATURE_BOOKS), of(FEATURE_BOOKS),
-    of(SOUL_STONES), of(SOUL_STONES), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS)];
+    of(SOUL_STONES), of(SOUL_STONES), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(BEST_PROVISIONS), of(BEST_PROVISIONS)];
 })();
-export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" }> {
+export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" | "medicine" }> {
   const group = BUNDLE_GROUPS[randomInt(0, BUNDLE_GROUPS.length - 1, random)];
   const [{ itemId }, quantity] = group[group.length === 1 ? 0 : randomInt(0, group.length - 1, random)];
-  return { kind: "material", itemId, quantity };
+  return { kind: npcMedicine(itemId) ? "medicine" : "material", itemId, quantity };
 }
 /** Bundles the player who holds the claim on a boss always gets. */
 export const BOSS_UPGRADE_BUNDLES = 3;
@@ -917,7 +921,7 @@ export function describeLootDrop(item: HoaDangDrop, id: string) {
   const denomination = "goldValue" in item ? item.goldValue : "knbValue" in item ? item.knbValue : undefined;
   const equipment = "affixes" in item ? bossEquipmentItem(item, id) : "hiddenWeapon" in item ? hiddenWeaponItem(itemId, item.hiddenWeapon, id) : undefined;
   const kind: BagItem["kind"] = equipment ? "equipment" : "kind" in item ? item.kind : "voucherSerial" in item ? "voucher" : "loot";
-  const name = equipment ? getBagItemName(equipment) + (equipment.hiddenWeapon ? "" : " (10 sao)") : kind === "material" ? MATERIAL_ITEMS.get(itemId)?.name ?? "Nguyên liệu" : kind === "gem" ? GEM_ITEMS.get(itemId)?.name ?? "Bảo thạch"
+  const name = equipment ? getBagItemName(equipment) + (equipment.hiddenWeapon ? "" : " (10 sao)") : kind === "material" ? MATERIAL_ITEMS.get(itemId)?.name ?? "Nguyên liệu" : kind === "medicine" ? npcMedicine(itemId)?.name ?? "Dược phẩm" : kind === "gem" ? GEM_ITEMS.get(itemId)?.name ?? "Bảo thạch"
     : kind === "voucher" ? AUTO_RONG_VIET_VOUCHER_NAME : getLootItemName(itemId, denomination);
   return { denomination, equipment, kind, name };
 }
@@ -1169,7 +1173,7 @@ export function applyEquipmentAction(
     case "buyMedicine": {
       if (!context.nearPharmacy) return reject("Hãy đến gặp Trương Minh Cảnh.");
       const item = npcMedicine(action.templateId);
-      if (!item || !Number.isInteger(action.quantity) || action.quantity < 1 || action.quantity > NPC_SHOP_MAX_PURCHASE) {
+      if (!item || !NPC_PHARMACY_STOCK.some(({ id }) => id === item.id) || !Number.isInteger(action.quantity) || action.quantity < 1 || action.quantity > NPC_SHOP_MAX_PURCHASE) {
         return reject("Mặt hàng hoặc số lượng không hợp lệ.");
       }
       const price = item.price * action.quantity;
@@ -1292,6 +1296,12 @@ export function applyEquipmentAction(
         }
         if (!addStack(draft, "material", item.itemId, item.quantity, false)) return reject(insufficientBagSpace("materials"));
         return accept(`Đã nhặt ${item.quantity} ${material.name}.`);
+      }
+      if ("kind" in item && item.kind === "medicine") {
+        const medicine = npcMedicine(item.itemId);
+        if (!medicine || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > medicine.maxStack) return reject("Vật phẩm rơi không hợp lệ.");
+        if (!addStack(draft, "medicine", item.itemId, item.quantity, false)) return reject(insufficientBagSpace("items"));
+        return accept(`Đã nhặt ${item.quantity} ${medicine.name}.`);
       }
       if ("kind" in item && item.kind === "gem") {
         const gem = GEM_ITEMS.get(item.itemId);
@@ -1418,6 +1428,7 @@ export function applyEquipmentAction(
       const compatible = equipmentSlotIds(template.equipPoint);
       const slot = action.slot ?? (compatible.find(point => !draft.equipped[point]) ?? compatible[0]);
       if (!compatible.includes(slot)) return reject("Trang bị này không vừa khe đã chọn.");
+      if (feastHolds(draft.equipped[slot], context.combat)) return reject(FEAST_HOLDS);
       found.slots[found.index] = draft.equipped[slot] ?? null;
       draft.equipped[slot] = found.item;
       return accept((template.equipPoint === MOUNT_SLOT ? "Đã trang bị " : "Đã mặc ") + template.name + ".");
@@ -1426,6 +1437,7 @@ export function applyEquipmentAction(
     case "unequip": {
       const equipment = draft.equipped[action.slot];
       if (!equipment) return reject("Khe trang bị đang trống.");
+      if (feastHolds(equipment, context.combat)) return reject(FEAST_HOLDS);
       const index = draft.bag.items.indexOf(null);
       if (index === -1) return reject("Tay nải cần một ô ĐC trống.");
       draft.bag.items[index] = equipment;
@@ -1806,6 +1818,8 @@ export function applyEquipmentAction(
     case "engravingCompose": case "engravingApply": case "engravingRaise": case "engravingRemove": case "engravingTransfer": case "engravingAdvance": case "engravingTemper":
     case "engravingRevert": case "engravingLearn": case "engravingFeature": {
       if (!context.nearEngravingNpc) return reject(ENGRAVING_FAR);
+      if ("itemId" in action && ["engravingRemove", "engravingTransfer", "engravingRevert", "engravingFeature"].includes(action.type) &&
+          feastHolds(Object.values(draft.equipped).find(item => item?.id === action.itemId), context.combat)) return reject(FEAST_HOLDS);
       const { ok, message } = engraveGear(draft, action);
       return ok ? accept(message) : reject(message);
     }
@@ -2097,6 +2111,12 @@ function refineGear(draft: EquipmentState, action: ActionOf<"refine">, random: (
   }
 }
 
+const FEAST_HOLDS = "Món ăn bí chế đang có hiệu lực nên chưa tháo được Sinh Tân.";
+/** The original keeps Sinh Tân in place while the food it strengthened still works. */
+function feastHolds(item: EquipmentItem | undefined, combat: CombatState | undefined) {
+  return item?.engraving?.feature === 7 && !!combat?.statuses.player.some(({ status, expiresAt }) => status.group === SECRET_FOOD_GROUP && (expiresAt === null || expiresAt > combat.now));
+}
+
 function engraveGear(draft: EquipmentState, action: ActionOf<"engraving">): Improvement {
   const material = ENGRAVING_MATERIALS;
   if (draft.character.level < ENGRAVING_LEVEL) return refuse(`Cần đạt cấp ${ENGRAVING_LEVEL}.`);
@@ -2113,7 +2133,7 @@ function engraveGear(draft: EquipmentState, action: ActionOf<"engraving">): Impr
   }
   if (action.type === "engravingLearn") {
     const feature = ENGRAVING_FEATURES[action.feature];
-    if (!feature || feature.idle) return refuse("Đặc tính không hợp lệ.");
+    if (!feature) return refuse("Đặc tính không hợp lệ.");
     const level = draft.engravingFeatures?.[feature.id] ?? 0;
     if (level >= FEATURE_MAX_LEVEL) return refuse("Đặc tính đã đạt cấp cao nhất.");
     const { books, fee, paint } = FEATURE_STEPS[level], book = MATERIAL_ITEMS.get(feature.bookId)!;

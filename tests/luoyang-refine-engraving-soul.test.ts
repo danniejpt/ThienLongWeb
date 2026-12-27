@@ -16,6 +16,7 @@ import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFul
 import { DUMMY_POSITION, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
 import { APTITUDE_STATS, aptitudePercent, enhancePercent, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
+import { npcMedicine } from "../lib/npc-pharmacy";
 import { equipmentCombatCommand } from "../lib/luoyang-online/equipment-combat";
 import { loadWorldGeometry } from "../lib/luoyang-online/geometry";
 import { parseGameMessage } from "../lib/luoyang-online/protocol";
@@ -66,7 +67,7 @@ const find = (state: EquipmentState, id: string) => [...state.bag.items, ...Obje
 test("everything has an icon and is either sold or dropped or made", () => {
   const sold = new Set(SHOP_OFFERS.map(({ itemId }) => itemId)), dropped = new Set<number>(UPGRADE_BUNDLES.map(([{ itemId }]) => itemId));
   for (const { itemId, icon, name } of MATERIAL_ITEMS.values()) assert.ok(existsSync(`public/assets/lac-duong-local/equipment-icons/${icon}.png`), `${name}: ${icon}`);
-  for (const id of dropped) assert.ok(!sold.has(id) && MATERIAL_ITEMS.has(id), `${id}`);
+  for (const id of dropped) assert.ok(!sold.has(id) && (MATERIAL_ITEMS.has(id) || npcMedicine(id)), `${id}`);
   for (const { itemId } of [REFINE_MATERIALS.essence, ENGRAVING_MATERIALS.spiritSilk, ENGRAVING_MATERIALS.featurePaint, SOUL_MATERIALS.fineArrow, SOUL_MATERIALS.fineGrowth, PHANTOM_DUST.sand, PHANTOM_DUST.stone, ...PHANTOM_SHARDS,
     ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES.filter(({ level }) => level >= 8)]) assert.ok(dropped.has(itemId), `${itemId}`);
   for (const { itemId } of [REFINE_MATERIALS.scroll, REFINE_MATERIALS.sand, ENGRAVING_MATERIALS.silk, SOUL_MATERIALS.arrow, SOUL_MATERIALS.growth, PHANTOM_DUST.dust, ...Object.values(SOULS), ...Object.values(SOUL_LINES).map(({ book }) => book)]) {
@@ -194,7 +195,7 @@ test("saved engravings that break the rules are refused", () => {
   assert.ok(!valid({ kind, level: 3, advance: 1, exp: 0 }));
   assert.ok(!valid({ kind, level: 4, advance: 21, exp: 0 }));
   assert.ok(!valid({ kind, level: 4, advance: 4, exp: 0, feature: 2 }));
-  assert.ok(!valid({ kind, level: 4, advance: 5, exp: 0, feature: 7 }));
+  assert.ok(!valid({ kind, level: 4, advance: 5, exp: 0, feature: 12 }));
   const engraving: EngravingData = { kind, level: 4, advance: 1, exp: 0 };
   temperEngraving(engraving, 1_000_000);
   assert.deepEqual([engraving.advance, engraving.exp], [20, 0]);

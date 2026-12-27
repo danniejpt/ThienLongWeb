@@ -43,7 +43,7 @@ function rewardType(item: HoaDangDrop) {
     assert.ok(item.affixes.length > 0);
     return "equipment";
   }
-  if ("kind" in item && item.kind === "material") {
+  if ("kind" in item && (item.kind === "material" || item.kind === "medicine")) {
     assert.ok(item.quantity >= 1);
     return "material";
   }

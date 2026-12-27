@@ -14,6 +14,7 @@ import { APPEARANCE_SERVICE_NPCS, type AppearanceServiceChoice } from "@/lib/luo
 import { LUOYANG_PATH, luoyangPortrait, type LuoyangAppearance, type LuoyangCharacter } from "@/lib/luoyang-character";
 import { appearanceServiceAtNpc, PHARMACY_NPC_ID, VAN_DIEU_DIEU_NPC_ID, type ServiceNpcId } from "@/lib/luoyang-npc-services";
 import { ELEMENTAL_MEDICINE_GROUP, NPC_PHARMACY_MENU } from "@/lib/npc-pharmacy";
+import { SECRET_FOOD_GROUP, SECRET_MEDICINE_GROUP } from "@/lib/secret-provisions";
 import type { ChatRequest } from "@/lib/luoyang-online/chat";
 import type { ActionResult, EquipmentIntent, GameAction, PetIntent, WorldView } from "@/lib/luoyang-online/protocol";
 import { INITIAL_AUTO_SETTINGS, type AutoRongVietSettings } from "./auto-rong-viet";
@@ -256,10 +257,13 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const knownBasicSkills = useMemo(() => combat.catalog.basicSkills?.filter(({ id }) => !isSoulSkill(id) || soulSkillLevel(wornEffects, id)), [combat.catalog, wornEffects]);
   const ForgeDialog = forge && FORGE_DIALOGS[forge];
   const stats = useMemo(() => getCharacterStats(equipmentState, combatState.schoolId), [equipmentState, combatState.schoolId]);
-  const underMedicine = combatState.statuses.player.some(({ status }) => status.group === ELEMENTAL_MEDICINE_GROUP);
-  const attack = underMedicine ? combatStatsFor(combatState, "player").attack : undefined;
-  const displayedStats = attack ? { ...stats, iceAttack: attack.ice, fireAttack: attack.fire,
-    mysticAttack: attack.mystic, poisonAttack: attack.poison } : stats;
+  const underMedicine = combatState.statuses.player.some(({ status }) => status.group && [ELEMENTAL_MEDICINE_GROUP, SECRET_FOOD_GROUP, SECRET_MEDICINE_GROUP].includes(status.group));
+  const boosted = underMedicine ? combatStatsFor(combatState, "player") : undefined;
+  const displayedStats = boosted ? { ...stats, externalAttack: boosted.attack.external, internalAttack: boosted.attack.internal,
+    iceAttack: boosted.attack.ice, fireAttack: boosted.attack.fire, mysticAttack: boosted.attack.mystic, poisonAttack: boosted.attack.poison,
+    externalDefense: boosted.defense.external, internalDefense: boosted.defense.internal, accuracy: boosted.accuracy, evasion: boosted.evasion,
+    criticalAttack: boosted.critical, criticalDefense: boosted.criticalDefense, iceResistanceReduction: boosted.penetration.ice, fireResistanceReduction: boosted.penetration.fire,
+    mysticResistanceReduction: boosted.penetration.mystic, poisonResistanceReduction: boosted.penetration.poison } : stats;
   const resources = status === "ready" ? combatState.player : { ...equipmentState.character, maxHp: stats.maxHp, maxMp: stats.maxMp };
   const character = { ...equipmentState.character, name: profile?.name ?? equipmentState.character.name,
     school: school?.name ?? equipmentState.character.school,

@@ -19,8 +19,8 @@ export const ENHANCE_STEPS = [
   { fee: 228, chance: 1_000, fall: 5 }, { fee: 261, chance: 100, fall: 7 }, { fee: 300, chance: 200, fall: 8 },
 ] as const;
 const SMALL = [0, 10, 15, 21, 30, 44, 70, 93, 135, 195], BIG = [0, 20, 30, 42, 60, 88, 140, 186, 270, 390];
-/** Weapon, armour and charms gain less. */
-const SMALL_POINTS: ReadonlySet<number> = new Set([0, 12, 13, 16]);
+/** Weapons, clothes and charms gain less, and so do the places where this game has no gear to strengthen. */
+const SMALL_POINTS: ReadonlySet<number> = new Set([0, 2, 8, 9, 10, 12, 13, 16, 17, 18]);
 export const enhancePercent = (equipPoint: number, level: number) => (SMALL_POINTS.has(equipPoint) ? SMALL : BIG)[level] ?? 0;
 export const enhanceTransferFee = (level: number) => Math.min(level * 5, 100) * 10_000;
 

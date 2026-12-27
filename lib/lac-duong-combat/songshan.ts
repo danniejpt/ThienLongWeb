@@ -34,7 +34,7 @@ export type SongshanLootItem =
   | { itemId: typeof SONGSHAN_GOLD; quantity: 1; goldValue: 10 | 20 }
   | BossEquipmentDrop
   | { kind: "gem"; itemId: number; quantity: 1 }
-  | { kind: "material"; itemId: number; quantity: number }
+  | { kind: "material" | "medicine"; itemId: number; quantity: number }
   | HiddenWeaponDrop
   | AutoRongVietVoucherDrop;
 
@@ -280,7 +280,8 @@ function incomingAmount(mob: MobState, statuses: readonly AppliedStatus[], playe
   const percent = statuses.reduce((value, { status }) => value + (status.statPercentChanges?.attack.external ?? 0), 100);
   const attack = Math.max(0, base * percent / 100);
   const defense = Math.max(1, playerStats?.defense.external ?? 1);
-  return Math.max(1, Math.round(attack * attack / (attack + defense)));
+  const rate = 1 - Math.min(10_000, playerStats?.channelRates?.taken?.external ?? 0) / 10_000;
+  return Math.max(1, Math.round(attack * attack / (attack + defense) * rate));
 }
 
 export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RULES, random = Math.random,

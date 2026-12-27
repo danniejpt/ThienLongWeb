@@ -85,20 +85,20 @@ export const ADVANCE_TOOL_ITEMS = Object.entries(TOOL_NAMES).map(([id, name]) =>
   description: `Dùng để mở tinh hội cho điêu văn trên ${name.toLowerCase()} tại Trương Hàng Long. Chỉ rơi từ boss và sự kiện.` }));
 export const advanceTool = (equipPoint: number) => ADVANCE_TOOL_ITEMS.find(({ itemId }) => itemId === ADVANCE_TOOLS[equipPoint]);
 
-export const ENGRAVING_FEATURES: Readonly<Record<number, { id: number; name: string; text: (value: number) => string; values: readonly number[]; cap: number; divisor: number; bookId: number; idle?: true }>> =
+export const ENGRAVING_FEATURES: Readonly<Record<number, { id: number; name: string; text: (value: number) => string; values: readonly number[]; cap: number; divisor: number; bookId: number; }>> =
   Object.fromEntries(([
     [2, "Băng Tiễn", v => `Chiêu đầu của tâm pháp 1 có 2% cơ hội gây thêm sát thương bằng ${v}% thuộc tính công cao nhất lên tối đa 6 mục tiêu trong 5 mét`],
     [3, "Mãnh Kích", v => `Chiêu đầu của tâm pháp 1 có ${v}% cơ hội gây sát thương gấp đôi`],
     [4, "Phá Phủ", v => `Chuyển ${v}% ngoại thủ thành ngoại công`],
     [5, "Trầm Chu", v => `Chuyển ${v}% nội thủ thành nội công`],
     [6, "Tấn Ảnh", v => `Ẩn độn sơ cấp hồi nhanh hơn ${v} giây`],
-    [7, "Sinh Tân", v => `Món ăn bí chế mạnh hơn ${v}%`],
+    [7, "Sinh Tân", v => `Món ăn bí chế mạnh hơn ${v}%. Không tháo được khi món ăn đang có hiệu lực`],
     [8, "Di Thần", v => `Dược phẩm bí chế 20 giây kéo dài thêm ${v} giây`],
     [9, "Tàn Độc", v => `Mỗi lần mục tiêu mất Huyết vì trúng độc hoặc nguyền rủa mất thêm ${v}`],
     [10, "Phần Nội", v => `Mỗi lần mục tiêu mất Huyết vì thiêu đốt mất thêm ${v}`],
     [11, "Tật Hành", v => `Tốc độ di chuyển tăng ${v}%, không tính khi cưỡi thú`],
     [13, "Ngự Kháng", v => `${v}% cơ hội miễn sát thương phải nhận`],
-    [14, "Cấp Thủ", v => `Khi gây sát thương, 6% cơ hội hồi Huyết bằng ${v}% sát thương, tối đa 5% giới hạn Huyết mỗi chiêu. Đánh quái chỉ hồi một nửa`],
+    [14, "Cấp Thủ", v => `Khi gây sát thương, 6% cơ hội hồi Huyết bằng ${v}% sát thương, tối đa 5% giới hạn Huyết mỗi chiêu. Đánh quái chỉ hồi một phần năm`],
     [15, "Vụ Viễn", v => `Chiêu đầu của tâm pháp 1 đánh xa thêm ${v} mét, không quá 15 mét`],
     [16, "Thừa Hư", (v, raw) => `Khi gây sát thương, 10% cơ hội làm mục tiêu mất thêm ${v}% sát thương đó vào Huyết và ${format(raw / 3)}% vào Khí`],
     [17, "Quyết Tâm", v => `Tỷ lệ hội tâm tăng ${v}%`],
@@ -121,11 +121,10 @@ export const ENGRAVING_FEATURES: Readonly<Record<number, { id: number; name: str
     [36, "An Thần", v => `Bạn bị tán công ngắn hơn ${v}%`],
   ] as [number, string, (value: string, raw: number) => string][]).map(([id, name, text]) => {
     const { values, cap, divisor, book } = table.features[String(id) as keyof typeof table.features];
-    // This game has no feast and no 20-second medicine, so these two would do nothing.
-    return [id, { id, name, text: (value: number) => text(format(value), value), values, cap, divisor, bookId: book, ...((id === 7 || id === 8) && { idle: true as const }) }];
+    return [id, { id, name, text: (value: number) => text(format(value), value), values, cap, divisor, bookId: book }];
   }));
 function format(value: number) { return Number(value.toFixed(2)).toLocaleString("vi-VN"); }
-export const USABLE_FEATURES = Object.values(ENGRAVING_FEATURES).filter(feature => !feature.idle);
+export const USABLE_FEATURES = Object.values(ENGRAVING_FEATURES);
 export const featureValue = (id: number, level: number) => ENGRAVING_FEATURES[id].values[level - 1] / ENGRAVING_FEATURES[id].divisor;
 export const FEATURE_BOOKS = USABLE_FEATURES.map(({ bookId, name, text, values, divisor }) => ({ itemId: bookId, name: `Văn Khắc: ${name}`, icon: "DacTinhThu",
   description: `Học hoặc nâng đặc tính điêu văn ${name} tại Trương Hàng Long. Cấp 10: ${text(values[9] / divisor)}. Chỉ rơi từ boss và sự kiện.` }));
@@ -212,10 +211,10 @@ export function validEngraving(value: unknown, equipPoint: number): value is Eng
   if (!whole(kind, 0, ENGRAVINGS.length - 1) || !whole(level, 1, ENGRAVING_MAX_LEVEL) || !fitsEngraving(kind, equipPoint)) return false;
   if (advance === undefined) return exp === undefined && feature === undefined;
   if (level < ADVANCE_LEVEL || !whole(advance, 1, advanceCap(level)) || !whole(exp, 0, Math.max(0, advanceNeed(advance) - 1))) return false;
-  return feature === undefined || (advance >= FEATURE_ADVANCE && !!ENGRAVING_FEATURES[feature] && !ENGRAVING_FEATURES[feature].idle);
+  return feature === undefined || (advance >= FEATURE_ADVANCE && !!ENGRAVING_FEATURES[feature]);
 }
 export function validFeatures(value: unknown): value is EngravingFeatures {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Object.entries(value as EngravingFeatures).every(([id, level]) => !!ENGRAVING_FEATURES[Number(id)] && !ENGRAVING_FEATURES[Number(id)].idle &&
+  return Object.entries(value as EngravingFeatures).every(([id, level]) => !!ENGRAVING_FEATURES[Number(id)] &&
     String(Number(id)) === id && whole(level, 1, FEATURE_MAX_LEVEL));
 }

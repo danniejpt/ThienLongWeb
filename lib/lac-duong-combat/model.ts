@@ -228,7 +228,13 @@ export interface CombatStatus {
     evasion?: number;
     critical?: number;
     criticalDefense?: number;
+    penetration?: Partial<Record<Elements, number>>;
+    resistanceFloor?: Partial<Record<Elements, number>>;
+    features?: Readonly<Record<number, number>>;
+    /** Less damage taken through a channel, in hundredths of a percent. */
+    taken?: Partial<Record<DamageChannel, number>>;
   };
+  criticalDamagePercent?: number;
   statPercentChanges?: {
     attack: DamageChannels;
     defense: DamageChannels;

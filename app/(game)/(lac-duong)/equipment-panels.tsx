@@ -109,6 +109,7 @@ const SHOP_CATEGORIES: { id: ShopCategory; label: string }[] = [
   { id: "refine", label: "Giám định, cường hóa" },
   { id: "engraving", label: "Điêu văn" },
   { id: "soul", label: "Võ hồn" },
+  { id: "provision", label: "Món ăn, dược phẩm" },
   { id: "petEgg", label: "Trứng Trân Thú" },
   { id: "petSkill", label: "Kỹ năng Trân Thú" },
   { id: "petChest", label: "Trân Thú Bách Bảo Rương" },
@@ -131,7 +132,7 @@ const GEM_NPC_GREETING = "    Ngươi có thể đem mấy viên Bảo Thạch g
 const EMPTY_COMPOSE_SLOTS: readonly null[] = GEM_COMPOSE_SLOTS.map(() => null);
 const COMPOSE_TITLE = gemComposeClient.texts.title.replace(/^#g[\da-f]{6}/i, "");
 
-const GEM_SHOP: ReadonlySet<string> = new Set(["gem", "material", "token", "hiddenWeapon", "tattoo", "refine", "engraving", "soul"]);
+const GEM_SHOP: ReadonlySet<string> = new Set(["gem", "material", "token", "hiddenWeapon", "tattoo", "refine", "engraving", "soul", "provision"]);
 const COMBAT_STATS = [
   "externalAttack", "internalAttack", "externalDefense", "internalDefense",
   "accuracy", "evasion", "criticalAttack", "criticalDefense",
