@@ -16,6 +16,28 @@ export function shareSkeletons(root: THREE.Object3D) {
   });
 }
 
+const PART_BOUNDS = new THREE.Box3();
+
+/**
+ * Gives the skinned parts of a figure one generous outline to test against the view. Without it, the renderer
+ * poses every vertex of every part the first time it meets them, which holds up the frame in which a crowd appears.
+ */
+export function outlineSkin(root: THREE.Object3D) {
+  const parts: THREE.SkinnedMesh[] = [];
+  const bounds = new THREE.Box3();
+  root.traverse(object => {
+    if (!(object instanceof THREE.SkinnedMesh)) return;
+    parts.push(object);
+    if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+    bounds.union(PART_BOUNDS.copy(object.geometry.boundingBox!).applyMatrix4(object.bindMatrix));
+  });
+  if (bounds.isEmpty()) return;
+  const outline = bounds.getBoundingSphere(new THREE.Sphere());
+  // Room for raised arms, leaps and falls.
+  outline.radius *= 2;
+  for (const part of parts) part.boundingSphere = outline.clone().applyMatrix4(part.bindMatrixInverse);
+}
+
 /**
  * Hides the bones that carry nothing to draw. They still move the skin, but the renderer no longer walks through them.
  * A bone shows again as soon as something is attached to it or below it.

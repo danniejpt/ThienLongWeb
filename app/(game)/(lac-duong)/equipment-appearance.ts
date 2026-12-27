@@ -5,6 +5,7 @@ import { playerJoint } from "./character-model";
 import { disposeScene } from "./client-assets";
 import type { EffectLightSample } from "./effect-lighting";
 import type { EquippedAppearance } from "./equipped-appearance";
+import type { ModelStore } from "./shared-models";
 import { shopAppearance } from "./shop-appearance";
 import { loadWeaponEffect } from "./weapon-effects";
 import { createWeaponGemGlow } from "./weapon-gem-glow";
@@ -39,7 +40,14 @@ type ShowcasePlayback = {
   particles?: WeaponParticles;
 };
 
-export function createEquipmentAppearance(root: THREE.Object3D) {
+type Sharing = {
+  /** Lets players with the same weapon share one copy of its model. */
+  models?: ModelStore;
+  /** Gets a weapon ready to draw before it is put in the hand. */
+  prepare?: (model: THREE.Object3D, signal: AbortSignal) => Promise<void>;
+};
+
+export function createEquipmentAppearance(root: THREE.Object3D, { models, prepare }: Sharing = {}) {
   const right = playerJoint(root, "Bone02_m");
   const left = playerJoint(root, "Bone02_m_mirror01");
   let previousWeapon: number | null | undefined;
@@ -90,13 +98,18 @@ export function createEquipmentAppearance(root: THREE.Object3D) {
     showcasePlayback?.particles?.setVisible(animateSkin);
   }
 
+  async function readWeapon(url: string, signal: AbortSignal) {
+    if (models) return models.load(url, signal);
+    const response = await fetch(url, { signal });
+    if (!response.ok) return;
+    const buffer = await response.arrayBuffer();
+    if (!signal.aborted) return new GLTFLoader().parseAsync(buffer, WEAPON_ASSETS);
+  }
+
   async function loadNativeWeapon(id: number, signal: AbortSignal) {
     if (!right) return false;
-    const response = await fetch(`${WEAPON_ASSETS}${id}.glb`, { signal });
-    if (!response.ok) return false;
-    const buffer = await response.arrayBuffer();
-    if (signal.aborted) return false;
-    const native = await new GLTFLoader().parseAsync(buffer, WEAPON_ASSETS);
+    const native = await readWeapon(`${WEAPON_ASSETS}${id}.glb`, signal);
+    if (!native) return false;
     const main = native.scene.getObjectByName("weapon-right");
     const offhand = native.scene.getObjectByName("weapon-left");
     if (signal.aborted || !main || (offhand && !left)) {
@@ -104,6 +117,17 @@ export function createEquipmentAppearance(root: THREE.Object3D) {
       return false;
     }
     const effect = loadWeaponEffect(native, signal).catch(() => undefined);
+    const glow = createWeaponGemGlow(id, main, offhand);
+    if (prepare) {
+      await effect;
+      await prepare(native.scene, signal);
+      if (signal.aborted) {
+        glow?.dispose();
+        (await effect)?.dispose();
+        disposeScene(native.scene);
+        return false;
+      }
+    }
     clearWeapons();
     right.add(main);
     // Keep the native scene to dispose attached meshes and any shared material exactly once.
@@ -112,7 +136,7 @@ export function createEquipmentAppearance(root: THREE.Object3D) {
       left.add(offhand);
       weapons.push(offhand);
     }
-    gemGlow = createWeaponGemGlow(id, main, offhand);
+    gemGlow = glow;
     gemGlow?.setGem(weaponGemId);
     applyWeaponVisibility();
     const loadedEffect = await effect;
@@ -123,8 +147,9 @@ export function createEquipmentAppearance(root: THREE.Object3D) {
 
   async function loadSkin(id: number, signal: AbortSignal) {
     if (!right) return false;
-    const result = await loadWeaponSkin(id, right, signal);
+    const result = await loadWeaponSkin(id, right, signal, models);
     if (!result) return false;
+    await prepare?.(result.backingScene, signal);
     if (signal.aborted) {
       disposeScene(result.backingScene);
       return false;

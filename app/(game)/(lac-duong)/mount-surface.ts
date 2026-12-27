@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { EffectLightSample } from "./effect-lighting";
+import { closeImage } from "./shared-models";
 
 type ScrollSource = {
   color: number;
@@ -106,7 +107,7 @@ export function createMountSurfaceEffect(model: GLTF, ribbonBrightness = 1, load
     if (released.has(texture)) return;
     released.add(texture);
     texture.dispose();
-    if (!loadSharedTexture && typeof ImageBitmap !== "undefined" && texture.image instanceof ImageBitmap) texture.image.close();
+    if (!loadSharedTexture) closeImage(texture);
   }
 
   async function textureAt(index: number) {

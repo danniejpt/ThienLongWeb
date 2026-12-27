@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { closeImage } from "./shared-models";
 
 type Float4 = [number, number, number, number];
 type FlowLight = {
@@ -87,7 +88,7 @@ export function createOutfitFlowLight(model: GLTF, scene = model.scene, nativeLi
 
   function release(texture: THREE.Texture) {
     texture.dispose();
-    if (!loadSharedTexture && typeof ImageBitmap !== "undefined" && texture.image instanceof ImageBitmap) texture.image.close();
+    if (!loadSharedTexture) closeImage(texture);
   }
 
   function loadTexture(index: number, colorSpace: THREE.ColorSpace) {

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { closeImage } from "./shared-models";
 
 type WeaponParticle = [x: number, y: number, z: number, vx: number, vy: number, vz: number, start: number, roll: number];
 
@@ -123,7 +124,7 @@ function createBillboards(emitters: Emitter[]) {
 
 function disposeTexture(texture: THREE.Texture) {
   texture.dispose();
-  if (typeof ImageBitmap !== "undefined" && texture.image instanceof ImageBitmap) texture.image.close();
+  closeImage(texture);
 }
 
 export async function loadWeaponEffect(model: GLTF, signal: AbortSignal) {

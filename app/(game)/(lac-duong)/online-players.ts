@@ -14,7 +14,9 @@ import { createCrowdLoad } from "./crowd-load";
 import type { EffectLightSample } from "./effect-lighting";
 import { createEquipmentAppearance, type EquippedAppearance } from "./equipment-appearance";
 import { toWorldPoint } from "./game-maps";
-import { hideBareBones, shareSkeletons } from "./light-rig";
+import { hideBareBones, outlineSkin, shareSkeletons } from "./light-rig";
+import { createModelWarmup } from "./model-warmup";
+import { createModelStore } from "./shared-models";
 import type { LightStepRibbonPhase } from "./light-step-ribbons";
 import { createMovementPlayback, MOVEMENT_PLAYBACK_DELAY_MS } from "./movement-playback";
 import type { ClientPresence } from "./online-client";
@@ -26,6 +28,10 @@ import { hasWeaponShowcase } from "./weapon-showcase";
 
 const MAX_MODEL_LOADS = 2;
 const MAX_UNUSED_MODELS = 8;
+/** A name is a small picture of its own. Many at once would hold up a frame. */
+const LABELS_PER_FRAME = 4;
+/** How long a figure that is ready waits for its outfit, so that it does not change clothes in front of the player. */
+const OUTFIT_WAIT_MS = 2500;
 /** By crowd level, how many players are drawn in full. The others stand as simple figures. */
 const DETAILED_PLAYERS = [24, 18, 13, 9] as const;
 /** In a slow crowd, players further away than this move their limbs on every other frame. */
@@ -70,6 +76,8 @@ type Accessory = {
   visualAsset?: string;
   clothing?: Awaited<ReturnType<typeof loadPlayerOutfit>>;
   clothingAsset?: string;
+  /** The outfit is on, and the body under it is ready to draw. */
+  settled?: boolean;
   nightColor?: THREE.Color;
   singlePass?: THREE.Object3D;
 };
@@ -98,6 +106,11 @@ type Peer = {
   lastMovedAt?: number;
   walkWeight: number;
   base?: Visual;
+  /** Set once the figure can be drawn without a pause. It is a simple figure until then. */
+  readyAt?: number;
+  revealed?: boolean;
+  /** Ends the loading that belongs to this player. */
+  request: AbortController;
   outfit?: Accessory;
   mount?: Accessory;
   ridden?: Visual;
@@ -120,6 +133,8 @@ type Options = {
   hoaDangDigging?: HoaDangDiggingAsset;
   shade?: (root: THREE.Object3D) => void;
   unshade?: (root: THREE.Object3D) => void;
+  uploadTexture?: (texture: THREE.Texture) => void;
+  prepareShaders?: (root: THREE.Object3D) => Promise<unknown>;
 };
 
 type Presentation = {
@@ -174,8 +189,11 @@ function aboveHead(actor?: Actor) {
   return (actor?.standingHeadHeight ?? 1.6) + HEAD_LABEL_OFFSET;
 }
 
-export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarActions, lightStep, hoaDangDigging, shade, unshade }: Options) {
+export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarActions, lightStep, hoaDangDigging, shade, unshade,
+  uploadTexture, prepareShaders }: Options) {
   const controller = new AbortController();
+  const models = createModelStore();
+  const warmup = createModelWarmup(uploadTexture, prepareShaders);
   const layer = new THREE.Group();
   layer.name = "Người chơi trực tuyến";
   scene.add(layer);
@@ -185,6 +203,10 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
   const sources = new Map<string, Source>();
   const placeholderShape = createSimpleFigure();
   const placeholderMaterial = new THREE.MeshBasicMaterial({ vertexColors: true });
+  // The loading screen compiles whatever the scene holds, so the first crowd finds the simple figure ready.
+  const placeholderSample = new THREE.Mesh(placeholderShape, placeholderMaterial);
+  placeholderSample.visible = false;
+  layer.add(placeholderSample);
   const fittedBodyActions = new Map<LuoyangAppearance["gender"], THREE.AnimationClip[]>();
   const stealthActions = new Map<LuoyangAppearance["gender"], Promise<THREE.AnimationClip[] | undefined>>();
   const visibility = new THREE.Sphere(undefined, 3);
@@ -205,11 +227,16 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
   let selectedPeer: string | undefined;
   let oddFrame = false;
   let makeLabel: LabelMaker | undefined;
+  let labelSample: THREE.Sprite | undefined;
   let activeLoads = 0;
   let lastPresence: ClientPresence | undefined;
   let ownGuild: GuildId | undefined;
   let ownSide: SideId | undefined;
-  void loadNpcLabelMaker(controller.signal).then(make => { makeLabel = make; }, () => {});
+  void loadNpcLabelMaker(controller.signal).then(async make => {
+    labelSample = make("0").sprite;
+    await prepareShaders?.(labelSample).catch(() => undefined);
+    makeLabel = make;
+  }, () => {});
 
   const isRival = ({ player }: Peer) => ownSide ? !!player.side && player.side !== ownSide : !!ownGuild && !!player.guild && player.guild !== ownGuild;
 
@@ -232,7 +259,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
     }
     source.loading = true;
     activeLoads++;
-    void Promise.all([loadPlayerResource(controller.signal, source.appearance, true), stealth]).then(([resource, stealthClips]) => {
+    void Promise.all([loadPlayerResource(controller.signal, source.appearance, true, models), stealth]).then(([resource, stealthClips]) => {
       if (controller.signal.aborted) disposeScene(resource.model.scene);
       else source.resource = { ...resource, stealthClips };
     }, () => { source.retryAt = performance.now() + 3000; }).finally(() => {
@@ -243,6 +270,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
   }
 
   function releasePeer(peer: Peer) {
+    peer.request.abort();
     peer.root.removeFromParent();
     releaseLabel(peer);
     peer.stealth.dispose();
@@ -284,7 +312,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
     }
     if (category === "outfit" && current?.clothing) {
       current.request?.abort();
-      return { item, asset, retryAt: 0, clothing: current.clothing, clothingAsset: current.clothingAsset,
+      return { item, asset, retryAt: 0, clothing: current.clothing, clothingAsset: current.clothingAsset, singlePass: current.singlePass,
         nightColor: current.nightColor };
     }
     if (category === "mount" && current?.visual) {
@@ -325,7 +353,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         const stance = new THREE.Group().add(rider);
         root.add(stance, placeholder);
         layer.add(root);
-        peer = { player, appearanceKey: key, source, root, stance, rider, placeholder, stealth: createPlayerStealthFade(stance),
+        peer = { player, appearanceKey: key, source, root, stance, rider, placeholder, request: new AbortController(), stealth: createPlayerStealthFade(stance),
           motion: createMovementPlayback<OnlinePlayer>({ coasting: true, initialDelay: INITIAL_PEER_BUFFER_MS }), walkWeight: 0, heldMotion: 0 };
         peers.set(player.id, peer);
       }
@@ -385,6 +413,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
     parent.add(actor.root);
     shade?.(actor.root);
     hideBareBones(actor.root);
+    if (!mount) outlineSkin(actor.root);
     return visual;
   }
 
@@ -427,6 +456,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
       const visual = addVisual(peer, prepared, peer.rider, dispose);
       registerRoleBody(visual.actor.root, peer.player.appearance.gender);
       peer.base = visual;
+      void warmup.prepare(visual.actor.root, peer.request.signal).then(() => { peer.readyAt = performance.now(); });
     } catch {
       dispose();
       peer.actorFailed = true;
@@ -441,8 +471,16 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
     const { asset, item } = accessory;
     accessory.request = request;
     activeLoads++;
-    const load = item.category === "outfit" ? loadPlayerOutfit(base.actor.root, asset, request.signal).then(outfit => {
+    const load = item.category === "outfit" ? loadPlayerOutfit(base.actor.root, asset, request.signal, models).then(async outfit => {
+      const { flowLight } = outfit;
+      outlineSkin(outfit.root);
+      shade?.(outfit.root);
+      const single = crowdedView;
+      if (single) setSinglePass(outfit.root, true);
+      await flowLight?.ready;
+      await warmup.prepare(outfit.root, request.signal, flowLight?.textures);
       if (request.signal.aborted) {
+        unshade?.(outfit.root);
         outfit.dispose();
         return;
       }
@@ -452,11 +490,14 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         accessory.clothing.dispose();
       }
       outfit.attach();
-      shade?.(outfit.root);
       accessory.clothing = outfit;
+      accessory.singlePass = single ? outfit.root : undefined;
       accessory.clothingAsset = asset;
       accessory.nightColor = item.nightLightColor ? new THREE.Color(item.nightLightColor) : undefined;
-    }) : loadMountResource(asset, peer.player.appearance.gender, request.signal).then(resource => {
+      // An outfit also lights the face. That is another shader.
+      if (!peer.revealed) await warmup.prepare(base.actor.root, request.signal);
+      accessory.settled = true;
+    }) : loadMountResource(asset, peer.player.appearance.gender, request.signal, models).then(async resource => {
       const dispose = () => disposeScene(resource.model.scene);
       if (request.signal.aborted) {
         dispose();
@@ -465,6 +506,11 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
       try {
         const visual = addVisual(peer, resource, peer.stance, dispose, true);
         visual.actor.root.visible = false;
+        await warmup.prepare(visual.actor.root, request.signal);
+        if (request.signal.aborted) {
+          releaseVisual(visual);
+          return;
+        }
         releaseVisual(accessory.visual);
         accessory.visual = visual;
         accessory.visualAsset = asset;
@@ -532,9 +578,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
   }
 
   /** Two passes sort the inside and the outside of see-through clothes. That is lost in a crowd, and it is slow. */
-  function limitPasses(accessory: Accessory, root: THREE.Object3D, single: boolean) {
-    if ((accessory.singlePass === root) === single) return;
-    accessory.singlePass = single ? root : undefined;
+  function setSinglePass(root: THREE.Object3D, single: boolean) {
     root.traverse(object => {
       if (!(object instanceof THREE.Mesh)) return;
       for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
@@ -543,6 +587,21 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         material.needsUpdate = true;
       }
     });
+  }
+
+  function limitPasses(accessory: Accessory, root: THREE.Object3D, single: boolean) {
+    if ((accessory.singlePass === root) === single) return;
+    accessory.singlePass = single ? root : undefined;
+    setSinglePass(root, single);
+  }
+
+  /** Whether the full figure can take the place of the simple one. */
+  function reveal(peer: Peer, now: number) {
+    if (peer.revealed) return true;
+    const { readyAt, outfit } = peer;
+    if (!peer.base || readyAt === undefined) return false;
+    const dressed = !outfit || outfit.settled || outfit.retryAt > 0;
+    return peer.revealed = dressed || now - readyAt > OUTFIT_WAIT_MS;
   }
 
   function setEffects(visual: Visual | undefined, enabled: boolean) {
@@ -573,7 +632,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
       active.weaponId = equipment.weaponId;
       active.weaponGemId = equipment.weaponGemId;
       active.weaponSkinId = equipment.weaponSkinId;
-      if (equipment.weaponId != null || equipment.weaponSkinId != null) active.weapon ??= createEquipmentAppearance(active.actor.root);
+      if (equipment.weaponId != null || equipment.weaponSkinId != null) active.weapon ??= createEquipmentAppearance(active.actor.root, { models, prepare: warmup.prepare });
       active.weapon?.update(equipment);
     }
 
@@ -693,7 +752,9 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         ownSide = presentation.warSide;
         for (const peer of peers.values()) releaseLabel(peer);
       }
+      warmup.update();
       if (!peers.size) return;
+      let newLabels = 0;
       load.update(delta, visiblePeers, presentation.effectsEnabled === false);
       crowdedView = visiblePeers > CROWDED_OUTFITS;
       visiblePeers = 0;
@@ -724,14 +785,16 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         if (!peer.root.visible) continue;
         visiblePeers++;
         const wantsDetail = !crowded || detailed.has(peer) || peer.player.id === presentation.selectedPeer;
-        const showDetail = wantsDetail && !!peer.base;
+        if (wantsDetail && peer.base) {
+          if (peer.player.mounted) loadAccessory(peer, peer.mount, now);
+          loadAccessory(peer, peer.outfit, now);
+        }
+        const showDetail = wantsDetail && reveal(peer, now);
         peer.stance.visible = showDetail;
         peer.placeholder.visible = !showDetail && !shown.stealthed;
         // A fallen player lies down, so nobody aims at them.
         if (peer.placeholder.visible) peer.placeholder.rotation.x = shown.defeatedAt === undefined ? 0 : -Math.PI / 2;
         if (showDetail) {
-          if (peer.player.mounted) loadAccessory(peer, peer.mount, now);
-          loadAccessory(peer, peer.outfit, now);
           peer.walkWeight = THREE.MathUtils.damp(peer.walkWeight, Number(moving), 13, delta);
           const { x, z } = peer.root.position;
           const hold = load.level() > 0 && !flight && !shown.jump && !shown.mounted && peer.player.id !== selectedPeer && peer.headHeight !== undefined &&
@@ -741,11 +804,12 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
             updateRig(peer, shown, flight, poseAt, serverNow, delta + peer.heldMotion, moving, presentation, camera);
             peer.heldMotion = 0;
           }
-        } else if (wantsDetail && !peer.actorFailed && !peer.source.loading && now >= peer.source.retryAt) {
+        } else if (wantsDetail && !peer.base && !peer.actorFailed && !peer.source.loading && now >= peer.source.retryAt) {
           const { x, z } = peer.root.position;
           pendingModels.push({ peer, distanceSquared: (x - player.x) ** 2 + (z - player.z) ** 2 });
         }
-        if (!peer.label && makeLabel) {
+        if (!peer.label && makeLabel && newLabels < LABELS_PER_FRAME) {
+          newLabels++;
           const { name, guild, side, challenging } = peer.player;
           peer.label = makeLabel(name, challenging ? CHALLENGING_TITLE : side ? "Phe " + sideName(side) : guild && guildName(guild), isRival(peer) ? RIVAL_LABEL_STYLE : LABEL_STYLE);
           peer.root.add(peer.label.sprite);
@@ -862,6 +926,9 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
         if (source.resource) disposeScene(source.resource.model.scene);
       }
       sources.clear();
+      if (labelSample) disposeScene(labelSample);
+      warmup.dispose();
+      models.dispose();
     },
   };
 }

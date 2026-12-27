@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { disposeScene } from "./client-assets";
+import type { ModelStore } from "./shared-models";
 import { WEAPON_SKIN_ASSETS } from "./shop-appearance";
 import { hasWeaponShowcase } from "./weapon-showcase";
 import type { EffectBank, EffectBinding, EffectDefinition, WeaponParticles } from "./weapon-skin-effects.mjs";
@@ -70,6 +71,13 @@ function loadShowcaseActor(showcase: Showcase) {
   return request;
 }
 
+async function fetchSkin(file: string, signal: AbortSignal) {
+  const response = await fetch(WEAPON_SKIN_ASSETS + file, { signal });
+  if (!response.ok) return;
+  const bytes = await response.arrayBuffer();
+  if (!signal.aborted) return new GLTFLoader().parseAsync(bytes, WEAPON_SKIN_ASSETS);
+}
+
 function weaponBindings(model: THREE.Object3D, links: Skin["effects"]) {
   const bindings: EffectBinding[] = [];
   for (const link of links) {
@@ -100,17 +108,14 @@ async function loadParticles(manifest: SkinManifest, parent: THREE.Object3D, bin
   return engine.createWeaponFx(bank, parent, bindings, name);
 }
 
-export async function loadWeaponSkin(id: number, right: THREE.Object3D, signal: AbortSignal) {
+export async function loadWeaponSkin(id: number, right: THREE.Object3D, signal: AbortSignal, models?: ModelStore) {
   const manifest = await skinManifest();
   const skin = manifest.models[id];
   const gender = right.name === manifest.sockets.male.bone ? "male" : "female";
   const socket = manifest.sockets[gender];
   if (!skin || socket.bone !== right.name || signal.aborted) return;
-  const response = await fetch(WEAPON_SKIN_ASSETS + skin.file, { signal });
-  if (!response.ok) return;
-  const bytes = await response.arrayBuffer();
-  if (signal.aborted) return;
-  const resource = await new GLTFLoader().parseAsync(bytes, WEAPON_SKIN_ASSETS);
+  const resource = models ? await models.load(WEAPON_SKIN_ASSETS + skin.file, signal) : await fetchSkin(skin.file, signal);
+  if (!resource) return;
   const model = resource.scene.getObjectByName("weapon-right");
   if (!model || signal.aborted) {
     disposeScene(resource.scene);

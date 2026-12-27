@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { applyParticleDissolve, type NativeParticleDissolve } from "./mount-particle-dissolve";
 import { createNativeParticleOrbit, type NativeRevoluMove, type NativeRevolution } from "./mount-particle-motion";
+import { closeImage } from "./shared-models";
 
 const NATIVE_PARTICLE_UNIT = 0.01;
 const NATIVE_PARTICLE_STEP = 0.033;
@@ -220,7 +221,7 @@ export function createMountParticles(model: GLTF, { brightness = 1, size = 1, tr
 
   function release(texture: THREE.Texture) {
     texture.dispose();
-    if (!loadSharedTexture && typeof ImageBitmap !== "undefined" && texture.image instanceof ImageBitmap) texture.image.close();
+    if (!loadSharedTexture) closeImage(texture);
   }
 
   function textureVariant(texture: THREE.Texture) {

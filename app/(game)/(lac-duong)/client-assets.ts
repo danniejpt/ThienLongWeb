@@ -7,6 +7,7 @@ import type { LightStepRibbonConfig } from "./light-step-ribbons";
 import type { CityBounds, Grid, GridFile, MapPoint } from "./navigation";
 import { CLIENT_ASSET_ROOT, GAME_MAPS, type GameMapId } from "./game-maps";
 import { applyNativeSurfaceLighting, createOutfitFlowLight } from "./outfit-flow-light";
+import { closeImage, isBorrowed, moveLease, takeLease, type ModelStore } from "./shared-models";
 
 
 export type CityLayout = {
@@ -159,7 +160,10 @@ export function disposeScene(root: THREE.Object3D, extraTextures: THREE.Texture[
   const materials = new Set<THREE.Material>();
   const textures = new Set(extraTextures);
   const skeletons = new Set<THREE.Skeleton>();
+  const leases: (() => void)[] = [];
   root.traverse(object => {
+    const lease = takeLease(object);
+    if (lease) leases.push(lease);
     if (object instanceof THREE.InstancedMesh) object.dispose();
     if (object instanceof THREE.SkinnedMesh) skeletons.add(object.skeleton);
     if (!(object instanceof THREE.Mesh || object instanceof THREE.Sprite)) return;
@@ -171,13 +175,15 @@ export function disposeScene(root: THREE.Object3D, extraTextures: THREE.Texture[
       }
     }
   });
-  geometries.forEach(item => item.dispose());
+  geometries.forEach(item => { if (!isBorrowed(item)) item.dispose(); });
   materials.forEach(item => item.dispose());
   skeletons.forEach(item => item.dispose());
   textures.forEach(item => {
+    if (isBorrowed(item)) return;
     item.dispose();
-    if (typeof ImageBitmap !== "undefined" && item.image instanceof ImageBitmap) item.image.close();
+    closeImage(item);
   });
+  leases.forEach(release => release());
 }
 
 export function disposeClientAssets({ city, avatar, lightStep, hoaDangDigging }: ClientAssets) {
@@ -239,12 +245,18 @@ async function decodeModel(buffer: ArrayBuffer, signal: AbortSignal, loader = ne
   return model;
 }
 
-async function loadModel(file: string, signal: AbortSignal) {
+async function loadModel(file: string, signal: AbortSignal, models?: ModelStore) {
+  if (models) return models.load(PREFIX + file, signal);
   const buffer = await (await getFile(file, signal)).arrayBuffer();
   return decodeModel(buffer, signal);
 }
 
-export async function loadActorResource(name: string, signal: AbortSignal, loader = new GLTFLoader()): Promise<ActorResource> {
+/** With a model store, players in the same clothes share one copy of the files. */
+export async function loadActorResource(name: string, signal: AbortSignal, loader?: GLTFLoader, models?: ModelStore): Promise<ActorResource> {
+  if (models) {
+    const info = await models.json<ActorMetadata>(PREFIX + name + ".json");
+    return { model: await models.load(PREFIX + name + ".glb", signal), info };
+  }
   const [info, buffer] = await Promise.all([
     getFile(name + ".json", signal).then(response => response.json() as Promise<ActorMetadata>),
     getFile(name + ".glb", signal).then(response => response.arrayBuffer()),
@@ -266,8 +278,8 @@ async function loadAnimationPack(file: string, signal: AbortSignal) {
   return pack;
 }
 
-export async function loadMountResource(asset: string, gender: Gender | undefined, signal: AbortSignal): Promise<ActorResource> {
-  const resource = await loadActorResource(asset, signal);
+export async function loadMountResource(asset: string, gender: Gender | undefined, signal: AbortSignal, models?: ModelStore): Promise<ActorResource> {
+  const resource = await loadActorResource(asset, signal, undefined, models);
   if (!resource.info.riderPack) return resource;
   try {
     const { animations, asset: { extras } } = await loadAnimationPack(`${asset}-rider-${gender ?? "male"}.glb`, signal);
@@ -356,8 +368,8 @@ function bindRoleMeshes(body: RoleBody, source: THREE.Group, name: string, inclu
   return attachment;
 }
 
-async function loadRolePartSource(gender: Gender, kind: PartKind, id: number, signal: AbortSignal): Promise<RolePartSource> {
-  const { scene: source } = await loadModel(`onboarding/parts/${gender}/${kind}-${id}.glb`, signal);
+async function loadRolePartSource(gender: Gender, kind: PartKind, id: number, signal: AbortSignal, models?: ModelStore): Promise<RolePartSource> {
+  const { scene: source } = await loadModel(`onboarding/parts/${gender}/${kind}-${id}.glb`, signal, models);
   return { id, source };
 }
 
@@ -388,8 +400,8 @@ function replaceRolePart(body: RoleBody, kind: PartKind, part: RolePart) {
   if (kind === "face") body.faceSurfaces = getFaceSurfaces(part.attachment);
 }
 
-export async function loadPlayerOutfit(root: THREE.Object3D, asset: string, signal: AbortSignal) {
-  const { model, info } = await loadActorResource(asset, signal);
+export async function loadPlayerOutfit(root: THREE.Object3D, asset: string, signal: AbortSignal, models?: ModelStore) {
+  const { model, info } = await loadActorResource(asset, signal, undefined, models);
   try {
     signal.throwIfAborted();
     if (!info.gender || model.animations.length) throw new Error("Tài nguyên ngoại trang không phù hợp: " + asset);
@@ -504,12 +516,12 @@ async function loadHoaDangDigging(signal: AbortSignal): Promise<HoaDangDiggingAs
 }
 
 export async function loadPlayerResource(signal: AbortSignal, appearance: LuoyangAppearance = defaultLuoyangAppearance("male"),
-  includeCombatStance = false): Promise<ActorResource> {
+  includeCombatStance = false, models?: ModelStore): Promise<ActorResource> {
   const { gender } = appearance;
   const [resource, face, hair, stance] = await Promise.allSettled([
-    loadActorResource("onboarding/body-" + gender, signal),
-    loadRolePartSource(gender, "face", appearance.faceId, signal),
-    loadRolePartSource(gender, "hair", appearance.hairId, signal),
+    loadActorResource("onboarding/body-" + gender, signal, undefined, models),
+    loadRolePartSource(gender, "face", appearance.faceId, signal, models),
+    loadRolePartSource(gender, "hair", appearance.hairId, signal, models),
     includeCombatStance ? loadAnimationPack(`player-combat-stance-${gender}.glb`, signal) : undefined,
   ]);
   try {
@@ -518,9 +530,12 @@ export async function loadPlayerResource(signal: AbortSignal, appearance: Luoyan
     if (face.status === "rejected") throw face.reason;
     if (hair.status === "rejected") throw hair.reason;
     const body = registerRoleBody(resource.value.model.scene, gender);
-    replaceRolePart(body, "face", bindRolePart(body, "face", face.value));
+    const facePart = bindRolePart(body, "face", face.value);
+    replaceRolePart(body, "face", facePart);
     const hairPart = bindRolePart(body, "hair", hair.value);
     replaceRolePart(body, "hair", hairPart);
+    // The attached meshes outlive the scenes they came from.
+    if (models) for (const { source, attachment } of [facePart, hairPart]) moveLease(source, attachment);
     applyHairColor(hairPart.attachment, appearance.hairColor);
     resource.value.combatIdleClips = stance.status === "fulfilled" ? stance.value?.animations : undefined;
     return resource.value;

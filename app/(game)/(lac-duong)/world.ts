@@ -363,6 +363,7 @@ export function startWorld(
   const lighting = createWorldLighting(scene, renderer, playerGroup, shadowReceivers, heightAt);
   const remotePlayers = online && createOnlinePlayers({ scene, bounds: layout.bounds, heightAt,
     shade: lighting.addActor, unshade: lighting.removeActor, canStand: navigation.canStand,
+    uploadTexture: texture => renderer.initTexture(texture), prepareShaders,
     avatarActions: assets.avatar, lightStep: assets.lightStep, hoaDangDigging });
   const pets = online && createOnlinePets({ scene, bounds: layout.bounds, heightAt,
     prepareModel: (model, signal, extra) => prepareAppearanceModel(model, signal, extra, PET_TEXTURES_PER_FRAME),
