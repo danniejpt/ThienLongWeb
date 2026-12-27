@@ -5,6 +5,8 @@ import { GAME_MAPS, GEM_NPC_ID, type GameMapId } from "./game-maps";
 import { LONG_BA_THIEN } from "./long-ba-thien";
 import type { CityBounds, MapPoint } from "./navigation";
 import { SACH_LAM } from "./sach-lam";
+import { PHOENIX_CRYSTALS, PHOENIX_FLAG_POINT, PHOENIX_GATES, PHOENIX_NPC } from "./phoenix-map";
+import { TONGLIEU_CAULDRONS, TONGLIEU_NPC, TONGLIEU_STRUCTURES } from "./tonglieu-map";
 import { STARTER_NPC } from "./starter-npc";
 import { WAR_BOSS_POINT, WAR_GATES, WAR_NPC } from "./war-map";
 import nativeGuide from "./travel-guide-data.json";
@@ -29,6 +31,8 @@ type GuideMonster = { hp: number; position: MapPoint; spawn: GuideSpecies };
 const LUOYANG_GUIDE_NPCS = [
   { id: STARTER_NPC.id, summary: "Tặng đồ", tooltip: "Nhận trọn bộ trang bị theo môn phái, một lần", ahead: 2 },
   { id: WAR_NPC.id, summary: "Bang chiến", tooltip: "Chọn bang hội và vào Cổ Chiến Trường", ahead: -2 },
+  { id: PHOENIX_NPC.id, summary: "Đoạt trụ, cướp cờ", tooltip: "Chọn bang hội và vào Phượng Hoàng Cổ Thành", ahead: -2 },
+  { id: TONGLIEU_NPC.id, summary: "Tống Liêu", tooltip: "Ghi danh Tống Liêu Đại Chiến và nhận thưởng", ahead: -2 },
   { id: GEM_NPC_ID, summary: "Bảo thạch", tooltip: "Khảm, gỡ và hợp thành bảo thạch" },
   { id: LONG_BA_THIEN.id, summary: "Hồi máu", tooltip: "Hồi máu tại lôi đài" },
   { id: "trainer", summary: "Gia nhập phái", tooltip: "Gia nhập hoặc chuyển môn phái" },
@@ -138,6 +142,26 @@ export function listWarGuideDestinations(): GuideDestination[] {
     { id: "war:boss", category: "elite", group: -1, name: "Boss Bang Chiến", summary: "Đầu mục", point: { ...WAR_BOSS_POINT } },
     ...WAR_GATES.map(({ name, x, z }): GuideDestination =>
       ({ id: "war:" + name, category: "transfer", group: 99, name, summary: "Cổng vào", point: { x, z } })),
+  ];
+}
+
+export function listPhoenixGuideDestinations(): GuideDestination[] {
+  return [
+    { id: "phoenix:flag", category: "elite", group: -1, name: "Phượng Hoàng Kỳ", summary: "Giữa thành", point: { ...PHOENIX_FLAG_POINT } },
+    ...PHOENIX_CRYSTALS.map(({ id, name, place, x, z }): GuideDestination =>
+      ({ id: "phoenix:" + id, category: "elite", group: -1, name, summary: place, point: { x: x + 2, z } })),
+    ...PHOENIX_GATES.map(({ name, x, z }): GuideDestination =>
+      ({ id: "phoenix:" + name, category: "transfer", group: 99, name, summary: "Doanh trại", point: { x, z } })),
+  ];
+}
+
+export function listTongLieuGuideDestinations(): GuideDestination[] {
+  return [
+    ...TONGLIEU_CAULDRONS.map(({ id, name, x, z }): GuideDestination =>
+      ({ id: "tonglieu:dinh-" + id, category: "transfer", group: 99, name, summary: "Chiếm giữ", point: { x: x + 3, z } })),
+    ...TONGLIEU_STRUCTURES.map(({ id, name, kind, x, z }): GuideDestination =>
+      ({ id: "tonglieu:" + id, category: "elite", group: kind === "outer" ? -1 : 1, name, summary: kind === "outer" ? "Tháp ngoài" : kind === "chu-soai" ? "Chủ soái" : "Tứ Tượng",
+        point: { x: x + 3, z } })),
   ];
 }
 

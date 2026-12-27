@@ -1,7 +1,9 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { BitmapText } from "./hud-font";
 import { GAME_MAPS, type GameMapId } from "./game-maps";
+import { MapPoints } from "./map-points";
 import type { MapPoint } from "./navigation";
+import type { MapMarker } from "./phoenix-panel";
 import { RepeatButton } from "./repeat-button";
 import "./scene-map.css";
 
@@ -11,6 +13,7 @@ type NativeSceneMapProps = {
   onTravel: (event: MouseEvent<HTMLButtonElement>) => void;
   mapId: GameMapId;
   onGate: () => void;
+  markers?: readonly MapMarker[];
 };
 
 // FalagardSceneMap::UpdateAllWindow uses four logical pixels per scene unit in mode 1.
@@ -28,7 +31,7 @@ function sheetPosition(viewSize: number, sheetSize: number, offset: number) {
   return Math.max(viewSize - sheetSize, Math.min(0, -offset * sheetSize));
 }
 
-export function NativeSceneMap({ ready, onClose, onTravel, mapId, onGate }: NativeSceneMapProps) {
+export function NativeSceneMap({ ready, onClose, onTravel, mapId, onGate, markers }: NativeSceneMapProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const map = GAME_MAPS[mapId];
   const destination = GAME_MAPS[map.destination].name;
@@ -149,6 +152,7 @@ export function NativeSceneMap({ ready, onClose, onTravel, mapId, onGate }: Nati
             aria-label={"Chọn điểm đến trên bản đồ " + map.name} disabled={!ready} onClick={onTravel}>
             <span className="ld-native-map-marker" aria-hidden="true" />
           </button>
+          <MapPoints markers={markers} size={map.size} labelled />
           <button type="button" className="ld-scene-map-gate" data-destination={map.destination} disabled={!ready} onClick={onGate}
             aria-label={"Tìm đường đến cổng " + destination} data-ld-tooltip={"Đi " + destination}
             style={{ left: map.gate.x / map.size * 100 + "%", top: map.gate.z / map.size * 100 + "%" }}>

@@ -16,6 +16,7 @@ import { createCombatBodyPicker } from "./combat-picking";
 import { loadAnimatedTitle, loadCreatureTitles } from "./creature-board";
 import { CLIENT_ASSET_ROOT } from "./game-maps";
 import { createBatchedGltfLoader } from "./gltf-batches";
+import { shareSkeletons } from "./light-rig";
 import { createMovementPlayback, MOVEMENT_PLAYBACK_DELAY_MS } from "./movement-playback";
 import type { CityBounds, MapPoint, createNavigation } from "./navigation";
 import { loadNpcLabelMaker } from "./npc-label";
@@ -84,6 +85,8 @@ type Options = {
   state?: SongshanState;
   presentation?: () => Pick<WorldView, "mobs" | "bags" | "serverTime"> | undefined;
   isBachLamHyMap?: () => boolean;
+  /** Models made in code or prepared elsewhere, by model number. */
+  builtModels?: ReadonlyMap<number, { scene: THREE.Group; info: SongshanModelInfo }>;
   initialEffectsEnabled?: boolean;
   prepareShaders?: (object: THREE.Object3D) => Promise<unknown>;
   prepareBossTextures?: (object: THREE.Object3D, signal: AbortSignal) => Promise<void>;
@@ -92,7 +95,7 @@ type Options = {
   onDamagePlayer: (amount: number, now: number, id: string, skillId?: number) => void;
 };
 
-export function createSongshanEncounter({ scene, bounds, manifest, state, presentation, isBachLamHyMap = () => true,
+export function createSongshanEncounter({ scene, bounds, manifest, state, presentation, isBachLamHyMap = () => true, builtModels,
   initialEffectsEnabled = false, prepareShaders, prepareBossTextures, navigation, heightAt, onDamagePlayer }: Options) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -110,9 +113,10 @@ export function createSongshanEncounter({ scene, bounds, manifest, state, presen
   const loader = createBatchedGltfLoader(signal);
   const pickBossBody = createCombatBodyPicker();
   const modelBounds = new THREE.Sphere();
-  const models = new Map<number, GLTF | null>();
+  const models = new Map<number, Pick<GLTF, "scene" | "animations"> | null>();
+  for (const [id, { scene: built }] of builtModels ?? []) models.set(id, { scene: built, animations: [] });
   const pendingModels: {
-    mob: SongshanMob; info: SongshanModelInfo; confirmed: MapPoint; distanceSquared: number; model?: GLTF;
+    mob: SongshanMob; info: SongshanModelInfo; confirmed: MapPoint; distanceSquared: number; model?: Pick<GLTF, "scene" | "animations">;
   }[] = [];
   const actors = new Map<string, Actor>();
   const bagActors = new Map<string, THREE.Object3D>();
@@ -252,8 +256,9 @@ export function createSongshanEncounter({ scene, bounds, manifest, state, presen
     actor.label = undefined;
   }
 
-  function addActor(asset: GLTF, info: SongshanModelInfo, mob: SongshanMob) {
+  function addActor(asset: Pick<GLTF, "scene" | "animations">, info: SongshanModelInfo, mob: SongshanMob) {
     const model = clone(asset.scene);
+    shareSkeletons(model);
     if (info.scale !== undefined) model.scale.multiplyScalar(info.scale);
     const root = new THREE.Group().add(model);
     root.name = mob.spawn.name;
@@ -399,7 +404,8 @@ export function createSongshanEncounter({ scene, bounds, manifest, state, presen
         continue;
       }
       const model = models.get(mob.spawn.modelId);
-      const info = mob.spawn.modelId === BACH_LAM_HY_MODEL ? BACH_LAM_HY_MODEL_INFO : manifest?.models[mob.spawn.modelId];
+      const info = mob.spawn.modelId === BACH_LAM_HY_MODEL ? BACH_LAM_HY_MODEL_INFO
+        : builtModels?.get(mob.spawn.modelId)?.info ?? manifest?.models[mob.spawn.modelId];
       const death = model && mob.phase === "dead" ? THREE.AnimationClip.findByName(model.animations, info?.clips.death ?? "death") : null;
       const deathMs = info === BACH_LAM_HY_MODEL_INFO ? 1_200 : (death?.duration ?? 0) * 1000;
       if (mob.phase === "dead" && now - mob.phaseAt > deathMs) {

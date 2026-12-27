@@ -28,44 +28,74 @@ export function createCombatBillboardMaterial(map: THREE.Texture) {
   return material;
 }
 
-export function createCombatBillboards(plane: THREE.PlaneGeometry, capacity: number, material: THREE.MeshBasicMaterial) {
-  const geometry = plane.clone();
-  const tint = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  const uv = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
-  const roll = new THREE.InstancedBufferAttribute(new Float32Array(capacity), 1).setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute("particleTint", tint);
-  geometry.setAttribute("particleUv", uv);
-  geometry.setAttribute("particleRoll", roll);
-  const mesh = new THREE.InstancedMesh(geometry, material, capacity);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.count = 0;
-  const bounds = mesh.boundingSphere = new THREE.Sphere();
+/** Copies of one shape that are drawn in a single call. The batch grows when it runs out of room and owns its material. */
+export function createCombatBillboards(shape: THREE.BufferGeometry, capacity: number, material: THREE.MeshBasicMaterial) {
+  const geometry = shape.clone();
   const matrix = new THREE.Matrix4();
-  const attributes = [mesh.instanceMatrix, tint, uv, roll];
+  const sum = new THREE.Vector3();
+  const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+  // The sphere only gives the depth for sorting. The particles can be anywhere on the map.
+  const bounds = mesh.boundingSphere = new THREE.Sphere();
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  mesh.visible = false;
+  let count = 0;
+  let attributes = allocate();
+
+  function allocate() {
+    const make = (size: number) => new THREE.InstancedBufferAttribute(new Float32Array(capacity * size), size).setUsage(THREE.DynamicDrawUsage);
+    const next = { matrix: make(16), tint: make(4), uv: make(4), roll: make(1) };
+    mesh.instanceMatrix = next.matrix;
+    geometry.setAttribute("particleTint", next.tint);
+    geometry.setAttribute("particleUv", next.uv);
+    geometry.setAttribute("particleRoll", next.roll);
+    return next;
+  }
+
+  function grow() {
+    const { matrix, tint, uv, roll } = attributes;
+    const full = [matrix.array, tint.array, uv.array, roll.array];
+    // Free the graphics buffers of the old size. The renderer uploads the new ones on the next draw.
+    mesh.dispose();
+    geometry.dispose();
+    capacity *= 2;
+    attributes = allocate();
+    [attributes.matrix, attributes.tint, attributes.uv, attributes.roll].forEach((attribute, index) => attribute.array.set(full[index]));
+  }
 
   return {
-    mesh, bounds, capacity,
-    write(index: number, point: THREE.Vector3, rotation: THREE.Quaternion, scale: THREE.Vector3,
+    mesh, sum,
+    count: () => count,
+    add(point: THREE.Vector3, rotation: THREE.Quaternion, scale: THREE.Vector3,
       color: THREE.Color, opacity: number, tile: THREE.Vector4, uvRoll: number) {
-      mesh.setMatrixAt(index, matrix.compose(point, rotation, scale));
-      tint.setXYZW(index, color.r, color.g, color.b, opacity);
-      uv.setXYZW(index, tile.x, tile.y, tile.z, tile.w);
-      roll.setX(index, uvRoll);
+      if (count === capacity) grow();
+      matrix.compose(point, rotation, scale).toArray(attributes.matrix.array, count * 16);
+      attributes.tint.setXYZW(count, color.r, color.g, color.b, opacity);
+      attributes.uv.setXYZW(count, tile.x, tile.y, tile.z, tile.w);
+      attributes.roll.setX(count, uvRoll);
+      sum.add(point);
+      count++;
     },
-    flush(count: number) {
+    /** Shows what was added since the last call and starts over. */
+    finish(center: THREE.Vector3) {
       mesh.count = count;
       mesh.visible = count > 0;
-      if (!count) return;
-      for (const attribute of attributes) {
-        attribute.clearUpdateRanges();
-        attribute.addUpdateRange(0, count * attribute.itemSize);
-        attribute.needsUpdate = true;
+      if (count) {
+        bounds.center.copy(center);
+        for (const attribute of Object.values(attributes)) {
+          attribute.clearUpdateRanges();
+          attribute.addUpdateRange(0, count * attribute.itemSize);
+          attribute.needsUpdate = true;
+        }
       }
+      count = 0;
+      sum.setScalar(0);
     },
     dispose() {
       mesh.removeFromParent();
       mesh.dispose();
       geometry.dispose();
+      material.dispose();
     },
   };
 }

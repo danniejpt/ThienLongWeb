@@ -26,6 +26,7 @@ export type Grid<T extends Uint8Array | Float32Array> = GridFile & { cells: T };
 const DIAGONAL = Math.SQRT2;
 const PLAYER_RADIUS = 0.3;
 const DIRECT_STEP = 0.2;
+const CORNER_STEP = 0.02;
 const WALK_STEP_EPSILON = 0.000001;
 const ROUTE_SLICE_MS = 3;
 const PARALLEL_ROUTES_PER_MAP = 2;
@@ -117,8 +118,18 @@ export function advanceWalkPath(
       step = Math.min(step, Math.sqrt(along ** 2 + room) - along);
       if (step <= WALK_STEP_EPSILON) break;
     }
-    const to = step === length ? next : { x: position.x + dx * step / length, z: position.z + dz * step / length };
-    if (!canStep(position, to)) return false;
+    const along = (distance: number) => distance === length ? next
+      : { x: position.x + dx * distance / length, z: position.z + dz * distance / length };
+    let to = along(step);
+    if (!canStep(position, to)) {
+      // Routes are checked every DIRECT_STEP, so a walker can land on a corner the route grazes between two checks.
+      const reach = Math.min(length, step + DIRECT_STEP);
+      do {
+        if (step >= reach) return false;
+        step = Math.min(reach, step + CORNER_STEP);
+        to = along(step);
+      } while (!canStep(position, to));
+    }
     position.x = to.x;
     position.z = to.z;
     budget -= step;

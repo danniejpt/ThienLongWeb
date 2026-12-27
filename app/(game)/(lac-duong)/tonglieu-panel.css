@@ -1,0 +1,98 @@
+.ld-tonglieu-board header { display: flex; align-items: center; gap: 6px; }
+.ld-war-board.ld-tonglieu-board header strong { flex: 1; }
+.ld-tonglieu-board header time { font-variant-numeric: tabular-nums; }
+.ld-tonglieu-board header button { padding: 0 7px; }
+.ld-tonglieu-board p { margin: 4px 0; }
+.ld-tonglieu-board ul { margin: 4px 0; padding: 0; list-style: none; }
+.ld-tonglieu-target { color: #ffd98a; }
+
+.ld-tonglieu-scores li { display: grid; grid-template-columns: 38px 1fr 22px; align-items: center; gap: 4px; margin-top: 2px; }
+.ld-tonglieu-scores li > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.ld-tonglieu-scores li[data-own] { font-weight: 700; }
+.ld-tonglieu-bar { position: relative; height: 14px; background: #1c1512; border: 1px solid #6b3a22; }
+.ld-tonglieu-bar i { position: absolute; inset: 0 auto 0 0; opacity: 0.75; }
+.ld-tonglieu-bar b { position: absolute; inset: 0; color: #fff; font-weight: 400; line-height: 13px; text-align: center; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+
+.ld-tonglieu-map {
+  position: relative;
+  float: left;
+  width: 104px;
+  height: 104px;
+  margin: 2px 8px 2px 0;
+  background: url("/assets/lac-duong-local/tonglieu/minimap.mobile.webp") center / 100% 100%;
+  border: 1px solid #a07a35;
+}
+.ld-tonglieu-map span { position: absolute; width: 7px; height: 7px; border: 1px solid #fff; transform: translate(-50%, -50%) rotate(45deg); }
+.ld-tonglieu-map span[data-kind="flag"] { width: 9px; height: 9px; border-color: #1c1512; border-radius: 50%; }
+.ld-tonglieu-map span[data-kind="self"] { width: 6px; height: 6px; background: #5dff5a; border-color: #0b3d0a; border-radius: 50%; }
+
+.ld-tonglieu-towers { overflow: hidden; font-size: 11px; line-height: 13px; color: #a89a78; }
+.ld-tonglieu-towers li { display: flex; justify-content: space-between; gap: 4px; }
+.ld-tonglieu-towers li b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.ld-tonglieu-towers li[data-open] { color: #ffd257; }
+.ld-tonglieu-towers li[data-down] { color: #6f6650; text-decoration: line-through; }
+.ld-tonglieu-cauldrons { clear: both; display: flex; justify-content: space-between; gap: 6px; font-size: 11px; }
+.ld-tonglieu-board footer { gap: 8px; }
+.ld-tonglieu-board footer button { white-space: nowrap; }
+.ld-tonglieu-board .ld-war-feed li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-tonglieu-leave { color: #ffb29a; }
+.ld-tonglieu-leave button { margin: 3px 4px 0 0; }
+
+.ld-tonglieu-waiting {
+  position: absolute;
+  top: 150px;
+  left: 8px;
+  z-index: 6;
+  padding: 5px 9px;
+  color: #ffd98a;
+  background: rgb(20 14 8 / 74%);
+  border: 1px solid #a07a35;
+  font: 12px/1.4 "LD Tahoma", Tahoma, sans-serif;
+}
+
+.ld-tonglieu-result {
+  position: absolute;
+  top: 180px;
+  left: 50%;
+  z-index: 6;
+  width: min(620px, 94vw);
+  max-height: calc(100vh - 300px);
+  padding: 10px 16px 12px;
+  overflow: auto;
+  color: #f2e6c4;
+  text-align: center;
+  background: rgb(20 14 8 / 88%);
+  border: 1px solid #c79a4a;
+  font: 12px/1.45 "LD Tahoma", Tahoma, sans-serif;
+  transform: translateX(-50%);
+}
+.ld-tonglieu-result h2 { margin: 0; font-size: 20px; }
+.ld-tonglieu-result p { margin: 2px 0 8px; }
+.ld-tonglieu-result > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+.ld-tonglieu-result table { width: 100%; border-collapse: collapse; align-self: start; }
+.ld-tonglieu-result caption { font-weight: 700; }
+.ld-tonglieu-result th, .ld-tonglieu-result td { padding: 1px 3px; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.ld-tonglieu-result thead { color: #b7a67c; }
+.ld-tonglieu-result :is(th, td):nth-child(2) { text-align: left; }
+.ld-tonglieu-result tr[data-own] { color: #8df08a; font-weight: 700; }
+.ld-tonglieu-result small { font-size: 12px; color: #ffd98a; }
+
+@media (max-width: 900px), (max-height: 520px) {
+  .ld-tonglieu-map, .ld-tonglieu-towers, .ld-tonglieu-cauldrons, .ld-tonglieu-board .ld-war-feed { display: none; }
+  .ld-tonglieu-board { width: 200px; }
+  .ld-tonglieu-result { top: 4%; max-height: 90vh; }
+}
+
+/* A phone held sideways leaves about 150px between the player frame and the chat. */
+@media (max-height: 520px) {
+  .ld-war-board.ld-tonglieu-board { top: 48px; padding: 4px 8px 6px; }
+  .ld-tonglieu-board p { margin: 2px 0; }
+  .ld-tonglieu-board ul { margin: 2px 0; }
+  .ld-tonglieu-board footer { font-size: 11px; }
+  .ld-tonglieu-waiting { top: 48px; }
+  .ld-tonglieu-result { top: 96px; max-height: calc(100vh - 100px); padding: 4px 12px; line-height: 1.2; }
+  .ld-tonglieu-result h2 { font-size: 16px; }
+  .ld-tonglieu-result p { margin: 0 0 2px; }
+  .ld-tonglieu-result > div { margin-bottom: 2px; }
+  .ld-tonglieu-result :is(th, td) { padding: 0 3px; }
+}

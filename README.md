@@ -82,7 +82,25 @@ Người chơi vào Cổ Chiến Trường từ Sứ Giả Bang Chiến ở lôi
 node --import tsx scripts/lac-duong/build-war-map.ts
 ~~~
 
-Cấu hình bot nằm trong bảng `luoyang_bot_control`, nên cần chạy `npm run db:migrate` rồi khởi động lại máy chủ game sau khi cập nhật mã.
+Phượng Hoàng Cổ Thành vào từ Sứ Giả Phượng Hoàng, cũng ở lôi đài. Trận mở khi có người chơi vào, và tối đa 12 bot mỗi bang vào theo. Bang có ít bot hơn được bù thêm bot trong lúc đánh, miễn tổng số không quá 80. Luật và thưởng ở [phoenix-war.ts](lib/luoyang-online/phoenix-war.ts). Khi đổi tệp bản đồ gốc, chạy hai lệnh sau rồi khởi động lại máy chủ game:
+
+~~~sh
+node --import tsx scripts/lac-duong/build-phoenix-map.ts
+npm run game:pack
+~~~
+
+Cấu hình bot nằm trong bảng `luoyang_bot_control`, thưởng Tống Liêu đang chờ nằm trong bảng `luoyang_tonglieu_rewards`, nên cần chạy `npm run db:migrate` rồi khởi động lại máy chủ game sau khi cập nhật mã.
+
+## Tống Liêu Đại Chiến
+
+Tự mở ghi danh lúc 12:30 và 21:00 mỗi ngày, giờ Việt Nam, ở Sứ Giả Tống Liêu trên lôi đài Lạc Dương. Bot lấp cho đủ 30 đấu 30. Muốn mở ngay để thử, bấm Mở ghi danh ngay ở [/admin/bot](http://127.0.0.1:3229/admin/bot). Luật, máu tháp và phần thưởng nằm trong [thiết kế luật](research/songliao-war/thiet-ke-luat.md).
+
+Sau khi sửa vị trí công trình hoặc dữ liệu map, chạy lại hai lệnh:
+
+~~~sh
+node --import tsx scripts/lac-duong/build-tonglieu-map.ts
+npm run game:pack
+~~~
 
 ## Hướng dẫn cho AI agent
 

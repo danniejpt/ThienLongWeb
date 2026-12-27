@@ -74,6 +74,8 @@ export type SongshanSpawn = SongshanSpawnPoint & {
   lines?: readonly string[];
   /** A boss for a whole crowd keeps its wounds. It neither heals nor starts over when it walks home. */
   noHealing?: true;
+  /** A building: it stands still, never strikes back, leaves nothing behind and returns after this long. */
+  structure?: { respawnMs: number };
   baseAi: 0 | 1;
   attack: number | PhysicalChannels;
   defense: number | PhysicalChannels;
@@ -700,6 +702,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       if (mob.respawnAt !== undefined && now >= mob.respawnAt) respawn(mob, now);
       return;
     }
+    if (mob.spawn.structure) return;
     const isBoss = mob === boss;
     const statusSources = isBoss ? statusPlayers.filter(player => insideActivity(player.position, mob.spawn.activity)) : statusPlayers;
     const statuses = mob.phase === "return" && isBoss ? NO_STATUSES : activeStatuses(statusSources, mob.id, now);
@@ -810,7 +813,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
 
   function provoke(id: string, attacker: ArenaPoint, now: number, radius = rules.retaliationRadius, playerId = SOLO_PLAYER) {
     const mob = mobs.get(id);
-    if (!mob || mob.hp <= 0 || (mob === boss && mob.phase === "return")) return;
+    if (!mob || mob.hp <= 0 || mob.spawn.structure || (mob === boss && mob.phase === "return")) return;
     const engaged = mob.phase === "attack" || mob.phase === "chase";
     if (engaged && mob !== boss) return;
     const responseRange = mob === boss ? Math.max(radius, BACH_LAM_HY_RANGE + 0.5) : radius;
@@ -864,6 +867,7 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
   }
 
   function creditDamage(mob: MobState, actual: number, playerId: string | undefined) {
+    if (mob.spawn.structure) return;
     if (playerId === undefined) {
       mob.playerDamage += actual;
       mob.claimed ||= mob.playerDamage >= mob.spawn.maxHp * SOLO_CLAIM_DAMAGE_FRACTION;
@@ -1069,13 +1073,13 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
     provoke,
     taunt(id: string, now: number, playerId = SOLO_PLAYER) {
       const mob = mobs.get(id);
-      if (!mob || mob.hp <= 0 || (mob === boss && mob.phase === "return")) return;
+      if (!mob || mob.hp <= 0 || mob.spawn.structure || (mob === boss && mob.phase === "return")) return;
       if (mob === boss) addBossThreat(playerId, now, 0);
       if (focusByMob.get(id) !== playerId) focus(mob, playerId, now);
     },
     clampHealth(id: string, maximum: number, attacker?: ArenaPoint) {
       const mob = mobs.get(id);
-      if (mob && Number.isFinite(maximum) && maximum > 0 &&
+      if (mob && !mob.spawn.structure && Number.isFinite(maximum) && maximum > 0 &&
           (!attacker || insideActivity(attacker, mob.spawn.activity))) mob.hp = Math.min(mob.hp, maximum);
     },
     healBoss(id: string, amount: number) {
@@ -1098,6 +1102,10 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
       }
       const rank = mob.spawn.elite ? "elite" : "normal";
       phase(mob, "dead", now);
+      if (mob.spawn.structure) {
+        mob.respawnAt = now + mob.spawn.structure.respawnMs;
+        return true;
+      }
       mob.respawnAt = now + (mob === boss ? rules.respawnMs.boss ?? BACH_LAM_HY_RESPAWN_MS : rules.respawnMs[rank]);
       if (mob === boss) dropBossLoot(mob, now, playerId, onLootCreated);
       else {
@@ -1107,6 +1115,18 @@ export function createSongshanState(rules: Readonly<SongshanRules> = SONGSHAN_RU
         if (item) dropLoot([item], id, mob.position, now, owner, onLootCreated);
       }
       return true;
+    },
+    /** Stands every structure up again with full health, under a new life. */
+    rebuild(now: number) {
+      for (const mob of [...mobs.values()]) if (mob.spawn.structure) respawn(mob, now);
+    },
+    repair(id: string) {
+      const mob = mobs.get(id);
+      if (mob?.spawn.structure && mob.hp > 0) mob.hp = mob.spawn.maxHp;
+    },
+    /** Lays a player's own prize on the ground. */
+    dropPrize(id: string, items: readonly SongshanLootItem[], position: ArenaPoint, now: number, owner: string, onLootCreated?: LootCreated) {
+      dropLoot(items, id, position, now, owner, onLootCreated);
     },
     dropBossVoucher(id: string, { position, expiresAt, groupId }: Pick<SongshanBag, "position" | "expiresAt" | "groupId">,
       owner: string, voucherSerial: AutoRongVietVoucherSerial) {

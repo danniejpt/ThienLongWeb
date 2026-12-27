@@ -12,7 +12,7 @@ const TOPICS: readonly Topic[] = [
     lines: [
       "1. Gặp Triệu Thiên Sư ở lôi đài Lạc Dương để gia nhập một môn phái.",
       "2. Gặp Quân Nhu Quan ở lôi đài để nhận miễn phí trọn bộ trang bị hợp phái. Mỗi nhân vật nhận một lần. Muốn mua thêm, mở Nguyên bảo cạnh bản đồ nhỏ.",
-      "3. Mở Kỹ năng, chọn tâm pháp rồi kéo chiêu thức xuống thanh phím tắt.",
+      "3. Chiêu của phái được xếp sẵn vào thanh phím tắt. Muốn đổi, mở Kỹ năng rồi kéo chiêu khác xuống.",
       "4. Thử chiêu với Cọc Gỗ Luyện Võ ở giữa lôi đài.",
       "5. Mua thuốc, rồi sang Tung Sơn đánh quái để kiếm vàng, KNB và trang bị.",
       "Muốn tìm ai, bấm Tiên nhân chỉ lộ dưới bản đồ nhỏ rồi chọn tên để tự đi tới.",
@@ -43,7 +43,7 @@ const TOPICS: readonly Topic[] = [
     lines: [
       "Có 9 môn phái: Thiếu Lâm, Minh Giáo, Cái Bang, Võ Đang, Nga My, Tinh Túc, Thiên Long, Thiên Sơn và Tiêu Dao.",
       "Gia nhập xong là có ngay bộ chiêu của phái. Muốn đổi phái, gặp lại Triệu Thiên Sư.",
-      "Mỗi phái có một thanh phím tắt riêng, lúc đầu chỉ có đòn đánh thường ở F1. Kéo các chiêu còn lại vào ô trống.",
+      "Mỗi phái có một thanh phím tắt riêng, được xếp sẵn chiêu. Bấm Xếp vào ô nhanh trong Kỹ năng để lấp các ô còn trống. Ô bạn đã đặt được giữ nguyên.",
       "Rê chuột lên chiêu thức để xem tầm đánh, thời gian hồi và lượng Khí hoặc Nộ cần dùng.",
     ],
   },
@@ -93,6 +93,17 @@ const TOPICS: readonly Topic[] = [
     ],
   },
   {
+    id: "join",
+    label: "Đăng ký, gọi bot và vào sự kiện",
+    lines: [
+      "Các Sứ Giả đều đứng ở lôi đài Lạc Dương. Bấm Tiên nhân chỉ lộ cạnh bản đồ nhỏ, chọn tên Sứ Giả rồi bấm Dịch để tự chạy tới.",
+      "Bang chiến: không cần ghi danh. Gặp Sứ Giả Bang Chiến, chọn bang, bấm Gọi bang chiến để bot kéo vào, rồi chọn cổng.",
+      "Phượng Hoàng Cổ Thành: không cần ghi danh. Gặp Sứ Giả Phượng Hoàng, chọn bang rồi chọn doanh trại. Bot tự vào theo các hạ.",
+      "Tống Liêu Đại Chiến: phải ghi danh ở Sứ Giả Tống Liêu lúc 12:30 hoặc 21:00, trong 10 phút. Tới giờ tự được đưa vào trận, bot lấp chỗ trống.",
+      "Tỷ võ lôi đài: bấm vào một người chơi hoặc bot ở gần, rồi bấm Mời lên lôi đài.",
+    ],
+  },
+  {
     id: "war",
     label: "Bang chiến",
     lines: [
@@ -101,6 +112,28 @@ const TOPICS: readonly Topic[] = [
       "Trong Cổ Chiến Trường, người khác bang hiện tên đỏ và đánh được ngay. Mới vào có 10 giây bảo vệ, ra chiêu là hết.",
       "Đánh Boss Bang Chiến ở giữa bản đồ để nhận phần thưởng. Bang gây nhiều sát thương nhất được thêm cơ hội.",
       "Ngã xuống thì 15 giây sau hồi sinh tại cổng. Bấm Rời trận để về Lạc Dương.",
+    ],
+  },
+  {
+    id: "phoenix",
+    label: "Phượng Hoàng Cổ Thành",
+    lines: [
+      "Gặp Sứ Giả Phượng Hoàng cạnh lôi đài Lạc Dương, chọn bang rồi chọn doanh trại. Vào được bất cứ lúc nào, bot sẽ vào chơi cùng.",
+      "Bốn trụ ở bốn góc thành. Phá trụ là chiếm, 15 giây sau trụ mọc lại và thuộc về bang mình. Mỗi trụ cho bang 1 điểm một giây.",
+      "Phượng Hoàng Kỳ hiện ở giữa thành. Tới gần rồi bấm vào cờ để lấy, mang về trụ bang mình được 120 điểm. Ai giữ cờ thì mọi người đều thấy trên bản đồ.",
+      "Bang đủ 2.000 điểm trước thì thắng. Hạ người khác bang không cộng điểm bang, nhưng mười người hạ nhiều nhất có thưởng.",
+      "Ngã xuống thì rơi cờ, 15 giây sau hồi sinh ở doanh trại. Hết trận, bấm Nhặt thưởng trên bảng kết quả trong 45 giây. Phải có ít nhất hai bang tham chiến thì mới có thưởng.",
+    ],
+  },
+  {
+    id: "tonglieu",
+    label: "Tống Liêu Đại Chiến",
+    lines: [
+      "Ghi danh ở Sứ Giả Tống Liêu cạnh lôi đài Lạc Dương, lúc 12:30 và 21:00 mỗi ngày. Mười phút sau, các hạ được đưa vào phe Tống hoặc phe Liêu.",
+      "Phá ba tháp ngoài của địch và góp đủ 2.000 điểm phe để mở bốn tháp Tứ Tượng. Hết bốn tháp thì đánh được chủ soái. Hạ chủ soái là thắng.",
+      "Đứng cạnh đỉnh 8 giây khi không có địch để chiếm. Giữ cả ba đỉnh 3 phút thì xe công thành của phe xuất trận.",
+      "Thanh Long đánh lan 3 người, Bạch Hổ đánh rất đau một người, Chu Tước đốt một vùng, Huyền Vũ làm chậm và che chắn cho các tháp khác.",
+      "Ngã xuống thì 15 giây sau hồi sinh ở trại. Đủ 80 điểm mới có thưởng, nhận ở Sứ Giả Tống Liêu sau trận.",
     ],
   },
   {

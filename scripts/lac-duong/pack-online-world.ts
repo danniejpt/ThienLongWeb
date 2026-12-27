@@ -69,7 +69,8 @@ async function packMap(id: keyof PackedWorld["maps"]): Promise<PackedMap> {
 }
 
 async function main() {
-  const maps = { luoyang: await packMap("luoyang"), songshan: await packMap("songshan"), loidai: await packMap("loidai") };
+  const maps = { luoyang: await packMap("luoyang"), songshan: await packMap("songshan"), loidai: await packMap("loidai"),
+    phuonghoang: await packMap("phuonghoang"), tonglieu: await packMap("tonglieu") };
   const directory = JSON.parse((await read("npcs.json")).toString("utf8")) as { placements: PackedWorld["npcs"] };
   const npcs = directory.placements.filter(npc => !REMOVED_LUOYANG_NPCS.has(npc.id))
     .map(({ id, x, z }) => ({ id, x, z }));

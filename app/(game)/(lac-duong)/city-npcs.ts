@@ -6,13 +6,16 @@ import { HOANINI_ID } from "@/lib/hoa-dang";
 import { disposeScene } from "./client-assets";
 import { createCombatBodyPicker } from "./combat-picking";
 import { loadAnimatedTitle, loadCreatureTitles } from "./creature-board";
-import { GEM_NPC_ID, REMOVED_LUOYANG_NPCS, toWorldPoint, type GameMapId } from "./game-maps";
+import { GEM_NPC_ID, isBattleMap, REMOVED_LUOYANG_NPCS, toWorldPoint, type GameMapId } from "./game-maps";
 import { createHoaniniAura } from "./hoanini-aura";
+import { shareSkeletons } from "./light-rig";
 import { LONG_BA_THIEN } from "./long-ba-thien";
 import type { CityBounds, MapPoint } from "./navigation";
 import { loadNpcLabelMaker } from "./npc-label";
 import { SACH_LAM } from "./sach-lam";
 import { VAN_VUONG, createVanVuongAura } from "./van-vuong";
+import { PHOENIX_NPC } from "./phoenix-map";
+import { TONGLIEU_NPC } from "./tonglieu-map";
 import { STARTER_NPC } from "./starter-npc";
 import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
@@ -110,7 +113,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
   }
 
   async function loadManifest() {
-    if (map === "loidai" || map === "cochien") return;
+    if (map === "loidai" || isBattleMap(map)) return;
     const response = await fetch(PREFIX + "npcs.json", { signal });
     if (!response.ok) return;
     const data: Manifest = await response.json();
@@ -122,7 +125,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
       const { id, name, title, point, heading, model } = VAN_VUONG;
       data.models[id] = model;
       data.placements.push({ id, model: id, name, title, heading, ...toWorldPoint(bounds, point) });
-      for (const { point: place, ...npc } of [WAR_NPC, STARTER_NPC]) data.placements.push({ ...npc, ...toWorldPoint(bounds, place) });
+      for (const { point: place, ...npc } of [WAR_NPC, PHOENIX_NPC, TONGLIEU_NPC, STARTER_NPC]) data.placements.push({ ...npc, ...toWorldPoint(bounds, place) });
     }
     const ids = new Set<Placement["id"]>();
     data.placements = data.placements.filter(spot => {
@@ -178,6 +181,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
 
   function addNpc(spot: Placement, asset: GLTF, info: ModelInfo, bounds?: THREE.Box3): Npc {
     const model = clone(asset.scene);
+    shareSkeletons(model);
     const scale = info.scale ?? 1;
     model.scale.multiplyScalar(scale);
     const root = new THREE.Group().add(model);

@@ -279,11 +279,11 @@ const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
 /** Only bosses drop gear above 8x and Trùng Lâu. */
 const BOSS_ONLY_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && (template.requiredLevel >= 100 || template.trungLau));
-const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact && !template.trungLau);
-const HIGH_ARTIFACTS = BOSS_ONLY_EQUIPMENT.filter(template => template.artifact);
-const TRUNG_LAU_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => template.trungLau);
+export const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact && !template.trungLau);
+export const HIGH_ARTIFACTS = BOSS_ONLY_EQUIPMENT.filter(template => template.artifact);
+export const TRUNG_LAU_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => template.trungLau);
 /** The stronger Chân versions. */
-const TRUE_TRUNG_LAU = new Set([10413104, 10415056, 10420089, 10423025]);
+export const TRUE_TRUNG_LAU = new Set([10413104, 10415056, 10420089, 10423025]);
 const NINE_STAR_EQUIPMENT_IDS = new Set([...LEVEL_8X_EQUIPMENT, ...highLevelCatalog.templates].map(template => template.itemId));
 
 export function shopEquipmentStars(itemId: number): Stars | undefined {

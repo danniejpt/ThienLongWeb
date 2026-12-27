@@ -142,6 +142,13 @@ export async function setBotPlace(form: FormData) {
   });
 }
 
+export async function openTongLieu() {
+  return asAdmin(async () => {
+    await changeBots(config => ({ ...config, tongLieuCalls: (config.tongLieuCalls ?? 0) + 1 }));
+    return "Đã mở ghi danh Tống Liêu trong 2 phút, nếu máy chủ game đang chạy và chưa có trận nào.";
+  });
+}
+
 export async function summonWarBoss() {
   return asAdmin(async () => {
     await callWarBoss();

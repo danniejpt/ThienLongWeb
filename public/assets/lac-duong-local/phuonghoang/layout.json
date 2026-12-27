@@ -1,0 +1,38 @@
+{
+  "bounds": {
+    "minX": -160,
+    "maxX": 160,
+    "minZ": -160,
+    "maxZ": 160
+  },
+  "spawn": {
+    "x": 2,
+    "z": 1
+  },
+  "groundY": 0,
+  "fog": {
+    "color": [
+      0.27,
+      0.24,
+      0.38
+    ],
+    "near": 26,
+    "far": 92
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/phuonghoang/nav.bin",
+    "columns": 640,
+    "rows": 640,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/phuonghoang/height.bin",
+    "columns": 321,
+    "rows": 321,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 1
+  }
+}

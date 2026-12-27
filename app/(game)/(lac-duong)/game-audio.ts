@@ -7,7 +7,7 @@ const MAX_VOICES = 32;
 const MAX_CACHED_CLIPS = 96;
 const CLIP_PATH = /^files\/[\da-f]{24}\.(wav|mp3)$/;
 
-type SoundMap = Exclude<GameMapId, "loidai" | "cochien">;
+type SoundMap = "luoyang" | "songshan";
 export type AudioTrack = SoundMap | "arena" | "bachLamHy";
 export type AudioCue = readonly [clip: string, fraction: number];
 export type ActionAudio = { cues?: AudioCue[]; ms?: number; hit?: number };

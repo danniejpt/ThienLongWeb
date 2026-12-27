@@ -6,7 +6,11 @@ import { THIEN_Y } from "@/lib/lac-duong-combat/thien-tu";
 import type { Gender } from "@/lib/luoyang-character";
 import type { ActorComboPhase } from "./actor";
 import type { ActionAudio, AudioManifest, AudioVoice, GameAudio, ImpactFamily, SkillAudio } from "./game-audio";
-import type { GameMapId } from "./game-maps";
+import { isBattleMap, type GameMapId } from "./game-maps";
+
+type SoundMap = "luoyang" | "songshan";
+/** The arena and the battlefields share one track and have no ambience. */
+const hasOwnSounds = (map: GameMapId): map is SoundMap => map !== "loidai" && !isBattleMap(map);
 
 const IMPACT_FAMILY: readonly ImpactFamily[] = ["unarmed", "long", "blade", "blade", "blade", "staff", "unarmed", "fan"];
 const EVENT_WINDOW_MS = 600;
@@ -290,7 +294,7 @@ export function createWorldAudio(audio: GameAudio, map: GameMapId, {
     nextAmbient = now + 140;
     const audible = new Set<number>();
     if (enabled) {
-      const emitters = (map === "loidai" || map === "cochien" ? [] : data.ambience[map]).map((emitter, index) => ({ emitter, index,
+      const emitters = (hasOwnSounds(map) ? data.ambience[map] : []).map((emitter, index) => ({ emitter, index,
         level: Math.max(0, 1 - distance(player, emitter) / emitter.range) ** 1.5 * 0.42,
       })).filter(entry => entry.level > 0.015).sort((a, b) => b.level - a.level);
       const clips = new Set<string>();
@@ -322,7 +326,7 @@ export function createWorldAudio(audio: GameAudio, map: GameMapId, {
   return {
     update(frame: AudioFrame) {
       const data = audio.manifest;
-      const background = frame.challengeArea || map === "loidai" || map === "cochien" ? "arena" : map;
+      const background = frame.challengeArea || !hasOwnSounds(map) ? "arena" : map;
       audio.setTrack(frame.fightingBachLamHy && data?.music.bachLamHy ? "bachLamHy" : background);
       if (!data || !audio.active) {
         cancelComboSounds();

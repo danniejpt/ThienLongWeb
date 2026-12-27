@@ -10,13 +10,22 @@ import { THIEN_TU_GUARDS, THIEN_TU_ROSTER } from "@/lib/lac-duong-combat/thien-t
 import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS } from "@/lib/luoyang-online/duel";
 import { GUILDS } from "@/lib/luoyang-online/guilds";
 import { WAR_BOSS_RESPAWN_MS, WAR_PROTECT_MS, WAR_RELIVE_MS } from "@/lib/luoyang-online/guild-war";
+import { PHOENIX_FIRST_CAPTURE_POINTS, PHOENIX_FLAG_POINTS, PHOENIX_GOAL } from "@/lib/luoyang-online/phoenix";
+import {
+  PHOENIX_AFTERMATH_MS, PHOENIX_CRYSTAL_BACK_MS, PHOENIX_FLAG_BACK_MS, PHOENIX_LIMIT_MS, PHOENIX_SAME_VICTIM_MS, PHOENIX_SEAL_MS,
+} from "@/lib/luoyang-online/phoenix-war";
 import { BOSS_11X_DROP_PERCENT, BOSS_ARTIFACT_DROP_PERCENT, BOSS_TRUNG_LAU_DROP_PERCENT } from "@/app/(game)/(lac-duong)/equipment-state";
+import { PHOENIX_CRYSTALS, PHOENIX_FLAG_POINT, PHOENIX_MAP_SIZE } from "@/app/(game)/(lac-duong)/phoenix-map";
 import { WAR_BOSS_POINT, WAR_GATES, WAR_MAP_SIZE } from "@/app/(game)/(lac-duong)/war-map";
+import {
+  TONGLIEU_CAPTURE_MS, TONGLIEU_CART, TONGLIEU_FIGHT_MS, TONGLIEU_GATE_POINTS, TONGLIEU_MIN_POINTS, TONGLIEU_RELIVE_MS,
+} from "@/lib/luoyang-online/tonglieu";
+import { TONGLIEU_CAULDRONS, TONGLIEU_SIDES, TONGLIEU_SIZE, TONGLIEU_STRUCTURES } from "@/app/(game)/(lac-duong)/tonglieu-map";
 import styles from "./guide.module.css";
 
 export const metadata: Metadata = {
   title: "Hướng dẫn sự kiện Lạc Dương",
-  description: "Cách tham gia Hội Hoa Đăng, Bạch Lâm Hy, Kích Sát Thiên Tử, săn quái Tung Sơn, bang chiến và tỷ võ lôi đài.",
+  description: "Cách tham gia Hội Hoa Đăng, Bạch Lâm Hy, Kích Sát Thiên Tử, săn quái Tung Sơn, bang chiến, Phượng Hoàng Cổ Thành, Tống Liêu Đại Chiến và tỷ võ lôi đài.",
 };
 
 const ASSETS = "/assets/lac-duong-local/";
@@ -28,6 +37,8 @@ const MAPS = {
   luoyang: { image: ASSETS + "ui-map-luoyang.webp", size: 512, name: "Lạc Dương" },
   songshan: { image: ASSETS + "songshan/minimap.webp", size: 320, name: "Tung Sơn" },
   cochien: { image: ASSETS + "cochien/minimap.webp", size: WAR_MAP_SIZE, name: "Cổ Chiến Trường" },
+  phuonghoang: { image: ASSETS + "phuonghoang/minimap.webp", size: PHOENIX_MAP_SIZE, name: "Phượng Hoàng Cổ Thành" },
+  tonglieu: { image: ASSETS + "tonglieu/minimap.webp", size: TONGLIEU_SIZE, name: "Chiến trường Tống Liêu" },
 } as const;
 
 type Pin = { x: number; z: number; label: string };
@@ -177,6 +188,59 @@ const EVENTS: readonly Event[] = [
     ],
   },
   {
+    id: "phuong-hoang",
+    name: "Phượng Hoàng Cổ Thành",
+    summary: `Ba bang tranh bốn trụ và một lá cờ trong tòa thành đổ nát. Bang đủ ${number(PHOENIX_GOAL)} điểm trước thì thắng.`,
+    facts: [["Khi nào", "Bất cứ lúc nào"], ["Ở đâu", "Vào từ Sứ Giả Phượng Hoàng ở lôi đài Lạc Dương"], ["Thời gian", `Khoảng 10 đến 15 phút, tối đa ${minutes(PHOENIX_LIMIT_MS)}`],
+      ["Các bang", GUILDS.map(guild => guild.short).join(", ")]],
+    map: "phuonghoang", center: { x: PHOENIX_MAP_SIZE / 2, z: PHOENIX_MAP_SIZE / 2 }, zoom: 1.1,
+    pins: [{ ...PHOENIX_FLAG_POINT, label: "Cờ" }, ...PHOENIX_CRYSTALS.map(({ name, x, z }) => ({ x, z, label: name }))],
+    steps: [
+      "Gặp Sứ Giả Phượng Hoàng ở lôi đài Lạc Dương, chọn bang và chọn doanh trại.",
+      `Người đầu tiên vào thì mở trận. ${seconds(PHOENIX_SEAL_MS)} sau các trụ mới đánh được.`,
+      `Phá trụ là chiếm. ${seconds(PHOENIX_CRYSTAL_BACK_MS)} sau trụ mọc lại, thuộc về bang của các hạ và cho 1 điểm một giây. Lần chiếm đầu tiên của mỗi trụ được thêm ${PHOENIX_FIRST_CAPTURE_POINTS} điểm.`,
+      `Lấy Phượng Hoàng Kỳ ở giữa thành rồi mang về một trụ của bang mình để được ${PHOENIX_FLAG_POINTS} điểm. ${seconds(PHOENIX_FLAG_BACK_MS)} sau cờ mới trở lại.`,
+      `Hết trận, bấm Nhặt thưởng trên bảng kết quả trong ${seconds(PHOENIX_AFTERMATH_MS)}.`,
+    ],
+    rewards: [
+      { note: "Bang thắng.", items: [["10.000 KNB", 100], ["Bảo thạch cấp 8", 30], ["Đồ 8x 10 sao", 20], ["Đồ 11x", 3]] },
+      { note: "Các bang còn lại.", items: [["1.000 KNB", 100], ["Bảo thạch cấp 8", 10], ["Đồ 8x 10 sao", 5]] },
+    ],
+    tips: [
+      "Phải có ít nhất hai bang tham chiến thì mới có thưởng.",
+      "Mười người hạ nhiều đối thủ nhất được thêm KNB: ba người đầu 5.000, còn lại 1.000. Người đứng đầu thêm 3% cơ hội nhận đồ 11x.",
+      `Hạ cùng một người trong vòng ${seconds(PHOENIX_SAME_VICTIM_MS)} chỉ tính một lần.`,
+      "Ai giữ cờ thì hiện trên bản đồ của mọi người và không cưỡi thú được. Người đó ngã thì cờ rơi tại chỗ, ai nhặt cũng được.",
+      `Ngã xuống thì ${seconds(WAR_RELIVE_MS)} sau hồi sinh ở doanh trại, không mất tiền hay đồ.`,
+      "Bot vào chơi cùng và chia đều cho ba bang. Không có đối thủ nào tham gia thì trận không có thưởng.",
+    ],
+  },
+  {
+    id: "tong-lieu",
+    name: "Tống Liêu Đại Chiến",
+    summary: "Hai phe 30 đấu 30. Phá tháp ngoài, mở bốn tháp Tứ Tượng rồi hạ chủ soái địch. Thiếu người thì có bot vào thay.",
+    facts: [["Khi nào", "Ghi danh từ 12:30 và 21:00 mỗi ngày, trong 10 phút"], ["Ở đâu", "Sứ Giả Tống Liêu ở lôi đài Lạc Dương"], ["Thời gian", `Tối đa ${minutes(TONGLIEU_FIGHT_MS)}`],
+      ["Số người", "30 mỗi phe, phe chọn ngẫu nhiên"]],
+    map: "tonglieu", center: { x: TONGLIEU_SIZE / 2, z: TONGLIEU_SIZE / 2 }, zoom: 1,
+    pins: [...TONGLIEU_SIDES.map(({ name, camp }) => ({ ...camp, label: name })), ...TONGLIEU_CAULDRONS.map(({ x, z }) => ({ x, z, label: "Đỉnh" })),
+      ...TONGLIEU_STRUCTURES.filter(({ kind }) => kind === "outer" || kind === "chu-soai").map(({ kind, x, z }) => ({ x, z, label: kind === "outer" ? "Tháp" : "Soái" }))],
+    steps: [
+      "Ghi danh ở Sứ Giả Tống Liêu và đừng thoát game. Hết giờ ghi danh, bạn được đưa thẳng vào trận.",
+      "Phá ba tháp ngoài của địch ở ba đường tây, trung và đông.",
+      `Góp đủ ${number(TONGLIEU_GATE_POINTS)} điểm phe bằng cách hạ người, chiếm đỉnh và phá tháp. Khi đó bốn tháp Tứ Tượng mở ra.`,
+      `Đứng cạnh một đỉnh ${seconds(TONGLIEU_CAPTURE_MS)} khi không có địch để chiếm. Giữ cả ba đỉnh ${minutes(TONGLIEU_CART.holdMs)} thì xe công thành của phe xuất trận.`,
+      "Phá hết Tứ Tượng rồi hạ chủ soái để thắng ngay. Hết giờ thì phe còn chủ soái và tháp khỏe hơn thắng.",
+      "Sau trận, quay lại gặp Sứ Giả Tống Liêu để nhận thưởng.",
+    ],
+    tips: [
+      `Cần ít nhất ${TONGLIEU_MIN_POINTS} điểm cá nhân mới có thưởng. Rời trận giữa chừng là mất thưởng.`,
+      "Hạng 1 của phe thắng nhận 50.000 KNB, hạng 1 của phe thua nhận 30.000 KNB. Hạng càng cao càng dễ có ngọc và đồ hiếm.",
+      "Phá Huyền Vũ trước, vì khi còn đứng nó giảm sát thương lên các tháp Tứ Tượng khác.",
+      "Bạch Hổ đánh rất đau một người. Thanh Long đánh lan, nên đừng đứng cụm. Thấy vòng lửa Chu Tước thì chạy ra.",
+      `Ngã xuống thì ${seconds(TONGLIEU_RELIVE_MS)} sau hồi sinh ở trại. Đánh cùng một người quá 2 lần trong 3 phút không được thêm điểm.`,
+    ],
+  },
+  {
     id: "loi-dai",
     name: "Tỷ võ lôi đài",
     summary: "Đấu tay đôi với người chơi khác. Đối thủ đồng ý thì cả hai sang một khu lôi đài riêng, xong trận trở về đúng chỗ cũ.",
@@ -202,7 +266,7 @@ const EVENTS: readonly Event[] = [
 const PREPARATION = [
   ["Vào phái", "Gặp Triệu Thiên Sư ở lôi đài Lạc Dương."],
   ["Cầm vũ khí", "Nguyên bảo, Tiệm Trang Bị, Thần khí. Mua xong nhấp phải trong Tay nải. Chưa có vũ khí thì chưa đánh được."],
-  ["Đặt chiêu", "Mở Kỹ năng rồi kéo chiêu xuống thanh phím tắt."],
+  ["Đặt chiêu", "Chiêu được xếp sẵn lên thanh phím tắt. Mở Kỹ năng để kéo chiêu khác xuống, hoặc bấm Xếp vào ô nhanh để lấp ô trống."],
   ["Mang thuốc", "Mua ở Trương Minh Cảnh và kéo lên phím tắt. Long Bá Thiên trị thương, tốn một ít vàng."],
 ] as const;
 
@@ -214,9 +278,9 @@ function MapView({ map, center, zoom, pins, className }: Pick<Event, "map" | "ce
     <div className={styles.sheet} style={sheet}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image} alt="" />
-      {pins.map(pin => <span key={pin.label} className={styles.pin} style={place(pin)}>{pin.label}</span>)}
+      {pins.map(pin => <span key={`${pin.x},${pin.z}`} className={styles.pin} style={place(pin)}>{pin.label}</span>)}
     </div>
-    <figcaption>{name}: {pins.map(pin => pin.label).join(", ")}</figcaption>
+    <figcaption>{name}: {[...new Set(pins.map(pin => pin.label))].join(", ")}</figcaption>
   </figure>;
 }
 

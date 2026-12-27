@@ -5,18 +5,21 @@ import { updateCombat } from "../../lac-duong-combat/engine";
 import type { PeerRecipient } from "../../lac-duong-combat/model";
 import { CHARACTER_NAME_MAX, CHARACTER_OPTIONS, HAIR_COLORS, type HairColor, type LuoyangCharacter } from "../../luoyang-character";
 import type { GameMapId } from "../../../app/(game)/(lac-duong)/game-maps";
+import { PHOENIX_CORNER_OF_GUILD } from "../../../app/(game)/(lac-duong)/phoenix-map";
 import type { ChatRequest } from "../chat";
 import { equipmentCombatCommand } from "../equipment-combat";
 import type { WorldGeometry } from "../geometry";
-import { BOT_ID_PREFIX } from "../guild-war";
+import { BOT_ID_PREFIX } from "../battlefield";
 import { GUILDS, guildGate, guildName, type GuildId } from "../guilds";
+import { otherSide, sideName, TONGLIEU_SIDES, type SideId } from "../../../app/(game)/(lac-duong)/tonglieu-map";
 import type { OnlinePlayer } from "../presence";
 import { initialWorld } from "../state";
 import { GameWorld, type Multiplayer } from "../world";
 import { returnToSteward, thinkInCity, thinkInDuel, thinkInWar, type BotBody } from "./brain";
-import type { BotConfig } from "./config";
+import { MAX_BOTS, type BotConfig } from "./config";
 import { BOT_TIERS, outfitBot } from "./gear";
 import { botLine, botName } from "./lines";
+import { thinkInTongLieu } from "./tonglieu";
 
 const STEP_MS = 100;
 /** Dressing a bot takes a few milliseconds, so newcomers arrive one by one. */
@@ -32,6 +35,12 @@ const OPENING_SHARE = 0.8;
 const OPENING_LIMIT_MS = 60_000;
 /** Bots who cannot find the way to the steward are let in after this long. */
 const CALL_PATIENCE_MS = 90_000;
+/** The most bots each guild sends to Phượng Hoàng Cổ Thành. The others keep to their own business. */
+export const PHOENIX_BOTS = 12;
+const PHOENIX_PATIENCE_MS = 25_000;
+const TONGLIEU_CALL_MS = 1_000;
+/** The guilds that lend extra bots when a Tống Liêu match needs more than the administrator asked for. */
+const RESERVE_GUILDS: readonly GuildId[] = ["thanh-long", "bach-ho"];
 const HEALER_EVERY = 5;
 const HEALER_SCHOOL = 4;
 const FIGHTER_SCHOOLS = [0, 5, 1, 3, 7, 8, 2, 6];
@@ -53,6 +62,8 @@ export type Bot = BotBody & {
   deaths: number;
   /** Number of deaths when this bot last set out from its gate. */
   marchedAt?: number;
+  /** When this bot heard that Phượng Hoàng Cổ Thành is open. */
+  phoenixAt?: number;
   presencePlayer?: { map: GameMapId; peer: OnlinePlayer; encoded?: string };
 };
 
@@ -78,6 +89,11 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
   let lastNow = 0;
   let nextChatAt = 0;
   const waves = new Map<GuildId, { since: number; leaveAt: number }>();
+
+  let nextCallAt = 0;
+  /** Bots a Tống Liêu match needs beyond the configured ones. */
+  let reserve = 0;
+  const duties: Record<SideId, number> = { lieu: 0, tong: 0 };
 
   function* all() { for (const bots of guilds.values()) yield* bots; }
 
@@ -110,7 +126,9 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
         const at = lastNow;
         if (at < bot.chatAt || at < nextChatAt) return;
         const rival = pick(GUILDS.filter(other => other.id !== guild && (guilds.get(other.id)!.length || other.id === "bach-ho")), random);
-        const bang = guildName(mood === "arrive" ? guild : rival?.id ?? guild);
+        const boast = mood === "arrive" || mood === "march";
+        const side = world.tongLieuState()?.side;
+        const bang = side ? "Phe " + sideName(boast ? side : otherSide(side)) : guildName(mood === "arrive" ? guild : rival?.id ?? guild);
         const channel = mood !== "heal" && random() < 0.25 ? "scene" : "near";
         // A refused line, such as one sent too soon, also waits for its next turn.
         bot.chatAt = at + BOT_CHAT_MS * (0.6 + random());
@@ -124,17 +142,28 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
   function remove(bot: Bot) {
     bot.world.leaveDuel();
     bot.world.leaveWar();
+    bot.world.leaveTongLieu(false);
     byPeer.delete(bot.peerId);
     const bots = guilds.get(bot.guild)!;
     bots.splice(bots.indexOf(bot), 1);
+  }
+
+  /** During a Phượng Hoàng match a guild short of bots gets as many as the others bring, so that nobody fights alone. */
+  function phoenixCall() {
+    if (!context.phoenix?.wantsBots()) return 0;
+    const counts = GUILDS.map(({ id }) => config.guilds[id] ?? 0);
+    const size = Math.min(PHOENIX_BOTS, Math.max(...counts));
+    const extra = counts.reduce((sum, count) => sum + Math.max(0, size - count), 0);
+    return counts.reduce((sum, count) => sum + count, extra + reserve) <= MAX_BOTS ? size : 0;
   }
 
   function balance(now: number) {
     if (now < nextSpawnAt) return;
     nextSpawnAt = now + SPAWN_EVERY_MS;
     let smallest: GuildId | undefined, share = 1;
+    const called = phoenixCall();
     for (const { id } of GUILDS) {
-      const bots = guilds.get(id)!, wanted = config.guilds[id] ?? 0;
+      const bots = guilds.get(id)!, wanted = Math.max(called, config.guilds[id] ?? 0) + (RESERVE_GUILDS.includes(id) ? Math.ceil(reserve / RESERVE_GUILDS.length) : 0);
       if (bots.length > wanted) remove(bots.at(-1)!);
       else if (bots.length < wanted && bots.length / wanted < share) { smallest = id; share = bots.length / wanted; }
     }
@@ -142,7 +171,7 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
   }
 
   function notice(bot: Bot) {
-    const self = bot.world.warState();
+    const self = bot.world.warState() ?? bot.world.tongLieuState();
     if (!self) { bot.kills = bot.deaths = 0; return; }
     if (self.kills > bot.kills) bot.say("kill", { ten: self.lastVictim });
     else if (self.deaths > bot.deaths) bot.say("death");
@@ -177,8 +206,77 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
     return false;
   }
 
+  /** Returns true while the bot is busy with Phượng Hoàng Cổ Thành. */
+  function joinPhoenix(bot: Bot, now: number) {
+    const { phoenix } = context;
+    const { world } = bot;
+    const inside = !!phoenix && world.warState()?.field === phoenix;
+    if (!phoenix?.wantsBots() || (!inside && guilds.get(bot.guild)!.indexOf(bot) >= PHOENIX_BOTS)) {
+      bot.phoenixAt = undefined;
+      if (!inside) return false;
+      // After the match everybody stays for the result.
+      if (phoenix.running()) world.leaveWar();
+      return true;
+    }
+    if (inside) {
+      if (random() < 0.004) bot.say("taunt");
+      thinkInWar(bot, phoenix, now, random, { field: phoenix, map: geometry.maps.phuonghoang });
+      return true;
+    }
+    bot.phoenixAt ??= now;
+    bot.holding = false;
+    if (world.warState()) world.leaveWar();
+    if (!returnToSteward(bot, now, phoenix.entrance) && now < bot.phoenixAt + PHOENIX_PATIENCE_MS) return true;
+    world.enterField(phoenix, PHOENIX_CORNER_OF_GUILD[guildGate(bot.guild)] * 2 + bot.order % 2);
+    bot.say("arrive");
+    return true;
+  }
+
+  /** Sends bots to the empty seats of a Tống Liêu match, spreading schools and gear evenly over both sides. */
+  function fillTongLieu(now: number) {
+    const field = context.tonglieu;
+    if (!field || now < nextCallAt) return;
+    nextCallAt = now + TONGLIEU_CALL_MS;
+    const phase = field.phase();
+    if (phase !== "prep" && phase !== "fight") {
+      if (phase !== "result") reserve = duties.lieu = duties.tong = 0;
+      return;
+    }
+    const vacancies = field.vacancies();
+    const seated = (bot: Bot) => !!bot.world.tongLieuState();
+    const inside = [...all()].filter(seated);
+    // The one who has done least makes room for a player who came back.
+    for (const { id: side } of TONGLIEU_SIDES) {
+      for (let extra = field.surplus(side); extra > 0; extra--) {
+        const spare = inside.filter(bot => bot.world.tongLieuState()?.side === side)
+          .sort((left, right) => field.pointsOf(left.world.tongLieuState()!) - field.pointsOf(right.world.tongLieuState()!))[0];
+        spare?.world.leaveTongLieu(false);
+      }
+    }
+    const empty = vacancies.lieu + vacancies.tong;
+    const configured = Math.min(MAX_BOTS, GUILDS.reduce((sum, { id }) => sum + (config.guilds[id] ?? 0), 0));
+    reserve = Math.min(MAX_BOTS - configured, Math.max(reserve, inside.length + empty - configured));
+    if (!empty) return;
+    const free = [...all()].filter(bot => !seated(bot) && !field.seatFor(BOT_ID_PREFIX + bot.id))
+      .sort((left, right) => Number(!!left.world.warState()) - Number(!!right.world.warState()) || left.order - right.order).slice(0, empty)
+      .sort((left, right) => Number(right.schoolId === HEALER_SCHOOL) - Number(left.schoolId === HEALER_SCHOOL) || right.tier - left.tier || left.schoolId - right.schoolId);
+    for (const bot of free) {
+      const side: SideId = vacancies.lieu === vacancies.tong ? (duties.lieu <= duties.tong ? "lieu" : "tong") : vacancies.lieu > vacancies.tong ? "lieu" : "tong";
+      vacancies[side]--;
+      bot.duty = duties[side]++;
+      field.enlist(BOT_ID_PREFIX + bot.id, bot.character.name, side);
+    }
+  }
+
   function think(bot: Bot, now: number) {
     const { world } = bot;
+    const seat = world.tongLieuState();
+    if (seat) {
+      if (random() < 0.002) bot.say("taunt");
+      thinkInTongLieu(bot, context.tonglieu!, seat, now, random);
+      return;
+    }
+    bot.storming = undefined;
     const duel = world.duelState();
     if (duel?.match) {
       if (!duel.match.outcome) thinkInDuel(bot, now, random);
@@ -188,6 +286,7 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
       world.perform({ type: "duel", intent: { type: "answer", from: duel.invite.peer, accept: true } });
       return;
     }
+    if (joinPhoenix(bot, now)) return;
     const calledAt = context.war!.calledAt();
     if (config.place === "city" && calledAt === undefined) {
       if (world.warState()) world.leaveWar();
@@ -214,6 +313,7 @@ export function createBotCrowd({ geometry, context, say, random = Math.random }:
     advance(now: number) {
       lastNow = now;
       balance(now);
+      fillTongLieu(now);
       for (const bot of all()) {
         if (now < bot.stepAt) continue;
         // Half of the crowd steps on each frame.

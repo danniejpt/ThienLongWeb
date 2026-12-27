@@ -5,11 +5,12 @@ import { useEffect } from "react";
 import type { BotOverview } from "@/lib/luoyang-online/bots/config";
 import { GUILDS } from "@/lib/luoyang-online/guilds";
 import { ActionForm } from "../action-form";
-import { addBots, removeBots, setBotGuilds, setBotPlace, summonWarBoss } from "../actions";
+import { addBots, openTongLieu, removeBots, setBotGuilds, setBotPlace, summonWarBoss } from "../actions";
 import styles from "../admin.module.css";
 import { formatTime } from "../format";
 
 const REFRESH_MS = 3_000;
+const TONGLIEU_PHASES = { idle: "Chưa tới giờ", signup: "Đang ghi danh", prep: "Sắp khai chiến", fight: "Đang đánh", result: "Vừa kết thúc" } as const;
 const number = new Intl.NumberFormat("vi-VN");
 
 export function Bots({ overview: { config, status, max } }: { overview: BotOverview }) {
@@ -22,6 +23,7 @@ export function Bots({ overview: { config, status, max } }: { overview: BotOverv
   const wanted = GUILDS.reduce((sum, { id }) => sum + (config.guilds[id] ?? 0), 0);
   const online = status ? GUILDS.reduce((sum, { id }) => sum + status.bots[id], 0) : 0;
   const boss = status?.war?.boss;
+  const tonglieu = status?.tonglieu;
   const score = (id: string) => status?.war?.scores.find(entry => entry.guild === id);
 
   return <main className={styles.bots}>
@@ -83,6 +85,18 @@ export function Bots({ overview: { config, status, max } }: { overview: BotOverv
       </ActionForm>
       <h3>Boss bang chiến</h3>
       <ActionForm action={summonWarBoss}><button disabled={!!boss && !boss.nextAt}>{boss && !boss.nextAt ? "Boss đang có mặt" : "Gọi boss ngay"}</button></ActionForm>
+    </section>
+
+    <section>
+      <h2>Tống Liêu Đại Chiến</h2>
+      <p className={styles.note}>Tự mở ghi danh lúc 12:30 và 21:00 mỗi ngày, giờ Việt Nam. Bot tự lấp chỗ trống cho đủ 30 đấu 30, chỉ khi có người ghi danh.</p>
+      <dl className={styles.facts}>
+        <div><dt>Trạng thái</dt><dd>{tonglieu ? TONGLIEU_PHASES[tonglieu.phase] : "Chưa rõ"}</dd></div>
+        <div><dt>{tonglieu?.phase === "idle" ? "Mở ghi danh lúc" : "Giai đoạn này hết lúc"}</dt><dd>{tonglieu ? formatTime(tonglieu.until) : "Chưa rõ"}</dd></div>
+        <div><dt>Đã ghi danh</dt><dd>{tonglieu?.signups ?? 0}</dd></div>
+        <div><dt>Điểm Liêu và Tống</dt><dd>{tonglieu?.teams.length ? tonglieu.teams.map(team => number.format(team.points)).join(" và ") : "Chưa có"}</dd></div>
+      </dl>
+      <ActionForm action={openTongLieu}><button disabled={tonglieu?.phase !== "idle"}>{tonglieu && tonglieu.phase !== "idle" ? "Đang có trận" : "Mở ghi danh ngay"}</button></ActionForm>
     </section>
   </main>;
 }

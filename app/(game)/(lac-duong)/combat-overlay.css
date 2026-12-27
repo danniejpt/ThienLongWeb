@@ -438,8 +438,22 @@
   padding: 45px 11px 16px;
 }
 
+.ld-combat-sect-heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 12px 8px 27px;
+}
+
+.ld-equip-panel .ld-combat-sect-heading button {
+  height: 20px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
 .ld-combat-sect-name {
-  margin: 0 0 8px 27px;
+  margin: 0;
   color: #fff263;
   font-weight: 400;
 }

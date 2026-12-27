@@ -330,7 +330,8 @@ export function StatusRow({ entries, now, label, limit, className, onCancel }: {
   const visible = entries.filter(({ status, expiresAt }) => !status.hiddenFromHud && (expiresAt === null || expiresAt > now)).slice(0, limit);
   if (visible.length === 0) return null;
   return <div className={className ? `ld-combat-status-row ${className}` : "ld-combat-status-row"} aria-label={label}>
-    {visible.map(entry => <StatusChip key={entry.instanceId} entry={entry} now={now} onCancel={onCancel} />)}
+    {/* Several rivals each number their own effects, so an effect number may repeat. */}
+    {visible.map((entry, index) => <StatusChip key={visible.findIndex(other => other.instanceId === entry.instanceId) === index ? entry.instanceId : `${entry.instanceId}:${index}`} entry={entry} now={now} onCancel={onCancel} />)}
   </div>;
 }
 
@@ -505,12 +506,13 @@ export function CastMeter({ cast, now, label }: { cast: Pick<ActiveCast, "endsAt
   </div>;
 }
 
-export function SkillBook({ school, basicSkills, npcName, onClose, onCast, placement }: {
+export function SkillBook({ school, basicSkills, npcName, onClose, onCast, onFillShortcuts, placement }: {
   school: CombatSchool | undefined;
   basicSkills?: readonly CombatSkill[];
   npcName: string;
   onClose: () => void;
   onCast: (skillId: number) => void;
+  onFillShortcuts?: () => void;
   placement: PanelPlacement;
 }) {
   const [tab, setTab] = useState<"school" | "basic">(school ? "school" : "basic");
@@ -537,7 +539,11 @@ export function SkillBook({ school, basicSkills, npcName, onClose, onCast, place
     kind="skills" close={onClose} placement={placement}>
     {!school ? <p className="ld-combat-empty">Chưa học kỹ năng. Gặp {npcName} (187, 316) để chọn môn phái.</p> : <>
       {tab === "school" && <>
-        <h3 className="ld-combat-sect-name">{school.name}</h3>
+        <div className="ld-combat-sect-heading">
+          <h3 className="ld-combat-sect-name">{school.name}</h3>
+          <button type="button" disabled={!onFillShortcuts} onClick={onFillShortcuts}
+            title="Xếp chiêu vào các ô phím tắt còn trống">Xếp vào ô nhanh</button>
+        </div>
         <div className="ld-combat-manuals" aria-label="Tâm pháp">
           {manuals.map(entry => <button type="button" key={entry.id} aria-label={entry.name}
             aria-pressed={entry.id === manual?.id} {...hover.bind(entry)}

@@ -1,5 +1,7 @@
 import { DUEL_ARENA_SIZE, DUEL_CENTER } from "./duel-arena";
 import type { CityBounds, MapPoint } from "./navigation";
+import { TONGLIEU_NPC, TONGLIEU_SIZE } from "./tonglieu-map";
+import { PHOENIX_FLAG_POINT, PHOENIX_MAP_SIZE } from "./phoenix-map";
 import { WAR_MAP_SIZE, WAR_NPC } from "./war-map";
 
 export const CLIENT_ASSET_ROOT = "/assets/lac-duong-local/";
@@ -63,9 +65,42 @@ export const GAME_MAPS = {
     arrival: WAR_NPC.point,
     destination: "luoyang",
   },
+  // The original Phượng Hoàng Cổ Thành, converted by scripts/lac-duong/build-phoenix-map.ts. Players enter and leave through the herald.
+  phuonghoang: {
+    name: "Phượng Hoàng Cổ Thành",
+    size: PHOENIX_MAP_SIZE,
+    layout: "phuonghoang/layout.json",
+    model: "phuonghoang/map.glb",
+    mobileModel: "phuonghoang/map.mobile.glb",
+    nav: "phuonghoang/nav.bin",
+    height: "phuonghoang/height.bin",
+    minimap: "phuonghoang/minimap",
+    environment: "phuonghoang/environment/",
+    gate: { x: -1_000, z: -1_000 },
+    arrival: PHOENIX_FLAG_POINT,
+    destination: "luoyang",
+  },
+  // Players enter and leave through the Song–Liao steward, so its gate is out of reach.
+  tonglieu: {
+    name: "Chiến Trường Tống Liêu",
+    size: TONGLIEU_SIZE,
+    layout: "tonglieu/layout.json",
+    model: "tonglieu/map.glb",
+    mobileModel: "tonglieu/map.mobile.glb",
+    nav: "tonglieu/nav.bin",
+    height: "tonglieu/height.bin",
+    minimap: "tonglieu/minimap",
+    environment: "tonglieu/environment/",
+    gate: { x: -1_000, z: -1_000 },
+    arrival: TONGLIEU_NPC.point,
+    destination: "luoyang",
+  },
 } as const;
 
 export type GameMapId = keyof typeof GAME_MAPS;
+
+/** Fields where guilds fight. They have no monsters, NPCs or gate of their own and keep nobody's place between connections. */
+export const isBattleMap = (map: GameMapId) => map === "cochien" || map === "phuonghoang" || map === "tonglieu";
 export const REMOVED_LUOYANG_NPCS: ReadonlySet<number | string> = new Set([68, 88]);
 export const GEM_NPC_ID = 77;
 export const PORTAL_RADIUS = 2;

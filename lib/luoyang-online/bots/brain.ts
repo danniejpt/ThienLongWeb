@@ -1,4 +1,5 @@
-import { WAR_BOSS_POINT, WAR_GATES, WAR_NPC } from "../../../app/(game)/(lac-duong)/war-map";
+import { PHOENIX_FLAG_POINT } from "../../../app/(game)/(lac-duong)/phoenix-map";
+import { WAR_BOSS_POINT, WAR_NPC } from "../../../app/(game)/(lac-duong)/war-map";
 import { getCombatCatalog, getDefaultAttackSkill } from "../../lac-duong-combat/catalog";
 import { canStartSkill, cooldownEndsAt } from "../../lac-duong-combat/engine";
 import {
@@ -6,7 +7,9 @@ import {
   type MobRecipient,
 } from "../../lac-duong-combat/model";
 import type { WorldGeometry } from "../geometry";
-import type { WarFighter, WarField } from "../guild-war";
+import type { Battlefield, FieldFighter, WarFighter } from "../battlefield";
+import { PHOENIX_FLAG_RANGE } from "../phoenix";
+import type { PhoenixField } from "../phoenix-war";
 import type { GameWorld } from "../world";
 import { BOT_SUPPLIES } from "./gear";
 import type { BotMood } from "./lines";
@@ -34,8 +37,12 @@ export type BotBody = {
   /** A long way is being planned. */
   planning?: boolean;
   replanAt?: number;
+  /** Place of this bot among the bots of its side in a Tống Liêu match. */
+  duty?: number;
   /** Waiting at the gate for the rest of the guild. */
   holding?: boolean;
+  /** Sent to bring towers down in Tống Liêu, and only fights those in the way. */
+  storming?: boolean;
   say(mood: BotMood, names?: { ten?: string }): void;
 };
 
@@ -113,7 +120,7 @@ const kits = new Map(getCombatCatalog().schools.map((school): [number, Kit] => {
 }));
 
 const gapBetween = (from: ArenaPoint, to: ArenaPoint) => Math.hypot(to.x - from.x, to.z - from.z);
-const nearGate = (point: ArenaPoint) => WAR_GATES.some(gate => gapBetween(gate, point) < GATE_RADIUS);
+const nearGate = (field: Battlefield | undefined, point: ArenaPoint) => !!field?.gates.some(gate => gapBetween(gate, point) < GATE_RADIUS);
 const hpRatio = (state: CombatState) => state.player.hp / state.player.maxHp;
 
 function hasEffect(state: CombatState, skill: CombatSkill) {
@@ -157,12 +164,16 @@ function prepare(body: BotBody, kit: Kit) {
   return kit.lasting.some(skill => !hasEffect(state, skill) && cast(body.world, skill));
 }
 
-function tend(body: BotBody, kit: Kit, war: WarField, self: WarFighter, now: number) {
+/** Whatever a bot has to know about the people around it. */
+type Company = { fighters: ReadonlyMap<unknown, FieldFighter>;
+  rivals(self: FieldFighter, from: ArenaPoint, now: number, wanted: ReadonlySet<string>): readonly FieldFighter[] };
+
+function tend(body: BotBody, kit: Kit, war: Company, self: FieldFighter, now: number) {
   const { world } = body;
   const from = world.combatState().position;
-  let weakest: WarFighter | undefined, lowest = HEAL_BELOW, fallen: WarFighter | undefined, nearest = 12;
+  let weakest: FieldFighter | undefined, lowest = HEAL_BELOW, fallen: FieldFighter | undefined, nearest = 12;
   for (const ally of war.fighters.values()) {
-    if (ally.guild !== self.guild || ally === self) continue;
+    if (ally.team !== self.team || ally === self) continue;
     const { position, alive } = ally.world.warPosition(now);
     const gap = gapBetween(from, position);
     if (!alive) { if (gap < nearest) { fallen = ally; nearest = gap; } continue; }
@@ -189,20 +200,22 @@ function tend(body: BotBody, kit: Kit, war: WarField, self: WarFighter, now: num
 
 function chooseFoe(body: BotBody, state: CombatState, now: number, random: () => number) {
   const current = body.target && state.mobs?.[body.target];
-  const atWar = !!body.world.warState();
+  const field = body.world.warState()?.field;
+  const atWar = !!field;
   // A duel has one rival and no boss to save strength for, so distance never matters there.
   const dueling = !!body.world.duelState()?.match;
   if (current && current.hp > 0 && now < body.retargetAt && gapBetween(state.position, current.position) < FIGHT_RANGE &&
-    (!atWar || !isDuelRecipient(current.id) || !nearGate(current.position))) return current;
+    (!atWar || !isDuelRecipient(current.id) || !nearGate(field, current.position))) return current;
+  const keen = body.storming ?? body.temper.bossLove > BOSS_HUNTER;
   let best: NonNullable<typeof state.mobs>[MobRecipient] | undefined, score = Infinity;
   for (const mob of Object.values(state.mobs ?? {})) {
     if (mob.hp <= 0 || mob.fighter?.allied) continue;
     const gap = gapBetween(state.position, mob.position);
     const rival = isDuelRecipient(mob.id);
-    if (atWar && rival && gap > GATE_GUARD && nearGate(mob.position)) continue;
+    if (atWar && rival && gap > GATE_GUARD && nearGate(field, mob.position)) continue;
     // Boss hunters march on, and only turn on a rival who stands in their way.
-    if (!dueling && gap > (body.holding || (rival && body.temper.bossLove > BOSS_HUNTER) ? AMBUSH_RANGE : FIGHT_RANGE)) continue;
-    const value = gap + mob.hp / mob.maxHp * 6 + random() * 6 + (rival ? 0 : body.temper.bossLove > BOSS_HUNTER ? -26 : 6);
+    if (!dueling && gap > (body.holding || (rival && keen) ? AMBUSH_RANGE : FIGHT_RANGE)) continue;
+    const value = gap + mob.hp / mob.maxHp * 6 + random() * 6 + (rival ? 0 : keen ? -26 : 6);
     if (value < score) { best = mob; score = value; }
   }
   body.target = best?.id;
@@ -260,7 +273,7 @@ function fight(body: BotBody, kit: Kit, now: number, random: () => number) {
   return true;
 }
 
-function roam(body: BotBody, war: WarField, self: WarFighter, now: number, random: () => number) {
+function roam(body: BotBody, war: Battlefield, self: WarFighter, now: number, random: () => number) {
   if (now < body.restUntil) return;
   body.restUntil = now + 800 + random() * 1_500;
   const from = body.world.combatState().position;
@@ -272,31 +285,94 @@ function roam(body: BotBody, war: WarField, self: WarFighter, now: number, rando
       if (rival.guild === self.guild || rival.protectedUntil > now) continue;
       const { position, alive } = rival.world.warPosition(now);
       const gap = gapBetween(from, position);
-      if (alive && gap < nearest && !nearGate(position)) { nearest = gap; goal = position; }
+      if (alive && gap < nearest && !nearGate(war, position)) { nearest = gap; goal = position; }
     }
   }
   walk(body.world, { x: goal.x + (random() - 0.5) * 14, z: goal.z + (random() - 0.5) * 14 });
 }
 
-/** One decision, about as often as a person makes one. */
-export function thinkInWar(body: BotBody, war: WarField, now: number, random: () => number) {
+type Terrain = Pick<WorldGeometry["maps"]["phuonghoang"], "canStand" | "direct">;
+const CRYSTAL_GUARD = 9;
+/** A bearer keeps running unless a rival stands this close. */
+const BEARER_GUARD = 3;
+
+/** Where this bot is wanted in Phượng Hoàng Cổ Thành. */
+function phoenixGoal(body: BotBody, field: PhoenixField, self: WarFighter, from: ArenaPoint): ArenaPoint & { spread: number } {
+  const crystals = field.crystals();
+  const nearestOf = (list: typeof crystals) => list.sort((left, right) => gapBetween(from, left) - gapBetween(from, right))[0];
+  const own = crystals.filter(crystal => (crystal.owner ?? crystal.next) === self.guild);
+  const others = crystals.filter(crystal => (crystal.owner ?? crystal.next) !== self.guild);
+  const flag = field.view()?.flag;
+  if (field.carrying(self)) {
+    const home = nearestOf(own.filter(crystal => crystal.standing)) ?? nearestOf(own);
+    if (home) return { ...home, spread: 4 };
+  }
+  // Out of every five, two chase the banner, one guards and two storm crystals.
+  const duty = body.order % 5;
+  if (flag && flag.state !== "away" && duty < 2 && own.length && !(flag.state === "carried" && flag.peer === self.peerId)) {
+    return { x: flag.x, z: flag.z, spread: flag.state === "carried" ? 5 : 1 };
+  }
+  if (duty === 2 && own.length) return { ...own[body.order % own.length], spread: CRYSTAL_GUARD };
+  const goal = nearestOf(others) ?? nearestOf(own) ?? PHOENIX_FLAG_POINT;
+  return { ...goal, spread: 5 };
+}
+
+/** Runs for crystals and the banner. Returns true when the bot did something about them. */
+function pursuePhoenix(body: BotBody, field: PhoenixField, self: WarFighter, now: number, random: () => number, map: Terrain) {
   const { world } = body;
-  const self = world.warState();
+  const { position, player, mobs } = world.combatState();
+  const flag = field.view()?.flag;
+  if (flag && (flag.state === "standing" || flag.state === "dropped") && gapBetween(position, flag) < PHOENIX_FLAG_RANGE && player.hp > 0 &&
+    world.perform({ type: "phoenix", intent: { type: "flag" } }).ok) {
+    body.restUntil = 0;
+    return true;
+  }
+  if (!field.carrying(self)) return false;
+  const pressed = Object.values(mobs ?? {}).some(mob => isDuelRecipient(mob.id) && mob.hp > 0 && gapBetween(position, mob.position) < BEARER_GUARD);
+  if (pressed && random() < 0.4) return false;
+  march(body, phoenixGoal(body, field, self, position), now, random, map);
+  return true;
+}
+
+export function march(body: BotBody, goal: ArenaPoint & { spread: number }, now: number, random: () => number, map: Terrain) {
+  if (now < body.restUntil && body.world.isWalking()) return;
+  body.restUntil = now + 1_500 + random() * 1_500;
+  const { position } = body.world.combatState();
+  if (gapBetween(position, goal) <= goal.spread) return;
+  // A search for a closed point is very slow, so take the goal itself instead.
+  const beside = { x: goal.x + (random() - 0.5) * goal.spread, z: goal.z + (random() - 0.5) * goal.spread };
+  const point = map.canStand(beside) && map.direct(goal, beside) ? beside : { x: goal.x, z: goal.z };
+  // Across the city the way is planned in small steps; close by it is planned at once.
+  if (gapBetween(position, goal) > 30) travel(body, point, now);
+  else walk(body.world, point);
+}
+
+/** One decision, about as often as a person makes one. */
+export function thinkInWar(body: BotBody, war: Battlefield, now: number, random: () => number, phoenix?: { field: PhoenixField; map: Terrain }) {
+  const self = body.world.warState();
+  if (!self || battle(body, war, self, now, random, () => !!phoenix && !body.holding && pursuePhoenix(body, phoenix.field, self, now, random, phoenix.map)) || body.holding) return;
+  if (phoenix) return march(body, phoenixGoal(body, phoenix.field, self, body.world.combatState().position), now, random, phoenix.map);
+  roam(body, war, self, now, random);
+}
+
+/** Drinks, heals, buffs and fights. Returns false when nothing of that is called for and the bot is free to go somewhere. */
+export function battle(body: BotBody, war: Company, self: FieldFighter, now: number, random: () => number, errand: () => boolean = () => false) {
+  const { world } = body;
   const state = world.combatState();
   const kit = kits.get(state.schoolId ?? -1);
-  if (!self || !kit || state.player.hp <= 0 || state.flight) return;
+  if (!kit || state.player.hp <= 0 || state.flight) return true;
   if (hpRatio(state) < POTION_BELOW && random() < 0.5) drink(body, "hp");
   else if (state.player.mp < state.player.maxMp * 0.3) drink(body, "mp");
-  if (state.cast || state.recoveryUntil > state.now) return;
+  if (state.cast || state.recoveryUntil > state.now) return true;
   if (hpRatio(state) < HEAL_BELOW - 0.1 && kit.selfHeals.some(skill => {
     if (state.selectedTarget?.startsWith("peer:")) world.perform({ type: "select", target: "player" });
     return !hasEffect(state, skill) && cast(world, skill);
-  })) return;
-  if (kit.allyHeals.length > 1 && tend(body, kit, war, self, now)) return;
+  })) return true;
+  if (errand()) return true;
+  if (kit.allyHeals.length > 1 && tend(body, kit, war, self, now)) return true;
   const crowded = Object.values(state.mobs ?? {}).some(mob => mob.hp > 0 && gapBetween(mob.position, state.position) < 16);
-  if ((!crowded || random() < 0.06) && prepare(body, kit)) return;
-  if (fight(body, kit, now, random) || body.holding) return;
-  roam(body, war, self, now, random);
+  if ((!crowded || random() < 0.06) && prepare(body, kit)) return true;
+  return fight(body, kit, now, random);
 }
 
 /** In the arena the only rival is the one who sent the invitation. */
@@ -315,9 +391,9 @@ const STEWARD: ArenaPoint = { x: WAR_NPC.point.x, z: WAR_NPC.point.z - 2 };
 const STEWARD_REACH = 7;
 
 /** Runs back when war is called. Returns true once the bot can go in. */
-export function returnToSteward(body: BotBody, now: number) {
-  if (gapBetween(body.world.combatState().position, STEWARD) < STEWARD_REACH) return true;
-  travel(body, STEWARD, now);
+export function returnToSteward(body: BotBody, now: number, steward = STEWARD) {
+  if (gapBetween(body.world.combatState().position, steward) < STEWARD_REACH) return true;
+  travel(body, steward, now);
   return false;
 }
 

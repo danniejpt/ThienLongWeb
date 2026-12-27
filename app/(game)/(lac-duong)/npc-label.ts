@@ -44,6 +44,8 @@ export async function loadNpcLabelMaker(signal: AbortSignal) {
       map, transparent: true, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false,
     }));
     sprite.center.set(0.5, 0);
+    // Names stay readable above the glow of a fight.
+    sprite.renderOrder = 1;
     return { sprite, width, height };
   };
 }

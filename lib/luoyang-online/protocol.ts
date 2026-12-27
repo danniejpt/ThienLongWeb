@@ -1,11 +1,14 @@
 import type { AutoRongVietSettings } from "../../app/(game)/(lac-duong)/auto-rong-viet";
 import type { EquipmentAction, EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 import type { GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
+import { PHOENIX_GATES } from "../../app/(game)/(lac-duong)/phoenix-map";
 import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcase";
 import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PeerRecipient, type PetRecipient, type Recipient,
   type ShortcutSlots } from "../lac-duong-combat/model";
 import type { DuelView } from "./duel";
 import { isGuildId, type GuildId, type WarIntent, type WarView } from "./guilds";
+import type { TongLieuIntent, TongLieuView } from "./tonglieu";
+import type { PhoenixIntent, PhoenixView } from "./phoenix";
 import type { MobCombatActions } from "../lac-duong-combat/engine";
 import type { SongshanBag, SongshanMob } from "../lac-duong-combat/songshan";
 import type { FighterCorpse, ThienTuGuardPhase, ThienTuPhase, ThienTuVictory } from "../lac-duong-combat/thien-tu";
@@ -59,6 +62,8 @@ export type DuelIntent =
 export type GameAction =
   | { type: "duel"; intent: DuelIntent }
   | { type: "war"; intent: WarIntent }
+  | { type: "tonglieu"; intent: TongLieuIntent }
+  | { type: "phoenix"; intent: PhoenixIntent }
   | { type: "starterSet" }
   | { type: "move"; direction: ArenaPoint; renew?: boolean }
   | { type: "goTo"; point: ArenaPoint; hint?: ArenaPoint[] }
@@ -118,6 +123,8 @@ export type WorldView = {
   challenging: boolean;
   duel?: DuelView;
   war?: WarView;
+  tonglieu?: TongLieuView;
+  phoenix?: PhoenixView;
   guild?: GuildId;
   /** The free set has been handed out. */
   starterSet?: true;
@@ -260,6 +267,10 @@ const actionFields = {
   war: { intent: field(value => exactAction(value, {
     join: { guild: field(isGuildId) }, enter: { gate: field(value => value === null || integer(0, 3)(value)) }, call: {}, leave: {},
   })) },
+  tonglieu: { intent: field(value => exactAction(value, { signup: {}, cancel: {}, claim: {}, leave: {} })) },
+  phoenix: { intent: field(value => exactAction(value, {
+    join: { guild: field(isGuildId) }, enter: { gate: field(value => value === null || integer(0, PHOENIX_GATES.length - 1)(value)) }, flag: {}, leave: {},
+  })) },
   starterSet: {},
   move: { direction: field(direction), renew: optional(boolean) },
   goTo: { point: field(point), hint: optional(value =>
@@ -323,7 +334,7 @@ export function needsReceipt(action: GameAction) {
   return action.type === "equipment" || action.type === "pickUp" || action.type === "challenge" ||
     action.type === "confirmThienTuVictory" || action.type === "portal" || action.type === "rebirth" ||
     action.type === "joinSchool" || action.type === "setShortcuts" || action.type === "hoaDang" ||
-    action.type === "changeAppearance" || action.type === "cancelBuff" ||
+    action.type === "changeAppearance" || action.type === "cancelBuff" || (action.type === "tonglieu" && action.intent.type === "claim") ||
     (action.type === "pet" && action.intent.type !== "inspect" && action.intent.type !== "cast");
 }
 

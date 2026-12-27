@@ -44,12 +44,12 @@ import { createOnlinePlayers } from "./online-players";
 import { createPlayerStealthFade } from "./player-stealth";
 import { shopAppearance, shopOutfitAsset } from "./shop-appearance";
 import { terrainDiagonals } from "./terrain-height";
-import { createWalkSurface } from "./walk-surface";
+import { createWalkSurface, HIDDEN_WALK_SURFACE } from "./walk-surface";
 import { createWallCollision } from "./wall-collision";
 import { createWorldCombat } from "./world-combat";
 import { createWorldAudio } from "./world-audio";
 import { TOUCH_PORTRAIT_MEDIA } from "./game-device";
-import { CLIENT_ASSET_ROOT, GAME_MAPS, GEM_NPC_ID, PORTAL_RADIUS, toWorldPoint, type GameMapId } from "./game-maps";
+import { CLIENT_ASSET_ROOT, GAME_MAPS, GEM_NPC_ID, isBattleMap, PORTAL_RADIUS, toWorldPoint, type GameMapId } from "./game-maps";
 import { createScenePortal } from "./scene-portal";
 import { SACH_LAM, sachLamDialogue } from "./sach-lam";
 import { createSongshanEncounter } from "./songshan-encounter";
@@ -65,8 +65,13 @@ import { createHoaDangWorld, type HoaDangTarget } from "./hoa-dang-world";
 import type { ClientPresence } from "./online-client";
 import { createThienTuEncounter } from "./thien-tu-encounter";
 import type { ThienTuSpeech } from "./thien-tu-speech";
-import { listLuoyangGuideDestinations, listSongshanGuideDestinations, listWarGuideDestinations } from "./travel-guide";
+import { listLuoyangGuideDestinations, listSongshanGuideDestinations, listPhoenixGuideDestinations, listTongLieuGuideDestinations, listWarGuideDestinations } from "./travel-guide";
 import { VAN_VUONG } from "./van-vuong";
+import { PHOENIX_CRYSTALS, PHOENIX_NPC } from "./phoenix-map";
+import { createCrystalModels, createPhoenixScene } from "./phoenix-scene";
+import { TONGLIEU_NPC } from "./tonglieu-map";
+import { TONGLIEU_MODELS } from "./tonglieu-models";
+import { createTongLieuScene } from "./tonglieu-scene";
 import { STARTER_NPC } from "./starter-npc";
 import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
@@ -143,6 +148,8 @@ type Feedback = {
   onHealer?: (open: boolean) => void;
   onVanVuong?: (open: boolean) => void;
   onWarSteward?: (open: boolean) => void;
+  onPhoenixHerald?: (open: boolean) => void;
+  onTongLieuEnvoy?: (open: boolean) => void;
   onStarterNpc?: (open: boolean) => void;
   onServiceNpc?: (id: ServiceNpcId, open: boolean) => void;
   onHoanini?: (open: boolean) => void;
@@ -194,6 +201,10 @@ type WorldSettings = {
   };
 };
 
+const PHOENIX_FLAG_ID = "phoenix-flag";
+/** Stone platforms and stairs of the Song–Liao map. The height file already holds their tops. */
+const RAISED_FLOOR = /^Songliao[ _]floor/;
+
 export function startWorld(
   canvas: HTMLCanvasElement,
   assets: ClientAssets,
@@ -206,7 +217,9 @@ export function startWorld(
   const inTown = assets.mapId === "luoyang";
   // The arena has no monsters, NPCs or gate. The only enemy is the other player.
   const inArena = assets.mapId === "loidai";
-  const inWar = assets.mapId === "cochien";
+  const inWar = isBattleMap(assets.mapId);
+  const inPhoenix = assets.mapId === "phuonghoang";
+  const inTongLieu = assets.mapId === "tonglieu";
   let display = initialDisplay;
   let graphics = GRAPHICS_PROFILES[display.quality];
   let effects = GRAPHICS_PROFILES[display.effects];
@@ -259,6 +272,7 @@ export function startWorld(
 
   const groundMeshes: THREE.Mesh[] = [];
   const npcObstructions: THREE.Mesh[] = [];
+  const raisedFloors: THREE.Mesh[] = [];
   const cityColorMaps = new Map<THREE.Texture, THREE.Texture["minFilter"]>();
   city.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
@@ -271,7 +285,10 @@ export function startWorld(
     if (object.name.toLowerCase().startsWith("ground")) {
       object.geometry.computeBoundingBox();
       groundMeshes.push(object);
-    } else npcObstructions.push(object);
+    } else {
+      npcObstructions.push(object);
+      if (RAISED_FLOOR.test(object.name)) raisedFloors.push(object);
+    }
   });
   const terrainRay = new THREE.Raycaster(undefined, undefined, 0, 450);
   const down = new THREE.Vector3(0, -1, 0);
@@ -287,12 +304,15 @@ export function startWorld(
     return terrainRay.intersectObjects(terrainTargets?.(terrainRay) ?? groundMeshes, false)[0]?.point.y ?? groundY;
   }
 
-  const shadowReceivers = [...groundMeshes];
-  const groundTargets = [...groundMeshes];
+  const shadowReceivers = [...groundMeshes, ...raisedFloors];
+  const groundTargets = [...groundMeshes, ...raisedFloors];
+  const hiddenFloors: THREE.Mesh[] = [];
   const heightAt = createWalkSurface(city, terrainY, (mesh, onBridge) => {
     shadowReceivers.push(mesh);
     if (onBridge) groundTargets.push(mesh);
+    if (HIDDEN_WALK_SURFACE.test(mesh.name)) hiddenFloors.push(mesh);
   });
+  for (const mesh of hiddenFloors) mesh.visible = false;
   const pickGround = createMapPickingTargets(groundTargets);
   const pickObstructions = createMapPickingTargets(npcObstructions);
   const cityNpcs = createCityNpcs(scene, layout.bounds, heightAt, assets.mapId, prepareShaders, prepareModelTextures);
@@ -316,9 +336,10 @@ export function startWorld(
     return clockSample ? now - clockSample.offset : Date.now();
   }
   const hunt = (online && !inArena) || (!inTown && assets.songshan && songshan) ? createSongshanEncounter({ scene, bounds: layout.bounds,
-    manifest: assets.songshan,
+    manifest: inTongLieu ? { models: TONGLIEU_MODELS, placements: [], eliteCandidates: {} } : assets.songshan,
     state: online ? undefined : songshan, presentation: online ? liveMap : undefined, navigation, heightAt,
-    isBachLamHyMap: () => inWar || (liveMap()?.bachLamHyMap ?? "songshan") === assets.mapId,
+    builtModels: inPhoenix ? createCrystalModels() : undefined,
+    isBachLamHyMap: () => assets.mapId === "cochien" || (liveMap()?.bachLamHyMap ?? "songshan") === assets.mapId,
     initialEffectsEnabled: effects.actorEffects,
     prepareShaders, prepareBossTextures: prepareModelTextures,
     onDamagePlayer: (amount, now, id, skillId) =>
@@ -403,6 +424,14 @@ export function startWorld(
     scene, city, lighting.applyNativeLighting, CLIENT_ASSET_ROOT + map.environment, prepareShaders, inArena,
   );
   const portalEffect = inArena || inWar ? undefined : createScenePortal(scene, assets.mapId);
+  const phoenixScene = inPhoenix ? createPhoenixScene({ scene, toWorld: point => toWorldPoint(layout.bounds, point), heightAt, crystals: PHOENIX_CRYSTALS,
+    bearer(peer) {
+      const id = peer.slice(5);
+      if (id === online?.presence()?.selfId) return { x: playerGroup.position.x, z: playerGroup.position.z, heading: playerGroup.rotation.y };
+      return remotePlayers?.position(id);
+    } }) : undefined;
+  const tongLieuScene = inTongLieu ? createTongLieuScene({ scene, environment: CLIENT_ASSET_ROOT + map.environment, heightAt, prepareShaders,
+    toWorld: point => toWorldPoint(layout.bounds, point), shade: lighting.addActor }) : undefined;
   const nightSky = inTown ? createNightSky(scene) : undefined;
   const groundProjector = combat && createGroundSkillProjector(scene, shadowReceivers);
   let petGroundAim: { petId: string; skillId: number; radius: number } | undefined;
@@ -491,6 +520,8 @@ export function startWorld(
   let interactingWithHealer = false;
   let interactingWithVanVuong = false;
   let interactingWithWarSteward = false;
+  let interactingWithPhoenixHerald = false;
+  let interactingWithTongLieuEnvoy = false;
   let interactingWithStarterNpc = false;
   let activeServiceNpc: ServiceNpcId | undefined;
   let appearanceRequest: AbortController | undefined;
@@ -694,7 +725,7 @@ export function startWorld(
       remotePlayers.update(visiblePresence, now, delta, camera, viewportHeight, viewFrustum, player, {
         pose: encounter?.peerActionPose, effectsEnabled: effects.actorEffects, nightAmount: lighting.nightAmount,
         selectedPeer: isPeerRecipient(selectedTarget) && !isPetRecipient(selectedTarget) ? selectedTarget.slice(5) : undefined,
-        warGuild: inWar ? liveMap()?.guild : undefined,
+        warGuild: inWar ? liveMap()?.guild : undefined, warSide: inTongLieu ? liveMap()?.tonglieu?.self?.side : undefined,
       });
     }
     if (pets) {
@@ -753,6 +784,8 @@ export function startWorld(
     }
     environment.update(delta, camera, player, display.effects, lighting.nightAmount);
     portalEffect?.update(delta, camera);
+    phoenixScene?.update(liveMap()?.phoenix, now);
+    tongLieuScene?.update(liveMap()?.tonglieu, liveMap()?.mobs ?? [], now, delta, camera, effects.actorEffects);
     nightSky?.update(lighting.nightAmount);
     updateMapInstanceVisibility(viewFrustum, cameraChanged);
     updateGroundProjector(now);
@@ -926,6 +959,8 @@ export function startWorld(
   const isNearHealer = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(LONG_BA_THIEN.id);
   const isNearVanVuong = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(VAN_VUONG.id);
   const isNearWarSteward = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(WAR_NPC.id);
+  const isNearPhoenixHerald = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(PHOENIX_NPC.id);
+  const isNearTongLieuEnvoy = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TONGLIEU_NPC.id);
   const isNearStarterNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(STARTER_NPC.id);
   const isNearServiceNpc = (id: ServiceNpcId) => inTown && combat?.current().defeatedAt === undefined &&
     !paused && !networkPaused && isNearNpc(id);
@@ -1037,6 +1072,14 @@ export function startWorld(
     } else if (npc.id === WAR_NPC.id && isNearWarSteward()) {
       interactingWithWarSteward = true;
       feedback.onWarSteward?.(true);
+    } else if (npc.id === PHOENIX_FLAG_ID) {
+      void online?.send({ type: "phoenix", intent: { type: "flag" } });
+    } else if (npc.id === PHOENIX_NPC.id && isNearPhoenixHerald()) {
+      interactingWithPhoenixHerald = true;
+      feedback.onPhoenixHerald?.(true);
+    } else if (npc.id === TONGLIEU_NPC.id && isNearTongLieuEnvoy()) {
+      interactingWithTongLieuEnvoy = true;
+      feedback.onTongLieuEnvoy?.(true);
     } else if (npc.id === STARTER_NPC.id && isNearStarterNpc()) {
       interactingWithStarterNpc = true;
       feedback.onStarterNpc?.(true);
@@ -1106,6 +1149,14 @@ export function startWorld(
       waypoint.visible = false;
       return true;
     }, npc);
+  }
+
+  function approachLoot(id: string) {
+    const point = hunt?.lootPosition(id);
+    if (!point || encounter?.canMove() === false) return false;
+    encounter?.stopDefaultAttack();
+    suspendWalkingKeys();
+    return approachNpc({ ...point, id: "loot:" + id, castRange: SONGSHAN_PICKUP_RANGE });
   }
 
   function approachCombatTrainer() {
@@ -1652,6 +1703,8 @@ export function startWorld(
     if (paused) return;
     const frameMs = now - previous;
     const delta = Math.min(0.1, frameMs / 1000);
+    // Slow machines draw fewer than ten frames a second and still have to keep up with the server's walk.
+    const walkSeconds = Math.min(0.5, frameMs / 1000);
     previous = now;
     if (window.devicePixelRatio !== viewportDevicePixelRatio) resize();
     if (display.adaptiveResolution && !document.hidden && viewportWidth > 0 && adaptiveResolution.update(now, frameMs)) {
@@ -1778,7 +1831,7 @@ export function startWorld(
           walkOnTerrain(step.x, step.z, { center: confirmed, radius: step.limit });
           heading = Math.atan2(axis.x, axis.z);
         } else if (walk && !walk.usePlayback) {
-          const clear = advancePredictedWalk(player, path, moveSpeed, delta, confirmed, canFollowWalk);
+          const clear = advancePredictedWalk(player, path, moveSpeed, walkSeconds, confirmed, canFollowWalk);
           const advanced = Math.hypot(player.x - beforeX, player.z - beforeZ) > 0.0001;
           if (advanced || !path.length) walk.stall = undefined;
           else walk.stall ??= { at: now, position: live.position };
@@ -1930,6 +1983,14 @@ export function startWorld(
     if (interactingWithWarSteward && !isNearWarSteward()) {
       interactingWithWarSteward = false;
       feedback.onWarSteward?.(false);
+    }
+    if (interactingWithPhoenixHerald && !isNearPhoenixHerald()) {
+      interactingWithPhoenixHerald = false;
+      feedback.onPhoenixHerald?.(false);
+    }
+    if (interactingWithTongLieuEnvoy && !isNearTongLieuEnvoy()) {
+      interactingWithTongLieuEnvoy = false;
+      feedback.onTongLieuEnvoy?.(false);
     }
     if (interactingWithStarterNpc && !isNearStarterNpc()) {
       interactingWithStarterNpc = false;
@@ -2234,6 +2295,14 @@ export function startWorld(
       if (point && !orbit) attackTarget(point, rival);
       return;
     }
+    const flagHit = orbit ? undefined : phoenixScene?.pick(raycaster, entityDistance ?? groundDistance);
+    if (flagHit) {
+      cityNpcs.select();
+      encounter?.select(null);
+      suspendWalkingKeys();
+      approachNpc({ ...flagHit.point, id: PHOENIX_FLAG_ID });
+      return;
+    }
     if (!orbit && hoaDangHit && !npcIsObstructed(hoaDangHit.distance)) {
       cityNpcs.select();
       encounter?.select(null);
@@ -2271,12 +2340,7 @@ export function startWorld(
     }
     if (pveHit && !npcIsObstructed(pveHit.distance) && hunt) {
       if (pveHit.kind === "loot") {
-        const point = hunt.lootPosition(pveHit.id);
-        if (point && (encounter?.canMove() ?? true)) {
-          encounter?.stopDefaultAttack();
-          suspendWalkingKeys();
-          approachNpc({ ...point, id: "loot:" + pveHit.id, castRange: SONGSHAN_PICKUP_RANGE });
-        }
+        approachLoot(pveHit.id);
       } else {
         const mob = hunt.target(pveHit.id);
         if (mob) {
@@ -2300,7 +2364,7 @@ export function startWorld(
       encounter?.select(null);
       cityNpcs.select(npc.actor);
       if (npc.actor.placement.id === LONG_BA_THIEN.id || npc.actor.placement.id === VAN_VUONG.id ||
-          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === STARTER_NPC.id ||
+          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === PHOENIX_NPC.id || npc.actor.placement.id === TONGLIEU_NPC.id || npc.actor.placement.id === STARTER_NPC.id ||
           isServiceNpc(npc.actor.placement.id)) suspendWalkingKeys();
       if (!npc.actor.placement.patrol) approachNpc(npc.actor.placement);
       return;
@@ -2457,8 +2521,19 @@ export function startWorld(
       const target = toWorldPoint(layout.bounds, point);
       return goTo(target.x, target.z);
     },
+    /** Runs to the banner on the ground and lifts it. */
+    takePhoenixFlag() {
+      const point = phoenixScene?.flagPoint();
+      if (!point) return false;
+      suspendWalkingKeys();
+      return approachNpc({ ...point, id: PHOENIX_FLAG_ID });
+    },
+    /** Runs to a bag on the ground and opens it. */
+    openLootBag: approachLoot,
     guideDestinations() {
       if (inArena) return [];
+      if (inPhoenix) return listPhoenixGuideDestinations();
+      if (inTongLieu) return listTongLieuGuideDestinations();
       if (inWar) return listWarGuideDestinations();
       if (!inTown) {
         return listSongshanGuideDestinations(layout.bounds, player, assets.songshan?.placements ?? [],
@@ -2587,6 +2662,8 @@ export function startWorld(
       squad?.dispose();
       environment.dispose();
       portalEffect?.dispose();
+      phoenixScene?.dispose();
+      tongLieuScene?.dispose();
       hunt?.dispose();
       nightSky?.dispose();
       groundProjector?.dispose();

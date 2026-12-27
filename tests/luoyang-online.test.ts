@@ -18,7 +18,7 @@ import { GET as rankingRoute } from "../app/(game)/(lac-duong)/game/ranking/rout
 import { applyEquipmentAction, EQUIPMENT_TEMPLATES, SHOP_OFFERS, getCharacterStats, restoreEquipmentState } from "../app/(game)/(lac-duong)/equipment-state";
 import { LONG_BA_THIEN, quoteTreatment } from "../app/(game)/(lac-duong)/long-ba-thien";
 import { createMovementPlayback, MOVEMENT_PLAYBACK_DELAY_MS, repeatsGroundClick } from "../app/(game)/(lac-duong)/movement-playback";
-import { advanceWalkPath } from "../app/(game)/(lac-duong)/navigation";
+import { advanceWalkPath, walkGoalsMatch } from "../app/(game)/(lac-duong)/navigation";
 import { MOUNT_SLOT, OUTFIT_SLOT, SHOP_APPEARANCE, WEAPON_SKIN_SLOT, shopAppearance, shopOutfitAsset } from "../app/(game)/(lac-duong)/shop-appearance";
 import { WEAPON_SHOWCASE_DURATION_MS, WEAPON_SHOWCASE_IDLE_MS, weaponShowcaseFrame } from "../app/(game)/(lac-duong)/weapon-showcase";
 import { validateLuoyangCharacter } from "../lib/luoyang-validation";
@@ -36,7 +36,7 @@ import { THIEN_TU, THIEN_TU_GUARDS, THIEN_TU_ROSTER, createThienTuGuardBattle } 
 import { MOUNT_SKILL } from "../lib/lac-duong-combat/basic-skills";
 import { getCombatCatalog, getDefaultAttackSkill } from "../lib/lac-duong-combat/catalog";
 import type { ArenaPoint, ShortcutSlots } from "../lib/lac-duong-combat/model";
-import { BASIC_SHORTCUT_PROFILE, EMPTY_SHORTCUTS } from "../lib/lac-duong-combat/shortcuts";
+import { BASIC_SHORTCUT_PROFILE, canBindShortcut, EMPTY_SHORTCUTS, fillShortcuts } from "../lib/lac-duong-combat/shortcuts";
 import { createSongshanState } from "../lib/lac-duong-combat/songshan";
 import { closeLuoyangDatabase, lockAccount, luoyangDatabase } from "../lib/luoyang-online/db";
 import { issueGameTicket, redeemGameTicket, resolveGameSession } from "../lib/luoyang-online/auth";
@@ -92,6 +92,33 @@ test("a double-click keeps the first ground destination while a different click 
   assert.equal(repeatsGroundClick(click, { ...click, at: 650 }, true), true);
   assert.equal(repeatsGroundClick(click, { ...click, at: 650 }, false), false);
   assert.equal(repeatsGroundClick(click, { ...click, at: 120, pointerType: "touch" }, true), false);
+});
+
+test("a walker does not stop on a corner that its planned route grazes", async () => {
+  const { maps } = await geometry;
+  let seed = 77;
+  const random = () => (seed = (seed * 16_807) % 2_147_483_647) / 2_147_483_647;
+  for (const name of ["luoyang", "phuonghoang", "tonglieu"] as const) {
+    const map = maps[name];
+    const point = () => ({ x: random() * map.bounds.maxX, z: random() * map.bounds.maxZ });
+    for (let walked = 0; walked < 40;) {
+      const from = point(), to = point();
+      if (!map.canStand(from) || !map.canStand(to)) continue;
+      const path = map.route(from, to).map(step => ({ ...step }));
+      if (!path.length) continue;
+      walked++;
+      const goal = path.at(-1), position = { ...from };
+      while (path.length) {
+        assert.ok(advanceWalkPath(position, path, 0.3 + random() * 0.3, (_, end) => map.canStand(end)),
+          name + " stopped at " + JSON.stringify(position));
+      }
+      assert.ok(walkGoalsMatch(goal, position));
+    }
+  }
+
+  const position = { x: 0, z: 0 };
+  assert.equal(advanceWalkPath(position, [{ x: 3, z: 0 }], 3, (_, { x }) => x < 1 || x > 1.5), false, "a real wall still stops the walk");
+  assert.ok(position.x < 1);
 });
 
 test("prediction at the edge of the confirmed position keeps the route and resumes forward", () => {
@@ -217,6 +244,7 @@ test("the online hotbar retains a quick follow-up move through an older server s
   const school = getCombatCatalog().schools.find(school => school.id === 4);
   assert.equal(session.snapshot().bindings[4][0], getDefaultAttackSkill(school)?.id);
 
+  const swapped = session.snapshot().bindings[4][9];
   session.changeSlot(0, 424);
   await nextTurn();
   const first = saves[0];
@@ -224,12 +252,12 @@ test("the online hotbar retains a quick follow-up move through an older server s
   assert.equal(first.slots[0], 424);
   session.moveShortcut(0, 9, 424);
   session.receive({ ...combat }, { 4: first.slots });
-  assert.equal(session.snapshot().bindings[4][0], null);
+  assert.equal(session.snapshot().bindings[4][0], swapped);
   assert.equal(session.snapshot().bindings[4][9], 424);
   first.result.resolve({ ok: true });
   await nextTurn();
   const moved = saves[1];
-  assert.equal(moved.slots[0], null);
+  assert.equal(moved.slots[0], swapped);
   assert.equal(moved.slots[9], 424);
   session.receive({ ...combat }, { 4: moved.slots });
   moved.result.resolve({ ok: true });
@@ -240,6 +268,31 @@ test("the online hotbar retains a quick follow-up move through an older server s
   assert.deepEqual(reconnected.snapshot().bindings[4], moved.slots);
   reconnected.receive({ ...combat }, { 4: [...EMPTY_SHORTCUTS] });
   assert.deepEqual(reconnected.snapshot().bindings[4], EMPTY_SHORTCUTS);
+});
+
+test("skills fill the empty hotbar slots without touching the ones already set", () => {
+  const catalog = getCombatCatalog();
+  for (const school of catalog.schools) {
+    const filled = fillShortcuts(school);
+    assert.equal(filled[0], getDefaultAttackSkill(school)?.id);
+    assert.equal(new Set(filled).size, EMPTY_SHORTCUTS.length);
+    assert.ok(filled.every(id => id !== null && canBindShortcut(catalog, school.id, id)));
+  }
+  const { state: { combat } } = initialWorld({ ...avatar, name: "Kiếm Khách" }, now);
+  combat.schoolId = 4;
+  const saves: ShortcutSlots[] = [];
+  const session = createCityCombatSession({ send() {}, async saveShortcuts(_, slots) { saves.push(slots); return { ok: true }; } });
+  const mine = [...EMPTY_SHORTCUTS];
+  mine[2] = 424;
+  mine[19] = 31000000;
+  session.receive(combat, { 4: mine });
+  session.fillEmptySlots();
+  const slots = session.snapshot().bindings[4];
+  assert.equal(slots[2], 424);
+  assert.equal(slots[19], 31000000);
+  assert.equal(new Set(slots).size, EMPTY_SHORTCUTS.length);
+  session.fillEmptySlots();
+  assert.deepEqual(saves, [slots]);
 });
 
 test("fresh characters use server defaults and movement is paced by server elapsed time", async () => {

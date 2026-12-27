@@ -11,6 +11,7 @@ import type { HoaDangPlayerState } from "../hoa-dang";
 import type { PetRoster } from "../lac-duong-pets";
 import { equipmentCombatCommand } from "./equipment-combat";
 import type { GuildId } from "./guilds";
+import type { TongLieuReward } from "./tonglieu";
 
 export const START_POSITION = { x: 186, z: 322 };
 export const START_HEADING = Math.PI;
@@ -37,6 +38,10 @@ export type WorldState = {
   starterSet?: true;
   /** The companion waiting outside while its owner is on the battlefield. */
   warPetId?: string;
+  /** Won in the last Tống Liêu match and waiting at the steward. */
+  tongLieuReward?: TongLieuReward;
+  /** End of the last match that paid this player, so that it never pays twice. */
+  tongLieuPaidAt?: number;
   challengeEntry?: { position: ArenaPoint; heading: number };
   outfitVisible?: false; // Cleared when loading a checkpoint from before outfits became always visible.
   boss?: ThienTuCheckpoint;

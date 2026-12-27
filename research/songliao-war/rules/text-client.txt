@@ -1,0 +1,423 @@
+SLDZ_100805_01	Vị anh hùng này, trong võ lâm trải qua nhiều năm phong vũ, cũng tập được một thân võ nghệ tốt, rốt cuộc vì điều gì? Đương nhiên là dũng cảm tiến chiến trường, lập nên công huân hiển hách!#r Những ngày trước, đại quân Liêu quốc áp sát biên cảnh, đóng quân tại #GNhạn Môn Quan#W. Lại có Đạo Tông hoàng đế nước Đại Liêu cùng thiên tử ta lập xuống cuộc đánh cược, dùng thắng bại của hội võ quần hiệp để quyết định thành bại của tranh chấp Tống Liêu. Đây là hành động tránh khỏi tai họa chiến tranh, người trong võ lâm đương nhiên phải thân chinh sa trường, vì nước vì dân. Chỉ cần đạt #G60 cấp#W trở lên, ta liền dẫn ngươi đến #GTiền Đồn Nhạn Môn Quan#W đăng ký, tiến vào chiến trường #GĐối Kháng Đoàn Đội Hai Phe#W này. Kẻ thắng, có thể nhận #GÁo Vàng Ngựa Tốt#W, kẻ bại, cũng có thể được muôn dân sùng kính, trở thành anh hùng giữa loạn thế.
+SLDZ_100805_02	Đăng ký Tống Liêu Đại Chiến
+SLDZ_100805_03	Nhận thưởng Tống Liêu Đại Chiến
+SLDZ_100805_04	"Lục Bác Kỳ Hộp" đổi Trang bị
+SLDZ_100805_05	Nhận danh hiệu Tống Liêu Đại Chiến
+SLDZ_100805_06	Về Tống Liêu Đại Chiến
+SLDZ_100805_07	#YVề Chiến Tống Liêu:#W#r#r Chiến Tống Liêu là chiến trường phó bản đối kháng giữa hai đoàn đội. Chỉ cần người chơi có #GCấp độ không thấp hơn 60#W đều có thể tham gia.#r Vào #G21:00~22:00 tối thứ Tư và Chủ nhật hàng tuần#W, người chơi có thể đến chỗ người tiếp dẫn tương ứng để đăng ký, sau khi đăng ký sẽ vào tiền đồn Nhạn Môn Quan chờ đợi, cứ đủ #G60#W người là chiến trường sẽ tự động mở ra một lượt.#r #G(60~cấp 69)#W Tiếp dẫn cấp Tước Ảnh: #GĐại Lý#{_INFOAIM235,222,2,方玉拓}#RPhương Ngọc Thác#W#r #G(70~cấp 79)#W Tiếp dẫn cấp Hạc Minh: #GĐại Lý#{_INFOAIM223,230,2,司相}#RTư Tướng#W#r #G(80~cấp 89)#W Tiếp dẫn cấp Ưng Dương: #GĐại Lý#{_INFOAIM255,238,2,齐资}#RTề Tư#W#r #G(90~cấp 109)#W Tiếp dẫn cấp Hổ Khiếu: #GTô Châu#{_INFOAIM294,241,1,刘博}#RLưu Bác#W#r #G(110~cấp 119)#W Tiếp dẫn cấp Long Đằng: #GLạc Dương#{_INFOAIM312,235,0,祝帅}#RChúc Soái#W#r Chiến trường Tống Liêu #Ghỗ trợ tối đa 60 người#W, sau khi đủ số người, hệ thống sẽ tạo phó bản và đưa người chơi vào chiến trường. Người chơi sẽ được #Gphân chia ngẫu nhiên#W vào một trận doanh để đối kháng. Thời gian chiến trường của Chiến Tống Liêu là #G30 phút#W.#r PK trong chiến trường Tống Liêu #Gsẽ không có bất kỳ hình phạt hoặc tổn thất nào#W.#r#r#cfabf8fHoạt động và đại tệ:#r #WMỗi người chơi tham gia Chiến Tống Liêu sau khi chiến tranh kết thúc sẽ nhận được #G150 điểm hoạt động#W và #G60#W #YHàn Văn Ngọc#W, có thể sử dụng #YHàn Văn Ngọc#W tại #GHoa Ngọc Tập#W để mua đạo quý trân quý.#r#r#cfabf8fQuy tắc thắng thua và phần thưởng:#r #GĐánh bại chủ soái trận doanh đối phương#W thì trực tiếp thắng; nếu không đánh bại được chủ soái trận doanh địch, thì lần lượt thông qua #Glượng máu chủ soái trận doanh#W của hai bên, #Gsố lượng tháp phòng ngự Tứ Tượng#W của hai bên, #Gtổng lượng máu tháp phòng ngự Tứ Tượng#W của hai bên, #Gtổng điểm số trận doanh#W của hai bên để phán định thắng thua.#r Tháp phòng ngự Tứ Tượng và chủ soái của hai bên do #Gkhí thế cao trào#W trước khi khai chiến, đang ở trạng thái không thể tấn công, và có thể tấn công kẻ xâm phạm. Phá hủy tất cả tháp phòng ngự thông thường sẽ phá vỡ khí thế đối phương, khiến tháp Tứ Tượng và chủ soái đối phương có thể bị tấn công. #GPhá hủy tháp phòng ngự đối phương#W sẽ nhận được lượng lớn điểm số, #Gđánh bại người chơi địch#W cũng có thể nhận được phần thưởng điểm số.#r Sau khi chiến trường kết thúc, có thể đến chỗ #RSứ giả tiếp dẫn#W để nhận phần thưởng khổng lồ.#r #G60~cấp 69#W: Bên thắng thua sẽ căn cứ #Gxếp hạng điểm số#W để nhận tối đa #G300#W #YHuyền Giáp Lệnh#W và #G15#W #YTrường Qua Phù#W, và lần lượt nhận #YLễ Tống Liêu Phá Trúc - Tước Ảnh#W cùng #YLễ Tống Liêu Sát Vũ - Tước Ảnh#W.#r #G70~cấp 79#W: Bên thắng thua sẽ căn cứ #Gxếp hạng điểm số#W để nhận tối đa #G300#W #YHuyền Giáp Lệnh#W và #G15#W #YTrường Qua Phù#W, và lần lượt nhận #YLễ Tống Liêu Phá Trúc - Hạc Minh#W cùng #YLễ Tống Liêu Sát Vũ - Hạc Minh#W.#r #G80~cấp 89#W: Bên thắng thua sẽ căn cứ #Gxếp hạng điểm số#W để nhận tối đa #G300#W #YHuyền Giáp Lệnh#W và #G15#W #YTrường Qua Phù#W, và lần lượt nhận #YLễ Tống Liêu Phá Trúc - Ưng Dương#W cùng #YLễ Tống Liêu Sát Vũ - Ưng Dương#W.#r #G90~cấp 109#W: Bên thắng thua sẽ căn cứ #Gxếp hạng điểm số#W để nhận tối đa #G400#W #YHuyền Giáp Lệnh#W và #G22#W #YTrường Qua Phù#W, và lần lượt nhận #YLễ Tống Liêu Phá Trúc - Hổ Khiếu#W cùng #YLễ Tống Liêu Sát Vũ - Hổ Khiếu#W.#r #G110~cấp 119#W: Bên thắng thua sẽ căn cứ #Gxếp hạng điểm số#W để nhận tối đa #G500#W #YHuyền Giáp Lệnh#W và #G30#W #YTrường Qua Phù#W, và lần lượt nhận #YLễ Tống Liêu Phá Trúc - Long Đằng#W cùng #YLễ Tống Liêu Sát Vũ - Long Đằng#W.#r Nếu có thể thu thập đầy #YHộp Cờ Lục Bác#W trong #Gthanh nhiệm vụ#W, thì có thể đổi lấy #GTrang bị#W chiến trường đặc biệt #Gcó thể thăng cấp#W, #Gcó thể thăng sao#W. #GTrang bị Lục Bác#W đổi được khi thăng đến #G90 cấp#W, còn có thể đến chỗ #GLâu Lan (220, 229)#RTrình Giảo Thiết#W để tiến hành #GĐục lỗ cực hạn#W. #GTrang bị Lục Bác#W #G6 sao#W #Gcấp 80#W trở lên sẽ mở thuộc tính tinh thông, có thể đến chỗ #GTô Châu (363, 243)#RMộ Bạch#W sử dụng #YLy Hỏa#W để tôi luyện,
+SLDZ_100805_08	Bây giờ không phải là thời gian đăng ký Tống Liêu Đại Chiến, xin hãy đến chỗ ta đăng ký trong thời gian đăng ký.#r #GMẹo: Thời gian đăng ký Tống Liêu Đại Chiến là 21:00~22:00 tối thứ Tư và Chủ nhật hàng tuần. Sau 22:00 sẽ ngừng nhận đăng ký.#W
+SLDZ_100805_09	Cấp độ của ngươi chưa đủ 60, xin hãy nhanh chóng đạt cấp 60 rồi hãy đến tham gia.
+SLDZ_100805_10	Trước khi đăng ký, xin hãy thoát khỏi đội ngũ hoặc đoàn đội hiện tại.
+SLDZ_100805_11	Trước khi đăng ký, xin hãy thoát khỏi trạng thái đa nhân kỵ thừa.
+SLDZ_100805_12	Hôm nay ngươi đã tham gia Tống Liêu đại chiến, xin hãy quay lại lần sau;#r Thời gian đăng ký Tống Liêu đại chiến là #G21:00~22:00 tối thứ Tư và Chủ Nhật hàng tuần#W.
+SLDZ_100805_13	Ô nhiệm vụ của ngươi không đủ chỗ trống. Hãy đến chỗ #GĐại Lý (78,136) #RTa giúp ngươi.#W hoặc #GLạc Dương (361,183) #RKhổng Tông Uyên#W xóa bỏ đạo cụ nhiệm vụ, và đảm bảo #Gcó ít nhất hai ô nhiệm vụ trống#W.
+SLDZ_100805_14	#HNgươi nhận được đạo cụ: Hộp cờ Lục Bác. Đạo cụ được lưu trong ô nhiệm vụ.
+SLDZ_100805_15	Ngươi không tham gia hoặc hoàn thành Tống Liêu đại chiến, không thể nhận được phần thưởng.
+SLDZ_100805_16	Ô đạo cụ đã đầy, xin hãy đảm bảo có ít nhất hai ô trống.
+SLDZ_100805_17	#HNgươi nhận được chiến thắng Tống Liêu đại chiến.
+SLDZ_100805_18	#HNgươi nhận được đạo cụ: %s0#H.
+SLDZ_100805_19	Ô nhiệm vụ của ngươi không có #YHộp cờ Lục Bác#W, hoặc hộp cờ của ngươi vẫn còn quân cờ #Gchưa thu thập đủ#W, không thể đổi.#r Hãy đến #GÔ nhiệm vụ#W xem tình hình chi tiết.
+SLDZ_100805_20	Ô đạo cụ đã đầy, xin hãy đảm bảo có ít nhất một ô trống.
+SLDZ_100805_21	Chúc mừng ngươi nhận được #GHồng Bảo Thạch cấp 3#W!
+SLDZ_100805_22	Tốt Quá Hà (đạt được 1 lần chiến thắng)
+SLDZ_100805_23	Mã Quẹo Chân (đạt được 10 lần chiến thắng)
+SLDZ_100805_24	Pháo Cách Sơn (đạt được 20 lần chiến thắng)
+SLDZ_100805_25	Xe Dọc Ngang (đạt được 50 lần chiến thắng)
+SLDZ_100805_26	Quốc Sĩ Vô Song (đạt được 100 lần chiến thắng)
+SLDZ_100805_27	Chúc mừng ngươi đạt được danh hiệu %s0#W!
+SLDZ_100805_28	Ngươi cần phải đạt được thêm %s0#W lần chiến thắng trong trận chiến Tống Liêu mới có thể nhận danh hiệu này!
+SLDZ_100805_29	Hoan nghênh đã đến tiền đồn #GNgạn Môn Quan#W - tiền tuyến của chiến trường Tống Liêu! Khi đạt đủ điều kiện mở chiến trường, các người chơi trong tiền đồn Ngạn Môn Quan sẽ tự động được truyền tống vào chiến trường, vì vậy trong thời gian đăng ký #Gxin đừng rời khỏi tiền đồn Ngạn Môn Quan#W.#r Ngươi có thể sử dụng tại đây để xem quy tắc chi tiết của tiền đồn Ngạn Môn Quan và chiến trường Tống Liêu, chờ đợi chiến trường mở ra.
+SLDZ_100805_30	Về Tiền Đồn Ngạn Môn Quan
+SLDZ_100805_31	"Quy Tắc Chiến Trường Tống Liêu" tửu quán
+SLDZ_100805_32	Thoát ra Tiền Sáo Ải Môn Nhạn
+SLDZ_100805_33	#YHoan nghênh đã đến tiền tuyến chiến trường Tống Liêu của Tiền Sáo Ải Môn Nhạn!#r #r #WKhi đạt điều kiện mở chiến trường, người chơi trong Tiền Sáo Ải Môn Nhạn sẽ được tự động truyền tống vào chiến trường, vì vậy trong khoảng thời gian này #Gxin đừng rời khỏi Tiền Sáo Ải Môn Nhạn#W.#r Sau khi vào Tiền Sáo Ải Môn Nhạn, bạn sẽ nhận được một trạng thái #G"Bảo Hộ Tiền Sáo Ải Môn Nhạn"#W, lúc này bạn sẽ không bị tấn công, cũng không được phép tấn công người khác.#r Nếu bạn muốn tìm chiến hữu trong Tiền Sáo Ải Môn Nhạn để thí nghiệm kỹ năng PK, có thể sử dụng tại chỗ #RLưu Bác#W để hủy bỏ trạng thái này, lúc này có thể tấn công người chơi đã hủy bỏ trạng thái, nhưng #Gkhông thể tấn công người chơi đang được bảo vệ#W.#r PK trong Tiền Sáo Ải Môn Nhạn, #Gsẽ không có hình phạt và tổn thất#W. Tử vong có thể trực tiếp phục sinh tại Tiền Sáo Ải Môn Nhạn, và lại nhận được bảo vệ.#r Cứ mỗi #G60#W người đầy trong Tiền Sáo Ải Môn Nhạn sẽ mở một phó bản chiến trường Tống Liêu. Thời gian đăng ký kết thúc là #G21:30#W, đến lúc đó nếu số người trong tiền sáo #Gđạt trên 20 người#W, sẽ mở phó bản chiến trường Tống Liêu cuối cùng.#r Khi mở chiến trường, hệ thống sẽ tự động phân ngẫu nhiên cho bạn một phe (Tống hoặc Liêu), và truyền tống bạn đến chiến trường Tống Liêu.#r Nếu số người tham chiến quá ít, phó bản sẽ không thể mở, người chơi đăng ký vào Tiền Sáo Ải Môn Nhạn trước có quyền ưu tiên vào chiến trường, vì vậy, hãy đăng ký sớm, và đừng tùy tiện thoát ra Tiền Sáo Ải Môn Nhạn.
+SLDZ_100805_34	#YĐại Chiến Tống Liêu là phó bản đối kháng giữa hai đội.#r #r#cfabf8fQuy tắc thắng lợi:#r #WTiêu diệt chủ soái đối phương sẽ trực tiếp nhận được thắng lợi! Nếu khi kết thúc chủ soái hai bên đều tại trận, thì sẽ căn cứ vào #GLượng máu chủ soái#W, #GSố lượng và Lượng máu Tháp Phòng Ngự Tứ Tượng#W hoặc #GTổng điểm số phe#W để quyết định thắng thua. Vì vậy, tấn công doanh trại địch là cách tốt nhất để giành chiến thắng.#r#r#cfabf8fHình phạt tử vong:#r #WTrên chiến trường Tống Liêu, #GTử vong không có bất kỳ hình phạt nào#W, không tăng sát khí, không tổn thất tiền tệ, kinh nghiệm, độ bền trang bị, v.v.#r #r#cfabf8fPhần thưởng hoạt động:#r #WDanh hiệu đặc biệt: Chỉ cần nhận được một lần thắng lợi là có thể đạt được danh hiệu đặc biệt, cao nhất có thể đạt được danh hiệu đỉnh cao #G"Quốc Sĩ Vô Song"#W!#r Trang bị chiến trường: Tích đầy Hộp Cờ Lục Bác, là có thể đổi #GTrang bị chiến trường đặc biệt#W!#r Tọa kỵ chiến trường: Mỗi lần #Gngười thứ nhất#W trong phe tại chiến trường Tống Liêu, có thể nhận được một #GTọa kỵ chiến trường#W cực ngầu!#r #r#cfabf8fQuy tắc tính điểm:#r #WKhi tác chiến với phe địch, mỗi hành vi của Thiếu Hiệp đều sẽ được tính vào điểm số, bao gồm: #GĐánh bại#W, #GGây sát thương#W, #GChịu sát thương#W, #GTrị liệu#W. Đồng thời phá hủy #GTháp phòng ngự thường#W, #GTháp phòng ngự Tứ Tượng#W và #GChủ soái#W của địch cũng sẽ nhận được #GĐiểm số cao#W, Thiếu Hiệp cho đòn cuối cùng vào tháp phòng ngự và chủ soái sẽ nhận được #GĐiểm số gấp đôi#W.#r #r#cfabf8fDanh hiệu trong chiến trường:#r #WSau khi vào chiến trường, mỗi cá nhân sẽ nhận được #GDanh hiệu chiến trường#W: Tống · Tiểu Binh hoặc Liêu · Tiểu Tốt. Theo điểm số cá nhân tăng lên, sẽ đạt được danh hiệu cao hơn.
+SLDZ_100805_35	#cfff263Thoát Tiền Sáo Ải Môn Nhạn sẽ #Gkhông thể vào chiến trường Tống Liêu#cfff263, và, vào tiền sáo lại quá muộn #Gcó thể dẫn đến số người không đủ mà không thể vào chiến trường#cfff263.#r #cfff263Ngươi xác định muốn thoát Tiền Sáo Ải Môn Nhạn không?
+SLDZ_100805_36	Giải thích quy tắc "Đại Chiến Tống Liêu"
+SLDZ_100805_37	Thoát Chiến Trường Tống Liêu
+SLDZ_100805_38	Sau khi thoát, ngươi sẽ ngừng giữa chừng trận Đại Chiến Tống Liêu này, #Gkhông thể nhận được phần thưởng chiến trường#W!#r Ngươi xác định muốn thoát Chiến Trường Tống Liêu không?
+SLDZ_100805_39	#H%s0#HKhông đánh mà rút, giữa đường đào thoát khỏi Chiến Trường Tống Liêu.
+SLDZ_100805_40	#HPhó bản Chiến Trường Tống Liêu tạo thành công!
+SLDZ_100805_41	#HDo thời gian đăng ký quá muộn, số người trong đội không đủ 20 người, không thể mở chiến trường.
+SLDZ_100805_42	#HTiền đồn Nhạn Môn Quan sắp đóng cửa, lần sau xin hãy sớm đăng ký.
+SLDZ_100805_43	#HNgươi đã tiến vào chiến trường Tống Liêu!
+SLDZ_100805_44	#HTrận doanh sở tại của ngươi đã được phân phối thành Tống; đối thủ của ngươi là đội ngũ Liêu doanh do %s0 dẫn đầu.
+SLDZ_100805_45	#HNgươi cần đánh bại càng nhiều đối thủ Liêu doanh càng tốt hoặc đánh bại đại tướng Liêu doanh để giành lấy thắng lợi.
+SLDZ_100805_46	#HQuy tắc chiến trường chi tiết xin hãy tham vấn quân lính gác.
+SLDZ_100805_47	#HTrận doanh sở tại của ngươi đã được phân phối thành Liêu; đối thủ của ngươi là đội ngũ Tống doanh do %s0 dẫn đầu.
+SLDZ_100805_48	#HNgươi cần đánh bại càng nhiều đối thủ Tống doanh càng tốt hoặc đánh bại chủ soái Tống doanh để giành lấy thắng lợi.
+SLDZ_100805_49	#HNgươi đã được bổ nhiệm làm đoàn trưởng của đội. Ngươi có thể sử dụng tại giao diện đội ngũ để điều chỉnh tình hình phân tổ của đoàn viên, tiến hành tổ chức và sắp xếp chiến thuật.
+SLDZ_100805_50	#HXin hãy nhanh chóng làm quen với đồng đội, đại chiến Tống Liêu sắp chính thức bắt đầu sau 20 giây!
+SLDZ_100805_51	#HĐại chiến Tống Liêu sắp chính thức bắt đầu sau %s0 giây!
+SLDZ_100805_52	Chủ soái doanh Tống
+SLDZ_100805_53	Đại tướng doanh Liêu
+SLDZ_100805_54	Phe Liêu
+SLDZ_100805_55	Phe Tống
+SLDZ_100805_56	#H%s0#Hbị đánh bại, %s1#Hnhận được thắng lợi.
+SLDZ_100805_57	#Hhoạt động kết thúc, phe Liêu tích phân %s0#H, phe Tống tích phân %s1#H, %s2#Hnhận được thắng lợi.
+SLDZ_100805_58	#HKhông đạt được mức tích phân tối thiểu 100 điểm, chiến trường sắp đình chỉ!
+SLDZ_100805_59	#HKhông đạt được mức tích phân tối thiểu 200 điểm, chiến trường sắp đình chỉ!
+SLDZ_100805_60	#YTrận chiến Tống Liêu#P sắp bắt đầu nhận danh #Y21:00#P, kính mời các vị anh hùng chuẩn bị sẵn sàng. Đến lúc đó, đến #GĐại Lý (235,222)#Y Phương Ngọc Thác#P、#GĐại Lý (223,230)#Y Tư Tưởng#P、#GĐại Lý (255,238)#Y Tề Tư#P、#GTô Châu (294,241)#Y Lưu Bác#P、#GLạc Dương (312,235)#Y Chúc Soái#P、#GLạc Dương (305,230)#Y Trịnh Hoài Viễn#P để đăng ký. Lên ngựa chém ngang tàng, dương danh sa trường, ngay hôm nay!
+SLDZ_100805_61	#YTrận chiến Tống-Liêu#Pđã bắt đầu nhận đăng ký. Các vị#Ganh hùng từ #P60 cấp#Gtrở lên mau tới #YĐại Lý (235,222) tìm #PPhương Ngọc Thác#G、#YĐại Lý (223,230) tìm #PTư Tướng#G、#YĐại Lý (255,238) tìm #PTề Tư#G、#YTô Châu (294,241) tìm #PLưu Bác#G、#YLạc Dương (312,235) tìm #PChúc Soái#G、#YLạc Dương (305,230) tìm #PTrịnh Hoài Viễn#Yđể đăng ký! Thời hạn đăng ký chốt lúc#P22:00, vung đao lập ngựa, vang danh sa trường, ngay lúc này!
+SLDZ_100805_62	#YTống Liêu Đại Chiến#PĐăng ký đã kết thúc, chiến trường đã mở, hiện đang giao tranh ác liệt. Thời gian đăng ký hoạt động #YTống Liêu Đại Chiến#P là #YMỗi tối thứ Tư 21:00~22:00#P, thời gian chiến trường là #G30 phút#P, kính mong các vị anh hùng đừng bỏ lỡ.
+SLDZ_100805_63	#YTống Liêu Đại Chiến#PHoạt động đã kết thúc. Thời gian đăng ký hoạt động #YTống Liêu Đại Chiến#P là #YMỗi tối thứ Tư 21:00~22:00#P, thời gian chiến trường là #G30 phút#P. Chiến trường tuy dừng, khói lửa chưa tan. Mong chờ các vị anh hùng rèn binh mã, lần sau lại chiến!
+SLDZ_100805_64	#HPhó bản sẽ đóng sau #H%s0#H giây
+SLDZ_100805_65	#HSắp tới tiến vào chiến trường, xin đừng tổ đội hoặc tạo đoàn tại tiền đồn Nhạn Môn Quan
+SLDZ_100805_66	Đã nhận được danh hiệu Cao cấp hơn.
+SLDZ_100805_67	Tốt qua sông
+SLDZ_100805_68	Mã què
+SLDZ_100805_69	Pháo cách sơn
+SLDZ_100805_70	Xe dọc ngang
+SLDZ_100805_71	Quốc Sĩ Vô Song
+SLDZ_100805_72	Trị liệu
+SLDZ_100805_73	#HHoạt động kết thúc, điểm Liêu #H%s0#H, điểm Tống #H%s1#H, phe Liêu, phe Tống đều nhận được thắng lợi!
+SLDZ_100805_74	#HTrong chiến trường Tống Liêu không thể thoát khỏi đội ngũ.
+SLDZ_210728_75	#HLễ bao này đã hết hạn.
+SLDZ_210728_76	#HGói quà này đã bị khóa.
+SLDZ_210728_77	#HCấp độ của bạn chưa đủ 60, không thể sử dụng gói quà này.
+SLDZ_210728_78	#HNgươi nhận được %s0 cái %s1.
+SLDZ_210728_79	#HÔ Đạo cụ hoặc Ô Nguyên liệu trong hành trang của bạn không đủ, xin hãy giữ lại ít nhất 2 Ô Đạo cụ và 1 Ô Nguyên liệu trống.
+SLDZ_210728_80	#HNgươi nhận được %s0 cái %s1.
+SLDZ_210728_81	#HDo điều chỉnh hoạt động, không thể nhận thưởng từ 0 giờ ngày 22 tháng 10 đến thời gian cập nhật.
+SLDZ_240808_01	#YTrận chiến Tống Liêu#P sắp bắt đầu nhận danh #Y13:00#P, kính mời các vị anh hùng chuẩn bị sẵn sàng. Đến lúc đó, đến #GĐại Lý (235,222)#Y Phương Ngọc Thác#P、#GĐại Lý (223,230)#Y Tư Tưởng#P、#GĐại Lý (255,238)#Y Tề Tư#P、#GTô Châu (294,241)#Y Lưu Bác#P、#GLạc Dương (312,235)#Y Chúc Soái#P、#GLạc Dương (305,230)#Y Trịnh Hoài Viễn#P để đăng ký. Lên ngựa chém ngang tàng, dương danh sa trường, ngay hôm nay!
+SLDZ_240808_02	#YTrận chiến Tống-Liêu#Pđã bắt đầu nhận đăng ký. Các vị#Ganh hùng từ #P60 cấp#Gtrở lên mau tới #YĐại Lý (235,222) tìm #PPhương Ngọc Thác#G、#YĐại Lý (223,230) tìm #PTư Tướng#G、#YĐại Lý (255,238) tìm #PTề Tư#G、#YTô Châu (294,241) tìm #PLưu Bác#G、#YLạc Dương (312,235) tìm #PChúc Soái#G、#YLạc Dương (305,230) tìm #PTrịnh Hoài Viễn#Yđể đăng ký! Thời hạn đăng ký chốt lúc#P14:00, vung đao lập ngựa, vang danh sa trường, ngay lúc này!
+SLDZ_240808_03	#YĐại Chiến Tống Liêu#P đăng ký đã kết thúc, chiến trường đã mở, hiện đang giao chiến kịch liệt. Thời gian đăng ký hoạt động Đại Chiến Tống Liêu là #Y13:00~14:00 trưa thứ Tư hàng tuần#P, thời gian chiến trường là #G30 phút#P, kính mời các anh hùng đừng bỏ lỡ.
+SLDZ_240808_04	#YĐại Chiến Tống Liêu#P hoạt động đã kết thúc. Thời gian đăng ký hoạt động #YĐại Chiến Tống Liêu#P là #Y13:00~14:00 trưa thứ Tư hàng tuần#P, thời gian chiến trường là #G30 phút#P. Chiến trường tuy dừng, khói lửa chưa tan. Mong các anh hùng rèn binh nuôi ngựa, hẹn gặp lại trong trận sau!
+SLDZ_240808_05	#HĐăng ký hôm nay đã kết thúc, tiền đồn Ải Nhạn Môn sẽ bắt đầu dần dần mời Thiếu hiệp ra khỏi map lúc 14:05 hôm nay, đồng thời sẽ đóng cửa lúc 14:30 hôm nay, bạn cũng có thể tự rời đi.
+SLDZ_100805_75	Ngươi không phải thành viên phe ta, không thể nhận trị liệu.
+SLDZ_100805_76	Xem số người ở Tiền đồn Nhạn Môn Quan
+SLDZ_100805_77	Hủy bảo vệ Tiền đồn Nhạn Môn Quan
+SLDZ_100805_78	Thời gian máy chủ hiện tại: #G%s0#r#W Số người Tiền đồn Nhạn Môn Quan hiện tại: #G%s1#r#GNhắc nhở: Cứ mỗi khi Tiền đồn Nhạn Môn Quan đủ 60 người sẽ mở một Phó bản Chiến trường Tống Liêu. Thời gian đăng ký kết thúc lúc 21:30, đến lúc đó nếu số người trong tiền đồn đạt trên 20 người, sẽ mở Phó bản Chiến trường Tống Liêu cuối cùng.
+SLDZ_100805_79	#cfff263Sau khi hủy bảo vệ Tiền đồn Nhạn Môn Quan, có thể tỉ thí kỹ năng PK với những người chơi cũng đã hủy bảo vệ, nhưng không thể Tấn công người chơi đang được bảo vệ.#r#cfff263PK ở Tiền đồn Nhạn Môn Quan không có hình phạt và tổn thất nào, Tử vong có thể trực tiếp hồi sinh tại Tiền đồn Nhạn Môn Quan, và lại nhận được bảo vệ. Ngươi có xác nhận muốn hủy bảo vệ Tiền đồn Nhạn Môn Quan?
+SLDZ_100805_80	Lục Bác Trang bị Thăng cấp
+SLDZ_100805_81	Lục Bác Trang bị Thăng Sao
+SLDZ_100805_82	Sát khí của ngươi quá nặng, không thể báo danh tham gia Tống Liêu đại chiến, hãy thanh trừ sát khí rồi quay lại.
+SLDZ_100805_83	Ngươi đã nhận phần thưởng của lần Tống Liêu đại chiến này rồi.
+SLDZ_100805_84	#HNgươi đạt danh nhất tích phân phe Tống! Nhận được %s0
+SLDZ_100805_85	#HNgươi đạt danh nhất tích phân phe Liêu! Nhận được %s0
+SLDZ_100805_86	Tướng soái hòa (Đạt được 50 lần thắng lợi)
+SLDZ_100805_87	#HNgươi đã nhận được danh hiệu này hoặc danh hiệu có cấp độ cao hơn
+SLDZ_100805_88	#PTống Liêu đại chiến một tiếng súng lệnh, %s0#Pthoải mái chém giết đạt được %s1#Plần thắng lợi, nhận được %s2#Pdanh hiệu!
+SLDZ_100805_89	Hãy chọn một trong các trang bị dưới đây làm phần thưởng để đổi:
+SLDZ_100805_90	#HNgươi cần chọn một món trang bị
+SLDZ_100805_91	#HNgươi nhận được %s0
+SLDZ_100805_92	#gFF0FA0Thăng cấp Trang bị Lục Bác
+SLDZ_100805_93	#cfff263 Ta có thể đem Trang bị đổi từ Chiến trường Tống Liêu thăng đến cấp bậc cao hơn, tối đa lên cấp #G90#cfff263.#r #cfff263Trang bị sau khi Thăng cấp sẽ #Ggiữ nguyên#cfff263 Bảo thạch, Cường hóa, Điêu Văn vốn có, đồng thời có Thuộc tính mạnh hơn.#r #GTrang bị Lục Bác#cfff263 #G6 sao#cfff263 từ cấp #G80#cfff263 trở lên sẽ mở ra Thuộc tính Tinh Thông và Trang bị Thăng Linh.
+SLDZ_100805_94	#cfff263Xin hãy đặt vào Trang bị yêu cầu Thăng cấp:
+SLDZ_100805_95	#cfff263Thăng cấp Trang bị này cần
+SLDZ_100805_96	#HXin hãy đặt vào Trang bị Lục Bác yêu cầu Thăng cấp
+SLDZ_100805_97	#HTrang bị này không thể Thăng cấp, xin hãy đặt vào Trang bị Lục Bác yêu cầu Thăng cấp
+SLDZ_100805_98	#HYêu cầu Thăng cấp %s0#H Long Hồn Ngọc, số lượng không đủ.
+SLDZ_100805_99	#HTrang bị này đã đạt cấp 90, không thể tiếp tục Thăng cấp
+SLDZ_100805_100	#H Kim tệ không đủ
+SLDZ_100805_101	#H%s0#H của ngươi Thăng cấp thành công!
+SLDZ_100805_102	#{_INFOUSR%s0}#H trong miệng lẩm bẩm: "Mã nhật khiêu, tượng phi điền; pháo đả cách sơn tử, xa tẩu nhất điều tuyến; tướng soái bất xuất cửu cung ngoại, tiểu tốt quá hà bất hồi đầu...", lời vừa dứt, bỗng nhiên phát hiện #{_INFOMSG%s1}#H đạt được từ Chiến trường Tống Liêu đã Thăng cấp lên cấp %s2#H!
+SLDZ_100805_103	#gFF0FA0Trang bị Lục Bác Thăng Sao
+SLDZ_100805_104	#cfff263 Ta có thể nâng cấp Trang bị đổi từ Chiến Trường Tống Liêu lên cấp sao cao hơn, tối đa lên #G6#cfff263 sao.#r#cfff263 Nâng sao cần dùng #Gmột Trang bị khác cùng loại, cùng cấp độ, cùng cấp sao#cfff263 làm Nguyên liệu, để nâng cao cấp sao của Trang bị chính.#r Trang bị Lục Bác #Gcấp 80#cfff263 trở lên, #G6 sao#cfff263 sẽ mở ra Thuộc tính Tinh Thông và nâng linh Trang bị.
+SLDZ_100805_105	Xin hãy đặt vào Trang bị cần nâng cấp cấp sao:
+SLDZ_100805_106	Xin hãy đặt vào Trang bị tham gia nâng cấp cấp sao:
+SLDZ_100805_107	#HXin hãy đặt Trang bị Lục Bác vào ô Trang bị trống
+SLDZ_100805_108	#HXin hãy đặt Trang bị Lục Bác vào
+SLDZ_100805_109	#HTrang bị không khớp.
+SLDZ_100805_110	#HKim tiền không đủ.
+SLDZ_100805_111	#H%s0#H của ngươi nâng cấp sao thành công!
+SLDZ_100805_112	#{_INFOUSR%s0}#I hô to: "Thà mất một xe, chẳng mất một tiên; thà mất một tiên, chẳng mất một sao!" Lời vừa dứt, #{_INFOMSG%s1}#I trong tay ánh sao lấp lánh, từ %s2#I sao nâng lên thành %s3#I sao!
+SLDZ_100805_113	#HQuy tắc chiến trường chi tiết xin hãy tham vấn quân lính gác.
+SLDZ_100805_114	#P[%s0#P]#{_INFOUSR%s1}#P liên chiến liên thắng, đã đạt đến %s2#P chiến thắng liên tiếp!
+SLDZ_100805_115	#P[%s0#P]#{_INFOUSR%s1}#P đã đạt đến thành tích %s2#P chiến thắng liên tiếp hiển hách, giờ đây kỷ lục này rốt cuộc đã bị [%s3#P]#{_INFOUSR%s4}#P chấm dứt!
+SLDZ_100805_116	#HChiến trường Tống Liêu sắp kết thúc sau #H%s0 giây
+SLDZ_100805_117	#HTrang bị Lục Bác này đã đạt Lục Tinh, không thể tiếp tục nâng cấp hoặc dùng làm Nguyên liệu Trang bị.
+SLDZ_100805_118	Tống
+SLDZ_100805_119	Liêu
+SLDZ_100805_120	#HNàng đã hủy bỏ bảo vệ tiền đồn ải Nhạn Môn
+SLDZ_100805_121	#HĐối tượng được chọn không chịu ảnh hưởng của Thanh Tâm Phổ Thiện Chú
+SLDZ_100805_122	Mọi người gắng sức diệt địch, danh hiệu "Khu Mật Sứ" đang chờ đợi các ngươi!
+SLDZ_100805_123	Được Cửu Đỉnh ắt được thiên hạ!
+SLDZ_100805_124	Ta có Tứ Tượng phòng ngự, há sợ địch nhân tấn công!
+SLDZ_100805_125	Mọi người gắng sức diệt địch, danh hiệu "Bắc Viện Đại Vương" đang chờ đợi các ngươi!
+SLDZ_100805_126	Ta chuyên phá Tứ Tượng!
+SLDZ_100805_127	Binh mã ở đâu? Mau đến hộ vệ!
+SLDZ_100805_128	Tung hoành vô địch, chiến!
+SLDZ_100805_129	Kẻ nào cản ta, chết!
+SLDZ_100805_130	#G[Thống Kê Chiến Trường]
+SLDZ_100805_131	#cfff263Tổng điểm Tống: %s0#cfff263
+SLDZ_100805_132	#cfff263Tổng điểm Liêu: %s0#cfff263
+SLDZ_100805_133	#cfff263Xếp nhất điểm chiến trường: %s0#cfff263
+SLDZ_100805_134	#cfff263Xếp nhì điểm chiến trường: %s0#cfff263
+SLDZ_100805_135	#cfff263Xếp ba điểm chiến trường: %s0#cfff263
+SLDZ_100805_136	#cfff263Chuỗi thắng tối đa: %s0 #cfff263%s1#cfff263 liên thắng
+SLDZ_100805_137	#cfff263Sát thương tối đa: %s0 #cfff263%s1#cfff263 nhân thứ
+SLDZ_100805_138	#G[Thống Kê Cá Nhân]
+SLDZ_100805_139	#cfff263%s0#cfff263 Đỉnh số#r#PChủ sở hữu cố định: Liêu#r#GTheo định kỳ sẽ triệu hồi quân tiếp viện phe Liêu trợ chiến.#r#GSố lượng và chủng loại quân triệu hồi phụ thuộc vào quyền sở hữu ba đỉnh ở trung tâm chiến trường.
+SLDZ_100805_140	#cfff263%s0#cfff263 Đỉnh số#r#PChủ sở hữu cố định: Tống#r#GTheo định kỳ sẽ triệu hồi quân tiếp viện phe Tống trợ chiến.#r#GSố lượng và chủng loại quân triệu hồi phụ thuộc vào quyền sở hữu ba đỉnh ở trung tâm chiến trường.
+SLDZ_100805_141	#cfff263%s0#cfff263 Đỉnh số#r#PChủ sở hữu hiện tại: %s1#r#GSau khi chiếm giữ, có thể tăng số lượng và chủng loại quân tiếp viện của bên mình.
+SLDZ_100805_142	#PCấp báo! Cấp báo!#{_INFOUSR%s0}#PĐoàn đội %s1#P phe ta đã giành được #Y%s2#Y Đỉnh số#P!
+SLDZ_100805_143	#PCấp báo! Cấp báo!#{_INFOUSR%s0}#PĐoàn đội %s1#P phe ta đã phá hủy #Y%s2#Y Tháp Phòng Thủ#P!
+SLDZ_100805_144	#PChiến trường Tống Liêu chấn động dữ dội, từ doanh trại phe %s0#P xuất hiện #Y"Xe"#P!
+SLDZ_100805_145	#PChiến trường Tống Liêu truyền tin cấp báo, #Y%s1#P của #{_INFOUSR%s0}#P đã bị #{_INFOUSR%s2}#P thuộc #G%s3#P đánh bại, #GẢi Môn Quan#P đã bị #G%s4#P chiếm giữ!
+SLDZ_100805_146	Tiểu tốt
+SLDZ_100805_147	Tiểu Binh
+SLDZ_100805_148	Pháo
+SLDZ_100805_149	Pháo
+SLDZ_100805_150	một
+SLDZ_100805_151	hai
+SLDZ_100805_152	ba
+SLDZ_100805_153	bốn
+SLDZ_100805_154	năm
+SLDZ_100805_155	sáu
+SLDZ_100805_156	bảy
+SLDZ_100805_157	tám
+SLDZ_100805_158	chín
+SLDZ_100805_159	Thanh Long
+SLDZ_100805_160	Bạch Hổ
+SLDZ_100805_161	Chu Tước
+SLDZ_100805_162	Huyền Võ
+SLDZ_100805_163	#cFFFF00Tống
+SLDZ_100805_164	#cFF0000Liêu
+SLDZ_100805_165	#HTrước khi rời Tiền đồn Ải Nhạn Môn, xin hãy thoát trạng thái tổ đội theo sau hoặc cưỡi tập thể.
+SLDZ_100805_166	Vào tiền đồn, ngươi sẽ được bảo hộ, không bị tấn công, cũng không thể tấn công người khác.
+SLDZ_100805_167	Ngươi có thể sử dụng tại ta chỗ này để hủy bảo hộ, có thể tỉ thí kỹ năng PK với những người chơi khác cũng đã hủy bảo hộ.
+SLDZ_100805_168	PK ở tiền đồn, sẽ không bị phạt hay tổn thất. Tử vong có thể trực tiếp hồi sinh tại Tiền đồn Ải Nhạn Môn, và một lần nữa nhận được sự bảo hộ của Tiền đồn.
+SLDZ_100805_169	Báo danh trước thì có thể ưu tiên vào chiến trường Tống Liêu. Vì vậy, hãy sớm báo danh, và đừng tùy tiện rời khỏi Tiền đồn Ải Nhạn Môn.
+SLDZ_100805_170	Ngươi có thể sử dụng tại ta chỗ này để xem số người đã báo danh. Chiến trường Tống Liêu mỗi 60 người sẽ mở một phó bản, nếu số người hiện tại không đủ, hãy nhanh chóng gọi bạn bè cùng đến tham gia.
+SLDZ_100805_171	Chiến trường Tống Liêu, phần thưởng hậu hĩnh, lại còn có tặng Trang bị Chiến trường, Tọa kỵ Chiến trường. Mỗi tuần hai lần, chớ nên bỏ lỡ!
+SLDZ_100805_172	Mua vật phẩm Trân thú
+SLDZ_100805_173	#cfff263Tên
+SLDZ_100805_174	#cfff263Trận Doanh
+SLDZ_100805_175	#cfff263Tích phân
+SLDZ_100805_176	#gFF0FA0Hộp Cờ Lục Bác
+SLDZ_100805_177	#cfff2633 "Long Hồn Ngọc"
+SLDZ_100805_178	Đổi Vạt Tay Lục Bác
+SLDZ_100805_179	Đổi Đai Ngọc Lục Bác
+SLDZ_100805_180	Đổi Vai Giáp Lục Bác
+SLDZ_100805_181	#cfff263Không thể lên cấp nữa
+SLDZ_100805_182	#cfff263Trang bị này không thể tiếp tục Thăng Tinh
+SLDZ_100805_183	#HChiến trường Tống Liêu đã kết thúc, Phó bản sẽ đóng sau 2 phút.
+SLDZ_100805_184	#cfff263Phe chiến thắng: %s0
+SLDZ_100805_185	#cfff263Cá nhân tích phân:%s0
+SLDZ_100805_186	#cfff263Cá nhân cao nhất liên thắng:%s0#cfff263 liên thắng
+SLDZ_100805_187	#cfff263Cá nhân kích sát số:%s0#cfff263
+SLDZ_100805_188	Bạn đã nhận được danh hiệu này hoặc danh hiệu cấp độ cao hơn
+SLDZ_100805_189	Truyền tống đến chủ chiến trường
+SLDZ_100805_190	Chiến trường đang chuẩn bị mở.#r Thời gian chuẩn bị chiến trường là #G30 giây#W, xin hãy chú ý #Gnhắc nhở đếm ngược chiến trường#W.
+SLDZ_100805_191	Ngươi hiện đang ở trong trạng thái bảo vệ phục sinh, đợi sau khi thời gian bảo vệ phục sinh kết thúc mới có thể truyền vào chiến trường chính.
+SLDZ_100805_192	#b#cff77ffCấp báo!!!#b#Y%s0#b#cff77ff đã bị kẻ địch tấn công dữ dội, xin các vị dũng sĩ đang xông pha nơi tiền tuyến hãy lập tức quay về ứng cứu!
+SLDZ_100805_193	#b#cff77ffCấp báo!!!#b#Y%s0#b#cff77ff đang chịu đợt tấn công dữ dội của địch, tình thế khẩn cấp, xin các vị dũng sĩ đang xông pha nơi tiền tuyến hãy lập tức quay về ứng cứu!
+SLDZ_100805_194	#b#cff77ffCấp báo!!!#b#Y%s0#b#cff77ff đang chịu đợt tấn công dữ dội của địch, tình thế ngàn cân treo sợi tóc, xin các vị dũng sĩ đang xông pha nơi tiền tuyến hãy lập tức quay về ứng cứu!
+SLDZ_100805_195	#HNgươi đã đánh bại %s0#H, nhận được điểm cơ bản %s1#H, điểm liên trận %s2#H, điểm liên trận của đối phương %s3#H
+SLDZ_100805_196	Hoan nghênh đến với #GTống Liêu Cổ Chiến Trường#W đầy bí ẩn!#r Đại chiến Tống Liêu là hoạt động nơi người chơi chia làm #Ghai phe Tống Liêu#W để đối kháng, đây là sân khấu tốt nhất để ngươi thể hiện kỹ nghệ!#r Sau khi đại chiến bắt đầu, công trình của hai phe chỉ có #Ytháp phòng ngự thường ở phía ngoài#W có thể bị tấn công, #YTháp Tứ Tượng#W và #RChủ soái#W ở phía trong doanh trại của hai phe đang ở #Gtrạng thái bất khả chiến bại#W. Khi một phe nào đó phá hủy #Gtoàn bộ tháp phòng ngự thường#W của địch, #Gtrạng thái bất khả chiến bại#W của #YTháp phòng ngự Tứ Tượng#W phe địch sẽ #Gđược giải trừ#W và có thể bị tấn công. #YChủ soái phe Tống#W hoặc #RĐại tướng phe Liêu#W sẽ #Ggiải trừ trạng thái bất khả chiến bại#W sau khi tất cả #YTháp phòng ngự Tứ Tượng#W của bên mình bị phá hủy.#r Đại chiến sẽ kết thúc khi #GChủ soái doanh Tống#W hoặc #GĐại tướng doanh Liêu#W bị đánh bại. Nếu khi thời gian kết thúc mà #GChủ soái doanh Tống và Đại tướng doanh Liêu đều chưa bị đánh bại#W, thì #Glượng máu còn lại của chủ tướng#W, số lượng #GTháp phòng ngự Tứ Tượng còn lại#W cùng với #Gtổng điểm#W của hai phe đều sẽ quyết định kết quả đại chiến.
+SLDZ_100805_197	Doanh trại Tống
+SLDZ_100805_198	Doanh trại Liêu
+SLDZ_100805_199	Hoan nghênh đã đến #GTiền đồn Ải Nhạn Môn#W! Tiền đồn Ải Nhạn Môn là #GPhòng chờ tiền phương#W để vào Chiến trường Tống Liêu.#r Mỗi khi số người ở tiền đồn đạt #G60#W người, một Phó bản Chiến trường Tống Liêu sẽ được mở, và 60 người chơi trong phòng chờ sẽ được #Gngẫu nhiên#W chia vào #Ghai phe Tống Liêu#W để đối kháng.#r #b#Y#e0000ffSố người hiện tại ở Tiền đồn Ải Nhạn Môn là %s0#b#Y#e0000ff người, còn thiếu %s1#b#Y#e0000ff người nữa là có thể mở ra trận đại chiến Tống Liêu tiếp theo!#n#e000000#W#r #WBạn hiện đang ở trong #GTrạng thái Bảo vệ#W, sẽ không chịu bất kỳ Tấn công nào, cũng không thể Tấn công người khác. Bạn có thể #Ghủy bỏ trạng thái này tại NPC#W, cùng những người chơi cũng đã hủy bảo vệ thực hiện một trận khởi động PK trong thời gian chờ đợi. PK trong phòng chờ tiền đồn #Gsẽ không chịu bất kỳ hình phạt hay tổn thất nào#W, Tử vong có thể trực tiếp hồi sinh tại tiền đồn, và lại nhận được bảo vệ.#r Quy tắc chi tiết hơn xin hãy xem ở NPC #GTiền đồn Ải Nhạn Môn#W #RLưu Bác#W.
+SLDZ_100805_200	#HBạn đã trở về điểm hồi sinh, nhận được Trạng thái Bảo vệ Hồi sinh 10 giây.
+SLDZ_100805_201	#YPhe %s0#P chiếm được #YCửu đỉnh số %s1#P, nhận được %s2 điểm tích lũy phe.
+SLDZ_100805_202	#YPhe %s0#P phá hủy #YTháp phòng ngự số %s1#P, nhận được %s2 điểm tích lũy phe.
+SLDZ_100805_203	#HBạn nhận được chiến thắng Tống Liêu Đại Chiến, sẽ nhận được phần thưởng kinh nghiệm bổ sung.
+SLDZ_100805_204	#HTrong một tiếng nổ long trời lở đất, phòng ngự tháp %s1#H của %s0#H bị địch phá hủy.
+SLDZ_100805_205	#H%s0#H đang bị địch tấn công, kính mời %s1#H dũng sĩ nơi sa trường lập tức quay về ứng cứu.
+SLDZ_100805_206	#H%s0#H đang bị đối phương công kích dữ dội, tình thế nguy cấp, xin %s1#H dũng sĩ trên chiến trường lập tức ứng cứu.
+SLDZ_100805_207	#H%s0#H đang bị địch công kích dữ dội, nguy cấp trong gang tấc, kính xin %s1#H dũng sĩ trên sa trường khẩn tốc ứng cứu.
+SLDZ_100805_208	#H%s0#H cửa đỉnh đã bị %s1#H chiếm lĩnh, %s2#H sẽ nhận được thêm viện quân!
+SLDZ_100805_209	#HBa đỉnh trung ương đã bị %s0#H toàn bộ chiếm lĩnh, %s1#H sẽ nhận được thêm viện quân!
+SLDZ_100805_210	#HĐại quân viện binh hai phe Tống Liêu đã toàn bộ gia nhập chiến trường
+SLDZ_100805_211	#HChiến trường Tống Liêu một tiếng chấn động lớn, "Xe" của %s0#H từ đại bản doanh Phá Trần mà ra!
+SLDZ_100805_212	#H%s0#H liên chiến liên thắng, hiếu chiến dị thường, đã đạt tới %s1#H liên thắng!
+SLDZ_100805_213	#HChiến trường sẽ sau %s0#H phút kết thúc
+SLDZ_100805_214	#HNếu quyền khống chế ba đỉnh trung ương không đổi, sau 6 phút, %s0#H sẽ nhận được cường lực viện quân: Xe!
+SLDZ_100805_215	#HLoại quân cờ này của ngài đã tập kích đủ rồi
+SLDZ_100805_216	#HSử dụng quân cờ Yêu cầu Hộp Cờ Lục Bác
+SLDZ_100805_217	Hoan nghênh ngài trở lại #GChiến Trường Tống Liêu#W, hoành đao lập mã, tái chiến sa trường.#r Hiện tại phe phái của ngài là #G%s0#W. Ngài cần tìm #GĐoàn trưởng phe mình#W, thực hiện thao tác #GỨng cử vào đoàn#W, để quay trở lại đội ngũ.#r Giặc thù chưa dứt, phong hỏa không ngừng, xin hãy tiếp tục tận hưởng cuộc PK chưa từng có trong lịch sử, cùng trận chiến đấu thỏa thuê thống khoái.
+SLDZ_100805_218	#cfff263 Trang bị #Gtăng sao#cfff263 sau, có thể nhận được điểm #GThuộc tính#cfff263 mạnh hơn, đồng thời có thể #Ggiữ lại#cfff263 #GBảo thạch#cfff263, #GCường hóa#cfff263, #GĐiêu Văn#cfff263, #GKhắc Minh#cfff263 của Trang bị chính. Lưu ý #GTrang bị Nguyên liệu#cfff263 sẽ #Gbiến mất#cfff263 sau khi #Gtăng sao thành công#cfff263.#r Ngươi có #Gxác định#cfff263 muốn nâng cao sao cấp Trang bị?
+SLDZ_100805_219	#cfff263 Trang bị sau khi #GThăng cấp#cfff263, có thể nhận được điểm Thuộc tính mạnh hơn, đồng thời có thể giữ lại Bảo thạch, Cường hóa, Điêu Văn nguyên có. Nhưng cũng yêu cầu Cấp độ cao hơn mới có thể sử dụng, ngươi có xác định muốn nâng cao Cấp độ Trang bị?
+SLDZ_100805_220	Tống Liêu đại chiến đã kết thúc, sau khi rời chiến trường #Gvẫn có thể nhận được phần thưởng tương ứng#W.#r Ngươi có xác định muốn rời khỏi chiến trường Tống Liêu?
+SLDZ_100805_221	Ngươi không phải #Gngười đứng đầu điểm số#W của Đại chiến Tống Liêu lần này, không thể nhận được danh hiệu này.#r Xin lần sau tiếp tục nỗ lực!
+SLDZ_100805_222	Chúc mừng ngươi nhận được danh hiệu: #GChấn Bát Phương Nhạn Môn Vô Song#W!
+SLDZ_100805_223	Ngươi đã nhận danh hiệu này rồi.
+SLDZ_100805_224	Chấn Bát Phương Nhạn Môn Vô Song (Hạng 1 điểm số đơn trận)
+SLDZ_100805_225	Ngài đã lắp quân cờ vào hộp cờ rồi.
+SLDZ_100805_226	Rất xin lỗi, do sự cố máy chủ, lần Tống Liêu đại chiến này không mở được bình thường, kính mong đại hiệp đi tham gia hoạt động Khác.
+SLDZ_100805_227	Hoan nghênh đến với#G Yến Môn Quan Tiền Tiêu Trạm#W! Yến Môn Quan Tiền Tiêu Trạm là#G tiền tuyến phòng nghỉ#W để tiến vào chiến trường Tống Liêu.#r Mỗi khi số người ở tiền tiêu trạm đạt#G60#W người, sẽ mở một phó bản chiến trường Tống Liêu, và phân bổ 60 người chơi trong phòng nghỉ này#G ngẫu nhiên#W vào#G hai phe Tống Liêu#W để đối kháng.#r #b#Y#e0000ffHiện tại số người Yến Môn Quan Tiền Tiêu là%s0#b#Y#e0000ff người, sắp mở vòng Tống Liêu đại chiến tiếp theo#n#e000000#W#r #WNgươi hiện tại đang ở#G trạng thái bảo hộ#W, sẽ không chịu bất kỳ tấn công nào, cũng không thể tấn công người khác. Ngươi có thể#G tại NPC hủy trạng thái này#W, cùng người chơi hủy bảo hộ tương tự ở thời gian chờ đợi trước tiên đến một trận PK khởi động. Trong phòng nghỉ tiền tiêu PK#G sẽ không có bất kỳ hình phạt và tổn thất nào#W, tử vong có thể trực tiếp phục sinh tại tiền tiêu, và lại nhận được bảo hộ.#r Quy tắc chi tiết hơn xin xem#G Yến Môn Quan Tiền Tiêu#WNPC#R Lưu Bác#W.
+SLDZ_100805_228	#G[Mẹo]
+SLDZ_100805_229	#GTất cả người chơi tham gia Tống Liêu đại chiến Có thể sử dụng tại chỗ Lưu Bác nhận phần thưởng, người đứng đầu hai bên còn Có thể sử dụng tại NPC Lưu Bác nhận Tọa kỵ giới hạn 7 ngày, người chơi tham gia Tống Liêu đại chiến, còn có Hàn Vấn Ngọc tặng thêm, Có thể sử dụng tại Hoa Ngọc trung tâm đổi quà tinh mỹ.
+SLDZ_220216_01	Đại chiến Song Liêu Báo danh (%s0)
+SLDZ_220216_02	Đại chiến Song Liêu Báo danh (%s0)
+SLDZ_220216_03	Lục Bác Trang bị Thăng cấp
+SLDZ_220216_04	Lục Bác Trang bị Thăng Sao
+SLDZ_220216_05	#Y关于宋辽大战:#W#r#r    宋辽大战是两个团队之间进行对抗的副本战场。只要#G等级不低于60级#W的玩家均可参与。#r    #G每周三中午13：00~14：00#W、#G晚上21：00~22：00#W，玩家可以前往对应接引人处报名，报名后将进入雁门关前哨等待，每满#G60#W人即可自动开启一轮战场。#r    #G（60~69级）#W雀影级接引人：#G大理#{_INFOAIM235,222,2,方玉拓}#R方玉拓#W#r    #G（70~79级）#W鹤鸣级接引人：#G大理#{_INFOAIM223,230,2,司相}#R司相#W#r    #G（80~89级）#W鹰扬级接引人：#G大理#{_INFOAIM255,238,2,齐资}#R齐资#W#r    #G（90~109级）#W虎啸级接引人：#G苏州#{_INFOAIM294,241,1,刘博}#R刘博#W#r    #G（110~119）#W龙腾级接引人：#G洛阳#{_INFOAIM312,235,0,祝帅}#R祝帅#W#r    #G（120~129）#W鲲跃级接引人：#G洛阳#{_INFOAIM305,230,0,郑怀远}#R郑怀远#W#r    宋辽战场#G最多支持60人#W，达到人数后，系统将创建副本，并将玩家送入战场。玩家会#G随机分配#W到一个阵营，进行对抗。宋辽大战的战场时间为#G30分钟#W。#r    在宋辽战场内PK#G不会有任何惩罚和损失#W。#r#r#cfabf8f活跃和代币：#r    #W每个参与宋辽大战的玩家将在宋辽大战结束后获得#G150活跃度#W和#G60#W枚#Y寒纹玉#W，可以使用#Y寒纹玉#W在#G华玉集#W中购买珍贵道具。#r#r#cfabf8f胜利规则及奖励：#r    #G击败对方阵营主帅#W则直接获胜；若未能击败敌方阵营主帅，则依次通过双方#G阵营主帅血量#W、双方#G四象防御塔数量#W、双方#G四象防御塔总血量#W、双方#G阵营总积分#W判定胜负。#r    双方四象防御塔和主帅由于开战前#G气势高涨#W，处于无法攻击状态，并且可以攻击来犯者。击破所有普通防御塔将击破对方气势，使对方四象塔和主帅可被攻击。#G摧毁对方防御塔#W将获得大量积分，#G击败敌方玩家#W亦可获得积分奖励。#r    战场结束后，可以在#R接引使#W处领取海量奖励。#r    #G60~69级#W：根据#G积分排名#W，胜方将获得最多#G360#W枚#Y玄甲令#W、#G15#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G330#W枚#Y玄甲令#W、#G15#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    #G70~79级#W：根据#G积分排名#W，胜方将获得最多#G480#W枚#Y玄甲令#W、#G22#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G440#W枚#Y玄甲令#W、#G22#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    #G80~89级#W：根据#G积分排名#W，胜方将获得最多#G480#W枚#Y玄甲令#W、#G22#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G440#W枚#Y玄甲令#W、#G22#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    #G90~109级#W：根据#G积分排名#W，胜方将获得最多#G600#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G550#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    #G110~119级#W：根据#G积分排名#W，胜方将获得最多#G600#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G550#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    #G120~129级#W：根据#G积分排名#W，胜方将获得最多#G600#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G550#W枚#Y玄甲令#W、#G30#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    如果能够集满#G任务栏#W的#Y六博棋盒#W，则可以兑换#G可升级#W、#G可升星#W的特殊战场装备。兑换到的#Y六博装备#W升至#G90级#W时，更可前往#G楼兰（220，229）#R程咬铁#W处进行#G极限打孔#W。#G80级#W以上的#G6星#Y六博装备#W将开放精通属性，可到#G苏州（363，243）#R慕白#W处使用#Y离火#W进行淬炼，以获得精通属性。#r#r    #cfabf8f关于“六博棋盒”：#W#r    #Y六博棋盒#W位于任务栏，可以用于收集战场掉落的棋子。可供收集的棋子分为#G两类#W，加入“宋”或“辽”#G一方阵营#W中只能获取#G一类棋子#W。击败#G敌对阵营玩家#W会掉落棋子，拾取到的棋子将收置于#G任务栏#W中，#G右键点击#W使用即可放入棋盒。收集满一盒后，可兑换战场装备。#r#r#cfabf8f关于战场内称号：#W#r    进入战场的玩家，根据#G积分#W和#G阵营#W的不同，将得到相应的#G战场内称号#W。此称号只在#G战场内有效#W，下线和离开战场均不保存，并依据个人的积分情况#G动态变化#W。全部战场称号如下：#r#G积分为0：#r    #W宋·小兵；辽·小卒；#r#G积分达到5：#r    #W宋·都头；辽·属国军使；#r#G积分达到20：#r    #W宋·营指挥使；辽·京州军使；#r#G积分达到50：#r    #W宋·都虞侯；辽·部族军使；#r#G积分达到100：#r    #W宋·都指挥使；辽·宫帐军使；#r#G积分达到200：#r    #W宋·枢密副使；辽·南院大王；#r#G积分达到500：#r    #W宋·枢密使；辽·北院大王；#r#r#cfabf8f关于“领取宋辽大战奖励”：#W#r    每个参与“宋辽大战”的玩家都可以在活动结束后，通过点击#G领取宋辽大战奖励#W获得奖励。
+SLDZ_220216_06	#GTất cả người chơi tham gia Đại chiến Song Liêu đều có thể đến chỗ Phương Ngọc Thác lĩnh phần thưởng, người đứng đầu hai bên còn có thể đến NPC Phương Ngọc Thác lĩnh tọa kỵ giới hạn 7 ngày, người chơi tham gia Đại chiến Song Liêu, còn có Hàn Vấn Ngọc tặng thêm, có thể đến Hoa Ngọc Tập đổi mỹ lễ tinh xảo.
+SLDZ_220216_07	#GTất cả người chơi tham gia Đại chiến Song Liêu đều có thể đến chỗ Chúc Soái lĩnh phần thưởng, người đứng đầu hai bên còn có thể đến NPC Chúc Soái lĩnh tọa kỵ giới hạn 7 ngày, người chơi tham gia Đại chiến Song Liêu, còn có Hàn Vấn Ngọc tặng thêm, có thể đến Hoa Ngọc Tập đổi mỹ lễ tinh xảo.
+SLDZ_220216_08	Chưa đạt cấp 60 không thể tham gia hoạt động.
+SLDZ_220216_09	Ngươi không phải Thiếu hiệp của đoạn cấp độ này, không thể lĩnh phần thưởng.
+SLDZ_220216_10	Ngươi chưa từng tham gia chiến sự Tống-Liêu Đại Chiến, không thể nhận thưởng.
+SLDZ_220216_11	Ngươi đã lĩnh phần thưởng Đại chiến Song Liêu lần này, không thể lĩnh lặp lại.
+SLDZ_220216_12	Túi đồ không đủ chỗ, xin hãy giữ lại ít nhất %s0 ô trống.
+SLDZ_220216_13	Túi Nguyên liệu không đủ chỗ, xin hãy giữ lại ít nhất %s0 ô Nguyên liệu trống.
+SLDZ_220216_14	Ngươi nhận được %s0 %s1.
+SLDZ_220216_15	Ngài nhận được %s0 kinh nghiệm.
+SLDZ_220216_16	Cấp độ hiện tại của ngươi không đủ, không thể lĩnh phần thưởng.
+SLDZ_220216_17	#YTrận Chiến Tống Liêu là Phó bản đối kháng giữa hai đội.#r #r#cfabf8fQuy tắc chiến thắng:#r#WGiết chết chủ soái đối phương sẽ trực tiếp giành chiến thắng! Nếu đến lúc kết thúc cả hai chủ soái đều còn trên sân, sẽ dựa theo #GLượng máu#W của chủ soái đôi bên#G, số lượng tháp phòng ngự Tứ Tượng#W và#GLượng máu, cùng tổng điểm của hai phe#W để quyết định thắng bại. Vì vậy, tấn công phe địch là cách tốt nhất để giành chiến thắng.#r#r#cfabf8fHình phạt Tử vong:#r#WTrên chiến trường Tống Liêu, #GTử vong không chịu bất kỳ hình phạt#W, không cộng sát khí, không mất tiền bạc, Kinh nghiệm, Trang bị độ bền…#r #r#cfabf8fPhần thưởng hoạt động:#r#WDanh hiệu đặc biệt: chỉ cần giành một lần thắng lợi là có thể nhận danh hiệu đặc biệt, cao nhất có thể nhận #G“Quốc Sĩ Vô Song”#W danh hiệu đỉnh cấp!#rTrang bị chiến trường: tích đủ lục bàn cờ hộp, có thể đổi #GTrang bị chiến trường đặc biệt#W!#rĐồng xu riêng của chiến trường: #GThanh Phong Lệnh#W và #GHạo Khí Phù#W, dùng để đổi lấy đủ loại #Gđồ hiếm siêu hiếm#W!#rTọa kỵ chiến trường: mỗi lần trên chiến trường Tống Liêu, phe có #Gthứ hạng nhất#W của phe đó, mỗi bên đều có thể nhận một #GTọa kỵ chiến trường ngầu#W! Phần thưởng thêm đồng xu: #YThanh Phong Lệnh#W và #YHạo Khí Phù#W, cũng có thể đổi đồ hiếm!#r#r#cfabf8fQuy tắc điểm:#r#W Khi tác chiến với trận doanh đối địch, mọi hành động của thiếu hiệp đều được tính điểm, gồm: #G đánh bại #W、#G gây sát thương #W、#G chịu sát thương #W、#G trị liệu #W。 Đồng thời phá hủy #G tháp phòng ngự thường #W、#G tháp phòng ngự Tứ Tượng #W và chủ soái #W cũng sẽ nhận #G điểm số lớn #W. Thiếu hiệp giành đòn cuối lên tháp phòng ngự và chủ soái sẽ nhận #G gấp đôi điểm #W.#r #r#cfabf8fDanh hiệu trong chiến trường:#r#W Sau khi bước vào chiến trường, mỗi người sẽ nhận #G danh hiệu chiến trường #W: Tống·Tiểu Binh hoặc Liêu·Tiểu Tốt. Khi điểm cá nhân tăng lên, sẽ nhận được danh hiệu cao hơn.
+SLDZ_220216_18	#cfff263Thời gian chiến trường: #G%s0
+SLDZ_220216_19	#cfff263Xếp hạng hiện tại: #G%s0
+SLDZ_220216_20	#cfff263Điểm hiện tại: #G%s0
+SLDZ_220216_21	#cfff263Điểm phe: #G%s0
+SLDZ_220216_22	#G%s0 
+SLDZ_220216_23	#cfff263Số Lần Đánh Bại
+SLDZ_220216_24	#cfff263Lượng sát thương
+SLDZ_220216_25	#cfff263Lượng trị liệu
+SLDZ_220216_26	#cfff263Lượng chịu sát thương
+SLDZ_220216_27	#cfff263Điểm chiến đấu
+SLDZ_220216_28	#cfff263Điểm công trình
+SLDZ_220216_29	#cfff263Tổng điểm
+SLDZ_220216_30	#gFF0FA0Bảng xếp hạng kết toán chiến trường Tống Liêu
+SLDZ_220216_31	Đang truyền tống đến tiền tiêu Yến Môn Quan, xin kiên nhẫn chờ đợi.
+SLDZ_220216_32	Ngài đã được truyền tống vào tiền tiêu Yến Môn Quan.
+SLDZ_220216_33	Hiện tại không phải thời gian diễn ra sự kiện.
+SLDZ_220216_34	Thiếu hiệp, Tống Liêu đại chiến sẽ diễn ra vào #GThứ Tư#W của #G13:00~14:00#W, #G21:00~22:00#W Thời gian. Lúc đó, Thiếu hiệp có thể đến báo danh tham gia, cùng cao thủ Khác so tài cao thấp.
+SLDZ_220216_35	Trở về
+SLDZ_220216_36	Cấp độ của ngươi không đủ điều kiện báo danh.
+SLDZ_220216_37	Ngươi hiện không đủ điều kiện đăng ký, chỗ này chỉ cho phép#Gthiếu hiệp60#Wđến#G69#Wcấp tham gia.#rNgười chơi cấp 70 đến 79 có thể đến #G Đại Lý #{_INFOAIM223,230,2,司相}#R ty Tư Tương #W để đăng ký.#rThiếu hiệp cấp 80 đến 89 có thể đến#G Đại Lý #{_INFOAIM255,238,2,齐资}#R Tề Tư#W đăng ký.#rThiếu hiệp cấp 90~109 có thể đến#G Tô Châu#{_INFOAIM294,241,1,刘博}#R Lưu Bác#W để đăng ký.#rThiếu hiệp cấp 110 đến 119 có thể đến #G Lạc Dương #{_INFOAIM312,235,0,祝帅}#R tìm #W chỗ Hách Soái đăng ký.#rTừ cấp 120 đến 129, thiếu hiệp có thể đến#GLạc Dương#{_INFOAIM305,230,0,郑怀远}#Rtìm gặp Trịnh Hoài Viễn#Wđể đăng ký.
+SLDZ_220216_38	Ngươi hiện không đủ điều kiện đăng ký, nơi này chỉ cho phép #G80#W cấp đến #G89#W cấp thiếu hiệp tham gia.#rThiếu hiệp cấp 60 đến 69 có thể đến #G Đại Lý #{_INFOAIM235,222,2,方玉拓}#R phương Ngọc Thác #W để đăng ký.#rNgười chơi cấp 70 đến 79 có thể đến #G Đại Lý #{_INFOAIM223,230,2,司相}#R ty Tư Tương #W để đăng ký.#rThiếu hiệp cấp 90~109 có thể đến#G Tô Châu#{_INFOAIM294,241,1,刘博}#R Lưu Bác#W để đăng ký.#rThiếu hiệp cấp 110 đến 119 có thể đến #G Lạc Dương #{_INFOAIM312,235,0,祝帅}#R tìm #W chỗ Hách Soái đăng ký.#rTừ cấp 120 đến 129, thiếu hiệp có thể đến#GLạc Dương#{_INFOAIM305,230,0,郑怀远}#Rtìm gặp Trịnh Hoài Viễn#Wđể đăng ký.
+SLDZ_220216_39	Ngươi hiện không đủ điều kiện đăng ký, nơi này chỉ cho phép #G90#W cấp đến #G109#W cấp thiếu hiệp tham gia.#rThiếu hiệp cấp 60 đến 69 có thể đến #G Đại Lý #{_INFOAIM235,222,2,方玉拓}#R phương Ngọc Thác #W để đăng ký.#rNgười chơi cấp 70 đến 79 có thể đến #G Đại Lý #{_INFOAIM223,230,2,司相}#R ty Tư Tương #W để đăng ký.#rThiếu hiệp cấp 80 đến 89 có thể đến#G Đại Lý #{_INFOAIM255,238,2,齐资}#R Tề Tư#W đăng ký.#rThiếu hiệp cấp 110 đến 119 có thể đến #G Lạc Dương #{_INFOAIM312,235,0,祝帅}#R tìm #W chỗ Hách Soái đăng ký.#rTừ cấp 120 đến 129, thiếu hiệp có thể đến#GLạc Dương#{_INFOAIM305,230,0,郑怀远}#Rtìm gặp Trịnh Hoài Viễn#Wđể đăng ký.
+SLDZ_220216_40	Ngươi hiện không đủ điều kiện đăng ký, nơi này chỉ cho phép #G110#W cấp đến #G119#W cấp thiếu hiệp tham gia.#rThiếu hiệp cấp 60 đến 69 có thể đến #G Đại Lý #{_INFOAIM235,222,2,方玉拓}#R phương Ngọc Thác #W để đăng ký.#rNgười chơi cấp 70 đến 79 có thể đến #G Đại Lý #{_INFOAIM223,230,2,司相}#R ty Tư Tương #W để đăng ký.#rThiếu hiệp cấp 80 đến 89 có thể đến#G Đại Lý #{_INFOAIM255,238,2,齐资}#R Tề Tư#W đăng ký.#rThiếu hiệp cấp 90~109 có thể đến#G Tô Châu#{_INFOAIM294,241,1,刘博}#R Lưu Bác#W để đăng ký.#rTừ cấp 120 đến 129, thiếu hiệp có thể đến#GLạc Dương#{_INFOAIM305,230,0,郑怀远}#Rtìm gặp Trịnh Hoài Viễn#Wđể đăng ký.
+SLDZ_220216_41	Ngươi hiện tại không đủ điều kiện báo danh, nơi đây chỉ cho phép Thiếu hiệp cấp #G70#W đến #G79#W tham gia.#r Thiếu hiệp cấp 60 đến 69 có thể đến #GĐại Lý#{_INFOAIM235,222,2,方玉拓}#RPhương Ngọc Thác#W chỗ báo danh.#r Thiếu hiệp cấp 80 đến 89 có thể đến #GĐại Lý#{_INFOAIM255,238,2,齐资}#RKỳ Tư#W chỗ báo danh.#r Thiếu hiệp cấp 90 đến 109 có thể đến #GTô Châu#{_INFOAIM294,241,1,刘博}#RLưu Bác#W chỗ báo danh.#r Thiếu hiệp cấp 110 đến 119 có thể đến #GLạc Dương#{_INFOAIM312,235,0,祝帅}#RChúc Soái#W chỗ báo danh.
+SLDZ_220216_42	Cấp độ của ngươi chưa đủ 60, hãy mau đạt tới cấp 60 rồi hãy đến tham gia.
+SLDZ_220216_43	Ngươi đã hoàn thành Tống Liêu đại chiến hôm nay, không thể đăng ký Tống Liêu đại chiến.
+SLDZ_220216_44	Hôm nay ngươi #Gđã#W tham gia Tống Liêu đại chiến rồi, hãy quay lại vào lần sau.#r Thời gian đăng ký Tống Liêu đại chiến là mỗi #GThứ Tư#W vào #G13:00~14:00#W, #G21:00~22:00#W.
+SLDZ_220216_45	Sát khí hiện tại của ngươi không phải 0, không thể đăng ký Tống Liêu đại chiến.
+SLDZ_220216_46	#GSát khí của ngươi quá nặng#W, không thể đăng ký tham gia Tống Liêu đại chiến, hãy #Gthanh trừ sát khí#W rồi hãy đến.
+SLDZ_220216_47	Ngươi hiện đang ở trong đội ngũ hoặc đoàn đội, không thể đăng ký Tống Liêu đại chiến.
+SLDZ_220216_48	Hãy thoát khỏi #Gđội ngũ hoặc đoàn đội#W hiện tại trước.
+SLDZ_220216_49	Ngươi hiện đang ở trạng thái kỵ thừa đa nhân, không thể đăng ký Tống Liêu đại chiến.
+SLDZ_220216_50	Trước khi đăng ký hãy thoát khỏi trạng thái #Gkỵ thừa đa nhân#W.
+SLDZ_220216_51	Ngươi hiện đang ở trạng thái bày bán, không thể đăng ký Tống Liêu đại chiến.
+SLDZ_220216_52	Trước khi đăng ký, hãy thoát #GTrạng thái Bày bán#W.
+SLDZ_220216_53	Ngươi hiện đang ở Trạng thái Biến thân, không thể đăng ký Tống Liêu Đại Chiến.
+SLDZ_220216_54	Trước khi đăng ký, hãy thoát #GTrạng thái Biến thân#W.
+SLDZ_220216_55	Ngươi hiện đang ở Trạng thái Vận tải, không thể đăng ký Tống Liêu Đại Chiến.
+SLDZ_220216_56	Trước khi đăng ký, hãy thoát #GTrạng thái Vận tải#W.
+SLDZ_220216_57	Ngươi hiện đang ở Trạng thái Tử vong, không thể đăng ký Tống Liêu Đại Chiến.
+SLDZ_220216_58	Ngươi hiện #Gđã Tử vong#W.
+SLDZ_220216_59	Ngươi hiện không ở gần NPC, không thể đăng ký Tống Liêu Đại Chiến.
+SLDZ_220216_60	Xin hãy đến #Ggần#W bản quan trước rồi hãy báo danh.
+SLDZ_220216_61	Trong cảnh tham gia Tống Liêu Đại Chiến không thể Thăng cấp.
+SLDZ_220216_62	Phó bản Chiến trường Tống Liêu tạo thành công!
+SLDZ_220216_63	Do đăng ký quá trễ, số người trong đội không đủ 20 người, không thể mở chiến trường.
+SLDZ_220216_64	Tiền đồn Nhạn Môn Quan sắp đóng cửa, lần sau xin hãy đăng ký sớm.
+SLDZ_220216_65	Đã Ghép cặp được đối thủ, nhưng do hiện tại ngươi không ở trong Tiền đồn Nhạn Môn Quan, nhập trận đại chiến lần này thất bại.
+SLDZ_220216_66	Đã Ghép cặp được đối thủ, nhưng do hiện tại ngươi đang ở trong đội hoặc tiểu đội, nhập trận đại chiến lần này thất bại.
+SLDZ_220216_67	Đã Ghép cặp được đối thủ, nhưng Cấp độ hiện tại của ngươi không thuộc Cấp độ đoạn này, nhập trận so tài lần này thất bại.
+SLDZ_220216_68	Đã Ghép cặp được đối thủ, nhưng do hiện tại ngươi đang ở Trạng thái không xác định, nhập trận đại chiến lần này thất bại.
+SLDZ_220216_69	Đã Ghép cặp được đối thủ, nhưng do hiện tại ngươi có giá trị sát khí, nhập trận đại chiến lần này thất bại.
+SLDZ_220216_70	Hôm nay đăng ký đã kết thúc, Tiền đồn Nhạn Môn Quan sẽ bắt đầu từ từ mời Thiếu hiệp rời đi vào lúc 22:05 hôm nay, đồng thời sẽ đóng cửa vào lúc 22:30 hôm nay, ngươi cũng có thể tự rời đi.
+SLDZ_220216_71	Hoan nghênh đến với #GTống Liêu Cổ Chiến Trường#W đầy bí ẩn!#r Đại chiến Tống Liêu là hoạt động nơi người chơi chia làm #Ghai phe Tống Liêu#W để đối kháng, đây là sân khấu tốt nhất để ngươi thể hiện kỹ nghệ!#r Sau khi đại chiến bắt đầu, công trình của hai phe chỉ có #Ytháp phòng ngự thường ở phía ngoài#W có thể bị tấn công, #YTháp Tứ Tượng#W và #RChủ soái#W ở phía trong doanh trại của hai phe đang ở #Gtrạng thái bất khả chiến bại#W. Khi một phe nào đó phá hủy #Gtoàn bộ tháp phòng ngự thường#W của địch, #Gtrạng thái bất khả chiến bại#W của #YTháp phòng ngự Tứ Tượng#W phe địch sẽ #Gđược giải trừ#W và có thể bị tấn công. #YChủ soái phe Tống#W hoặc #RĐại tướng phe Liêu#W sẽ #Ggiải trừ trạng thái bất khả chiến bại#W sau khi tất cả #YTháp phòng ngự Tứ Tượng#W của bên mình bị phá hủy.#r Đại chiến sẽ kết thúc khi #GChủ soái doanh Tống#W hoặc #GĐại tướng doanh Liêu#W bị đánh bại. Nếu khi thời gian kết thúc mà #GChủ soái doanh Tống và Đại tướng doanh Liêu đều chưa bị đánh bại#W, thì #Glượng máu còn lại của chủ tướng#W, số lượng #GTháp phòng ngự Tứ Tượng còn lại#W cùng với #Gtổng điểm#W của hai phe đều sẽ quyết định kết quả đại chiến.
+SLDZ_220216_72	Hiện tại chưa đạt mức điểm cơ bản 200 điểm, chiến trường là chiến trường vô hiệu, sắp kết thúc!
+SLDZ_220216_73	%s0 bị đánh bại, %s1 nhận được chiến thắng.
+SLDZ_220216_74	Hoạt động kết thúc, %s0 nhận được chiến thắng!
+SLDZ_220216_75	Tướng quân Tống có Lượng máu chiếm ưu thế, Tống nhận được chiến thắng!
+SLDZ_220216_76	%s0 có số lượng Tháp phòng ngự Tứ Tượng chiếm ưu thế, %s1 nhận được chiến thắng!
+SLDZ_220216_77	%s0 có tổng điểm phe chiếm ưu thế, %s1 nhận được chiến thắng!
+SLDZ_220216_78	Tống Liêu hai phe ngang sức, Liêu, Tống đều nhận được chiến thắng.
+SLDZ_220216_79	Hoạt động kết thúc, Liêu, Tống đều nhận được chiến thắng!
+SLDZ_220216_80	#GTất cả người chơi tham gia Tống Liêu đại chiến Có thể sử dụng tại chỗ Lưu Bác nhận phần thưởng, người đứng đầu hai bên còn Có thể sử dụng tại NPC Lưu Bác nhận Tọa kỵ giới hạn 7 ngày, người chơi tham gia Tống Liêu đại chiến, còn có Hàn Vấn Ngọc tặng thêm, Có thể sử dụng tại Hoa Ngọc trung tâm đổi quà tinh mỹ.
+SLDZ_220216_81	#cfff263Thứ hạng
+SLDZ_220216_82	#cfff263 phần thưởng chiến thắng
+SLDZ_220216_83	#cfff263 phần thưởng thất bại
+SLDZ_220216_84	#cfff263 hạng 2-3
+SLDZ_220216_85	#cfff263Hạng 4-10
+SLDZ_220216_86	#cfff263Hạng 11-20
+SLDZ_220216_87	#cfff263Hạng 21-30
+SLDZ_220216_88	#cfff263Thứ hạng
+SLDZ_220216_89	#cfff263Tên người chơi
+SLDZ_220216_90	#gFF0FA0Phần thưởng bảng xếp hạng
+SLDZ_220216_91	#cfff263Sau khi trận chiến kết thúc, sẽ căn cứ theo #Gthứ hạng phe ta#cfff263 để phát #phần thưởng. Có thể#G bất cứ lúc nào#cfff263, đến chỗ #RĐặc sứ Đại chiến Tống Liêu#cfff263 để nhận. #GTrước khi nhận không thể#cfff263 tham gia Đại chiến Tống Liêu lần sau.
+SLDZ_220216_92	Đang xếp hàng, xin đừng rời đi. Số người tại Tiền tiêu Nhạn Môn Quan hiện tại: %s0.
+SLDZ_220216_93	Ghép trận thất bại, xin hãy thử lại sau.
+SLDZ_220216_94	#G%s0% 
+SLDZ_220216_95	#G%s0
+SLDZ_220216_96	#cfff263Lượng máu Tổng soái
+SLDZ_220216_97	Cấp độ Hạc Minh
+SLDZ_220216_98	Ưng Dương cấp
+SLDZ_220216_99	Hổ Khiếu cấp
+SLDZ_220216_100	Cấp độ Long Đằng
+SLDZ_220216_101	#cfff263Thông tin trận chiến chiến trường Tống Liêu
+SLDZ_220216_102	Không thể lập đội hoặc đoàn đội trong cảnh hiện tại.
+SLDZ_220216_103	#HVật phẩm này đã bị khóa, không thể sử dụng.
+SLDZ_220216_104	#HVật phẩm này vẫn đang trong Thời gian hồi chiêu, không thể sử dụng.
+SLDZ_220216_105	#HBạn hiện đang ở trong Trạng thái phòng chống nghiện, không thể Thao tác.
+SLDZ_220216_106	#cfff263Đệ nhất danh
+SLDZ_220216_107	Hiện chưa đạt điểm tích lũy 400, chiến trường không hợp lệ, sắp kết thúc!
+SLDZ_220216_108	Bạn hiện còn phần thưởng chưa nhận, không thể đăng ký Đại chiến Tống-Liêu.
+SLDZ_220216_109	Chiến đấu bắt đầu, phá hủy tháp phòng ngự địch sẽ giải trừ trạng thái bất tử của Tháp Tứ Tượng địch!
+SLDZ_220216_110	Đã phá hủy toàn bộ tháp phòng ngự địch, điểm tích lũy phe địch đạt 3000 sẽ giải trừ trạng thái bất tử của Tháp Tứ Tượng địch!
+SLDZ_220216_111	Điểm tích lũy phe địch đã đạt 3000, phá hủy toàn bộ tháp phòng ngự thông thường địch sẽ giải trừ trạng thái bất tử của Tháp Tứ Tượng địch!
+SLDZ_220216_112	Tháp Tứ Tượng địch đã giải trừ bất tử!
+SLDZ_220216_113	Đã phá hủy toàn bộ tháp Tứ Tượng địch, tướng chủ địch giải trừ bất tử!
+SLDZ_220216_114	Gói quà đã hết hạn.
+SLDZ_220216_115	Cấp độ của bạn chưa đủ 60, không thể mở!
+SLDZ_220216_116	Túi đồ của bạn còn trống ô Đạo cụ không đủ, vui lòng giữ lại ít nhất 1 ô trống.
+SLDZ_220216_117	Túi đồ của bạn còn trống ô Nguyên liệu không đủ, vui lòng giữ lại ít nhất 1 ô trống.
+SLDZ_220216_118	Ngươi nhận được %s0 %s1.
+SLDZ_220216_119	%s0 phe Tứ Tượng tháp phòng thủ có Lượng máu chiếm ưu thế, %s1 nhận được chiến thắng!
+SLDZ_220216_120	Huyền Giáp Lệnh
+SLDZ_220216_121	Trường Ca Phù
+SLDZ_220216_122	Liêu doanh đại tướng Lượng máu chiếm ưu thế, phe Liêu nhận được chiến thắng!
+SLDZ_220216_123	#cfff263Thanh Long phòng thủ tháp hiện tại#Gbất khả xâm phạm#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_124	#cfff263Thanh Long phòng thủ tháp hiện tại#Gcó thể bị tấn công#cfff263.
+SLDZ_220216_125	#cfff263Thanh Long phòng thủ tháp hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_126	Phá hủy tất cả tháp phòng ngự thường của địch.
+SLDZ_220216_127	Điểm phe phái đạt 3000 điểm.
+SLDZ_220216_128	Phá hủy tất cả tháp phòng ngự Tứ Tượng của địch.
+SLDZ_220216_129	Đánh bại chủ soái địch!
+SLDZ_220216_130	#e010101#cFFFFFF%s0
+SLDZ_220216_131	#Y关于宋辽大战:#W#r#r    宋辽大战是两个团队之间进行对抗的副本战场。只要#G等级不低于60级#W的玩家均可参与。#r    #G每周三中午13：00~14：00#W、#G晚上21：00~22：00#W，玩家可以前往对应接引人处报名，报名后将进入雁门关前哨等待，每满#G60#W人即可自动开启一轮战场。#r    宋辽大战接引人：#G大理#{_INFOAIM235,222,2,方玉拓}#R方玉拓#W、#G大理#{_INFOAIM223,230,2,司相}#R司相#W、#G大理#{_INFOAIM255,238,2,齐资}#R齐资#W、#G苏州#{_INFOAIM294,241,1,刘博}#R刘博#W、#G洛阳#{_INFOAIM312,235,0,祝帅}#R祝帅#W、#G洛阳#{_INFOAIM305,230,0,郑怀远}#R郑怀远#W。#r    宋辽战场#G最多支持60人#W，达到人数后，系统将创建副本，并将玩家送入战场。玩家会#G随机分配#W到一个阵营，进行对抗。玩家会#G随机分配#W到一个阵营，进行对抗。宋辽大战的战场时间为#G30分钟#W。#r    在宋辽战场内PK#G不会有任何惩罚和损失#W。#r#r#cfabf8f活跃和代币：#r    #W每个参与宋辽大战的玩家将在宋辽大战结束后获得#G150活跃度#W和#G60#W枚#Y寒纹玉#W，可以使用#Y寒纹玉#W在#G华玉集#W中购买珍贵道具。#r#r#cfabf8f胜利规则及奖励：#r    #G击败对方阵营主帅#W则直接获胜；若未能击败敌方阵营主帅，则依次通过双方#G阵营主帅血量#W、双方#G四象防御塔数量#W、双方#G四象防御塔总血量#W、双方#G阵营总积分#W判定胜负。#r    双方四象防御塔和主帅由于开战前#G气势高涨#W，处于无法攻击状态，并且可以攻击来犯者。击破所有普通防御塔将击破对方气势，使对方四象塔和主帅可被攻击。#G摧毁对方防御塔#W将获得大量积分，#G击败敌方玩家#W亦可获得积分奖励。#r    战场结束后，可以在#R接引使#W处领取海量奖励。#r    根据#G积分排名#W，胜方将获得最多#G360#W枚#Y玄甲令#W、#G15#W枚#Y长戈符#W、#G300#W枚#Y清风令#W和#G15#W枚#Y浩气符#W；负方将获得最多#G330#W枚#Y玄甲令#W、#G15#W枚#Y长戈符#W、#G275#W枚#Y清风令#W和#G15#W枚#Y浩气符#W。#r    如果能够集满#G任务栏#W的#Y六博棋盒#W，则可以兑换#G可升级#W、#G可升星#W的特殊战场装备。兑换到的#Y六博装备#W升至#G90级#W时，更可前往#G楼兰（220，229）#R程咬铁#W处进行#G极限打孔#W。#G80级#W以上的#G6星#Y六博装备#W将开放精通属性，可到#G苏州（363，243）#R慕白#W处使用#Y离火#W进行淬炼，以获得精通属性。#r#r    #cfabf8f关于“六博棋盒”：#W#r    #Y六博棋盒#W位于任务栏，可以用于收集战场掉落的棋子。可供收集的棋子分为#G两类#W，加入“宋”或“辽”#G一方阵营#W中只能获取#G一类棋子#W。击败#G敌对阵营玩家#W会掉落棋子，拾取到的棋子将收置于#G任务栏#W中，#G右键点击#W使用即可放入棋盒。收集满一盒后，可兑换战场装备。#r#r#cfabf8f关于战场内称号：#W#r    进入战场的玩家，根据#G积分#W和#G阵营#W的不同，将得到相应的#G战场内称号#W。此称号只在#G战场内有效#W，下线和离开战场均不保存，并依据个人的积分情况#G动态变化#W。全部战场称号如下：#r#G积分为0：#r    #W宋·小兵；辽·小卒；#r#G积分达到5：#r    #W宋·都头；辽·属国军使；#r#G积分达到20：#r    #W宋·营指挥使；辽·京州军使；#r#G积分达到50：#r    #W宋·都虞侯；辽·部族军使；#r#G积分达到100：#r    #W宋·都指挥使；辽·宫帐军使；#r#G积分达到200：#r    #W宋·枢密副使；辽·南院大王；#r#G积分达到500：#r    #W宋·枢密使；辽·北院大王；#r#r#cfabf8f关于“领取宋辽大战奖励”：#W#r    每个参与“宋辽大战”的玩家都可以在活动结束后，通过点击#G领取宋辽大战奖励#W获得奖励。
+SLDZ_220216_132	Lượng máu chủ soái
+SLDZ_220216_133	Lượng máu chủ tướng
+SLDZ_220216_134	Tháp phòng ngự
+SLDZ_220216_135	#cfff263Tháp phòng ngự Bạch Hổ hiện tại #Gmiễn nhiễm#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_136	#cfff263Tháp phòng ngự Chu Tước hiện tại #Gmiễn nhiễm#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_137	#cfff263Tháp phòng thủ Huyền võ hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_138	#cfff263Tháp phòng thủ · Một hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_139	#cfff263Tháp phòng thủ · Hai hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_140	#cfff263Tháp phòng thủ · Ba hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_141	#RChủ soái#cfff263 hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_142	#RChủ tướng#cfff263 hiện tại#Gvô địch#cfff263, miễn nhiễm sát thương.
+SLDZ_220216_143	#cfff263Tháp phòng thủ Bạch Hổ hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_144	#cfff263Tháp phòng thủ Chu Tước hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_145	#cfff263Tháp phòng thủ Huyền võ hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_146	#cfff263Tháp phòng thủ · Một hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_147	#cfff263Phòng Ngự Tháp·Hai hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_148	#cfff263Phòng Ngự Tháp·Ba hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_149	#RChủ Soái#cfff263hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_150	#RChủ Tướng#cfff263hiện tại#Gcó thể bị Tấn công#cfff263.
+SLDZ_220216_151	#cfff263Phòng Ngự Tháp Bạch Hổ hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_152	#cfff263Phòng Ngự Tháp Chu Tước hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_153	#cfff263Phòng Ngự Tháp Huyền võ hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_154	#cfff263Phòng Ngự Tháp·Một hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_155	#cfff263Phòng Ngự Tháp·Hai hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_156	#cfff263Phòng Ngự Tháp·Ba hiện tại#cff0000đã bị phá hủy#cfff263.
+SLDZ_220216_157	%s0 hiện đang bị Tấn công, Lượng máu còn lại %s1%!
+SLDZ_220216_158	Trụ phòng thủ I
+SLDZ_220216_159	Trụ phòng thủ II
+SLDZ_220216_160	Tháp phòng thủ·Ba
+SLDZ_220216_161	Trụ phòng thủ Bạch Hổ
+SLDZ_220216_162	Trụ phòng thủ Chu Tước
+SLDZ_220216_163	Trụ phòng thủ Huyền võ
+SLDZ_220216_164	Trụ phòng thủ Thanh Long
+SLDZ_220216_165	Chủ soái
+SLDZ_220216_166	Chủ tướng
+SLDZ_220216_167	Tháp phòng thủ Tống quân·Nhất
+SLDZ_220216_168	Tháp phòng thủ Tống quân·Nhị
+SLDZ_220216_169	Tháp phòng thủ Tống quân·Tam
+SLDZ_220216_170	Tháp phòng thủ Liêu quân·Nhất
+SLDZ_220216_171	Tháp phòng thủ Liêu quân·Nhị
+SLDZ_220216_172	Tháp phòng thủ Liêu quân·Tam
+SLDZ_220216_173	Cấp Tước Ảnh
+SLDZ_220216_174	Đang Ghép cặp, xin đừng nhấp liên tục.
+SLDZ_220216_175	#cfff263Tháp Tứ Tượng: #G%s0%
+SLDZ_220216_176	#cfff263Tháp phòng thủ: #G%s0%
+SLDZ_220216_177	#cfff263Lượng miễn thương
+SLDZ_220216_178	Thời gian chờ quá lâu, vui lòng thoát khỏi tiền đồn Nhạn Môn Quan rồi vào lại.
+SLDZ_220216_179	Khoản Vượt Cấp
+SLDZ_220216_180	Ngươi hiện không đủ điều kiện đăng ký, chỗ này chỉ cho phép#Gthiếu hiệp120#Wđến#G129#Wcấp tham gia.#rThiếu hiệp cấp 60 đến 69 có thể đến #G Đại Lý #{_INFOAIM235,222,2,方玉拓}#R phương Ngọc Thác #W để đăng ký.#rNgười chơi cấp 70 đến 79 có thể đến #G Đại Lý #{_INFOAIM223,230,2,司相}#R ty Tư Tương #W để đăng ký.#rThiếu hiệp cấp 80 đến 89 có thể đến#G Đại Lý #{_INFOAIM255,238,2,齐资}#R Tề Tư#W đăng ký.#rThiếu hiệp cấp 90~109 có thể đến#G Tô Châu#{_INFOAIM294,241,1,刘博}#R Lưu Bác#W để đăng ký.#rThiếu hiệp cấp 110 đến 119 có thể đến #G Lạc Dương #{_INFOAIM312,235,0,祝帅}#R tìm #W chỗ Hách Soái đăng ký.
+SLDZ_181110_01	Trang bị này không thể tăng sao hoặc không thể dùng làm Nguyên liệu Trang bị, vui lòng cho vào Trang bị Yêu cầu.
+SLDZ_181110_02	Trang bị đã khảm Bảo thạch, khắc Điêu Văn, cường hóa không thể dùng làm Nguyên liệu Trang bị.

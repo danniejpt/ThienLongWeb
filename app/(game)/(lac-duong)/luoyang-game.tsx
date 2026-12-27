@@ -7,7 +7,7 @@ import { HOA_DANG_CENTER, HOA_DANG_HAMMER, HOA_DANG_ITEM, HOA_DANG_PROTECTION, H
 import { combatStatsFor, cooldownEndsAt } from "@/lib/lac-duong-combat/engine";
 import { findCombatSkill, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type PetRecipient } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryCooldownKey } from "@/lib/lac-duong-combat/recovery-items";
-import { BASIC_SHORTCUT_PROFILE, keyboardSlot } from "@/lib/lac-duong-combat/shortcuts";
+import { BASIC_SHORTCUT_PROFILE, fillShortcuts, keyboardSlot } from "@/lib/lac-duong-combat/shortcuts";
 import type { SongshanBag } from "@/lib/lac-duong-combat/songshan";
 import { PET_SHOP_ITEMS, PET_SKILLS, petXpToNext, type PetInspection, type PetRoster } from "@/lib/lac-duong-pets";
 import { APPEARANCE_SERVICE_NPCS, type AppearanceServiceChoice } from "@/lib/luoyang-appearance-services";
@@ -53,7 +53,7 @@ import { BitmapWords, HudFontProvider } from "./hud-font";
 import { HoaDangWindows, useHoaDangScene, type HoaniniPage } from "./hoa-dang-ui";
 import type { HoaDangTarget } from "./hoa-dang-world";
 import { HudMessages, useHudMessages } from "./hud-messages";
-import { GAME_MAPS, type GameMapId } from "./game-maps";
+import { GAME_MAPS, isBattleMap, type GameMapId } from "./game-maps";
 import { useItemDrag } from "./item-drag";
 import { quoteTreatment } from "./long-ba-thien";
 import { LootWindow } from "./loot-window";
@@ -73,15 +73,20 @@ import { ThienTuVictoryDialog } from "./thien-tu-victory-dialog";
 import { SoundSettingsDialog } from "./sound-settings-dialog";
 import type { ThienTuSpeech } from "./thien-tu-speech";
 import { VanVuongDialog } from "./van-vuong-dialog";
+import { PhoenixDialog, PhoenixPanel, phoenixMarkers } from "./phoenix-panel";
+import { TongLieuDialog, tongLieuMarkers, TongLieuPanel } from "./tonglieu-panel";
 import { StarterDialog } from "./starter-dialog";
 import { WarDialog, WarPanel } from "./war-panel";
 import { startWorld, type HuntSpeech } from "./world";
 import { useGameAudio } from "./use-game-audio";
 import type { DuelView } from "@/lib/luoyang-online/duel";
 import type { GuildId, WarIntent, WarView } from "@/lib/luoyang-online/guilds";
+import type { PhoenixIntent, PhoenixView } from "@/lib/luoyang-online/phoenix";
+import type { TongLieuIntent, TongLieuView } from "@/lib/luoyang-online/tonglieu";
 import { gameMessage, openGameConnection, type ClientPresence, type OnlineGameConnection } from "./online-client";
 import "./creature-board.css";
 
+const MAP_LOAD_ATTEMPTS = 3;
 const NATIVE_HUD_WIDTH = 1024;
 const NATIVE_HUD_HEIGHT = 600;
 const CLOSED_WINDOWS = {};
@@ -211,6 +216,10 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [bachLamHyMap, setBachLamHyMap] = useState<GameMapId>();
   const [thienTuOpen, setThienTuOpen] = useState<"challenge" | "refused" | "completed">();
   const [warOpen, setWarOpen] = useState(false);
+  const [phoenixOpen, setPhoenixOpen] = useState(false);
+  const [phoenix, setPhoenix] = useState<{ view: PhoenixView; clockOffset: number }>();
+  const [tongLieuOpen, setTongLieuOpen] = useState(false);
+  const [tongLieu, setTongLieu] = useState<{ view: TongLieuView; clockOffset: number }>();
   const [starterOpen, setStarterOpen] = useState(false);
   const [starterTaken, setStarterTaken] = useState(false);
   const [guild, setGuild] = useState<GuildId>();
@@ -246,6 +255,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const targetPet = isPetRecipient(selected) ? ownPet?.id === selected ? ownPet :
     nearbyPlayers.current?.players.find(peer => peer.pet?.id === selected)?.pet : undefined;
   const activeShortcuts = bindings[combatState.schoolId ?? BASIC_SHORTCUT_PROFILE];
+  const canFillShortcuts = !!school && fillShortcuts(school, activeShortcuts).some((id, index) => id !== (activeShortcuts?.[index] ?? null));
   const groundSkill = findCombatSkill(combat.catalog, combatState.schoolId, groundSkillId);
   const groundSkillName = groundSkill?.name ?? (petGroundSkillId !== undefined ? PET_SKILLS.get(petGroundSkillId)?.name : undefined);
   const readGuideDestinations = useCallback(() => world.current?.guideDestinations() ?? [], []);
@@ -342,6 +352,13 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
     if (sent) reloadHoaDang();
     return sent;
   }, [send, reloadHoaDang]);
+  const mapMarkers = useMemo(() => phoenix?.view.self ? phoenixMarkers(phoenix.view) : tongLieu?.view.self && tongLieuMarkers(tongLieu.view), [phoenix, tongLieu]);
+  const playerPoint = useMemo(() => {
+    const [x, z] = mapCoordinates.split("  ").map(Number);
+    return mapCoordinates ? { x, z } : undefined;
+  }, [mapCoordinates]);
+  const sendPhoenix = useCallback((intent: PhoenixIntent) => { void sendAction({ type: "phoenix", intent }); }, [sendAction]);
+  const sendTongLieu = useCallback((intent: TongLieuIntent) => { void sendAction({ type: "tonglieu", intent }); }, [sendAction]);
   const sendWar = useCallback((intent: WarIntent) => { void sendAction({ type: "war", intent }); }, [sendAction]);
   const takeStarterSet = useCallback(() => sendAction({ type: "starterSet" }), [sendAction]);
   const sendChat = useCallback((request: ChatRequest): Promise<ActionResult> =>
@@ -731,9 +748,18 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
       }
     }
 
+    /** One dropped download among dozens should not cost the player the whole scene. What did arrive comes from the browser cache. */
     async function loadMap(mapId: GameMapId) {
-      const [assets, minimap] = await Promise.all([loadClientAssets(signal, mapId, currentAppearance.current, mobile), hudImages.mapImage(mapId, mobile)]);
-      return { assets, minimap };
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const [assets, minimap] = await Promise.all([loadClientAssets(signal, mapId, currentAppearance.current, mobile), hudImages.mapImage(mapId, mobile)]);
+          return { assets, minimap };
+        } catch (error) {
+          if (signal.aborted || sceneFailed || attempt === MAP_LOAD_ATTEMPTS) throw error;
+          console.warn("Tải lại cảnh " + mapId, error);
+          await new Promise(resolve => setTimeout(resolve, attempt * 1_000));
+        }
+      }
     }
 
     function disposeWorld() {
@@ -807,6 +833,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
             setVanVuongOpen(open);
           },
           onWarSteward: setWarOpen,
+          onPhoenixHerald: setPhoenixOpen,
+          onTongLieuEnvoy: setTongLieuOpen,
           onStarterNpc: setStarterOpen,
           onServiceNpc(id, open) {
             closeServiceNpc();
@@ -934,6 +962,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
       setHealerOpen(false);
       setVanVuongOpen(false);
       setWarOpen(false);
+      setPhoenixOpen(false);
+      setTongLieuOpen(false);
       closeServiceNpc();
       setHoaniniPage(undefined);
       setHoaDangTarget(undefined);
@@ -946,21 +976,30 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
       closeWindow("gem");
       try {
         let target = destination;
+        let rebuilt = false;
         for (;;) {
           const { assets, minimap } = await loadMap(target);
           await waitForConnection();
           const view = live.current;
           if (!sceneFailed && !signal.aborted && view?.map === target) {
-            await mount(assets, minimap, view.position, instance?.walkingKeys() ?? (carriedKeys && [...carriedKeys]));
-            return;
+            try {
+              await mount(assets, minimap, view.position, instance?.walkingKeys() ?? (carriedKeys && [...carriedKeys]));
+              return;
+            } catch (error) {
+              if (rebuilt || signal.aborted || sceneFailed) throw error;
+              console.warn("Dựng lại cảnh " + target, error);
+              rebuilt = true;
+              continue;
+            }
           }
           disposeClientAssets(assets);
           if (sceneFailed || signal.aborted || !view || (instance && view.map === currentMap.current)) return;
           target = view.map;
           setTravelling(target);
         }
-      } catch {
+      } catch (error) {
         if (signal.aborted || sceneFailed) return;
+        console.error("Không mở được cảnh " + destination, error);
         sceneFailed = true;
         setErrorMessage("Chưa mở được cảnh " + GAME_MAPS[destination].name + ".");
         setStatus("error");
@@ -1006,6 +1045,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
       if (view.guild !== previous?.guild) setGuild(view.guild);
       if (view.starterSet !== previous?.starterSet) setStarterTaken(!!view.starterSet);
       if (view.war !== previous?.war) setWar(view.war && { view: view.war, clockOffset: performance.now() - view.serverTime });
+      if (view.phoenix !== previous?.phoenix) setPhoenix(view.phoenix && { view: view.phoenix, clockOffset: performance.now() - view.serverTime });
+      if (view.tonglieu !== previous?.tonglieu) setTongLieu(view.tonglieu && { view: view.tonglieu, clockOffset: performance.now() - view.serverTime });
       setThienTuVictory(view.boss.victory);
       if (view.boss.victory === "pending") {
         setThienTuOpen(undefined);
@@ -1140,6 +1181,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
     setHealerOpen(false);
     setVanVuongOpen(false);
     setWarOpen(false);
+    setPhoenixOpen(false);
+    setTongLieuOpen(false);
     closeServiceNpc();
     setHoaniniPage(undefined);
     setHoaDangTarget(undefined);
@@ -1286,7 +1329,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
             mapOpen={mapOpen} shopOpen={!!windows.shop} ready={ready} onMapOpenChange={setMapOpen}
             onToggleShop={() => toggleWindow("shop")} onSelectPlayer={() => world.current?.selectPlayer()}
             onTravel={travelOnMap} mapLayerRef={mapLayer} mapCoordinates={mapCoordinates} gameHour={gameHour}
-            onSetGameHour={setGameTime} mapId={mapId} onGate={visitGate} readGuideDestinations={readGuideDestinations}
+            onSetGameHour={setGameTime} mapId={mapId} onGate={visitGate} markers={mapMarkers} readGuideDestinations={readGuideDestinations}
             onGuideNavigate={(point, npc) => ready && currentMap.current === mapId && (world.current?.goToGuidePoint(point, npc) ?? false)} />
           <NativeAction ready={ready} mounted={combatState.mounted} bagOpen={!!windows.bag} characterOpen={!!windows.character}
             onToggleMount={toggleMount} onToggleBag={() => toggleWindow("bag")} onToggleCharacter={() => toggleWindow("character")}
@@ -1354,7 +1397,8 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
               onClose={() => closeWindow("loot")} onTake={id => { void collectLoot(id); }}
               onTakeAll={() => { void collectLoot(loot[0].id, true); }} /> : undefined}
             renderSkills={placement => <SkillBook key={combatState.schoolId ?? "no-school"} school={school} basicSkills={combat.catalog.basicSkills}
-              npcName={SECT_TRAINER_NAME} onClose={() => closeWindow("skills")} onCast={combat.cast} placement={placement} />} />
+              npcName={SECT_TRAINER_NAME} onClose={() => closeWindow("skills")} onCast={combat.cast}
+              onFillShortcuts={canFillShortcuts ? combat.fillEmptySlots : undefined} placement={placement} />} />
         </div>}
         {canInteract && serviceNpc?.id === PHARMACY_NPC_ID && serviceNpc.page === "menu" &&
           <NpcServiceMenu title={NPC_PHARMACY_MENU.name} text={NPC_PHARMACY_MENU.greeting} onClose={closeServiceNpc}
@@ -1386,6 +1430,14 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
         {ready && warOpen && !victoryOpen && <WarDialog guild={guild} war={war?.view} send={sendWar} onClose={() => setWarOpen(false)} />}
         {status === "ready" && !reconnecting && !travelling && war?.view.self &&
           <WarPanel guild={guild} war={war.view} clockOffset={war.clockOffset} send={sendWar} />}
+        {ready && phoenixOpen && !victoryOpen && <PhoenixDialog guild={guild} view={phoenix?.view} send={sendPhoenix} onClose={() => setPhoenixOpen(false)} />}
+        {status === "ready" && !reconnecting && !travelling && phoenix?.view.self &&
+          <PhoenixPanel guild={guild} view={phoenix.view} clockOffset={phoenix.clockOffset} send={sendPhoenix}
+            position={playerPoint} onFlag={() => world.current?.takePhoenixFlag()} onPrize={id => world.current?.openLootBag(id)} />}
+        {ready && tongLieuOpen && !victoryOpen && <TongLieuDialog view={tongLieu?.view} clockOffset={tongLieu?.clockOffset ?? 0} send={sendTongLieu}
+          onClose={() => setTongLieuOpen(false)} />}
+        {status === "ready" && !reconnecting && !travelling && tongLieu &&
+          <TongLieuPanel view={tongLieu.view} clockOffset={tongLieu.clockOffset} send={sendTongLieu} position={playerPoint} />}
         {ready && guideOpen && !rankingOpen && !victoryOpen && <GuideDialog onClose={() => setGuideOpen(false)} />}
         {canInteract && mapId === "luoyang" && <HoaDangWindows npcPage={hoaniniPage} onNpcPageChange={setHoaniniPage}
           scene={hoaDangScene} player={hoaDangPlayer} target={hoaDangTarget} closeTarget={() => setHoaDangTarget(undefined)}
@@ -1399,10 +1451,10 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onChallenge={() => {
             if (!world.current?.beginThienTu()) setThienTuOpen(undefined);
           }} />}
-        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined && !duel?.view.match && !war?.view.self && mapId !== "cochien" &&
+        {!mapOpen && status === "ready" && combatState.defeatedAt !== undefined && !duel?.view.match && !war?.view.self && !isBattleMap(mapId) &&
           <RelivePanel key={combatState.defeatedAt} defeatedAt={combatState.defeatedAt} busy={!!travelling} onRelease={releaseSpirit} />}
         {status === "ready" && !reconnecting && !travelling && <DuelPanel duel={duel?.view} clockOffset={duel?.clockOffset ?? 0}
-          selectedPeer={selectedPeer && !selectedPeer.challenging ? selectedPeer : undefined}
+          selectedPeer={selectedPeer && !selectedPeer.challenging && !isBattleMap(mapId) ? selectedPeer : undefined}
           schoolName={id => combat.catalog.schools.find(entry => entry.id === id)?.name}
           send={intent => { void sendAction({ type: "duel", intent }); }} />}
         <div className="ld-hud-notifications">

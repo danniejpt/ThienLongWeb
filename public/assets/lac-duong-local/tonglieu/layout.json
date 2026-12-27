@@ -1,0 +1,38 @@
+{
+  "bounds": {
+    "minX": -160,
+    "maxX": 160,
+    "minZ": -160,
+    "maxZ": 160
+  },
+  "spawn": {
+    "x": -141,
+    "z": -72
+  },
+  "groundY": 0,
+  "fog": {
+    "color": [
+      0.403922,
+      0.211765,
+      0.156863
+    ],
+    "near": 60,
+    "far": 80
+  },
+  "navigation": {
+    "url": "/assets/lac-duong-local/tonglieu/nav.bin",
+    "columns": 640,
+    "rows": 640,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 0.5
+  },
+  "heightfield": {
+    "url": "/assets/lac-duong-local/tonglieu/height.bin",
+    "columns": 321,
+    "rows": 321,
+    "minX": -160,
+    "minZ": -160,
+    "cellSize": 1
+  }
+}

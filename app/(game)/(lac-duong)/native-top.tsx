@@ -4,6 +4,8 @@ import type { WorldPet } from "@/lib/luoyang-online/presence";
 import { StatusRow } from "./combat-overlay";
 import { gameMinute } from "./game-time";
 import { BitmapText } from "./hud-font";
+import { MapPoints } from "./map-points";
+import type { MapMarker } from "./phoenix-panel";
 import { NativeSceneMap } from "./scene-map";
 import { GAME_MAPS, type GameMapId } from "./game-maps";
 import type { MapPoint } from "./navigation";
@@ -63,6 +65,7 @@ type NativeTopProps = {
   ready: boolean;
   mapId: GameMapId;
   onGate: () => void;
+  markers?: readonly MapMarker[];
   readGuideDestinations: () => GuideDestination[];
   onGuideNavigate: (point: MapPoint, serviceNpc?: ServiceNpcId) => boolean;
 };
@@ -160,7 +163,7 @@ function NativePetFrame({ pet, onSelect, onToggle, onAction }: {
 export function NativeTop({
   player, portrait, pet, onSelectPet, onTogglePet, onPetAction, mapOpen, shopOpen, autoOpen, autoEnabled, onMapOpenChange, onToggleShop, onOpenAuto, guideOpen, onToggleGuide,
   onSelectPlayer, onTravel,
-  mapLayerRef, mapCoordinates, gameHour, onSetGameHour, ready, mapId, onGate, readGuideDestinations, onGuideNavigate,
+  mapLayerRef, mapCoordinates, gameHour, onSetGameHour, ready, mapId, onGate, markers, readGuideDestinations, onGuideNavigate,
 }: NativeTopProps) {
   const name = GAME_MAPS[mapId].name;
   const toggleLabel = mapOpen ? "Thu bản đồ" : "Mở bản đồ " + name;
@@ -196,7 +199,7 @@ export function NativeTop({
       <aside className="ld-native-map" aria-label={"Bản đồ " + name}>
         <NativeMapClock gameHour={gameHour} onSetGameHour={ready ? onSetGameHour : undefined} />
         <span className="ld-native-map-title" aria-hidden="true" />
-        <span className="ld-native-map-place">{name}</span>
+        <span className="ld-native-map-place" data-long={name.length > 16 || undefined}>{name}</span>
         <BitmapText className="ld-native-map-coordinates" value={mapCoordinates} />
         <button className="ld-native-map-help ld-native-map-button" type="button" aria-label="Trợ giúp bản đồ"
           style={art("help-states")} disabled={!ready} aria-disabled="true" tabIndex={-1} />
@@ -205,12 +208,12 @@ export function NativeTop({
 
         <div className="ld-native-map-feed" ref={mapLayerRef}>
           <span className="ld-native-map-viewport" aria-hidden="true">
-            <span className="ld-native-map-image ld-native-map-image--small" />
+            <span className="ld-native-map-image ld-native-map-image--small"><MapPoints markers={markers} size={GAME_MAPS[mapId].size} /></span>
             <span className="ld-native-map-marker ld-native-map-marker--tracked" />
           </span>
 
           {mapOpen && <NativeSceneMap key={mapId} ready={ready} mapId={mapId}
-            onClose={() => onMapOpenChange(false)} onTravel={onTravel} onGate={onGate} />}
+            onClose={() => onMapOpenChange(false)} onTravel={onTravel} onGate={onGate} markers={markers} />}
         </div>
 
         <span className="ld-native-map-chrome" aria-hidden="true" />

@@ -262,6 +262,8 @@
   line-height: 18px;
 }
 
+.ld-native-map-place[data-long] { font-size: 7pt; letter-spacing: -0.2px; }
+
 .ld-native-map-coordinates {
   top: 25px;
   right: 0;

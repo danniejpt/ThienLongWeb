@@ -1,11 +1,15 @@
 import { audit, luoyangDatabase, luoyangTransaction } from "../db";
 import { GUILDS, type GuildId, type WarView } from "../guilds";
 import { NOW_MS } from "../sqlite";
+import type { TongLieuShared } from "../tonglieu";
 
 export const MAX_BOTS = 80;
 export type BotPlace = "war" | "city";
-export type BotConfig = { guilds: Partial<Record<GuildId, number>>; place: BotPlace };
-export type BotStatus = { bots: Record<GuildId, number>; players: number; war: Omit<WarView, "self"> | null };
+export type BotConfig = { guilds: Partial<Record<GuildId, number>>; place: BotPlace;
+  /** Counts how often the administrator has opened Tống Liêu by hand. */
+  tongLieuCalls?: number };
+export type BotStatus = { bots: Record<GuildId, number>; players: number; war: Omit<WarView, "self"> | null;
+  tonglieu?: Pick<TongLieuShared, "phase" | "until" | "signups" | "teams"> };
 
 export const DEFAULT_BOTS: BotConfig = { guilds: { "thanh-long": 30, "bach-ho": 30 }, place: "city" };
 /** A status older than this means the game server is not running. */

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { clone as cloneSkinnedMesh } from "three/addons/utils/SkeletonUtils.js";
 import type { CombatState, MobRecipient, Recipient } from "@/lib/lac-duong-combat/model";
 import type { ActorComboPhase } from "./actor";
@@ -104,6 +105,8 @@ export type CombatParticlePlay = {
   projectile?: "only" | "omit";
   target?: HitTarget;
   signal?: AbortSignal;
+  /** The share of small particles to show, below 1 for bystanders in a crowd. */
+  density?: number;
 };
 
 type Transform = (seconds: number, position: THREE.Vector3, rotation: THREE.Quaternion) => void;
@@ -129,18 +132,25 @@ type Particle = {
   displacement?: THREE.Vector3;
   orbit?: { point: THREE.Vector3; center: THREE.Vector3; elapsed: number };
 };
-type BillboardBatch = ReturnType<typeof createCombatBillboards>;
-type Emitter = { source: Layer; index: number; particles: Particle[]; batch?: BillboardBatch };
+/** Every particle on screen that shares a picture, a shape and a blend. They are drawn together. */
+type SharedBatch = ReturnType<typeof createCombatBillboards>;
+type Emitter = { source: Layer; index: number; particles: Particle[]; batch?: SharedBatch };
 type RunningBeam = { source: CombatBeamSource; renderer: ReturnType<typeof createCombatBeam>; endpoint: Transform };
 type Running = {
   time: number;
   duration: number;
   cutoffAt?: number;
   position: Transform;
+  /** The position follows the clock, as for a projectile. Otherwise one sample serves the whole frame. */
+  timed?: true;
+  sampledFrame: number;
+  sampledPosition: THREE.Vector3;
+  sampledRotation: THREE.Quaternion;
   emitters: Emitter[];
   beams: RunningBeam[];
   castId?: EffectKey;
   signal?: AbortSignal;
+  density?: number;
   statusInstanceId?: EffectKey;
 };
 type ActiveStatusEffect = {
@@ -171,11 +181,13 @@ type Projectile = {
   impact: string;
   track?: (now: number) => void;
   signal?: AbortSignal;
+  density?: number;
 };
 
 const PREFIX = "/assets/lac-duong-local/combat/";
 const LIEN_CHAU_HU_THI_DOC_ID = 432;
-const MAX_IDLE_BILLBOARD_BATCHES = 64;
+const DARKENING_BLEND = "zero one_minus_src_colour";
+const FIRST_BATCH_CAPACITY = 64;
 const SOURCE_UNIT = 0.01;
 const UP = new THREE.Vector3(0, 1, 0);
 const FORWARD = new THREE.Vector3(0, 0, 1);
@@ -290,8 +302,14 @@ function blend(material: THREE.MeshBasicMaterial, mode: Layer["blend"]) {
   } else if (mode === "src_alpha one") material.blending = THREE.AdditiveBlending;
 }
 
-function isBatchedBillboard(layer: Layer) {
-  return layer.mode !== "mesh" && !layer.mesh && !layer.scroll && layer.blend === "add" && layer.quota > 1;
+/** Thins out a dense layer. Sparse layers and set formations carry the shape of an effect and stay whole. */
+function layerDensity(layer: Layer, density = 1) {
+  return layer.quota > 3 && !layer.polarStep ? density : 1;
+}
+
+/** Adding or scaling the scene color gives the same picture in any order, so these particles need no depth sorting. */
+function isBatched(layer: Layer) {
+  return !layer.scroll && !layer.meshAnimation && (layer.blend === "add" || layer.blend === DARKENING_BLEND);
 }
 
 function disposeTexture(texture: THREE.Texture) {
@@ -324,9 +342,11 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
   const textures = new Map<number, THREE.Texture>();
   const textureVariants = new Map<Layer, THREE.Texture>();
   const overlayVariants = new Map<Layer, THREE.Texture>();
-  const billboardMaterials = new Map<Layer, THREE.MeshBasicMaterial>();
+  const batches = new Map<string, SharedBatch | undefined>();
+  const layerBatches = new Map<Layer, SharedBatch | undefined>();
+  const batchCenter = new THREE.Vector3();
+  let frame = 0;
   const warmedMaterials: THREE.MeshBasicMaterial[] = [];
-  const idleBillboards: BillboardBatch[] = [];
   const running: Running[] = [];
   let activeStatuses = new Map<number, ActiveStatusEffect>();
   let activePeerStatuses = new Map<string, ActiveStatusEffect>();
@@ -356,7 +376,6 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
   const axisRotation = new THREE.Euler();
   const rollRotation = new THREE.Quaternion();
   const tile = new THREE.Vector4();
-  const billboardBounds = new THREE.Box3();
   let manifest: Manifest | undefined;
   let asset: GLTF | undefined;
   let loading = true;
@@ -453,7 +472,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     if (!emitters.length && !beams.length) return;
     const run: Running = {
       time: atSeconds, position: transform, duration: duration || source.lifetime,
-      cutoffAt, emitters, beams,
+      cutoffAt, emitters, beams, sampledFrame: -1, sampledPosition: new THREE.Vector3(), sampledRotation: new THREE.Quaternion(),
       castId: source.lifetime === 0 ? castId : undefined,
       statusInstanceId,
     };
@@ -497,7 +516,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
 
   function syncStatus(key: EffectKey, id: number, appliedAt: number, caster: THREE.Object3D,
     target: HitTarget | undefined, source: THREE.Object3D | undefined, previous: ActiveStatusEffect | undefined,
-    signal?: AbortSignal) {
+    signal?: AbortSignal, density?: number) {
     const presentation = manifest?.statuses?.[SEAL_PRESENTATIONS[id] ?? id];
     if (!presentation) return;
     const root = target?.root ?? caster;
@@ -509,22 +528,22 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     if (!native && presentation.start) {
       const transform = bind(presentation.start);
       const start = transform && spawn(presentation.start.effect, appliedAt / 1000, transform);
-      if (start) start.signal = signal;
+      if (start) Object.assign(start, { signal, density });
     }
     const transform = presentation.persistent && bind(presentation.persistent);
     const connection = owner && presentation.connection ? locator(owner, presentation.connection) : undefined;
     const persistent = presentation.persistent && transform
       ? spawn(presentation.persistent.effect, appliedAt / 1000, transform, 0, undefined, key, connection)
       : undefined;
-    if (persistent) persistent.signal = signal;
+    if (persistent) Object.assign(persistent, { signal, density });
     return { presentationId: id, root, owner, persistent };
   }
 
-  function syncPeerStatuses(statuses: readonly VisibleStatus[], signal?: AbortSignal) {
+  function syncPeerStatuses(statuses: readonly VisibleStatus[], signal?: AbortSignal, density?: number) {
     if (!manifest?.statuses || (!statuses.length && !activePeerStatuses.size)) return;
     const next = new Map<string, ActiveStatusEffect>();
     for (const { key, presentationId, target, owner, appliedAt } of statuses) {
-      const native = syncStatus(key, presentationId, appliedAt, target.root, target, owner, activePeerStatuses.get(key), signal);
+      const native = syncStatus(key, presentationId, appliedAt, target.root, target, owner, activePeerStatuses.get(key), signal, density);
       if (native) next.set(key, native);
     }
     activePeerStatuses = next;
@@ -542,7 +561,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
   }
 
   function scheduleBinding(binding: Binding, at: number, caster: THREE.Object3D, castId?: EffectKey, melee?: MeleeCue,
-    casterHitHeight?: number, signal?: AbortSignal, origin?: CombatParticlePlay["origin"]) {
+    casterHitHeight?: number, signal?: AbortSignal, origin?: CombatParticlePlay["origin"], density?: number) {
     cues.push({ at, castId, melee, signal, play() {
       const anchor = castLocator(caster, binding.point, casterHitHeight);
       if (!anchor) return;
@@ -561,16 +580,16 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
         if (offsetRotation) direction.multiply(offsetRotation).normalize();
       };
       const run = spawn(binding.effect, at, sampled, 0, castId);
-      if (run) run.signal = signal;
+      if (run) Object.assign(run, { signal, density });
     } });
   }
 
   function play({ skillId, phase, now, hitAt, castId, skillVariant = 0, caster, casterHitHeight, origin, projectile,
-    target, signal }: CombatParticlePlay) {
+    target, signal, density }: CombatParticlePlay) {
     if (abort.signal.aborted || signal?.aborted) return;
     if (!manifest) {
       if (loading && waiting.length < 16) waiting.push(() => play({ skillId, phase, now, hitAt, castId, skillVariant,
-        caster, casterHitHeight, origin, projectile, target, signal }));
+        caster, casterHitHeight, origin, projectile, target, signal, density }));
       return;
     }
     const source = manifest.skills[skillId];
@@ -585,7 +604,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     const activeCast = phase === "charge" || phase === "channel" ? castId : undefined;
     if (projectile !== "only" && (phase !== "release" || !manifest.meleeRibbons?.actions[skillId])) {
       for (const binding of bindings ?? []) {
-        scheduleBinding(binding, now / 1000 + binding.at, caster, activeCast, undefined, casterHitHeight, signal, origin);
+        scheduleBinding(binding, now / 1000 + binding.at, caster, activeCast, undefined, casterHitHeight, signal, origin, density);
       }
     }
     const bullet = variant?.bullet ?? (hitAt !== undefined ? actions.bullet : undefined);
@@ -596,14 +615,15 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     if (hitAt !== undefined) {
       const releaseOffset = casterHitHeight === undefined ? 0 : Math.min(105, (hitAt - now) * 0.3);
       const at = (now + releaseOffset) / 1000;
-      cues.push({ at, signal, play: () => launchHoming(bullet, at, hitAt / 1000, anchor, target, signal) });
+      cues.push({ at, signal, play: () => launchHoming(bullet, at, hitAt / 1000, anchor, target, signal, density) });
       return;
     }
     const at = now / 1000 + bullet.at;
-    cues.push({ at, signal, play: () => launch(bullet, at, anchor, target, signal) });
+    cues.push({ at, signal, play: () => launch(bullet, at, anchor, target, signal, density) });
   }
 
-  function launch(bullet: Bullet, at: number, anchor: Transform, target: HitTarget, signal?: AbortSignal) {
+  function launch(bullet: Bullet, at: number, anchor: Transform, target: HitTarget, signal?: AbortSignal,
+    density?: number) {
     const origin = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     anchor(at, origin, rotation);
@@ -618,11 +638,15 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       rotation.copy(heading);
     };
     const travel = spawn(bullet.travel, at, position, duration);
-    if (travel) travel.signal = signal;
-    projectiles.push({ endsAt: at + duration, position, impact: bullet.impact, signal });
+    if (travel) {
+      Object.assign(travel, { signal, density });
+      travel.timed = true;
+    }
+    projectiles.push({ endsAt: at + duration, position, impact: bullet.impact, signal, density });
   }
 
-  function launchHoming(bullet: Bullet, at: number, endsAt: number, anchor: Transform, target: HitTarget, signal?: AbortSignal) {
+  function launchHoming(bullet: Bullet, at: number, endsAt: number, anchor: Transform, target: HitTarget,
+    signal?: AbortSignal, density?: number) {
     const head = new THREE.Vector3();
     const heading = new THREE.Quaternion();
     anchor(at, head, heading);
@@ -650,21 +674,25 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       rotation.copy(heading);
     };
     const travel = endsAt > at && spawn(bullet.travel, at, position, endsAt - at, undefined, undefined, undefined, endsAt);
-    if (travel) travel.signal = signal;
-    projectiles.push({ endsAt, position, impact: bullet.impact, track, signal });
+    if (travel) {
+      Object.assign(travel, { signal, density });
+      travel.timed = true;
+    }
+    projectiles.push({ endsAt, position, impact: bullet.impact, track, signal, density });
   }
 
-  function playImpact(skillId: number, now: number, caster: THREE.Object3D, target: HitTarget, signal?: AbortSignal) {
+  function playImpact(skillId: number, now: number, caster: THREE.Object3D, target: HitTarget, signal?: AbortSignal,
+    density?: number) {
     if (abort.signal.aborted || signal?.aborted) return;
     if (!manifest) {
-      if (loading && waiting.length < 16) waiting.push(() => playImpact(skillId, now, caster, target, signal));
+      if (loading && waiting.length < 16) waiting.push(() => playImpact(skillId, now, caster, target, signal, density));
       return;
     }
     const binding = manifest.skills[skillId]?.hitEffect;
     if (!binding) return;
     const transform = bindCombatStatusAttachment(binding, sourceLocator(target.root, binding.point), caster, target);
     const impact = transform && spawn(binding.effect, now / 1000, transform);
-    if (impact) impact.signal = signal;
+    if (impact) Object.assign(impact, { signal, density });
   }
 
   function layerTexture(layer: Layer) {
@@ -726,11 +754,11 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     compile: (object: THREE.Object3D) => Promise<unknown>) {
     const samples = new THREE.Group();
     const keys = new Set<string>();
-    let instanced: THREE.InstancedMesh | undefined;
+    let instanced = false;
     for (const layer of layers) {
       if (!textures.has(layer.texture) || (layer.scroll && !textures.has(layer.scroll.texture))) continue;
-      if (isBatchedBillboard(layer)) {
-        instanced ??= new THREE.InstancedMesh(plane, billboardMaterial(layer), 1);
+      if (isBatched(layer) && sharedBatch(layer)) {
+        instanced = true;
         continue;
       }
       const model = layer.mesh ? models.getObjectByName(layer.mesh) : undefined;
@@ -751,9 +779,11 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       if (model) model.traverse(node => { if (node instanceof THREE.Mesh) add(node); });
       else if (!layer.mesh) add();
     }
-    if (instanced) samples.add(instanced);
+    // One program draws every batch.
+    const sample = instanced ? new THREE.InstancedMesh(plane, [...batches.values()].find(batch => batch)!.mesh.material, 1) : undefined;
+    if (sample) samples.add(sample);
     // Keep the material references so the first cast can reuse the compiled programs.
-    void compile(samples).catch(() => undefined).finally(() => instanced?.dispose());
+    void compile(samples).catch(() => undefined).finally(() => sample?.dispose());
   }
 
   function makeParticleMesh(layer: Layer): ParticleMesh {
@@ -777,14 +807,28 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
     return { root, material, mixer };
   }
 
-  function makeParticle(layer: Layer, index: number, start: number, transform: Transform, batched: boolean) {
+  /** Reads where an effect is. Climbing a skeleton is slow, so an effect that ignores the clock is read once per frame. */
+  function sampleRun(run: Running, time: number, position: THREE.Vector3, rotation: THREE.Quaternion) {
+    if (run.timed) {
+      run.position(time, position, rotation);
+      return;
+    }
+    if (run.sampledFrame !== frame) {
+      run.sampledFrame = frame;
+      run.position(time, run.sampledPosition, run.sampledRotation);
+    }
+    position.copy(run.sampledPosition);
+    rotation.copy(run.sampledRotation);
+  }
+
+  function makeParticle(layer: Layer, index: number, start: number, run: Running, batched: boolean) {
     const angles = layer.rotation.map(random) as Vector;
     const spin = layer.spin.map(random) as Vector;
     const mesh = batched ? undefined : makeParticleMesh(layer);
     const origin = spawnOffset(layer, index).add(new THREE.Vector3(...layer.origin)).add(new THREE.Vector3(...layer.offset));
     const position = new THREE.Vector3();
     const direction = new THREE.Quaternion();
-    if (!layer.local) transform(start, position, direction);
+    if (!layer.local) sampleRun(run, start, position, direction);
     const dim = Math.random();
     const width = THREE.MathUtils.lerp(...layer.size[0], dim);
     const height = layer.uniformSize ? width : random(layer.size[1]);
@@ -851,7 +895,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
 
   function billboardUv(particle: Particle, layer: Layer) {
     const { uvScale, atlas } = layer;
-    if (!atlas) {
+    if (!atlas || layer.mode === "mesh") {
       tile.set(1 / uvScale[0], 1 / uvScale[1], 0, 0);
       return;
     }
@@ -861,40 +905,74 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       (frame % columns + 0.5) / columns - 0.5, 0.5 - (Math.floor(frame / columns) + 0.5) / rows);
   }
 
-  function billboardMaterial(layer: Layer) {
-    let material = billboardMaterials.get(layer);
-    if (!material) {
-      material = createCombatBillboardMaterial(layerTexture(layer));
-      billboardMaterials.set(layer, material);
-    }
-    return material;
+  /** The shape of a layer as one geometry, whatever number of parts its model has. */
+  function batchGeometry(layer: Layer) {
+    if (!layer.mesh) return plane;
+    const model = asset?.scene.getObjectByName(layer.mesh);
+    if (!model) return;
+    model.updateMatrixWorld(true);
+    const toModel = model.matrixWorld.clone().invert();
+    const parts: THREE.BufferGeometry[] = [];
+    let plain = true;
+    model.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const { position, uv } = node.geometry.attributes;
+      if (node instanceof THREE.SkinnedMesh || node.morphTargetInfluences?.length || !position || !uv) {
+        plain = false;
+        return;
+      }
+      const part = new THREE.BufferGeometry().setAttribute("position", position.clone()).setAttribute("uv", uv.clone());
+      if (node.geometry.index) part.setIndex(node.geometry.index.clone());
+      parts.push(part.applyMatrix4(new THREE.Matrix4().multiplyMatrices(toModel, node.matrixWorld)));
+    });
+    if (!plain || !parts.length) return;
+    return parts.length === 1 ? parts[0] : mergeGeometries(parts) ?? undefined;
   }
 
-  function takeBillboardBatch(layer: Layer) {
-    const material = billboardMaterial(layer);
-    const capacity = THREE.MathUtils.ceilPowerOfTwo(layer.quota);
-    const index = idleBillboards.findIndex(batch => batch.capacity === capacity);
-    const batch = index >= 0 ? idleBillboards.splice(index, 1)[0] : createCombatBillboards(plane, capacity, material);
-    batch.mesh.material = material;
-    group.add(batch.mesh);
+  function sharedBatch(layer: Layer) {
+    if (layerBatches.has(layer)) return layerBatches.get(layer);
+    const key = `${layer.texture}/${layer.blend}/${layer.mesh ?? ""}`;
+    if (!batches.has(key)) {
+      const geometry = batchGeometry(layer);
+      let batch: SharedBatch | undefined;
+      if (geometry) {
+        const material = createCombatBillboardMaterial(layerTexture(layer));
+        blend(material, layer.blend);
+        batch = createCombatBillboards(geometry, FIRST_BATCH_CAPACITY, material);
+        if (geometry !== plane) geometry.dispose();
+        group.add(batch.mesh);
+      }
+      batches.set(key, batch);
+    }
+    const batch = batches.get(key);
+    layerBatches.set(layer, batch);
     return batch;
   }
 
-  function updateBillboards(batch: BillboardBatch, particles: Particle[], layer: Layer, camera: THREE.Camera) {
-    billboardBounds.makeEmpty();
-    let size = 0;
-    for (let index = 0; index < particles.length; index++) {
-      const particle = particles[index];
+  function drawBatched(batch: SharedBatch, particles: Particle[], layer: Layer, camera: THREE.Camera) {
+    for (const particle of particles) {
       const { worldPosition, rotation, scale, tint, opacity } = particle;
-      const roll = orientBillboard(particle, layer, camera);
+      // A solid model keeps its own axes and shows its whole picture.
+      const roll = layer.mode === "mesh" ? 0 : orientBillboard(particle, layer, camera);
       billboardUv(particle, layer);
-      batch.write(index, worldPosition, rotation, scale, tint, opacity, tile, roll);
-      billboardBounds.expandByPoint(worldPosition);
-      size = Math.max(size, scale.x, scale.y);
+      batch.add(worldPosition, rotation, scale, tint, opacity, tile, roll);
     }
-    billboardBounds.getBoundingSphere(batch.bounds);
-    batch.bounds.radius += size * Math.SQRT1_2;
-    batch.flush(particles.length);
+  }
+
+  function finishBatches(camera: THREE.Camera) {
+    batchCenter.setScalar(0);
+    let total = 0;
+    for (const batch of batches.values()) {
+      if (!batch?.count()) continue;
+      batchCenter.add(batch.sum);
+      total += batch.count();
+    }
+    if (total) batchCenter.divideScalar(total);
+    // One sorting depth for all batches keeps their order steady. Darkening goes just before the glows, from slightly further away.
+    axisZ.setFromMatrixPosition(camera.matrixWorld).sub(batchCenter).normalize().multiplyScalar(-0.01).add(batchCenter);
+    for (const batch of batches.values()) {
+      batch?.finish(batch.mesh.material.blendSrc === THREE.ZeroFactor ? axisZ : batchCenter);
+    }
   }
 
   function advanceMovement(particle: Particle, layer: Layer, elapsed: number) {
@@ -926,7 +1004,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       const step = Math.min(elapsed - orbit.elapsed, 1 / 60);
       const age = orbit.elapsed + step;
       if (layer.local) orbitCenter.set(0, 0, 0);
-      else run.position(particle.start + age, orbitCenter, orbitRotation);
+      else sampleRun(run, particle.start + age, orbitCenter, orbitRotation);
       orbitCenter.addScaledVector(orbit.center, SOURCE_UNIT);
       radial.copy(orbit.point).sub(orbitCenter);
       const phase = cycle(age / particle.lifetime, revolution.repeat);
@@ -995,13 +1073,8 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
   }
 
   function disposeRun(run: Running) {
-    for (const { particles, batch } of run.emitters) {
+    for (const { particles } of run.emitters) {
       for (const particle of particles) release(particle);
-      if (!batch) continue;
-      batch.mesh.removeFromParent();
-      batch.flush(0);
-      if (idleBillboards.length < MAX_IDLE_BILLBOARD_BATCHES) idleBillboards.push(batch);
-      else batch.dispose();
     }
     for (const beam of run.beams) beam.renderer.dispose();
   }
@@ -1039,6 +1112,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
 
   function update(nowMs: number, camera: THREE.Camera, activeCast?: number, additionalCasts?: readonly EffectKey[]) {
     const now = nowMs / 1000;
+    frame++;
     for (const [caster, combo] of meleeCombos) {
       if (combo.frame === meleeFrame) continue;
       combo.ribbons.forEach(ribbon => ribbon.dispose());
@@ -1064,7 +1138,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       const end = projectile.endsAt;
       if (now < end) continue;
       const impact = spawn(projectile.impact, end, (_, pos, rot) => projectile.position(end, pos, rot));
-      if (impact) impact.signal = projectile.signal;
+      if (impact) Object.assign(impact, { signal: projectile.signal, density: projectile.density });
       projectiles.splice(index, 1);
     }
     for (let index = running.length - 1; index >= 0; index--) {
@@ -1083,7 +1157,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       let sampledLocal = false;
       for (const { source, renderer, endpoint } of current.beams) {
         const age = now - current.time - source.at;
-        current.position(now, beamStart, beamOrientation);
+        sampleRun(current, now, beamStart, beamOrientation);
         beamStart.add(scratch.set(...source.offset).multiplyScalar(SOURCE_UNIT).applyQuaternion(beamOrientation));
         endpoint(now, beamEnd, beamOrientation);
         renderer.update(age, beamStart, beamEnd);
@@ -1092,17 +1166,19 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       for (const emitter of current.emitters) {
         const layer = emitter.source;
         const start = current.time + layer.at;
+        const density = layerDensity(layer, current.density);
+        const rate = layer.rate * density;
         const duration = Math.min(current.duration || Infinity, layer.emission || Infinity, layer.limit || Infinity);
         const bounded = Number.isFinite(duration) || current.duration === Infinity ||
           current.castId !== undefined || current.statusInstanceId !== undefined
           ? duration : layer.lifetime[1];
         const emission = Math.min(bounded, now - start);
-        const due = Math.max(0, Math.floor(layer.rate * emission));
+        const due = Math.max(0, Math.floor(rate * emission));
         // Skip emissions that have already expired, even when the emitter stopped before this frame.
-        const begin = Math.max(emitter.index, Math.floor(layer.rate * (now - start - layer.lifetime[1])));
+        const begin = Math.max(emitter.index, Math.floor(rate * (now - start - layer.lifetime[1])));
         const particles = emitter.particles;
         if (layer.local && !sampledLocal && (particles.length > 0 || due > begin)) {
-          current.position(now, localPosition, localRotation);
+          sampleRun(current, now, localPosition, localRotation);
           sampledLocal = true;
         }
         let alive = 0;
@@ -1111,15 +1187,14 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
           else release(particle);
         }
         particles.length = alive;
-        const spawnUntil = Math.min(due, begin + Math.max(0, layer.quota - alive));
-        // Preserve depth sorting for meshes and non-additive layers.
-        if (!emitter.batch && spawnUntil > begin && isBatchedBillboard(layer)) emitter.batch = takeBillboardBatch(layer);
+        const spawnUntil = Math.min(due, begin + Math.max(0, Math.ceil(layer.quota * density) - alive));
+        if (!emitter.batch && spawnUntil > begin && isBatched(layer)) emitter.batch = sharedBatch(layer);
         for (let emitted = begin; emitted < spawnUntil; emitted++) {
-          const particle = makeParticle(layer, emitted, start + (emitted + 1) / layer.rate, current.position, !!emitter.batch);
+          const particle = makeParticle(layer, emitted, start + (emitted + 1) / rate, current, !!emitter.batch);
           if (advanceParticle(particle, current, layer, now)) emitter.particles.push(particle);
           else release(particle);
         }
-        if (emitter.batch) updateBillboards(emitter.batch, particles, layer, camera);
+        if (emitter.batch) drawBatched(emitter.batch, particles, layer, camera);
         emitter.index = due;
         if (now <= start + bounded + layer.lifetime[1] || emitter.particles.length) pending = true;
       }
@@ -1128,6 +1203,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
         running.splice(index, 1);
       }
     }
+    finishBatches(camera);
   }
 
   void load().catch(() => undefined).finally(() => {
@@ -1147,10 +1223,9 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
       meleeCombos.clear();
       running.forEach(disposeRun);
       running.length = 0;
-      for (const batch of idleBillboards) batch.dispose();
-      idleBillboards.length = 0;
-      for (const material of billboardMaterials.values()) material.dispose();
-      billboardMaterials.clear();
+      for (const batch of batches.values()) batch?.dispose();
+      batches.clear();
+      layerBatches.clear();
       for (const material of warmedMaterials) material.dispose();
       warmedMaterials.length = 0;
       group.removeFromParent();

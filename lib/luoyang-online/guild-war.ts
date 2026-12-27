@@ -1,18 +1,13 @@
 import { rollBachLamHyLoot } from "../../app/(game)/(lac-duong)/equipment-state";
-import { WAR_BOSS_POINT } from "../../app/(game)/(lac-duong)/war-map";
+import { WAR_BOSS_POINT, WAR_GATES, WAR_NPC } from "../../app/(game)/(lac-duong)/war-map";
 import { bachLamHySpawn } from "../lac-duong-combat/bach-lam-hy";
-import type { ArenaPoint, PeerRecipient } from "../lac-duong-combat/model";
-import { createSongshanState, SONGSHAN_RULES, type BossLootTier, type SongshanSpawn } from "../lac-duong-combat/songshan";
+import type { PeerRecipient } from "../lac-duong-combat/model";
+import { createSongshanState, SONGSHAN_RULES, type BossLootTier, type SongshanMob, type SongshanSpawn } from "../lac-duong-combat/songshan";
+import { BOT_ID_PREFIX, createRoster, type Battlefield, type NewFighter, type WarFighter } from "./battlefield";
 import { GUILDS, guildName, type GuildId, type WarScore, type WarView } from "./guilds";
-import type { GameWorld } from "./world";
 
-export const WAR_RELIVE_MS = 15_000;
-export const WAR_PROTECT_MS = 10_000;
+export { BOT_ID_PREFIX, WAR_CROWD, WAR_PROTECT_MS, WAR_REACH, WAR_RELIVE_MS, type WarFighter } from "./battlefield";
 export const WAR_BOSS_RESPAWN_MS = 8 * 60_000;
-/** Rivals further away than this cannot be reached by any skill. */
-export const WAR_REACH = 26;
-/** The nearest rivals take part in a turn. Area skills hit at most fifteen. */
-export const WAR_CROWD = 14;
 /** A called war ends this long after the boss falls, or when nobody manages to kill it. */
 const CALL_AFTERMATH_MS = 30_000;
 const CALL_LIMIT_MS = 20 * 60_000;
@@ -20,28 +15,11 @@ const LOOT_LIFETIME_MS = 90_000;
 const WINNER_BONUS = 0.25;
 const FEED_SIZE = 5;
 const VIEW_MS = 500;
-/** Bots fight like everyone else but leave no bags behind. */
-export const BOT_ID_PREFIX = "bot:";
 const BOSS_LINES = [
   "Bang nào dám xông vào Cổ Chiến Trường của ta?",
   "Các ngươi lo đánh lẫn nhau trước đi, rồi hẵng tính chuyện đánh ta!",
   "Chỉ có chừng này người thôi sao? Gọi cả bang hội tới đây!",
 ];
-
-export type WarFighter = {
-  world: GameWorld;
-  id: string;
-  peerId: PeerRecipient;
-  name: string;
-  guild: GuildId;
-  kills: number;
-  deaths: number;
-  lastVictim?: string;
-  /** Set once a fall has been scored, until the fighter stands again. */
-  fallen?: true;
-  protectedUntil: number;
-  gate: number;
-};
 
 export type WarAnnouncer = (text: string) => void;
 
@@ -51,7 +29,8 @@ export function warBossSpawn(): SongshanSpawn {
 }
 
 export function createWarField(random: () => number, announce: WarAnnouncer = () => {}) {
-  const fighters = new Map<PeerRecipient, WarFighter>();
+  const roster = createRoster();
+  const { fighters } = roster;
   const bossDamage = new Map<string, { guild: GuildId; amount: number }>();
   const kills = new Map<GuildId, number>(GUILDS.map(guild => [guild.id, 0]));
   let feed: WarView["feed"] = [];
@@ -89,30 +68,15 @@ export function createWarField(random: () => number, announce: WarAnnouncer = ()
     viewAt = -Infinity;
   }
 
-  return {
+  const field = {
+    map: "cochien",
+    name: "Cổ Chiến Trường",
+    gates: WAR_GATES,
+    entrance: { x: WAR_NPC.point.x, z: WAR_NPC.point.z - 2 },
     hunt,
-    fighters,
-    fighter: (peer: PeerRecipient) => fighters.get(peer),
-    join(fighter: Omit<WarFighter, "kills" | "deaths">) {
-      const joined: WarFighter = { ...fighter, kills: 0, deaths: 0 };
-      fighters.set(fighter.peerId, joined);
-      return joined;
-    },
+    ...roster,
+    join: (fighter: NewFighter): WarFighter => roster.add(field, fighter),
     leave(peer: PeerRecipient) { fighters.delete(peer); },
-    /** Living rivals this fighter can act on, nearest first. Rivals named in `wanted` are kept whatever the crowd. */
-    rivals(self: WarFighter, from: ArenaPoint, now: number, wanted: ReadonlySet<string>): WarFighter[] {
-      const near: { fighter: WarFighter; gap: number }[] = [];
-      for (const fighter of fighters.values()) {
-        if (fighter.guild === self.guild || fighter.protectedUntil > now) continue;
-        const { position, alive } = fighter.world.warPosition(now);
-        if (!alive) continue;
-        const gap = Math.hypot(position.x - from.x, position.z - from.z);
-        if (wanted.has(fighter.peerId)) near.push({ fighter, gap: gap - 1_000 });
-        else if (gap <= WAR_REACH) near.push({ fighter, gap });
-      }
-      if (near.length > WAR_CROWD) near.sort((left, right) => left.gap - right.gap).length = WAR_CROWD;
-      return near.map(({ fighter }) => fighter);
-    },
     recordKill(killer: WarFighter, victim: WarFighter) {
       killer.kills++;
       killer.lastVictim = victim.name;
@@ -126,7 +90,9 @@ export function createWarField(random: () => number, announce: WarAnnouncer = ()
       victim.fallen = true;
       report(`${victim.name} (${guildName(victim.guild)}) gục dưới tay boss`);
     },
-    recordBossDamage(id: string, guild: GuildId, amount: number) {
+    recordDamage: ({ id, guild }: WarFighter, _mob: SongshanMob, amount: number): void => field.recordBossDamage(id, guild, amount),
+    defeated: ({ name }: WarFighter): void => field.bossDefeated(name),
+    recordBossDamage(id: string, guild: GuildId, amount: number): void {
       const entry = bossDamage.get(id);
       if (entry) { entry.guild = guild; entry.amount += amount; }
       else bossDamage.set(id, { guild, amount });
@@ -139,7 +105,7 @@ export function createWarField(random: () => number, announce: WarAnnouncer = ()
       return true;
     },
     calledAt: () => call?.at,
-    bossDefeated(killer: string) {
+    bossDefeated(killer: string): void {
       if (call) call.won = true;
       const winner = best(damageByGuild());
       bossDamage.clear();
@@ -172,7 +138,8 @@ export function createWarField(random: () => number, announce: WarAnnouncer = ()
       if (JSON.stringify(next) !== JSON.stringify(publicView)) publicView = next;
     },
     view: () => publicView,
-  };
+  } satisfies Battlefield & Record<string, unknown>;
+  return field;
 }
 
 export type WarField = ReturnType<typeof createWarField>;

@@ -12,6 +12,9 @@ import { createBotCrowd, type Bot } from "./bots/crowd";
 import { audit, luoyangDatabase, type AuditEvent } from "./db";
 import type { WorldGeometry } from "./geometry";
 import { createWarField } from "./guild-war";
+import { createPhoenixField } from "./phoenix-war";
+import { createTongLieuField } from "./tonglieu-field";
+import { loadTongLieuRewards, saveTongLieuRewards } from "./tonglieu-store";
 import { createMobMotion } from "./mob-motion";
 import { createGameMetrics } from "./performance";
 import type { OnlinePlayer, PeerCombatEvent, WorldPresence, WorldPresenceMotion } from "./presence";
@@ -56,9 +59,11 @@ const METRICS_LOG_MS = 30_000;
 const IDLE_FRAME_MS = 900;
 const DISCONNECTED_FRAME_MS = 400;
 const BOT_CONTROL_MS = 1_500;
+/** Registration is shorter when the administrator opens it by hand. */
+const TONGLIEU_CALLED_SIGNUP_MS = 2 * 60_000;
 const COMBAT_AND_MOVEMENT_ACTIONS: readonly GameAction["type"][] = ["move", "goTo", "select", "attack", "cast", "leap", "jump", "cancel"];
 const IMMEDIATE_ACTIONS = new Set<GameAction["type"]>([
-  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang", "duel", "war",
+  ...COMBAT_AND_MOVEMENT_ACTIONS, "pickUp", "challenge", "confirmThienTuVictory", "mount", "outfitVisibility", "setShortcuts", "hoaDang", "duel", "war", "phoenix", "tonglieu",
   "changeAppearance", "cancelBuff", "pet",
 ]);
 const SERVER_ANNOUNCEMENTS = {
@@ -259,11 +264,18 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
   const chat = createChatRoom(WORLD_VIEW_RANGE);
   const songshanGeneration = randomUUID();
   const war = createWarField(Math.random, announceWar);
-  const crowd = createBotCrowd({ geometry, context: { songshan, arena, songshanGeneration, war, lookupPeer },
+  const phoenix = createPhoenixField(Math.random, announceWar);
+  const tonglieu = createTongLieuField({ terrain: geometry.maps.tonglieu, now: CLOCK(), announce: announceWar,
+    keepRewards: rewards => { void saveTongLieuRewards(rewards).catch(() => console.error("Lạc Dương could not store the Tống Liêu rewards")); } });
+  if (withBots) {
+    void loadTongLieuRewards(CLOCK()).then(tonglieu.restoreRewards).catch(() => console.error("Lạc Dương could not load the Tống Liêu rewards"));
+  }
+  const crowd = createBotCrowd({ geometry, context: { songshan, arena, songshanGeneration, war, phoenix, tonglieu, lookupPeer },
     say: (bot, request, now) => speak(botSpeaker(bot), request, now).ok });
   let nextControlAt = 0;
   let controlling = false;
   let bossCalls: number | undefined;
+  let tongLieuCalls: number | undefined;
   let sharedFrameAt = CLOCK();
   let nextSharedFrameAt = sharedFrameAt + LIVE_FRAME_MS;
   let sendDistantMotion = false;
@@ -507,7 +519,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
             if (!resumed && existing && existing.revision >= revision) { rejectAuth("connection_replaced"); return; }
             const now = CLOCK();
             const world = resumed?.world ?? new GameWorld(saved!.state, saved!.equipment, geometry, undefined, {
-              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, war, lookupPeer,
+              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, war, phoenix, tonglieu, lookupPeer,
               onBachLamHyKill: killer => announceToServer("bach-lam-hy-defeat", killer),
             }, saved!.character);
             if (!resumed) for (const drop of saved!.voucher_drops) world.showVoucherDrop(drop, now);
@@ -581,6 +593,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     channel.world.releaseUncommittedPickups();
     channel.world.leaveDuel();
     channel.world.leaveWar();
+    channel.world.leaveTongLieu(true);
     const peerId = `peer:${channel.lease.writerId}` as const;
     if (peerChannels.get(peerId) === channel) peerChannels.delete(peerId);
     if (worlds.get(channel.lease.accountId) === channel) worlds.delete(channel.lease.accountId);
@@ -934,9 +947,12 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     });
     songshan.updateShared(now, seconds, hunters("songshan"), geometry.maps.songshan, MOB_VIEW_EXIT_RANGE);
     arena?.updateShared(now, seconds, hunters("luoyang"), geometry.maps.luoyang, MOB_VIEW_EXIT_RANGE);
-    war.hunt.updateShared(now, seconds, [...war.fighters.values()].flatMap(({ world }) => world.huntPlayer() ?? []), geometry.maps.cochien,
-      MOB_VIEW_EXIT_RANGE);
-    war.update(now);
+    for (const field of [war, phoenix]) {
+      field.hunt.updateShared(now, seconds, [...field.fighters.values()].flatMap(({ world }) => world.huntPlayer() ?? []), geometry.maps[field.map],
+        MOB_VIEW_EXIT_RANGE);
+      field.update(now);
+    }
+    tonglieu.update(now, seconds);
   }
 
   /** The admin page and this server are separate processes that meet in the database. */
@@ -945,7 +961,11 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     crowd.configure(control.config);
     if (bossCalls !== undefined && control.bossCalls > bossCalls) war.summonBoss(CLOCK());
     bossCalls = control.bossCalls;
-    await saveBotStatus({ bots: crowd.status(), players: worlds.size, war: war.view() ?? null });
+    const calls = control.config.tongLieuCalls ?? 0;
+    if (tongLieuCalls !== undefined && calls > tongLieuCalls) tonglieu.openNow(CLOCK(), TONGLIEU_CALLED_SIGNUP_MS);
+    tongLieuCalls = calls;
+    const { phase, until, signups, teams } = tonglieu.view()!;
+    await saveBotStatus({ bots: crowd.status(), players: worlds.size, war: war.view() ?? null, tonglieu: { phase, until, signups, teams } });
   }
 
   function publishSteering(now: number) {
@@ -1186,5 +1206,5 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     return new Promise<void>(resolve => server.close(() => resolve()));
   }
 
-  return { server, shutdown, crowd, war };
+  return { server, shutdown, crowd, war, phoenix, tonglieu };
 }

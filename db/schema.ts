@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 // Append new files only. The position of a file is the schema version stored in the database.
-const migrations = ["001_luoyang.sql", "002_account_lock.sql", "003_bot_control.sql"];
+const migrations = ["001_luoyang.sql", "002_account_lock.sql", "003_bot_control.sql", "004_tonglieu_rewards.sql"];
 
 /** Creates or upgrades the database file, and leaves existing player data in place. */
 export function migrateDatabase(path: string) {

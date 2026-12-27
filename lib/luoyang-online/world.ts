@@ -8,13 +8,15 @@ import { DUEL_CORNERS } from "../../app/(game)/(lac-duong)/duel-arena";
 import { equipmentAppearance, type EquippedAppearance } from "../../app/(game)/(lac-duong)/equipped-appearance";
 import { applyEquipmentAction, consumePetItem, raiseCharacterLevel, rollBachLamHyLoot, upgradeWeaponSkinStats,
   type EquipmentAction, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
-import { GAME_MAPS, GEM_NPC_ID, PORTAL_RADIUS, RELIVE_POINT, RELIVE_WAIT_MS, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
+import { GAME_MAPS, GEM_NPC_ID, isBattleMap, PORTAL_RADIUS, RELIVE_POINT, RELIVE_WAIT_MS, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import { LONG_BA_THIEN, quoteTreatment } from "../../app/(game)/(lac-duong)/long-ba-thien";
 import { advanceWalkPath, clearsWalkCircle, walkGoalsMatch, type WalkClearance } from "../../app/(game)/(lac-duong)/navigation";
 import petNpcUi from "../../app/(game)/(lac-duong)/pet-npc-ui.generated.json";
 import { MOUNT_SLOT, WEAPON_SKIN_SLOT, shopAppearance } from "../../app/(game)/(lac-duong)/shop-appearance";
 import { STARTER_NPC, STARTER_NPC_RANGE } from "../../app/(game)/(lac-duong)/starter-npc";
-import { WAR_GATES, WAR_NPC, WAR_NPC_RANGE } from "../../app/(game)/(lac-duong)/war-map";
+import { PHOENIX_CORNER_OF_GUILD, PHOENIX_NPC, PHOENIX_NPC_RANGE } from "../../app/(game)/(lac-duong)/phoenix-map";
+import { TONGLIEU_NPC, TONGLIEU_NPC_RANGE } from "../../app/(game)/(lac-duong)/tonglieu-map";
+import { WAR_NPC, WAR_NPC_RANGE } from "../../app/(game)/(lac-duong)/war-map";
 import { hasWeaponShowcase, WEAPON_SHOWCASE_IDLE_MS, type WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcase";
 import { BACH_LAM_HY_VOUCHER_DROP_PERCENT, type AutoRongVietVoucherSerial } from "../lac-duong-combat/auto-rong-viet-voucher";
 import { BACH_LAM_HY_ID, bachLamHyFighter, bachLamHySpawn, runBachLamHyTurn } from "../lac-duong-combat/bach-lam-hy";
@@ -58,9 +60,14 @@ import { CHAT_HISTORY_SIZE } from "./chat";
 import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS, DUEL_RESULT_MS, duelLeader, type DuelEnding,
   type DuelInvite, type DuelOutcome, type DuelView } from "./duel";
 import type { WorldGeometry } from "./geometry";
-import { WAR_PROTECT_MS, WAR_RELIVE_MS, type WarField, type WarFighter } from "./guild-war";
-import type { GuildId, WarIntent, WarView } from "./guilds";
+import { WAR_PROTECT_MS, WAR_RELIVE_MS, type FieldFighter, type Hunt, type Battlefield, type WarFighter } from "./battlefield";
+import type { WarField } from "./guild-war";
+import type { PhoenixIntent, PhoenixView } from "./phoenix";
+import type { PhoenixField } from "./phoenix-war";
+import { GUILDS, type GuildId, type WarIntent, type WarView } from "./guilds";
 import { starterSet } from "./starter-set";
+import { TONGLIEU_PROTECT_MS, TONGLIEU_RELIVE_MS, type TongLieuIntent, type TongLieuView } from "./tonglieu";
+import type { TongLieuField, TongLieuFighter, TongLieuSeat } from "./tonglieu-field";
 import { PEER_EVENT_WINDOW_MS, type OnlinePlayer, type PeerCombatEvent, type PeerJump, type WorldPet } from "./presence";
 import { MAX_ROUTE_HINT_POINTS, PATH_REQUEST_INTERVAL_MS, PET_INSPECT_RANGE, type ActionResult, type BossPresentation, type DuelIntent, type EquipmentIntent, type GameAction,
   type PetIntent, type WorldMotion, type WorldView } from "./protocol";
@@ -132,6 +139,8 @@ export type WorldChange =
 type ConnectedPeer = { world: GameWorld; character: LuoyangCharacter; wake: () => void };
 export type Multiplayer = { playerId: string; peerId?: PeerRecipient; songshan: SongshanState; arena?: SongshanState; songshanGeneration: string;
   war?: WarField;
+  phoenix?: PhoenixField;
+  tonglieu?: TongLieuField;
   lookupPeer?: (id: PeerRecipient) => ConnectedPeer | undefined; onBachLamHyKill?: (killer: string) => void };
 
 export function createGameHunts(geography: WorldGeometry, random = serverRandom,
@@ -189,6 +198,11 @@ export class GameWorld {
   private duelTurn?: { state: CombatState; firstEventId: number };
   private warFighter?: WarFighter;
   private warInfo?: WarView;
+  private phoenixInfo?: PhoenixView;
+  private tongLieuFighter?: TongLieuFighter;
+  private tongLieuInfo?: TongLieuView;
+  /** The last point outside the ground a fighter may not enter. */
+  private allowedPoint?: ArenaPoint;
   private duelInvite?: DuelInvite;
   private duelSent?: DuelInvite;
   private duelNotice?: { id: number; text: string };
@@ -241,7 +255,10 @@ export class GameWorld {
     // The match lived only in memory, so a saved duelist goes back to where the match began.
     if (state.map === "loidai") this.returnFromDuel();
     // The battlefield keeps no one's place between connections.
-    if (state.map === "cochien") this.returnFromWar();
+    if (isBattleMap(state.map)) {
+      const { x, z } = (state.map === "phuonghoang" ? PHOENIX_NPC : state.map === "tonglieu" ? TONGLIEU_NPC : WAR_NPC).point;
+      this.returnFromWar({ x, z: z - 2 });
+    }
     const sceneRestarted = !!multiplayer && state.songshanGeneration !== multiplayer.songshanGeneration;
     const staleArenaBoss = this.town && (!this.arena || sceneRestarted) &&
       Object.keys(state.combat.mobs ?? {}).some(id => id.startsWith(BACH_LAM_HY_TARGET_PREFIX));
@@ -274,9 +291,16 @@ export class GameWorld {
 
   private get challengeAccess() { return this.town && (!this.multiplayer || !!this.data.challengeEntry); }
   private get thienTuVictory() { return this.battle.phase() === "fighting" ? undefined : this.data.thienTuVictory; }
-  private get hunt() {
+  /** The fighter this player is on a battlefield, whichever one that is. */
+  private get fieldFighter(): FieldFighter | undefined { return this.tongLieuFighter ?? this.warFighter; }
+  private rivalFighter(peer: PeerRecipient): FieldFighter | undefined {
+    return this.tongLieuFighter ? this.multiplayer?.tonglieu?.fighter(peer) : this.warFighter?.field.fighter(peer);
+  }
+
+  private get hunt(): Hunt | undefined {
     if (this.data.map === "loidai") return;
-    if (this.data.map === "cochien") return this.multiplayer?.war?.hunt;
+    if (this.data.map === "tonglieu") return this.multiplayer?.tonglieu?.hunt;
+    if (isBattleMap(this.data.map)) return this.warFighter?.field.hunt;
     if (!this.town) return this.songshan;
     if (!this.data.challengeEntry && !this.fighting && this.guards.phase() !== "returning") return this.arena;
   }
@@ -291,6 +315,7 @@ export class GameWorld {
     const { inCombat, schoolId, instance: _instance, ...position } = this.peerPosition(now);
     const equipment = this.publicEquipment();
     const guild = this.data.guild;
+    const side = this.tongLieuFighter?.side;
     if (position.challenging) return { ...position, guild, equipment };
 
     const { mounted, flight, defeatedAt, cast, recoveryUntil, statuses } = this.state;
@@ -311,7 +336,7 @@ export class GameWorld {
       ? this.peerJump : undefined;
 
     return {
-      ...position, guild, heading, equipment, schoolId, defeatedAt, jump, relocatedId: this.peerRelocationId,
+      ...position, guild, ...(side && { side }), heading, equipment, schoolId, defeatedAt, jump, relocatedId: this.peerRelocationId,
       weaponShowcase: this.currentWeaponShowcase(now),
       hoaDangBreaking: this.data.hoaDang?.breaking,
       hoaDangPlacing: this.data.hoaDang?.placing,
@@ -486,7 +511,12 @@ export class GameWorld {
         continue;
       }
       const previous = this.state.nextId;
+      const hp = this.state.player.hp;
       this.combat.command({ type: "receivePeerSupport", support }, this.now);
+      const healer = from.tongLieuFighter;
+      if (healer && from !== this && healer.side === this.tongLieuFighter?.side && this.state.player.hp > hp) {
+        this.multiplayer?.tonglieu?.recordHeal(healer, this.state.player.hp - hp);
+      }
       if (this.state.nextId !== previous) this.dirty = true;
     }
     this.consumeEvents();
@@ -690,13 +720,14 @@ export class GameWorld {
     this.endDuelTurn();
     this.updateDuel();
     this.updateWar();
+    this.updateTongLieu();
     if (state.nextId !== before.nextId || state.player.hp !== before.player.hp || state.player.mp !== before.player.mp ||
       state.player.rage !== before.player.rage || state.flight !== before.flight || state.cast !== before.cast ||
       state.mounted !== before.mounted || state.defeatedAt !== before.defeatedAt) this.dirty = true;
     const moved = state.position.x !== before.position.x || state.position.z !== before.position.z;
     if (moved) this.positionDirty = true;
     if (this.castingHoaDang() && (moved || !this.hoaDangCastPosition())) this.cancelHoaDangCasts();
-    if (!this.duel && !this.warFighter && state.defeatedAt !== undefined && this.now >= state.defeatedAt + RELIVE_WAIT_MS && this.data.absentAt === undefined) {
+    if (!this.duel && !this.fieldFighter && state.defeatedAt !== undefined && this.now >= state.defeatedAt + RELIVE_WAIT_MS && this.data.absentAt === undefined) {
       this.rebirth();
     }
     this.checkPortal();
@@ -736,6 +767,8 @@ export class GameWorld {
     const playerId = this.multiplayer?.playerId;
     let changed = force || !previous || state.mobBounds !== this.map.bounds;
     const targets: CombatMobTarget[] = [];
+    const self = this.warFighter;
+    const side = this.tongLieuFighter;
     const nearby = new Set(hunt.mobsNear(state.position, MOB_VIEW_EXIT_RANGE));
     // Status ticks can outlive a target's time in view.
     for (const id of Object.keys(state.statuses)) {
@@ -745,9 +778,11 @@ export class GameWorld {
     }
     for (const mob of nearby) {
       const id = `mob:${mob.id}` as const;
-      if (mob.hp <= 0) continue;
+      if (mob.hp <= 0 || (self?.field.canStrike && !self.field.canStrike(self, mob)) ||
+        (side && !this.multiplayer?.tonglieu?.attackable(side, mob.id))) continue;
       if (!previous?.[id] && !state.statuses[id]?.length && !withinRange(mob.position, state.position, MOB_VIEW_RANGE)) continue;
       const boss = mob.spawn.id === BACH_LAM_HY_ID;
+      const shared = boss || !!mob.spawn.structure || !!side;
       const owner = playerId ? hunt.claimOwner(mob.id) : undefined;
       const old = previous?.[id];
       const claimed = playerId ? owner === playerId : mob.claimed;
@@ -756,14 +791,14 @@ export class GameWorld {
       const fighter = boss ? bachLamHyFighter(mob.spawn.maxHp, hunt.bossResources()) : undefined;
       const sameFighter = !fighter || old?.fighter?.mp === fighter.mp && old.fighter.maxMp === fighter.maxMp &&
         old.fighter.rage === fighter.rage && old.fighter.maxRage === fighter.maxRage && old.fighter.evadingUntil === fighter.evadingUntil;
-      const unchanged = !force && old && old.hp === (boss ? mob.hp : Math.min(mob.hp, old.hp)) && old.maxHp === mob.spawn.maxHp &&
+      const unchanged = !force && old && old.hp === (shared ? mob.hp : Math.min(mob.hp, old.hp)) && old.maxHp === mob.spawn.maxHp &&
         old.position.x === mob.position.x && old.position.z === mob.position.z && old.claimed === claimed &&
         old.claimedByOther === claimedByOther && !returning && !old.returning && sameFighter;
       changed ||= !unchanged;
       targets.push(unchanged ? old : { id, name: mob.spawn.name, title: mob.spawn.title, hp: mob.hp, maxHp: mob.spawn.maxHp,
         level: mob.spawn.level, position: mob.position, activity: mob.spawn.activity,
         stats: !force && old ? old.stats : songshanTargetStats(mob.spawn), portraitUrl: mob.spawn.portraitUrl, claimed, claimedByOther,
-        ...(boss && { authoritativeHealth: true, returning, fighter }) });
+        ...(shared && { authoritativeHealth: true }), ...(boss && { returning, fighter }) });
       if (boss) {
         const ownEffects = this.state.statuses[id] ?? [];
         const sharedEffects = hunt.bossStatuses().filter(effect => effect.expiresAt === null || effect.expiresAt > this.now);
@@ -797,10 +832,10 @@ export class GameWorld {
       if (!this.state.mobs?.[id]) return;
       const before = this.state;
       // Boss casts and projectiles keep advancing even when the challenger stands still.
-      const scene = this.warFighter ? withoutRivals(before) : before;
+      const scene = this.fieldFighter ? withoutRivals(before) : before;
       const result = runBachLamHyTurn({ ...scene, now: this.now }, mob, saved, this.map,
         this.equipment.character.level, blocked);
-      this.combat.applyEncounter(() => this.warFighter ? restoreRivals(result.state, before) : result.state);
+      this.combat.applyEncounter(() => this.fieldFighter ? restoreRivals(result.state, before) : result.state);
       this.consumeEvents();
       if (before.nextId !== result.state.nextId || before.player.hp !== result.state.player.hp) this.dirty = true;
       const statuses = (this.state.statuses[id] ?? []).filter(effect => effect.source === id)
@@ -868,8 +903,10 @@ export class GameWorld {
       if (event.kind === "damage" && event.amount && (!event.source || event.playerReflection)) {
         let groupId: string | undefined;
         const priorOwner = playerId ? hunt.claimOwner(id) : undefined;
+        if (this.tongLieuFighter) { this.multiplayer?.tonglieu?.strike(this.tongLieuFighter, id, event.amount); continue; }
         const fighter = this.warFighter;
-        if (fighter) this.multiplayer?.war?.recordBossDamage(fighter.id, fighter.guild, Math.min(mob.hp, event.amount));
+        if (fighter?.field.canStrike && !fighter.field.canStrike(fighter, mob)) continue;
+        fighter?.field.recordDamage(fighter, mob, Math.min(mob.hp, event.amount));
         const killed = hunt.hit(id, event.amount, this.now, this.state.position, playerId, (bag, owner) => {
           this.changes.push({ type: "loot_created", lootId: bag.id, itemId: bag.item.itemId });
           if (owner === playerId) groupId = bag.groupId ?? bag.id;
@@ -884,11 +921,11 @@ export class GameWorld {
             awards.push(gained);
           }
         }
-        if (killed && mob.spawn.id === BACH_LAM_HY_ID && this.multiplayer) {
+        if (killed && fighter) fighter.field.defeated(fighter, mob, this.now);
+        else if (killed && mob.spawn.id === BACH_LAM_HY_ID && this.multiplayer) {
           const name = this.equipment.character.name;
-          if (fighter) this.multiplayer.war?.bossDefeated(name);
-          else this.multiplayer.onBachLamHyKill?.(name);
-          if (!fighter && this.random() < BACH_LAM_HY_VOUCHER_DROP_PERCENT / 100) {
+          this.multiplayer.onBachLamHyKill?.(name);
+          if (this.random() < BACH_LAM_HY_VOUCHER_DROP_PERCENT / 100) {
             this.changes.push({ type: "auto_voucher_drop", name, dropKey: `${this.multiplayer.songshanGeneration}:${id}`,
               ground: { map: this.mapId(), position: { ...mob.position }, expiresAt: this.now + SONGSHAN_BAG_LIFETIME_MS, groupId } });
           }
@@ -898,7 +935,7 @@ export class GameWorld {
         const before = mob.hp;
         hunt.clampHealth(id, event.amount, this.state.position);
         const fighter = this.warFighter;
-        if (fighter && mob.hp < before) this.multiplayer?.war?.recordBossDamage(fighter.id, fighter.guild, before - mob.hp);
+        if (fighter && mob.hp < before) fighter.field.recordDamage(fighter, mob, before - mob.hp);
       }
       else if (event.kind === "taunt") hunt.taunt(id, this.now, playerId);
       else if (event.kind === "miss" || event.kind === "immune" || event.kind === "absorb") {
@@ -1450,7 +1487,7 @@ export class GameWorld {
     }
     if (this.state.player.hp <= 0) return reject("player_defeated");
     if (this.duel) return reject("pet_unavailable", "Trân thú không được vào lôi đài.");
-    if (this.warFighter) return reject("pet_unavailable", "Trân thú không được vào Cổ Chiến Trường.");
+    if (this.fieldFighter) return reject("pet_unavailable", "Trân thú không được vào chiến trường.");
     const roster = this.data.pets ?? { pets: [], activePetId: null };
     const ownerLevel = this.equipment.character.level;
     if (intent.type === "hatch") {
@@ -1820,7 +1857,7 @@ export class GameWorld {
   }
 
   private rebirth() {
-    if (this.state.defeatedAt === undefined || this.duel || this.warFighter) return reject("invalid_state");
+    if (this.state.defeatedAt === undefined || this.duel || this.fieldFighter) return reject("invalid_state");
     this.combat.command({ type: "releaseSpirit" }, this.now);
     this.changeMap("luoyang", RELIVE_POINT);
     this.resetEncounter();
@@ -1846,7 +1883,8 @@ export class GameWorld {
 
   private duelBlocker() {
     if (this.duel) return "đang tỷ võ trên lôi đài";
-    if (this.warFighter) return "đang ở Cổ Chiến Trường";
+    if (this.warFighter) return `đang ở ${this.warFighter.field.name}`;
+    if (this.tongLieuFighter) return "đang đánh trận Tống Liêu";
     if (this.data.absentAt !== undefined) return "đang mất kết nối";
     if (this.state.player.hp <= 0) return "đang bị thương nặng";
     if (this.data.challengeEntry || this.fighting) return "đang khiêu chiến Thiên Tử";
@@ -1947,8 +1985,8 @@ export class GameWorld {
   // Both worlds run in one thread and never interleave inside a turn. The turn starts from the
   // opponent's current state and hands every change back before the opponent can run.
   private beginDuelTurn(wanted?: Recipient | null) {
-    if (this.warFighter) {
-      this.beginWarTurn(this.warFighter, wanted);
+    if (this.fieldFighter) {
+      this.beginWarTurn(this.fieldFighter, wanted);
       return;
     }
     const duel = this.duel;
@@ -1964,8 +2002,8 @@ export class GameWorld {
     const turn = this.duelTurn;
     this.duelTurn = undefined;
     if (!turn) return;
-    if (this.warFighter) {
-      this.endWarTurn(this.warFighter, turn);
+    if (this.fieldFighter) {
+      this.endWarTurn(this.fieldFighter, turn);
       return;
     }
     const foe = this.duelFoe;
@@ -2072,15 +2110,18 @@ export class GameWorld {
   }
 
   private isRival(peer: PeerRecipient) {
-    const self = this.warFighter;
-    const other = self && this.multiplayer?.war?.fighter(peer);
-    return !!other && other.guild !== self.guild;
+    const self = this.fieldFighter;
+    const other = this.rivalFighter(peer);
+    return !!self && !!other && other.team !== self.team;
   }
 
   guild() { return this.data.guild; }
   /** Bots get theirs from the administrator instead of the steward. */
   setGuild(guild: GuildId) { this.data.guild = guild; }
   warState() { return this.warFighter; }
+  tongLieuState() { return this.tongLieuFighter; }
+  /** A condition laid on this player by something that has no turn of its own. */
+  afflict(status: CombatStatus) { this.combat.command({ type: "applyStatus", recipient: "player", status }, this.now); }
   duelState() { return this.duelInfo; }
   /** Bots are never saved. */
   forgetChanges() {
@@ -2093,9 +2134,9 @@ export class GameWorld {
     return { position: combatPosition(this.state, now), alive: this.state.player.hp > 0 };
   }
 
-  private beginWarTurn(self: WarFighter, wanted?: Recipient | null) {
+  private beginWarTurn(self: FieldFighter, wanted?: Recipient | null) {
     const state = this.state;
-    let rivals: WarFighter[] = [];
+    let rivals: readonly FieldFighter[] = [];
     if (state.player.hp > 0 && self.protectedUntil <= this.now) {
       const keep = new Set<string>();
       for (const target of [wanted, state.selectedTarget, state.cast?.target, ...state.pendingHits.map(hit => hit.recipient)]) {
@@ -2105,7 +2146,8 @@ export class GameWorld {
       for (const id of Object.keys(state.statuses)) {
         if (isDuelRecipient(id) && state.statuses[id]?.some(effect => effect.source === undefined)) keep.add(publicRecipient(id));
       }
-      rivals = this.multiplayer?.war?.rivals(self, state.position, this.now, keep) ?? [];
+      rivals = (this.tongLieuFighter ? this.multiplayer?.tonglieu?.rivals(self, state.position, this.now, keep)
+        : this.warFighter?.field.rivals(this.warFighter, state.position, this.now, keep)) ?? [];
     }
     const own = duelRecipient(self.peerId);
     this.combat.applyEncounter(current => pullRivals(current, own, rivals.map(({ peerId, name, world }) => ({
@@ -2114,46 +2156,278 @@ export class GameWorld {
     this.duelTurn = { state: this.state, firstEventId: this.state.nextId };
   }
 
-  private endWarTurn(self: WarFighter, turn: NonNullable<GameWorld["duelTurn"]>) {
+  private endWarTurn(self: FieldFighter, turn: NonNullable<GameWorld["duelTurn"]>) {
     if (this.state === turn.state) return;
-    const war = this.multiplayer?.war;
     const struck = new Set<DuelRecipient>();
+    const hurt = new Map<DuelRecipient, number>();
     for (const event of this.state.events) {
-      if (event.id >= turn.firstEventId && !event.source && isDuelRecipient(event.target)) struck.add(event.target);
+      if (event.id < turn.firstEventId || event.source || !isDuelRecipient(event.target)) continue;
+      struck.add(event.target);
+      if (event.kind === "damage" && event.amount) hurt.set(event.target, (hurt.get(event.target) ?? 0) + event.amount);
     }
     for (const id of Object.keys(turn.state.mobs ?? {})) {
       if (!isDuelRecipient(id) || (!struck.has(id) && !rivalChanged(turn.state, this.state, id))) continue;
-      const rival = war?.fighter(publicRecipient(id) as PeerRecipient);
+      const rival = this.rivalFighter(publicRecipient(id) as PeerRecipient);
       if (!rival || rival.world.state.player.hp <= 0) continue;
+      const amount = Math.min(rival.world.state.player.hp, hurt.get(id) ?? 0);
       this.handBack(rival.world, turn);
-      if (rival.world.state.player.hp <= 0) war?.recordKill(self, rival);
+      const killed = rival.world.state.player.hp <= 0;
+      const tonglieu = this.multiplayer?.tonglieu;
+      if (this.tongLieuFighter && rival.world.tongLieuFighter && tonglieu) {
+        if (amount) tonglieu.recordHit(this.tongLieuFighter, rival.world.tongLieuFighter, amount);
+        if (killed) tonglieu.recordKill(this.tongLieuFighter, rival.world.tongLieuFighter);
+      } else if (killed && this.warFighter) this.warFighter.field.recordKill(this.warFighter, rival as WarFighter, this.now);
     }
   }
 
   private updateWar() {
-    const war = this.multiplayer?.war;
     const self = this.warFighter;
-    if (!war || (!self && !this.warInfo && !this.nearWarNpc())) return;
     if (self && this.state.defeatedAt !== undefined) {
       // A rival's blow is scored when it lands, so an unscored fall belongs to the boss or to lingering poison.
-      if (!self.fallen) war.recordDeath(self);
+      if (!self.fallen) self.field.recordDeath(self, this.now);
       if (this.now >= this.state.defeatedAt + WAR_RELIVE_MS) this.warRespawn(self);
     }
     if (self?.fallen && this.state.player.hp > 0) self.fallen = undefined;
+    this.updatePhoenix();
+    this.showWar();
+    this.showPhoenix();
+  }
+
+  private warTimes(self?: WarFighter) {
+    return { reviveAt: this.state.defeatedAt === undefined ? undefined : this.state.defeatedAt + WAR_RELIVE_MS,
+      protectedUntil: self && self.protectedUntil > this.now ? self.protectedUntil : undefined };
+  }
+
+  private updatePhoenix() {
+    const field = this.multiplayer?.phoenix;
+    const self = this.warFighter;
+    if (!field || self?.field !== field) return;
+    if (field.closing()) {
+      this.leaveWar();
+      return;
+    }
+    if (this.state.player.hp <= 0) return;
+    const prize = field.takePrize(self);
+    if (prize) field.hunt.dropPrize(prize.id, prize.items, this.state.position, this.now, self.id,
+      bag => this.changes.push({ type: "loot_created", lootId: bag.id, itemId: bag.item.itemId }));
+  }
+
+  private showPhoenix() {
+    const field = this.multiplayer?.phoenix;
+    const self = this.warFighter && this.warFighter.field === field ? this.warFighter : undefined;
+    if (!field || (!self && !this.phoenixInfo && !this.nearPhoenixNpc())) return;
+    const shared = field.view();
+    if (!shared) return;
+    if (!self && !this.nearPhoenixNpc()) {
+      this.phoenixInfo = undefined;
+      return;
+    }
+    const { captures = 0, flags = 0 } = (self && field.contributionOf(self.id)) ?? {};
+    const rewarded = !!self && field.rewarded(self);
+    const prize = rewarded ? this.availableBags().find(bag => bag.id.startsWith("phoenix:")) : undefined;
+    const next: PhoenixView = { ...shared, ...(self && { self: { kills: self.kills, deaths: self.deaths, captures, flags, ...this.warTimes(self),
+      ...(field.carrying(self) && { carrying: true }), ...(rewarded && { rewarded }), ...(prize && { prize: prize.groupId ?? prize.id }) } }) };
+    const old = this.phoenixInfo;
+    if (old && old.scores === next.scores && old.flag === next.flag && old.crystals === next.crystals && old.feed === next.feed &&
+        old.phase === next.phase && JSON.stringify(old.self) === JSON.stringify(next.self)) return;
+    this.phoenixInfo = next;
+  }
+
+  private nearPhoenixNpc() {
+    return this.town && !this.data.challengeEntry && withinRange(this.state.position, PHOENIX_NPC.point, PHOENIX_NPC_RANGE);
+  }
+
+  private phoenixIntent(intent: PhoenixIntent): ActionResult {
+    const field = this.multiplayer?.phoenix;
+    if (!field) return reject("war_unavailable", "Chưa thể vào Phượng Hoàng Cổ Thành lúc này.");
+    const self = this.warFighter?.field === field ? this.warFighter : undefined;
+    if (intent.type === "leave") {
+      if (!self) return reject("invalid_state");
+      this.leaveWar();
+      return ok;
+    }
+    if (intent.type === "flag") {
+      if (!self) return reject("invalid_state");
+      const reason = field.takeFlag(self, this.now);
+      if (reason) return reject("phoenix_flag", reason);
+      this.combat.dismount(this.now);
+      return { ok: true, message: "Đã đoạt Phượng Hoàng Kỳ. Mang về trụ của bang mình!" };
+    }
+    if (!this.nearPhoenixNpc()) return reject("npc_out_of_range", `Hãy tới gần ${PHOENIX_NPC.name}.`);
+    if (intent.type === "join") {
+      this.data.guild = intent.guild;
+      this.dirty = true;
+      return ok;
+    }
+    const reason = this.duelBlocker();
+    if (reason) return reject("war_unavailable", `Các hạ ${reason}, chưa thể vào Phượng Hoàng Cổ Thành.`);
+    if (!this.data.guild) return reject("war_guild", "Hãy chọn bang hội trước.");
+    if (field.view()?.phase === "over") return reject("war_unavailable", "Trận vừa kết thúc. Xin đợi một lát rồi vào trận mới.");
+    const home = PHOENIX_CORNER_OF_GUILD[GUILDS.findIndex(({ id }) => id === this.data.guild)] * 2;
+    this.enterField(field, intent.gate ?? home + Math.floor(this.random() * 2));
+    return ok;
+  }
+
+  private showWar() {
+    const war = this.multiplayer?.war;
+    const self = this.warFighter && this.warFighter.field === war ? this.warFighter : undefined;
+    if (!war || (!self && !this.warInfo && !this.nearWarNpc())) return;
     const shared = war.view();
     if (!shared) return;
     if (!self && !this.nearWarNpc()) {
       this.warInfo = undefined;
       return;
     }
-    const reviveAt = this.state.defeatedAt === undefined ? undefined : this.state.defeatedAt + WAR_RELIVE_MS;
-    const protectedUntil = self && self.protectedUntil > this.now ? self.protectedUntil : undefined;
+    const { reviveAt, protectedUntil } = this.warTimes(self);
     const old = this.warInfo;
     if (old && old.scores === shared.scores && old.boss === shared.boss && old.feed === shared.feed && !old.self === !self &&
         old.self?.kills === self?.kills && old.self?.deaths === self?.deaths &&
         (!self || (old.self?.reviveAt === reviveAt && old.self?.protectedUntil === protectedUntil))) return;
     this.warInfo = { ...shared, ...(self && { self: { kills: self.kills, deaths: self.deaths, reviveAt, protectedUntil } }) };
   }
+
+  private nearTongLieuNpc() {
+    return this.town && !this.data.challengeEntry && withinRange(this.state.position, TONGLIEU_NPC.point, TONGLIEU_NPC_RANGE);
+  }
+
+  private updateTongLieu() {
+    const field = this.multiplayer?.tonglieu;
+    if (!field) return;
+    const playerId = this.multiplayer!.playerId;
+    const seat = this.tongLieuFighter ? undefined : field.seatFor(playerId);
+    if (seat) this.enterTongLieu(seat);
+    const self = this.tongLieuFighter;
+    if (self) {
+      if (field.phase() === "idle" || field.phase() === "signup") this.leaveTongLieu(false);
+      else this.holdTongLieuGround(field, self);
+    }
+    // Rolled when the match ended, perhaps while this player was away.
+    const won = field.takeReward(playerId);
+    if (won && won.at > (this.data.tongLieuPaidAt ?? 0)) {
+      this.data.tongLieuReward = won;
+      this.data.tongLieuPaidAt = won.at;
+      this.dirty = true;
+    }
+    this.showTongLieu(field);
+  }
+
+  private holdTongLieuGround(field: TongLieuField, self: TongLieuFighter) {
+    if (this.state.defeatedAt !== undefined) {
+      if (!self.fallen) field.recordDeath(self);
+      if (this.now >= this.state.defeatedAt + TONGLIEU_RELIVE_MS) this.respawnTongLieu(field, self);
+    } else if (this.state.player.hp > 0) self.fallen = undefined;
+    const { position } = this.state;
+    if (!field.outOfBounds(self, position)) this.allowedPoint = position;
+    else if (this.allowedPoint && !this.state.flight && this.state.player.hp > 0) {
+      this.stop();
+      this.combat.command({ type: "syncPosition", position: this.allowedPoint }, this.now);
+      this.lastPosition = this.state.position;
+      this.markPeerRelocation();
+      this.positionDirty = true;
+    }
+  }
+
+  private showTongLieu(field: TongLieuField) {
+    const self = this.tongLieuFighter;
+    const signed = field.isSigned(this.multiplayer!.playerId);
+    const reward = this.data.tongLieuReward;
+    const shared = self || signed || this.nearTongLieuNpc() ? field.view() : undefined;
+    if (!shared) { this.tongLieuInfo = undefined; return; }
+    const old = this.tongLieuInfo;
+    let own: TongLieuView["self"];
+    if (self) {
+      own = { side: self.side, points: field.pointsOf(self), kills: self.seat.kills, deaths: self.seat.deaths, assists: self.seat.assists, rank: field.rank(self.id),
+        reviveAt: this.state.defeatedAt === undefined ? undefined : this.state.defeatedAt + TONGLIEU_RELIVE_MS,
+        protectedUntil: self.protectedUntil > this.now ? self.protectedUntil : undefined };
+      const last = old?.self;
+      if (last && (Object.keys(own) as (keyof typeof own)[]).every(key => own![key] === last[key])) own = last;
+    }
+    if (old && old.phase === shared.phase && old.feed === shared.feed && old.structures === shared.structures && old.signups === shared.signups &&
+        old.until === shared.until && old.self === own && !!old.signed === signed && old.reward === reward) return;
+    this.tongLieuInfo = { ...shared, ...(signed && { signed: true }), ...(own && { self: own }), ...(reward && { reward }) };
+  }
+
+  private tongLieuIntent(intent: TongLieuIntent): ActionResult {
+    const field = this.multiplayer?.tonglieu;
+    if (!field) return reject("tonglieu_unavailable", "Chưa thể đánh trận Tống Liêu lúc này.");
+    const playerId = this.multiplayer!.playerId;
+    if (intent.type === "leave") {
+      if (!this.tongLieuFighter) return reject("invalid_state");
+      this.leaveTongLieu(false);
+      return { ok: true, message: "Đã rời trận Tống Liêu." };
+    }
+    if (intent.type === "cancel") {
+      return field.cancel(playerId) ? { ok: true, message: "Đã hủy ghi danh Tống Liêu." } : reject("invalid_state", "Các hạ chưa ghi danh.");
+    }
+    if (!this.nearTongLieuNpc()) return reject("npc_out_of_range", `Hãy tới gần ${TONGLIEU_NPC.name}.`);
+    const reward = this.data.tongLieuReward;
+    if (intent.type === "claim") {
+      if (!reward) return reject("tonglieu_reward", "Các hạ không có phần thưởng nào đang chờ.");
+      const result = this.applyInventoryActions(reward.items.map(item => ({ type: "pickupLoot", item })));
+      if (!result.ok) return result;
+      this.data.tongLieuReward = undefined;
+      return { ok: true, message: "Đã nhận thưởng Tống Liêu. Đồ nằm trong Tay nải." };
+    }
+    if (reward) return reject("tonglieu_reward", "Hãy nhận phần thưởng trận trước rồi mới ghi danh.");
+    if (this.state.schoolId === null) return reject("tonglieu_school", "Hãy gia nhập môn phái trước.");
+    if (field.phase() !== "signup") return reject("tonglieu_closed", "Chưa tới giờ ghi danh Tống Liêu.");
+    field.signup(playerId, this.equipment.character.name, this.now);
+    return { ok: true, message: "Đã ghi danh. Tới giờ, các hạ sẽ được đưa thẳng vào trận." };
+  }
+
+  private tongLieuCamp(field: TongLieuField, side: TongLieuFighter["side"]) {
+    const { camp, heading } = field.camp(side);
+    const map = this.geography.maps.tonglieu;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const point = { x: camp.x + (this.random() - 0.5) * 16, z: camp.z + (this.random() - 0.5) * 16 };
+      if (map.canStand(point) && map.direct(camp, point)) return { point, heading };
+    }
+    return { point: { x: camp.x, z: camp.z }, heading };
+  }
+
+  private arriveInCamp(field: TongLieuField, side: TongLieuFighter["side"]) {
+    const { point, heading } = this.tongLieuCamp(field, side);
+    this.changeMap("tonglieu", point);
+    this.data.heading = heading;
+    this.lastPosition = this.allowedPoint = this.state.position;
+    this.combat.command({ type: "treatment" }, this.now);
+    this.combat.syncMobs([], this.map.bounds, this.now);
+  }
+
+  private enterTongLieu(seat: TongLieuSeat) {
+    const field = this.multiplayer?.tonglieu;
+    if (!field || this.tongLieuFighter || this.data.absentAt !== undefined) return;
+    if (this.warFighter) this.leaveWar();
+    if (this.duel) this.leaveDuel();
+    if (this.state.defeatedAt !== undefined) this.combat.command({ type: "releaseSpirit" }, this.now);
+    // Whatever cannot be dropped at once, such as the trial of the Emperor, holds the seat open for a while.
+    if (this.duelBlocker()) return;
+    this.sheathePet();
+    this.closeRequests("Chiến Trường Tống Liêu");
+    this.combat.dismount(this.now);
+    this.arriveInCamp(field, seat.side);
+    this.tongLieuFighter = field.join({ world: this, id: this.multiplayer!.playerId, peerId: this.ownerPeerId(), name: this.equipment.character.name }, seat, this.now);
+  }
+
+  private respawnTongLieu(field: TongLieuField, self: TongLieuFighter) {
+    this.combat.command({ type: "releaseSpirit" }, this.now);
+    this.arriveInCamp(field, self.side);
+    self.fallen = undefined;
+    self.protectedUntil = this.now + TONGLIEU_PROTECT_MS;
+  }
+
+  /** `coming` keeps the seat for a player whose connection dropped. */
+  leaveTongLieu(coming: boolean) {
+    const self = this.tongLieuFighter;
+    if (!self) return;
+    this.multiplayer?.tonglieu?.leave(self, this.now, coming);
+    this.tongLieuFighter = undefined;
+    this.duelTurn = undefined;
+    this.allowedPoint = undefined;
+    this.returnFromTongLieu();
+  }
+
+  private returnFromTongLieu() { this.returnFromWar({ x: TONGLIEU_NPC.point.x, z: TONGLIEU_NPC.point.z - 2 }); }
 
   private takeStarterSet(): ActionResult {
     if (this.data.starterSet) return reject("starter_set_taken", "Các hạ đã nhận bộ trang bị này rồi.");
@@ -2173,7 +2447,7 @@ export class GameWorld {
   private warIntent(intent: WarIntent): ActionResult {
     if (!this.multiplayer?.war) return reject("war_unavailable", "Chưa thể vào Cổ Chiến Trường lúc này.");
     if (intent.type === "leave") {
-      if (!this.warFighter) return reject("invalid_state");
+      if (this.warFighter?.field !== this.multiplayer.war) return reject("invalid_state");
       this.leaveWar();
       return ok;
     }
@@ -2195,13 +2469,14 @@ export class GameWorld {
     return ok;
   }
 
-  private warGate(gate?: number) {
-    const index = gate !== undefined && WAR_GATES[gate] ? gate : Math.floor(this.random() * WAR_GATES.length);
-    const { x, z } = WAR_GATES[index];
+  private warGate({ gates, map }: Battlefield, gate?: number) {
+    const index = gate !== undefined && gates[gate] ? gate : Math.floor(this.random() * gates.length);
+    const { x, z } = gates[index];
+    const terrain = this.geography.maps[map];
     // Spread arrivals out so a crowd does not stand on one spot.
     for (let attempt = 0; attempt < 8; attempt++) {
       const point = { x: x + (this.random() - 0.5) * 8, z: z + (this.random() - 0.5) * 8 };
-      if (this.geography.maps.cochien.canStand(point) && this.geography.maps.cochien.direct({ x, z }, point)) return { index, point };
+      if (terrain.canStand(point) && terrain.direct({ x, z }, point)) return { index, point };
     }
     return { index, point: { x, z } };
   }
@@ -2209,27 +2484,35 @@ export class GameWorld {
   /** The caller has checked that the player may enter. */
   enterWar(gate?: number) {
     const war = this.multiplayer?.war;
+    if (war) this.enterField(war, gate);
+  }
+
+  enterField(field: Battlefield, gate?: number) {
     const guild = this.data.guild;
-    if (!war || !guild || this.warFighter) return;
-    const petId = this.data.pets?.activePetId;
-    if (petId && this.data.pets) {
-      this.data.warPetId = petId;
-      this.setPetRoster({ ...this.data.pets, activePetId: null });
-    }
-    this.closeRequests();
+    if (!guild || this.warFighter) return;
+    this.sheathePet();
+    this.closeRequests(field.name);
     this.combat.dismount(this.now);
-    const { index, point } = this.warGate(gate);
-    this.changeMap("cochien", point);
+    const { index, point } = this.warGate(field, gate);
+    this.changeMap(field.map, point);
     this.lastPosition = this.state.position;
     this.combat.command({ type: "treatment" }, this.now);
     this.combat.syncMobs([], this.map.bounds, this.now);
-    this.warFighter = war.join({ world: this, id: this.multiplayer!.playerId, peerId: this.ownerPeerId(), name: this.equipment.character.name,
+    this.warFighter = field.join({ world: this, id: this.multiplayer!.playerId, peerId: this.ownerPeerId(), name: this.equipment.character.name,
       guild, protectedUntil: this.now + WAR_PROTECT_MS, gate: index });
   }
 
-  private closeRequests() {
+  /** The companion waits outside while its owner is on a battlefield. */
+  private sheathePet() {
+    const petId = this.data.pets?.activePetId;
+    if (!petId || !this.data.pets) return;
+    this.data.warPetId = petId;
+    this.setPetRoster({ ...this.data.pets, activePetId: null });
+  }
+
+  private closeRequests(place: string) {
     for (const request of [this.duelInvite, this.duelSent]) {
-      if (request) this.multiplayer?.lookupPeer?.(request.peer)?.world.closeDuelRequest(this.ownerPeerId(), `${this.equipment.character.name} đã vào Cổ Chiến Trường.`);
+      if (request) this.multiplayer?.lookupPeer?.(request.peer)?.world.closeDuelRequest(this.ownerPeerId(), `${this.equipment.character.name} đã vào ${place}.`);
     }
     if (!this.duelInvite && !this.duelSent) return;
     this.duelInvite = undefined;
@@ -2239,8 +2522,8 @@ export class GameWorld {
 
   private warRespawn(self: WarFighter) {
     this.combat.command({ type: "releaseSpirit" }, this.now);
-    const { point } = this.warGate(self.gate);
-    this.changeMap("cochien", point);
+    const { point } = this.warGate(self.field, self.gate);
+    this.changeMap(self.field.map, point);
     this.lastPosition = this.state.position;
     this.combat.command({ type: "treatment" }, this.now);
     this.combat.syncMobs([], this.map.bounds, this.now);
@@ -2250,15 +2533,16 @@ export class GameWorld {
 
   leaveWar() {
     if (!this.warFighter) return;
-    this.multiplayer?.war?.leave(this.warFighter.peerId);
+    const { field, peerId } = this.warFighter;
+    field.leave(peerId);
     this.warFighter = undefined;
     this.duelTurn = undefined;
-    this.returnFromWar();
+    this.returnFromWar(field.entrance);
   }
 
-  private returnFromWar() {
+  private returnFromWar(entrance: ArenaPoint) {
     if (this.state.defeatedAt !== undefined) this.combat.command({ type: "releaseSpirit" }, this.now);
-    this.changeMap("luoyang", { x: WAR_NPC.point.x, z: WAR_NPC.point.z - 2 });
+    this.changeMap("luoyang", { x: entrance.x, z: entrance.z });
     this.lastPosition = this.state.position;
     const petId = this.data.warPetId;
     this.data.warPetId = undefined;
@@ -2364,7 +2648,7 @@ export class GameWorld {
   private performPrepared(action: GameAction, planned?: ArenaPoint[]): ActionResult {
     const map = this.data.map;
     // Attacking gives up the shelter of a fresh arrival.
-    if (this.warFighter && (action.type === "cast" || action.type === "attack")) this.warFighter.protectedUntil = 0;
+    if (this.fieldFighter && (action.type === "cast" || action.type === "attack")) this.fieldFighter.protectedUntil = 0;
     this.beginDuelTurn(action.type === "select" || action.type === "attack" ? action.target : undefined);
     const result = this.applyAction(action, planned);
     this.endDuelTurn();
@@ -2471,6 +2755,7 @@ export class GameWorld {
         case "mount": {
           if (!this.equipment.equipped[MOUNT_SLOT]) return reject("mount_required");
           const mounted = this.state.mounted;
+          if (!mounted && this.warFighter && this.multiplayer?.phoenix?.carrying(this.warFighter)) return reject("combat_blocked", "Đang giữ cờ, không thể cưỡi ngựa.");
           const started = this.combat.toggleMount(this.now);
           return started || (mounted && !this.state.mounted) ? ok : reject("combat_blocked");
         }
@@ -2513,6 +2798,8 @@ export class GameWorld {
         }
         case "duel": return this.duelIntent(action.intent);
         case "war": return this.warIntent(action.intent);
+        case "tonglieu": return this.tongLieuIntent(action.intent);
+        case "phoenix": return this.phoenixIntent(action.intent);
         case "starterSet": return this.takeStarterSet();
         case "challenge": return this.challenge();
         case "confirmThienTuVictory":
@@ -2562,6 +2849,7 @@ export class GameWorld {
       this.songshan.finishPickup(id, committed);
       this.arena?.finishPickup(id, committed);
       this.multiplayer?.war?.hunt.finishPickup(id, committed);
+      this.multiplayer?.phoenix?.hunt.finishPickup(id, committed);
     }
   }
   releaseUncommittedPickups() {
@@ -2569,7 +2857,7 @@ export class GameWorld {
     this.pickups.clear();
   }
   needsFastFrame() {
-    return !!this.duel || !!this.warFighter || (!this.town && (!this.multiplayer || this.auto.enabled)) || this.fighting || this.guards.phase() === "returning" ||
+    return !!this.duel || !!this.fieldFighter || (!this.town && (!this.multiplayer || this.auto.enabled)) || this.fighting || this.guards.phase() === "returning" ||
       !!this.direction || this.path.length > 0 || isPeerRecipient(this.state.selectedTarget) || nextCombatDeadline(this.state) < Infinity ||
       this.huntHits.length > 0 || !!this.hunt?.hasMovingMobNear(this.state.position, MOB_VIEW_EXIT_RANGE) ||
       !!(this.worldPet?.moving || this.worldPet?.followPath || this.worldPet?.followSearch || this.worldPet?.order || this.worldPet?.strike ||
@@ -2607,7 +2895,7 @@ export class GameWorld {
     const peer = peerId ? state.peers?.[peerId] : undefined;
     const oldPeer = peerId ? before.peers?.[peerId] : undefined;
     return this.data.map !== previous.map || this.duelInfo !== previous.duel ||
-      this.warInfo !== previous.war || this.data.guild !== previous.guild || this.data.starterSet !== previous.starterSet || state.nextId !== before.nextId ||
+      this.warInfo !== previous.war || this.tongLieuInfo !== previous.tonglieu || this.phoenixInfo !== previous.phoenix || this.data.guild !== previous.guild || this.data.starterSet !== previous.starterSet || state.nextId !== before.nextId ||
       this.data.pets !== previous.pets || !samePetDetails(previous.activePet, this.activePetView()) ||
       this.currentWeaponShowcase() !== previous.weaponShowcase ||
       !!this.data.challengeEntry !== previous.challenging || this.fightingBachLamHy !== !!previous.fightingBachLamHy ||
@@ -2654,7 +2942,7 @@ export class GameWorld {
   }
 
   private checkpointMobs() {
-    if (this.data.map === "cochien") return;
+    if (isBattleMap(this.data.map)) return;
     const { mobs, statuses, selectedTarget, cast, pendingHits, traps, mobTurn, position } = this.state;
     // Area effects can read targets outside their explicit recipient list during restore.
     if (!this.multiplayer || this.town || !mobs || cast || traps.length || mobTurn) return mobs;
@@ -2702,7 +2990,7 @@ export class GameWorld {
     this.data.collectedLoot = collectedLoot;
     const state: WorldState = { ...this.data, at: this.now, combat: { ...combat,
       cast: combat.cast?.skillId === PET_SUMMON_SKILL.id ? null : combat.cast, mobs: this.checkpointMobs(),
-      ...(this.data.map === "cochien" && { statuses: { player: combat.statuses.player, dummy: [] } }),
+      ...(isBattleMap(this.data.map) && { statuses: { player: combat.statuses.player, dummy: [] } }),
       events: combat.events.filter(event => event.at >= this.now - 10_000) },
       songshan: this.multiplayer ? undefined : this.songshan.checkpoint(),
       arena: this.multiplayer ? undefined : this.arena?.checkpoint(), boss: this.battle.checkpoint(), guards: this.guards.checkpoint(),
@@ -2740,10 +3028,10 @@ export class GameWorld {
     return {
       type: "snapshot", revision, serverTime: this.now, map: this.data.map, position: state.position, heading: this.data.heading,
       hoaDang: this.data.hoaDang && this.hoaDangStatus(),
-      duel: this.duelInfo, war: this.warInfo, guild: this.data.guild, starterSet: this.data.starterSet,
+      duel: this.duelInfo, war: this.warInfo, phoenix: this.phoenixInfo, tonglieu: this.tongLieuInfo, guild: this.data.guild, starterSet: this.data.starterSet,
       challenging: !!this.data.challengeEntry, fightingBachLamHy: this.fightingBachLamHy,
       walkGoal: this.path.at(-1) ?? null,
-      combat: { ...state, ...(this.warFighter && { statuses: this.warStatuses() }), now: this.now, events: state.events.filter(event => event.at >= this.now - 3_000), randomSeed: 0, pendingHits: [] },
+      combat: { ...state, ...(this.fieldFighter && { statuses: this.warStatuses() }), now: this.now, events: state.events.filter(event => event.at >= this.now - 3_000), randomSeed: 0, pendingHits: [] },
       shortcuts: this.data.shortcuts ?? {},
       equipment: includeEquipment ? this.equipment : undefined,
       pets: this.data.pets, activePet: this.activePetView(),

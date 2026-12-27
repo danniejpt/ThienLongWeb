@@ -1,0 +1,67 @@
+.ld-phoenix-board header { display: flex; align-items: center; gap: 6px; }
+.ld-phoenix-board header strong { flex: 1; color: #ffb14a; }
+.ld-phoenix-board header time { font-variant-numeric: tabular-nums; }
+.ld-phoenix-board header button { padding: 0 7px; }
+.ld-phoenix-board p { margin: 4px 0; }
+.ld-phoenix-board ul { margin: 4px 0; padding: 0; list-style: none; }
+
+.ld-phoenix-scores li { display: grid; grid-template-columns: 66px 1fr 22px; align-items: center; gap: 4px; margin-top: 2px; text-align: left; }
+.ld-phoenix-scores li > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.ld-phoenix-board li[data-own] { color: #8df08a; }
+.ld-phoenix-bar { position: relative; height: 14px; background: #1c1512; border: 1px solid #6b3a22; }
+.ld-phoenix-bar i { position: absolute; inset: 0 auto 0 0; opacity: 0.75; }
+.ld-phoenix-bar b { position: absolute; inset: 0; color: #fff; font-weight: 400; line-height: 13px; text-align: center; text-shadow: 0 0 2px #000, 0 1px 2px #000; }
+
+.ld-phoenix-map {
+  position: relative;
+  float: left;
+  width: 104px;
+  height: 104px;
+  margin: 2px 8px 2px 0;
+  background: url("/assets/lac-duong-local/phuonghoang/minimap.mobile.webp") center / 100% 100%;
+  border: 1px solid #a07a35;
+}
+.ld-phoenix-map span { position: absolute; width: 10px; height: 10px; border: 1px solid #fff; transform: translate(-50%, -50%) rotate(45deg); }
+.ld-phoenix-map span[data-kind="flag"] { width: 9px; height: 9px; border-color: #7a1410; border-radius: 50%; }
+.ld-phoenix-map span[data-kind="self"] { width: 6px; height: 6px; background: #5dff5a; border-color: #0b3d0a; border-radius: 50%; }
+
+.ld-phoenix-crystals { overflow: hidden; }
+.ld-phoenix-crystals li { display: flex; align-items: center; gap: 5px; height: 22px; }
+.ld-phoenix-crystals i { width: 9px; height: 9px; border: 1px solid #fff; transform: rotate(45deg); }
+.ld-phoenix-crystals span { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.ld-phoenix-flag { clear: both; color: #ffd98a; }
+.ld-phoenix-flag[data-own] { color: #8df08a; font-weight: 700; }
+.ld-phoenix-take { width: 100%; }
+
+.ld-phoenix-result {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  z-index: 6;
+  width: 300px;
+  padding: 10px 16px 12px;
+  color: #f2e6c4;
+  text-align: center;
+  background: rgb(20 14 8 / 84%);
+  border: 1px solid #c79a4a;
+  font: 13px/1.45 "LD Tahoma", Tahoma, sans-serif;
+  transform: translateX(-50%);
+}
+.ld-phoenix-result h2 { margin: 0 0 6px; font-size: 20px; }
+.ld-phoenix-result ol { margin: 0 0 8px; padding: 0 0 0 22px; text-align: left; }
+.ld-phoenix-result li > span:first-child { display: inline-block; width: 150px; }
+.ld-phoenix-result li > span + span { display: inline-block; width: 74px; }
+.ld-phoenix-result button { display: block; margin: 0 auto 8px; padding: 4px 18px; color: #fff3c4; background: #6d1f17; border: 1px solid #c79a4a; cursor: inherit; }
+.ld-phoenix-result button:hover { background: #8b2a1f; }
+.ld-phoenix-result small { font-size: 12px; color: #d9ccaa; }
+
+.ld-map-point { position: absolute; z-index: 1; width: 12px; height: 12px; border: 1px solid #fff; transform: translate(-50%, -50%) rotate(45deg); pointer-events: none; }
+.ld-map-point[data-kind="flag"] { border-color: #7a1410; border-radius: 50%; }
+
+@media (max-width: 900px), (max-height: 520px) {
+  .ld-phoenix-map, .ld-phoenix-crystals, .ld-phoenix-board .ld-war-feed, .ld-phoenix-board footer span { display: none; }
+  .ld-phoenix-board { top: 50px; width: 176px; padding: 5px 7px; font-size: 11px; line-height: 1.3; }
+  .ld-phoenix-board footer { justify-content: flex-end; margin-top: 2px; }
+  .ld-phoenix-result { top: 8%; }
+}

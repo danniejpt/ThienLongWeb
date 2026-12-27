@@ -5,6 +5,7 @@ import { isPeerRecipient, isPetRecipient, type ArenaPoint, type CombatCatalog, t
 import { PEER_EVENT_WINDOW_MS, type OnlinePlayer, type PeerCombatEvent } from "@/lib/luoyang-online/presence";
 import { skillReleasePose, type ActorComboPhase, type ActorPoseSample } from "./actor";
 import type { LightStepAsset } from "./client-assets";
+import type { CrowdLevel } from "./crowd-load";
 import type { createCombatProjectiles, HitTarget } from "./combat-projectiles";
 import { createLightStepRibbons, type LightStepRibbonPhase } from "./light-step-ribbons";
 
@@ -13,7 +14,15 @@ export type PeerCombatActors = {
   weaponVariant: (id: string) => number | undefined;
   comboPhase: (id: string) => ActorComboPhase | undefined;
   flightRibbon: (id: string) => LightStepRibbonPhase | undefined;
+  /** How far bystanders are cut back, and who is spared because the player is aiming at them. */
+  crowd?: () => { level: CrowdLevel; selected?: string };
 };
+
+/** By crowd level: the share of particles kept, and how many players show the glow of their lasting effects. */
+const BYSTANDER_DENSITY = [1, 0.7, 0.45, 0.3] as const;
+const GLOWING_PLAYERS = [Infinity, 14, 8, 4] as const;
+/** From this level, casting flashes and hits between other players are left out. */
+const PLAIN_CASTS_LEVEL = 2;
 
 type PeerPlayback = {
   seenAt: number;
@@ -108,6 +117,9 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
     const signal = publicScene.signal;
     const activeCasts: string[] = [];
     const statuses: Parameters<typeof effects.syncPeerStatuses>[0][number][] = [];
+    const { level, selected } = actors.crowd?.() ?? { level: 0 as const, selected: undefined };
+    const density = BYSTANDER_DENSITY[level];
+    const glowing = new Map<Object3D, number>();
     const localId = selfId === undefined ? undefined : `peer:${selfId}`;
     const localTarget: HitTarget = { root: localRoot, hitHeight: 1.12, headHeight: 1.96, animatedAttachments: true };
     const ready = effects.ready();
@@ -118,6 +130,10 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
       if (isPeerRecipient(id)) return id === localId ? localTarget : actors.target(id.slice(5));
       return targetObject(id);
     }
+
+    /** Whatever involves the player or their target is always shown in full. */
+    const concerns = (caster: string, target: Recipient | undefined) => level === 0 || caster === selected ||
+      (target !== undefined && (target === localId || (selected !== undefined && target === `peer:${selected}`)));
 
     for (const player of players) {
       if (player.challenging) continue;
@@ -141,11 +157,14 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
           if (!target) continue;
           target.root.getWorldPosition(targetBounds.center).y += target.hitHeight;
           if (frustum && !frustum.intersectsSphere(targetBounds)) continue;
+          const concerned = concerns(player.id, event.target);
+          if (event.kind === "impact" && !concerned && level >= PLAIN_CASTS_LEVEL) continue;
           const { root: fallback, hitHeight } = pointTarget(event.origin ?? player.position, 1.12);
           fallback.rotation.y = player.heading;
-          if (event.kind === "impact") effects.playImpact(event.skillId, event.at, fallback, target, signal);
+          if (event.kind === "impact") effects.playImpact(event.skillId, event.at, fallback, target, signal, concerned ? 1 : density);
           else effects.play({ skillId: event.skillId, phase: "release", now: event.at, hitAt: event.hitAt,
-            caster: fallback, casterHitHeight: hitHeight, skillVariant, target, projectile: "only", signal });
+            caster: fallback, casterHitHeight: hitHeight, skillVariant, target, projectile: "only", signal,
+            density: concerned ? 1 : density });
           (peer.offscreenPlayed ??= new Set()).add(event.id);
         }
         continue;
@@ -174,9 +193,11 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
 
       function play(event: Omit<PeerCombatEvent, "id">, sustained?: string, offscreen = false) {
         if (event.kind === "interrupt") return;
+        const concerned = concerns(player.id, event.target);
+        const plain = !concerned && level >= PLAIN_CASTS_LEVEL;
         let target = targetFor(event.target, event.targetPosition);
         if (event.kind === "impact") {
-          if (target && !offscreen) effects.playImpact(event.skillId, event.at, caster.root, target, signal);
+          if (target && !offscreen && !plain) effects.playImpact(event.skillId, event.at, caster.root, target, signal, concerned ? 1 : density);
           return;
         }
         if (!event.phase) return;
@@ -184,9 +205,10 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
         const args = {
           skillId: event.skillId, now: event.at, hitAt: event.hitAt, castId: sustained, skillVariant,
           caster: caster.root, target, origin: event.origin && toWorld(event.origin), signal,
+          density: concerned ? 1 : density,
         };
         if (event.castId === undefined || event.castId !== peer.startedCast) {
-          effects.play({ ...args, phase: "start" });
+          if (!plain) effects.play({ ...args, phase: "start" });
           peer.startedCast = event.castId;
         }
         // Expired charge/channel attachments should not be recreated on late frames.
@@ -215,6 +237,10 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
 
       const combo = actors.comboPhase(player.id);
       if (combo) effects.updateMeleeCombo(now, caster.root, defaultAttacks.get(player.schoolId ?? -1), skillVariant, combo, signal);
+      if (player.statuses?.length && Number.isFinite(GLOWING_PLAYERS[level])) {
+        const at = caster.root.matrixWorld.elements, own = localRoot.matrixWorld.elements;
+        glowing.set(caster.root, player.id === selected ? -1 : (at[12] - own[12]) ** 2 + (at[14] - own[14]) ** 2);
+      }
       for (const status of player.statuses ?? []) {
         if (status.appliedAt > now || (status.expiresAt !== null && status.expiresAt <= now)) continue;
         statuses.push({ key: `${player.id}:${status.instanceId}`, presentationId: status.presentationId, target: caster,
@@ -228,7 +254,10 @@ export function createPeerCombatVisuals({ scene, effects, catalog, skills, toWor
       peer.sustained = undefined;
       if (now - peer.seenAt > PEER_EVENT_WINDOW_MS) playback.delete(id);
     }
-    effects.syncPeerStatuses(statuses, signal);
+    if (glowing.size > GLOWING_PLAYERS[level]) {
+      const nearest = new Set([...glowing].sort((left, right) => left[1] - right[1]).slice(0, GLOWING_PLAYERS[level]).map(([root]) => root));
+      effects.syncPeerStatuses(statuses.filter(status => nearest.has(status.target.root)), signal, density);
+    } else effects.syncPeerStatuses(statuses, signal, density);
     return activeCasts;
   }
 

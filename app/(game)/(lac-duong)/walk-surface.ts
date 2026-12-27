@@ -6,16 +6,21 @@ type WalkTriangle = {
   acx: number; acy: number; acz: number;
   inverseArea: number;
   onBridge: boolean;
+  maxRise: number;
 };
 
 const FLOOR_MATERIAL = /^新洛阳(?:地板\d+|民居地砖|(?:民房台阶|民居台阶|阶梯)\d+)$/;
 const TRAINING_HALL = /新洛阳练武场主楼/;
 const TRAINING_CARPET = "新洛阳练武场地毯";
 const STAIR_RAIL = /台阶边/;
-export const BRIDGE_MODEL = /公用桥|武当剑河桥|石桥|木桥/;
+export const BRIDGE_MODEL = /公用桥|武当剑河桥|石桥|木桥|^Walk[ _]Surface/;
+/** A map may bring its floors as one unseen mesh. */
+export const HIDDEN_WALK_SURFACE = /^Walk[ _]Surface/;
 const CELL_SIZE = 4;
 const MAX_SURFACE_RISE = 1.4;
 const MAX_BRIDGE_RISE = 12;
+/** Floors a map brings itself hold only places to walk on, some of them far above the bed of a lake. */
+const MAX_MAP_FLOOR_RISE = 16;
 const MIN_UPWARD_NORMAL = 0.5;
 const BRIDGE_GAP_DISTANCES = [0.12, 0.24, 0.36, 0.48];
 const cell = (position: number) => Math.floor(position / CELL_SIZE);
@@ -43,10 +48,13 @@ export function createWalkSurface(
     if (!mesh.isMesh) return;
     let onTrainingHall = false;
     let onBridge = false;
+    let maxRise = MAX_SURFACE_RISE;
     for (let owner: THREE.Object3D | null = mesh; owner && owner !== city; owner = owner.parent) {
       if (STAIR_RAIL.test(owner.name)) return;
       onTrainingHall ||= TRAINING_HALL.test(owner.name);
       onBridge ||= BRIDGE_MODEL.test(owner.name);
+      if (HIDDEN_WALK_SURFACE.test(owner.name)) maxRise = MAX_MAP_FLOOR_RISE;
+      else if (onBridge) maxRise = Math.max(maxRise, MAX_BRIDGE_RISE);
     }
 
     const { geometry, material } = mesh;
@@ -78,7 +86,7 @@ export function createWalkSurface(
             abx: ab.x, aby: ab.y, abz: ab.z,
             acx: ac.x, acy: ac.y, acz: ac.z,
             inverseArea: 1 / normal.y,
-            onBridge,
+            onBridge, maxRise,
           };
           for (let z = cell(Math.min(a.z, b.z, c.z)); z <= cell(Math.max(a.z, b.z, c.z)); z++) {
             for (let x = cell(Math.min(a.x, b.x, c.x)); x <= cell(Math.max(a.x, b.x, c.x)); x++) {
@@ -112,7 +120,7 @@ export function createWalkSurface(
       const v = (face.abz * dx - face.abx * dz) * face.inverseArea;
       if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue;
       const top = face.y + u * face.aby + v * face.acy;
-      if (top <= terrain + (face.onBridge ? MAX_BRIDGE_RISE : MAX_SURFACE_RISE)) height = Math.max(height, top);
+      if (top <= terrain + face.maxRise) height = Math.max(height, top);
     }
     return height;
   }

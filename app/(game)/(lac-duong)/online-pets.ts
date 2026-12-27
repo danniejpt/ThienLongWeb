@@ -11,6 +11,7 @@ import { createCombatProjectiles, type HitTarget } from "./combat-projectiles";
 import { COMBAT_FLOAT_MS, type PetSkillFloat } from "./combat-session";
 import type { EffectLightSample } from "./effect-lighting";
 import { CLIENT_ASSET_ROOT, toWorldPoint } from "./game-maps";
+import { shareSkeletons } from "./light-rig";
 import { createMovementPlayback, MOVEMENT_PLAYBACK_DELAY_MS } from "./movement-playback";
 import type { CityBounds, MapPoint } from "./navigation";
 import { loadNpcLabelMaker } from "./npc-label";
@@ -92,6 +93,7 @@ type Options = {
 
 function clonePet(asset: GLTF, light?: PetLight) {
   const model = clone(asset.scene) as THREE.Group;
+  shareSkeletons(model);
   if (light || asset.asset.extras?.petNativeMaterials) {
     model.traverse(object => { if (object instanceof THREE.SkinnedMesh) object.frustumCulled = false; });
   }

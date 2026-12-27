@@ -6,7 +6,7 @@ import { findCombatSkill, isMobRecipient, SHORTCUT_KEYS, skillTargetsGround, typ
   type CombatMobTarget, type CombatState, type CombatStatusDisplay, type GroundTarget,
   type Recipient, type ShortcutSlots } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS } from "@/lib/lac-duong-combat/recovery-items";
-import { BASIC_SHORTCUT_PROFILE, canBindShortcut, EMPTY_SHORTCUTS, keyboardSlot, readShortcutBindings } from "@/lib/lac-duong-combat/shortcuts";
+import { BASIC_SHORTCUT_PROFILE, canBindShortcut, EMPTY_SHORTCUTS, fillShortcuts, keyboardSlot, readShortcutBindings } from "@/lib/lac-duong-combat/shortcuts";
 import { loadCombatClientMedia } from "./combat-client-media";
 import { equipmentCombatCommand } from "@/lib/luoyang-online/equipment-combat";
 import type { ActionResult, GameAction } from "@/lib/luoyang-online/protocol";
@@ -142,12 +142,9 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
     return getDefaultAttackSkill(currentSchool());
   }
 
-  function bindDefaultAttack(schoolId: number) {
-    const skill = defaultAttackSkill();
-    if (!skill) return;
-    const slots = [...(bindings[schoolId] ?? EMPTY_SHORTCUTS)];
-    slots[0] = skill.id;
-    bindings = { ...bindings, [schoolId]: slots };
+  function bindSchoolSkills(schoolId: number) {
+    const school = currentSchool();
+    if (school && !bindings[schoolId]) bindings = { ...bindings, [schoolId]: fillShortcuts(school) };
   }
 
   function saveBindings() {
@@ -157,12 +154,8 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
   function reconcileOnlineBindings() {
     const next = { ...savedOnlineBindings, ...pendingShortcutBindings };
     const schoolId = state.schoolId;
-    const defaultSkill = schoolId !== null && !next[schoolId] ? defaultAttackSkill() : undefined;
-    if (schoolId !== null && defaultSkill) {
-      const slots = [...EMPTY_SHORTCUTS];
-      slots[0] = defaultSkill.id;
-      next[schoolId] = slots;
-    }
+    const school = currentSchool();
+    if (schoolId !== null && school && !next[schoolId]) next[schoolId] = fillShortcuts(school);
     for (const profile of Object.keys(next).map(Number)) {
       const previous = bindings[profile];
       const slots = next[profile];
@@ -207,7 +200,7 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
     if (savedSchool !== undefined) {
       state = updateCombat(state, { type: "joinSchool", schoolId: savedSchool }, catalog, time(), random);
       if (!bindings[savedSchool]) {
-        bindDefaultAttack(savedSchool);
+        bindSchoolSkills(savedSchool);
         saveBindings();
       }
     }
@@ -222,7 +215,7 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
     state = next;
     clearAttack();
     groundSkillId = undefined;
-    bindDefaultAttack(schoolId);
+    bindSchoolSkills(schoolId);
     try { localStorage.setItem(SCHOOL_KEY, String(schoolId)); } catch { /* Current session retains the school. */ }
     saveBindings();
     if (latestEquipment) syncEquipment(latestEquipment);
@@ -245,6 +238,14 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
     slots[fromIndex] = current[toIndex] ?? null;
     slots[toIndex] = id;
     updateShortcutSlots(slots);
+  }
+
+  function fillEmptySlots() {
+    const school = currentSchool();
+    if (!school) return;
+    const current = bindings[school.id] ?? EMPTY_SHORTCUTS;
+    const slots = fillShortcuts(school, current);
+    if (slots.some((id, index) => id !== current[index])) updateShortcutSlots(slots);
   }
 
   function removeShortcut(index: number, id: number) {
@@ -474,7 +475,7 @@ export function createCityCombatSession({ initialState, now: time = () => perfor
       return loaded.iconUrls;
     },
     presentPeerBuffs: (entries: readonly CombatStatusDisplay[] | undefined) => entries && (media?.presentPeerBuffs(entries) ?? entries),
-    command, selectTarget, toggleMount, dismount, join, load, changeSlot, moveShortcut, removeShortcut, cast, defaultAttackSkill, attackDefault, lockDefaultAttack,
+    command, selectTarget, toggleMount, dismount, join, load, changeSlot, moveShortcut, removeShortcut, fillEmptySlots, cast, defaultAttackSkill, attackDefault, lockDefaultAttack,
     stopDefaultAttack: clearAttack, tickDefaultAttack, castAt, cancelGroundTarget,
     aimingAtGround: () => groundSkillId !== undefined,
     groundTargetSkill: () => currentSkill(groundSkillId),

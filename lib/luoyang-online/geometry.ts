@@ -101,7 +101,8 @@ export async function loadWorldGeometry(path = "data/luoyang-world.v1.json.gz") 
   const packed = JSON.parse(gunzipSync(await readFile(path)).toString("utf8")) as PackedWorld;
   if (!/^[0-9a-f]{64}$/.test(packed.version)) throw new Error("Invalid server map version");
   const maps = { luoyang: prepareMap(packed.maps.luoyang, true), songshan: prepareMap(packed.maps.songshan, false),
-    loidai: prepareMap(packed.maps.loidai, false), cochien: warMap(packed.maps.songshan) };
+    loidai: prepareMap(packed.maps.loidai, false), cochien: warMap(packed.maps.songshan),
+    phuonghoang: prepareMap(packed.maps.phuonghoang, false), tonglieu: prepareMap(packed.maps.tonglieu, false) };
   if (Object.keys(GAME_MAPS).some(id => !maps[id as GameMapId])) throw new Error("Missing game map");
   return {
     version: packed.version, maps, songshan: packed.songshan,

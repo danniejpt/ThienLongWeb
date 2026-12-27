@@ -4,6 +4,7 @@ import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcas
 import type { HoaDangBreakView, HoaDangPlaceView } from "../hoa-dang";
 import type { ActiveCast, ArenaPoint, CombatEvent, CombatState, CombatStatusDisplay, MobRecipient, PeerRecipient, PetRecipient, Recipient } from "../lac-duong-combat/model";
 import type { LuoyangAppearance } from "../luoyang-character";
+import type { SideId } from "../../app/(game)/(lac-duong)/tonglieu-map";
 import type { GuildId } from "./guilds";
 
 export const CHALLENGING_TITLE = "Đang khiêu chiến Thiên Tử";
@@ -48,6 +49,8 @@ export type OnlinePlayer = {
   id: string;
   name: string;
   guild?: GuildId;
+  /** The side taken in a Tống Liêu match. */
+  side?: SideId;
   appearance: LuoyangAppearance;
   position: ArenaPoint;
   heading: number;

@@ -55,7 +55,7 @@ type EnvironmentManifest = {
   lighting: EnvironmentLighting;
   lanterns?: LanternAssets;
   water: { surfaces: WaterSurface[]; families: Record<string, WaterFamily> };
-  particles: ParticleManifest;
+  particles?: ParticleManifest;
 };
 type Particle = { origin: THREE.Vector3; velocity: THREE.Vector3; life: number; phase: number; turn: number; spin: number };
 type Emitter = {
@@ -374,7 +374,7 @@ export function createEnvironmentEffects(scene: THREE.Scene, city: THREE.Object3
   }
 
   function prepareParticles() {
-    if (!manifest || quality === "low" || particlesRequested) return;
+    if (!manifest?.particles || quality === "low" || particlesRequested) return;
     particlesRequested = true;
     const settings = manifest.particles;
     void loadBitmap(base, settings.file, signal).then(bitmap => {
