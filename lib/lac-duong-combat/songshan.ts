@@ -1,5 +1,6 @@
 import { HOA_DANG_ITEM, HOA_DANG_TUNG_SON_DROP_PERCENT } from "../hoa-dang";
 import type { HiddenWeaponData } from "./hidden-weapon";
+import { REFINE_MATERIALS } from "./refinement";
 import { insideArenaBounds as insideActivity, type AppliedStatus, type ArenaBounds, type ArenaPoint,
   type CombatEvent, type CombatState, type CombatStats, type Elements, type PeerRecipient } from "./model";
 import { blindWalkDestination, BLIND_TURN_MS } from "./math";
@@ -39,23 +40,26 @@ export type SongshanLootItem =
 
 export type HiddenWeaponDrop = { itemId: number; quantity: 1; hiddenWeapon: HiddenWeaponData };
 export type BossEquipmentDrop = { itemId: number; quantity: 1; affixes: { stat: string; value: number }[] };
-export type SongshanDrop = { itemId: typeof SONGSHAN_CHARM | typeof SONGSHAN_KNB | typeof SONGSHAN_GOLD | typeof HOA_DANG_ITEM;
+export type SongshanDrop = { itemId: typeof SONGSHAN_CHARM | typeof SONGSHAN_KNB | typeof SONGSHAN_GOLD | typeof HOA_DANG_ITEM | typeof REFINE_MATERIALS.essence.itemId;
   percent: number };
 
 const hoaDangDrop = { itemId: HOA_DANG_ITEM, percent: HOA_DANG_TUNG_SON_DROP_PERCENT } as const;
+
+/** The size of this chance is ours. */
+const essenceDrop = (percent: number) => ({ itemId: REFINE_MATERIALS.essence.itemId, percent }) as const;
 
 export const SONGSHAN_DROP_RULES = {
   normal: [
     { itemId: SONGSHAN_CHARM, percent: 5 },
     { itemId: SONGSHAN_KNB, percent: 10 },
     { itemId: SONGSHAN_GOLD, percent: 10 },
-    hoaDangDrop,
+    hoaDangDrop, essenceDrop(5),
   ],
   elite: [
     { itemId: SONGSHAN_CHARM, percent: 60 },
     { itemId: SONGSHAN_KNB, percent: 15 },
     { itemId: SONGSHAN_GOLD, percent: 15 },
-    hoaDangDrop,
+    hoaDangDrop, essenceDrop(5),
   ],
 } as const satisfies { normal: readonly SongshanDrop[]; elite: readonly SongshanDrop[] };
 
@@ -244,6 +248,7 @@ export function rollSongshanLoot(roll: number, drops: readonly SongshanDrop[], d
     if (drop.itemId === SONGSHAN_KNB) {
       return { itemId: drop.itemId, quantity: 1, knbValue: denominationRoll() < 0.5 ? 1000 : 5000 };
     }
+    if (drop.itemId === REFINE_MATERIALS.essence.itemId) return { kind: "material", itemId: drop.itemId, quantity: 1 };
     return { itemId: drop.itemId, quantity: 1 };
   }
 }

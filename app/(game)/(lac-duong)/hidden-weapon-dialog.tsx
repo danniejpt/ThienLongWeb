@@ -33,9 +33,9 @@ function TrainTab({ state, item, busy, run }: TabProps) {
   const next = HIDDEN_WEAPON_SKILL_LEVELS.find(required => required > level);
   const breakFee = hiddenWeaponBreakFee(level);
   return <>
-    <p>Đeo Ám Khí khi diệt quái để tích điểm tu luyện. Mỗi cấp thêm từ 1 đến 5 điểm thuộc tính ngẫu nhiên. {next && `Đến cấp ${next} sẽ lĩnh ngộ một kỹ năng.`}</p>
+    <p>Đeo Ám Khí khi diệt quái để tích điểm tu luyện. Gặp bình cảnh sẽ tự trừ phí và đột phá nếu đủ tiền. Mỗi cấp thêm từ 1 đến 5 điểm thuộc tính ngẫu nhiên. {next && `Đến cấp ${next} sẽ lĩnh ngộ một kỹ năng.`}</p>
     {level >= HIDDEN_WEAPON_MAX_LEVEL ? <p>Ám Khí đã tu luyện đến cấp cao nhất.</p> : hiddenWeaponBlocked(level) ? <>
-      <p>Ám Khí đang ở bình cảnh cấp {level}. Hãy đột phá để tu luyện tiếp.</p>
+      <p>Ám Khí đang ở bình cảnh cấp {level}. Hãy đột phá tại đây, hoặc mang đủ phí rồi đeo đi diệt quái để tự đột phá.</p>
       <Fee><Money copper={breakFee} /></Fee>
       <button type="button" className="ld-token-main" disabled={busy || state.wallet.gold < breakFee} onClick={() => run({ type: "hiddenWeaponBreak", itemId: item.id })}>Đột phá lên cấp {level + 1}</button>
     </> : <>

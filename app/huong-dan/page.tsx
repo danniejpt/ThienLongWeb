@@ -106,7 +106,7 @@ const EVENTS: readonly Event[] = [
     ],
     rewards: [{
       note: "Phần của người giữ quyền. Muốn giữ quyền, hãy gây sát thương sớm và đều tay.",
-      items: [["Đồ 8x, 10 sao", 100], ["10.000 KNB", 100], ["Cao Cấp Bảo Thạch Hợp Thành Phù", 100], ["Ngọc cấp 9", 20], ["Đồ 11x, 10 sao", BOSS_11X_DROP_PERCENT], ["Thần khí 102, 10 sao", BOSS_ARTIFACT_DROP_PERCENT], ["Kim Sí Linh Vũ", BOSS_KIM_SI_DROP_PERCENT], ["Trùng Lâu, 10 sao", BOSS_TRUNG_LAU_DROP_PERCENT], [`${BOSS_UPGRADE_BUNDLES} gói nguyên liệu Ám Khí, Long Văn, Lệnh Bài`, 100]],
+      items: [["Đồ 8x, 10 sao", 100], ["10.000 KNB", 100], ["Cao Cấp Bảo Thạch Hợp Thành Phù", 100], ["Ngọc cấp 9", 20], ["Đồ 11x, 10 sao", BOSS_11X_DROP_PERCENT], ["Thần khí 102, 10 sao", BOSS_ARTIFACT_DROP_PERCENT], ["Kim Sí Linh Vũ", BOSS_KIM_SI_DROP_PERCENT], ["Trùng Lâu, 10 sao", BOSS_TRUNG_LAU_DROP_PERCENT], [`${BOSS_UPGRADE_BUNDLES} gói nguyên liệu nâng cấp`, 100]],
     }],
     tips: [
       "Người góp sát thương mà không giữ quyền vẫn có cơ hội nhận phần riêng. Đánh càng nhiều, cơ hội càng cao.",
@@ -180,7 +180,7 @@ const EVENTS: readonly Event[] = [
       "Cùng bang đánh boss ở giữa bản đồ, rồi nhặt túi của mình.",
     ],
     tips: [
-      "Phần thưởng giống Bạch Lâm Hy: đồ chế 8x 10 sao, hiếm hơn là đồ 11x, thần khí 102, Kim Sí Linh Vũ và Trùng Lâu, nguyên liệu Ám Khí, Long Văn và Lệnh Bài, ngọc 8 hoặc 9, Phiếu KNB và Hợp Thành Phù. Đánh boss càng nhiều thì cơ hội càng cao.",
+      "Phần thưởng giống Bạch Lâm Hy: đồ chế 8x 10 sao, hiếm hơn là đồ 11x, thần khí 102, Kim Sí Linh Vũ và Trùng Lâu, nguyên liệu nâng cấp, ngọc 8 hoặc 9, Phiếu KNB và Hợp Thành Phù. Đánh boss càng nhiều thì cơ hội càng cao.",
       "Bang gây nhiều sát thương lên boss nhất được cộng thêm cơ hội nhận đồ.",
       `Ngã xuống thì ${seconds(WAR_RELIVE_MS)} sau hồi sinh tại cổng, không mất tiền hay đồ.`,
       "Trân thú không được vào. Bấm Rời trận để về Lạc Dương.",

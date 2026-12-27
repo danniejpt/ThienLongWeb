@@ -6,6 +6,9 @@ import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcas
 import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PeerRecipient, type PetRecipient, type Recipient,
   type ShortcutSlots } from "../lac-duong-combat/model";
 import { TATTOO_FEED_MAX } from "../lac-duong-combat/dragon-tattoo";
+import { ENGRAVING_MAX_COUNT } from "../lac-duong-combat/engraving";
+import { SOUL_FEED_MAX, SOUL_SLOT_MAX_TRIES } from "../lac-duong-combat/martial-soul";
+import { ENHANCE_MAX, ENHANCE_MAX_TRIES } from "../lac-duong-combat/refinement";
 import { HIDDEN_WEAPON_MAX_TRIES } from "../lac-duong-combat/hidden-weapon";
 import { TOKEN_JEWEL_MAX_LEVEL, TOKEN_MATERIAL_STACK, TOKEN_MAX_TRIES } from "../lac-duong-combat/command-token";
 import type { DuelView } from "./duel";
@@ -236,7 +239,7 @@ const equipmentFields = {
   treatAtHealer: {},
   equip: { itemId: field(id), slot: optional(integer(0, 64)) },
   unequip: { slot: field(integer(0, 64)) },
-  move: { tab: field(tab), from: field(integer(0, 44)), to: field(integer(0, 44)) },
+  move: { tab: field(tab), from: field(integer(0, 89)), to: field(integer(0, 89)) },
   sort: { tab: field(tab) },
   toggleLock: { itemId: field(id) },
   split: { itemId: field(id), quantity: field(integer(1, Math.max(TOKEN_MATERIAL_STACK, ...NPC_PHARMACY_STOCK.map(item => item.maxStack)))) },
@@ -273,6 +276,32 @@ const equipmentFields = {
   tattooReroll: { itemId: field(id) },
   tattooExtend: { itemId: field(id), kind: field(oneOf("life", "pierce", "attack")), element: field(oneOf("ice", "fire", "mystic", "poison", null)) },
   tattooBrush: { count: field(integer(1, TOKEN_MATERIAL_STACK)) },
+  refineIdentify: { itemId: field(id) },
+  refineAptitude: { itemId: field(id) },
+  refineEnhance: { itemId: field(id), target: field(integer(1, ENHANCE_MAX)), tries: field(integer(1, ENHANCE_MAX_TRIES)) },
+  refineTransfer: { itemId: field(id), targetId: field(id) },
+  engravingCompose: { kind: field(integer(0, 41)), count: field(integer(1, 99)) },
+  engravingApply: { itemId: field(id), product: field(numericId) },
+  engravingRaise: { itemId: field(id) },
+  engravingRemove: { itemId: field(id) },
+  engravingTransfer: { itemId: field(id), targetId: field(id) },
+  engravingAdvance: { itemId: field(id) },
+  engravingTemper: { itemId: field(id), fine: field(boolean), count: field(integer(1, ENGRAVING_MAX_COUNT)) },
+  engravingRevert: { itemId: field(id) },
+  engravingLearn: { feature: field(integer(1, 36)) },
+  engravingFeature: { itemId: field(id), feature: field(value => value === null || integer(1, 36)(value)) },
+  soulCompose: { itemId: field(id), foodId: field(id) },
+  soulSlot: { itemId: field(id), fine: field(boolean), tries: field(integer(1, SOUL_SLOT_MAX_TRIES)) },
+  soulLearn: { itemId: field(id), family: field(id) },
+  soulForget: { itemId: field(id), family: field(id) },
+  soulRaise: { itemId: field(id), family: field(id) },
+  soulStone: { material: field(numericId), count: field(integer(1, 99)) },
+  soulStudy: { itemId: field(id) },
+  soulSkillUp: { itemId: field(id), slot: field(integer(0, 2)) },
+  soulReroll: { itemId: field(id) },
+  soulLife: { itemId: field(id) },
+  soulGrowth: { itemId: field(id), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
+  soulFeed: { itemId: field(id), material: field(oneOf("shard1", "shard2", "shard3")), count: field(integer(1, SOUL_FEED_MAX)) },
 } satisfies Record<EquipmentIntent["type"], Fields>;
 
 const recovery: Validator = value => exact(value, {

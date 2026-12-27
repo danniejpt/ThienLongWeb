@@ -76,9 +76,19 @@ Quân Nhu Quan ở lôi đài Lạc Dương tặng mỗi nhân vật một lần
 
 Khổng Tướng Như ở lôi đài Lạc Dương trao Bang Hội Lệnh Bài và làm mọi thao tác nâng cấp: thăng 5 cấp, tăng 8 sao, tẩy luyện dòng mở rộng, Tứ Tượng Bảo Châu tới cấp 50, học và đổi kỹ năng bị động. Bảng số và phí nằm trong [command-token.ts](lib/lac-duong-combat/command-token.ts). Game chưa có điểm cống hiến bang, nên 1 điểm trong bảng gốc được tính thành 10 KNB. Những số ghi "suy ra" trong tệp không có nguồn gốc rõ ràng. Lệnh Bài nằm trong dữ liệu nhân vật, không cần cập nhật database.
 
-Yến Thanh (NPC 114 có sẵn ở Lạc Dương) lo Ám Khí: tu luyện tới cấp 119, đột phá, tẩy điểm, tẩy phẩm chất, lĩnh ngộ kỹ năng, luyện chế lên Kim Sí Linh Vũ, tăng 8 sao, tẩy Liên Kích, tôi độc và luyện độc. Ám Khí đang đeo nhận điểm tu luyện khi diệt quái. Bảng số nằm trong [hidden-weapon.ts](lib/lac-duong-combat/hidden-weapon.ts). Tiêu Ưng ở lôi đài lo Long Văn: trưởng thành tới cấp 100, tăng 9 sao, tẩy thuộc tính chính, học và tăng ba dòng mở rộng. Quy tắc nằm trong [dragon-tattoo.ts](lib/lac-duong-combat/dragon-tattoo.ts), bảng giá trị theo cấp nằm trong [dragon-tattoo.json](research/lac-duong-equipment/dragon-tattoo.json).
+Yến Thanh (NPC 114 có sẵn ở Lạc Dương) lo Ám Khí: tu luyện tới cấp 119, đột phá, tẩy điểm, tẩy phẩm chất, lĩnh ngộ kỹ năng, luyện chế lên Kim Sí Linh Vũ, tăng 8 sao, tẩy Liên Kích, tôi độc và luyện độc. Ám Khí đang đeo nhận điểm tu luyện khi diệt quái, và tự đột phá bình cảnh nếu đủ phí. Hệ số điểm là `HIDDEN_WEAPON_KILL_EXP` trong `lib/luoyang-online/world.ts`. Bảng số nằm trong [hidden-weapon.ts](lib/lac-duong-combat/hidden-weapon.ts). Tiêu Ưng ở lôi đài lo Long Văn: trưởng thành tới cấp 100, tăng 9 sao, tẩy thuộc tính chính, học và tăng ba dòng mở rộng. Quy tắc nằm trong [dragon-tattoo.ts](lib/lac-duong-combat/dragon-tattoo.ts), bảng giá trị theo cấp nằm trong [dragon-tattoo.json](research/lac-duong-equipment/dragon-tattoo.json).
 
-Kim Sí Linh Vũ và nguyên liệu không có `price` trong ba tệp trên (gồm cả Hoán Linh Dịch để tăng sao Lệnh Bài) không bán bằng KNB. Chúng rơi từ boss, Tống Liêu, Phượng Hoàng Cổ Thành; nguyên liệu còn có trong Hoa Đăng. Danh sách gói nguyên liệu là `UPGRADE_BUNDLES` trong `equipment-state.ts`. Các món này nằm trong dữ liệu nhân vật, không cần cập nhật database.
+Kim Sí Linh Vũ và nguyên liệu không có `price` trong các tệp trên và dưới đây (gồm cả Hoán Linh Dịch để tăng sao Lệnh Bài) không bán bằng KNB. Chúng rơi từ boss, Tống Liêu, Phượng Hoàng Cổ Thành; nguyên liệu còn có trong Hoa Đăng. Danh sách gói nguyên liệu là `UPGRADE_BUNDLES` trong `equipment-state.ts`. Các món này nằm trong dữ liệu nhân vật, không cần cập nhật database.
+
+## Giám định, cường hóa, điêu văn và Võ Hồn
+
+Ba NPC ở lôi đài Lạc Dương được khai báo trong [forge-npcs.ts](app/(game)/(lac-duong)/forge-npcs.ts). Bảng số lấy từ game gốc, các số của riêng game này được ghi rõ trong chú thích.
+
+- Phong Hồ Tử: giám định, tư chất, cường hóa tới +9 và chuyển cường hóa. Quy tắc nằm trong [refinement.ts](lib/lac-duong-combat/refinement.ts). Đồ mua ở tiệm đã giám định sẵn, đồ boss và sự kiện thì chưa.
+- Trương Hàng Long: 42 loại điêu văn 10 cấp, tinh hội 50 cấp và đặc tính. Quy tắc nằm trong [engraving.ts](lib/lac-duong-combat/engraving.ts), bảng số nằm trong [engraving.json](research/lac-duong-equipment/engraving.json). Hai đặc tính về món ăn và dược phẩm bí chế không dùng được, vì game chưa có hai loại vật phẩm đó.
+- Vũ Đồng: Võ Hồn 119 cấp, hợp thành 7 cấp, 16 dòng mở rộng và 44 kỹ năng. Quy tắc nằm trong [martial-soul.ts](lib/lac-duong-combat/martial-soul.ts), bảng số nằm trong [martial-soul.json](research/lac-duong-equipment/martial-soul.json). Hệ số kinh nghiệm khi diệt quái là `SOUL_KILL_EXP` trong `lib/luoyang-online/world.ts`, tốc độ hao tuổi thọ là `SOUL_LIFE_KILLS`.
+
+Ngăn Nguyên liệu có 90 ô. Dữ liệu cũ 45 ô tự mở rộng khi nạp, không cần cập nhật database.
 
 ## Bot và bang chiến
 

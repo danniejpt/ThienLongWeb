@@ -14,7 +14,7 @@ import { createSelfPicker } from "./combat-picking";
 import type { ChatSpeechFrame } from "./chat-speech";
 import { BACH_LAM_HY_ID } from "@/lib/lac-duong-combat/bach-lam-hy";
 import { PET_SUMMON_SKILL } from "@/lib/lac-duong-combat/basic-skills";
-import { canStartSkill, combatAllowsBlindWalk, combatDisorientation, combatIsStealthed, combatStanceActive,
+import { canStartSkill, skillReach, combatAllowsBlindWalk, combatDisorientation, combatIsStealthed, combatStanceActive,
   combatStatsFor, isHostileTarget } from "@/lib/lac-duong-combat/engine";
 import { HIDDEN_WEAPON_NPC_ID } from "@/lib/lac-duong-combat/hidden-weapon";
 import { DEFAULT_CLIENT_MOVE_SPEED } from "@/lib/lac-duong-combat/light-step";
@@ -75,6 +75,7 @@ import { TONGLIEU_MODELS } from "./tonglieu-models";
 import { createTongLieuScene } from "./tonglieu-scene";
 import { STARTER_NPC } from "./starter-npc";
 import { TATTOO_NPC } from "./tattoo-npc";
+import { FORGE_NPCS, forgeServiceOf, type ForgeService } from "./forge-npcs";
 import { TOKEN_NPC } from "./token-npc";
 import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
@@ -156,6 +157,7 @@ type Feedback = {
   onStarterNpc?: (open: boolean) => void;
   onTokenNpc?: (open: boolean) => void;
   onTattooNpc?: (open: boolean) => void;
+  onForgeNpc?: (service: ForgeService | undefined) => void;
   onHiddenWeaponNpc?: (open: boolean) => void;
   onServiceNpc?: (id: ServiceNpcId, open: boolean) => void;
   onHoanini?: (open: boolean) => void;
@@ -532,6 +534,7 @@ export function startWorld(
   let interactingWithStarterNpc = false;
   let interactingWithTokenNpc = false;
   let interactingWithTattooNpc = false;
+  let activeForge: ForgeService | undefined;
   let interactingWithHiddenWeaponNpc = false;
   let activeServiceNpc: ServiceNpcId | undefined;
   let appearanceRequest: AbortController | undefined;
@@ -974,10 +977,19 @@ export function startWorld(
   const isNearStarterNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(STARTER_NPC.id);
   const isNearTokenNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TOKEN_NPC.id);
   const isNearTattooNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TATTOO_NPC.id);
+  const isNearForge = (service: ForgeService) => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(FORGE_NPCS[service].id);
   const isNearHiddenWeaponNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(HIDDEN_WEAPON_NPC_ID);
   const isNearServiceNpc = (id: ServiceNpcId) => inTown && combat?.current().defeatedAt === undefined &&
     !paused && !networkPaused && isNearNpc(id);
   const isNearHoanini = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(HOANINI_ID);
+
+  function openForge(id: number | string) {
+    const service = forgeServiceOf(id);
+    if (!service || !isNearForge(service)) return false;
+    activeForge = service;
+    feedback.onForgeNpc?.(service);
+    return true;
+  }
 
   function speakWithSachLam(now: number) {
     if (guideSpeech) return;
@@ -1102,6 +1114,8 @@ export function startWorld(
     } else if (npc.id === TATTOO_NPC.id && isNearTattooNpc()) {
       interactingWithTattooNpc = true;
       feedback.onTattooNpc?.(true);
+    } else if (openForge(npc.id)) {
+      return;
     } else if (npc.id === HIDDEN_WEAPON_NPC_ID && isNearHiddenWeaponNpc()) {
       interactingWithHiddenWeaponNpc = true;
       feedback.onHiddenWeaponNpc?.(true);
@@ -1204,7 +1218,7 @@ export function startWorld(
         (!skill.requiresWeapon || combat?.current().player.armed) && !combat?.current().mounted) {
       suspendWalkingKeys();
       const activity = isMobRecipient(id) ? hunt?.target(id.slice(4))?.activity : undefined;
-      approachNpc({ ...point, id, castRange: skill.range.max, activity });
+      approachNpc({ ...point, id, castRange: combat ? skillReach(combat.current(), skill) : skill.range.max, activity });
     } else encounter.attackDefault(performance.now(), id);
   }
 
@@ -1300,10 +1314,10 @@ export function startWorld(
         else combat.cast(skill.id, now);
         return;
       }
-      if (!approachSkill || approachSkill.range.max <= 0 || distance <= approachSkill.range.max ||
+      if (!approachSkill || approachSkill.range.max <= 0 || distance <= skillReach(state, approachSkill) ||
         (approachSkill.requiresWeapon && !state.player.armed) || !encounter.canMove()) continue;
       const point = toWorldPoint(layout.bounds, mob.position);
-      if (approachNpc({ ...point, id, castRange: approachSkill.range.max, auto: "attack" })) {
+      if (approachNpc({ ...point, id, castRange: skillReach(state, approachSkill), auto: "attack" })) {
         encounter.select(id);
         return;
       }
@@ -2026,6 +2040,10 @@ export function startWorld(
       interactingWithTattooNpc = false;
       feedback.onTattooNpc?.(false);
     }
+    if (activeForge && !isNearForge(activeForge)) {
+      activeForge = undefined;
+      feedback.onForgeNpc?.(undefined);
+    }
     if (interactingWithHiddenWeaponNpc && !isNearHiddenWeaponNpc()) {
       interactingWithHiddenWeaponNpc = false;
       feedback.onHiddenWeaponNpc?.(false);
@@ -2398,7 +2416,7 @@ export function startWorld(
       encounter?.select(null);
       cityNpcs.select(npc.actor);
       if (npc.actor.placement.id === LONG_BA_THIEN.id || npc.actor.placement.id === VAN_VUONG.id ||
-          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === PHOENIX_NPC.id || npc.actor.placement.id === TONGLIEU_NPC.id || npc.actor.placement.id === STARTER_NPC.id || npc.actor.placement.id === TOKEN_NPC.id || npc.actor.placement.id === TATTOO_NPC.id || npc.actor.placement.id === HIDDEN_WEAPON_NPC_ID ||
+          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === PHOENIX_NPC.id || npc.actor.placement.id === TONGLIEU_NPC.id || npc.actor.placement.id === STARTER_NPC.id || npc.actor.placement.id === TOKEN_NPC.id || npc.actor.placement.id === TATTOO_NPC.id || forgeServiceOf(npc.actor.placement.id) || npc.actor.placement.id === HIDDEN_WEAPON_NPC_ID ||
           isServiceNpc(npc.actor.placement.id)) suspendWalkingKeys();
       if (!npc.actor.placement.patrol) approachNpc(npc.actor.placement);
       return;

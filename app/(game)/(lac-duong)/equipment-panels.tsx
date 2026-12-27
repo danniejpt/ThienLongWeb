@@ -32,6 +32,7 @@ import {
 import { MOUNT_SLOT, OUTFIT_SLOT, WEAPON_SKIN_SLOT } from "./shop-appearance";
 import { TOKEN_SLOT } from "@/lib/lac-duong-combat/command-token";
 import { TATTOO_SLOT } from "@/lib/lac-duong-combat/dragon-tattoo";
+import { SOUL_SLOT } from "@/lib/lac-duong-combat/martial-soul";
 import { HIDDEN_WEAPON_SLOT } from "@/lib/lac-duong-combat/hidden-weapon";
 import { isHoaDangItem } from "@/lib/hoa-dang";
 import "./equipment-panels.css";
@@ -105,11 +106,14 @@ const SHOP_CATEGORIES: { id: ShopCategory; label: string }[] = [
   { id: "token", label: "Lệnh bài" },
   { id: "hiddenWeapon", label: "Ám khí" },
   { id: "tattoo", label: "Long văn" },
+  { id: "refine", label: "Giám định, cường hóa" },
+  { id: "engraving", label: "Điêu văn" },
+  { id: "soul", label: "Võ hồn" },
   { id: "petEgg", label: "Trứng Trân Thú" },
   { id: "petSkill", label: "Kỹ năng Trân Thú" },
   { id: "petChest", label: "Trân Thú Bách Bảo Rương" },
 ];
-const SHOP_EQUIPMENT_TYPES = EQUIP_SLOTS.filter(slot => ![0, 11, 13, OUTFIT_SLOT, MOUNT_SLOT, WEAPON_SKIN_SLOT, TOKEN_SLOT, HIDDEN_WEAPON_SLOT, TATTOO_SLOT].includes(slot.id))
+const SHOP_EQUIPMENT_TYPES = EQUIP_SLOTS.filter(slot => ![0, 11, 13, OUTFIT_SLOT, MOUNT_SLOT, WEAPON_SKIN_SLOT, TOKEN_SLOT, HIDDEN_WEAPON_SLOT, TATTOO_SLOT, SOUL_SLOT].includes(slot.id))
   .map(slot => ({ id: slot.id, name: slot.name.replace(/ [12]$/, "") }));
 const SHOP_PAGE_SIZE = 20;
 const ITEM_DRAG = "application/x-lac-duong-item";
@@ -127,7 +131,7 @@ const GEM_NPC_GREETING = "    Ngươi có thể đem mấy viên Bảo Thạch g
 const EMPTY_COMPOSE_SLOTS: readonly null[] = GEM_COMPOSE_SLOTS.map(() => null);
 const COMPOSE_TITLE = gemComposeClient.texts.title.replace(/^#g[\da-f]{6}/i, "");
 
-const GEM_SHOP: ReadonlySet<string> = new Set(["gem", "material", "token", "hiddenWeapon", "tattoo"]);
+const GEM_SHOP: ReadonlySet<string> = new Set(["gem", "material", "token", "hiddenWeapon", "tattoo", "refine", "engraving", "soul"]);
 const COMBAT_STATS = [
   "externalAttack", "internalAttack", "externalDefense", "internalDefense",
   "accuracy", "evasion", "criticalAttack", "criticalDefense",
@@ -265,6 +269,7 @@ function BagPanel({
     else if (item.kind === "loot" && (isHoaDangItem(item.itemId) || PET_SHOP_ITEMS.has(item.itemId))) {
       await act({ type: "useLoot", itemId: item.id });
     }
+    else if (item.kind === "equipment" && item.unidentified) await act({ type: "refineIdentify", itemId: item.id });
     else if (item.kind === "equipment" && await act({ type: "equip", itemId: item.id })) setSelectedId(null);
   }
 
@@ -347,7 +352,7 @@ function BagPanel({
         <button type="button" onClick={() => void useItem(selected ?? null)}
           disabled={(selected?.kind !== "equipment" && selected?.kind !== "recovery" && selected?.kind !== "medicine" && selected?.kind !== "voucher" && !usableLoot) ||
             selected?.locked || selectionReserved}>
-          {selected?.kind === "recovery" || selected?.kind === "medicine" || selected?.kind === "voucher" || usableLoot ? "Dùng" : "Mặc"}
+          {selected?.kind === "recovery" || selected?.kind === "medicine" || selected?.kind === "voucher" || usableLoot ? "Dùng" : selected?.kind === "equipment" && selected.unidentified ? "Giám định" : "Mặc"}
         </button>
         <button type="button" onClick={() => void act({ type: "sort", tab })}
           disabled={used < 2 || slots.some(isReserved)}>Xếp</button>

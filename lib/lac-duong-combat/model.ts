@@ -64,6 +64,10 @@ export interface CombatStats {
   criticalDefense: number;
   /** How far below zero this attacker can push the resistance of a target. */
   resistanceFloor?: Readonly<Record<Elements, number>>;
+  /** What special engravings do, by feature id, in the units of their text. */
+  features?: Readonly<Record<number, number>>;
+  /** The skill a necklace engraving strengthens: by points of damage or by percent. */
+  engravedSkill?: Readonly<{ skillId: number; flat?: number; percent?: number }>;
   /** Channels that do no damage to this fighter. */
   immune?: readonly DamageChannel[];
 }
@@ -250,6 +254,8 @@ export type CombatEffect = (
   | { kind: "status"; status: CombatStatus }
   /** Becomes whatever the worn hidden weapon has learned for this skill. */
   | { kind: "hiddenWeapon" }
+  /** Becomes what the worn martial soul has learned for this skill. */
+  | { kind: "martialSoul" }
   | { kind: "cleanse"; groups: string[]; limit: number; maximumPriority?: number }
   | { kind: "sequence"; effects: CombatEffect[]; times?: number }
 ) & { recipient: Recipient; chancePercent?: number };
@@ -283,7 +289,7 @@ export interface CombatSkill {
   startsCombat?: true;
   targetRule?: "friendly" | "living" | "fallenAlly" | "opponent" | "otherPlayer";
   friendlyEffects?: CombatEffect[];
-  area?: { center: "caster" | "ground"; radius: number; angle: 360; targetCap: number };
+  area?: { center: "caster" | "ground" | "target"; radius: number; angle: 360; targetCap: number };
   npcOnly?: true;
   combo?: { minimumSegments: number; effects: CombatEffect[]; withoutSegment?: CombatEffect };
   comboGain?: number;
@@ -437,7 +443,7 @@ export interface CombatState {
     armed: boolean;
     stats: CombatStats;
     proficiency: CombatProficiency;
-    /** Worn items that have an entry in EQUIPMENT_EFFECTS, the passive skill of a worn command token and the skills of a worn hidden weapon. */
+    /** Worn items that have an entry in EQUIPMENT_EFFECTS, the passive skill of a worn command token and the skills of a worn hidden weapon or martial soul. */
     equipmentEffects?: readonly number[];
   };
   baseResourceLimits: CombatResourceLimits;

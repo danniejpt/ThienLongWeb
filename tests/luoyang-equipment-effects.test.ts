@@ -20,6 +20,7 @@ function wear(state: EquipmentState, itemId: number) {
   const template = EQUIPMENT_TEMPLATES.get(itemId)!;
   const draft = structuredClone(state);
   const item = bossEquipmentItem(rollTenStarLoot(() => 0.5, [template]), "item-" + draft.nextId++);
+  delete item.unidentified;
   draft.bag.items[draft.bag.items.indexOf(null)] = item;
   const worn = applyEquipmentAction(draft, { type: "equip", itemId: item.id });
   assert.ok(worn.ok, template.name);

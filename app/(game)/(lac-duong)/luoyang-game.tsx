@@ -78,6 +78,11 @@ import { TongLieuDialog, tongLieuMarkers, TongLieuPanel } from "./tonglieu-panel
 import { StarterDialog } from "./starter-dialog";
 import { HiddenWeaponDialog } from "./hidden-weapon-dialog";
 import { TattooDialog } from "./tattoo-dialog";
+import { EngravingDialog } from "./engraving-dialog";
+import type { ForgeService } from "./forge-npcs";
+import { RefineDialog } from "./refine-dialog";
+import { SoulDialog } from "./soul-dialog";
+import { isSoulSkill, soulSkillLevel } from "@/lib/lac-duong-combat/martial-soul";
 import { TokenDialog } from "./token-dialog";
 import { WarDialog, WarPanel } from "./war-panel";
 import { startWorld, type HuntSpeech } from "./world";
@@ -89,6 +94,7 @@ import type { TongLieuIntent, TongLieuView } from "@/lib/luoyang-online/tonglieu
 import { gameMessage, openGameConnection, type ClientPresence, type OnlineGameConnection } from "./online-client";
 import "./creature-board.css";
 
+const FORGE_DIALOGS = { refine: RefineDialog, engraving: EngravingDialog, soul: SoulDialog } satisfies Record<ForgeService, unknown>;
 const MAP_LOAD_ATTEMPTS = 3;
 const NATIVE_HUD_WIDTH = 1024;
 const NATIVE_HUD_HEIGHT = 600;
@@ -226,6 +232,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [starterOpen, setStarterOpen] = useState(false);
   const [tokenOpen, setTokenOpen] = useState(false);
   const [tattooOpen, setTattooOpen] = useState(false);
+  const [forge, setForge] = useState<ForgeService>();
   const [hiddenWeaponOpen, setHiddenWeaponOpen] = useState(false);
   const [starterTaken, setStarterTaken] = useState(false);
   const [guild, setGuild] = useState<GuildId>();
@@ -244,6 +251,10 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const { scene: hoaDangScene, read: readHoaDang, reload: reloadHoaDang } = useHoaDangScene(canInteract && nearHoaDang && mapId === "luoyang");
   const mapName = GAME_MAPS[mapId].name;
   const school = combat.catalog.schools.find(entry => entry.id === combatState.schoolId);
+  // There are 40 martial soul skills. The book lists only those the worn soul has learned.
+  const wornEffects = combatState.player.equipmentEffects;
+  const knownBasicSkills = useMemo(() => combat.catalog.basicSkills?.filter(({ id }) => !isSoulSkill(id) || soulSkillLevel(wornEffects, id)), [combat.catalog, wornEffects]);
+  const ForgeDialog = forge && FORGE_DIALOGS[forge];
   const stats = useMemo(() => getCharacterStats(equipmentState, combatState.schoolId), [equipmentState, combatState.schoolId]);
   const underMedicine = combatState.statuses.player.some(({ status }) => status.group === ELEMENTAL_MEDICINE_GROUP);
   const attack = underMedicine ? combatStatsFor(combatState, "player").attack : undefined;
@@ -845,6 +856,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onStarterNpc: setStarterOpen,
           onTokenNpc: setTokenOpen,
           onTattooNpc: setTattooOpen,
+          onForgeNpc: setForge,
           onHiddenWeaponNpc: setHiddenWeaponOpen,
           onServiceNpc(id, open) {
             closeServiceNpc();
@@ -1406,7 +1418,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
               items={loot}
               onClose={() => closeWindow("loot")} onTake={id => { void collectLoot(id); }}
               onTakeAll={() => { void collectLoot(loot[0].id, true); }} /> : undefined}
-            renderSkills={placement => <SkillBook key={combatState.schoolId ?? "no-school"} school={school} basicSkills={combat.catalog.basicSkills}
+            renderSkills={placement => <SkillBook key={combatState.schoolId ?? "no-school"} school={school} basicSkills={knownBasicSkills}
               npcName={SECT_TRAINER_NAME} onClose={() => closeWindow("skills")} onCast={combat.cast}
               onFillShortcuts={canFillShortcuts ? combat.fillEmptySlots : undefined} placement={placement} />} />
         </div>}
@@ -1437,6 +1449,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onRanking={() => setRankingOpen(true)} onClose={() => setVanVuongOpen(false)} />}
         {ready && tokenOpen && !victoryOpen && <TokenDialog state={equipmentState} send={sendUpgrade} onClose={() => setTokenOpen(false)} />}
         {ready && tattooOpen && !victoryOpen && <TattooDialog state={equipmentState} send={sendUpgrade} onClose={() => setTattooOpen(false)} />}
+        {ready && ForgeDialog && !victoryOpen && <ForgeDialog state={equipmentState} send={sendUpgrade} onClose={() => setForge(undefined)} />}
         {ready && hiddenWeaponOpen && !victoryOpen && <HiddenWeaponDialog state={equipmentState} send={sendUpgrade} onClose={() => setHiddenWeaponOpen(false)} />}
         {ready && starterOpen && !victoryOpen && <StarterDialog taken={starterTaken} take={takeStarterSet} onClose={() => setStarterOpen(false)}
           school={school?.name} />}

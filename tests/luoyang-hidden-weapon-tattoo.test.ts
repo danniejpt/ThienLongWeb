@@ -106,7 +106,7 @@ test("a hidden weapon trains, breaks through and learns its three skills", () =>
     const before = state.wallet.gold;
     if (hiddenWeaponBlocked(weapon().level)) {
       refused(state, { type: "hiddenWeaponTrain", itemId, full: true }, /bình cảnh/);
-      assert.equal(trainWornHiddenWeapon(state, 1_000, seeded()), undefined);
+      assert.equal(trainWornHiddenWeapon({ ...state, wallet: { ...state.wallet, gold: 0 } }, 1_000, seeded()), undefined);
       const fee = hiddenWeaponBreakFee(weapon().level);
       state = apply(state, { type: "hiddenWeaponBreak", itemId });
       assert.equal(before - state.wallet.gold, fee);
@@ -140,6 +140,30 @@ test("kills train only the worn weapon", () => {
   const result = trainWornHiddenWeapon(state, 25, seeded())!;
   assert.deepEqual([result.levels, result.state.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon!.exp], [2, 3]);
   assert.equal(state.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon!.level, 1);
+});
+
+test("kills break through every bottleneck while the player can pay", () => {
+  const stops = [39, 49, 59, 69, 79, 89, 99, 109];
+  const fees = stops.reduce((sum, level) => sum + hiddenWeaponBreakFee(level), 0);
+  const train = (gold: number, exp: number, state = rich()) => {
+    state.wallet.gold = gold;
+    state.equipped[HIDDEN_WEAPON_SLOT] ?? wear(state, HIDDEN_WEAPON_SLOT, HIDDEN_WEAPONS[2].itemId, { hiddenWeapon: newHiddenWeapon(2, seeded()) });
+    const result = trainWornHiddenWeapon(state, exp, seeded())!;
+    assert.ok(restoreEquipmentState(JSON.stringify(result.state)));
+    return { ...result, weapon: result.state.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon! };
+  };
+  const full = train(fees, 99_000_000);
+  assert.deepEqual([full.weapon.level, full.weapon.exp, full.levels, full.state.wallet.gold], [119, 0, 118, 0]);
+  assert.ok(full.weapon.skills.every(kind => kind !== null));
+  // No point is lost at a bottleneck.
+  let needed = 0;
+  for (let level = 1; level < 41; level++) if (level !== 39) needed += hiddenWeaponExp(level);
+  const exact = train(fees, needed + 7);
+  assert.deepEqual([exact.weapon.level, exact.weapon.exp], [41, 7]);
+  // It waits when the fee is missing and goes on once the player has it.
+  const poor = train(hiddenWeaponBreakFee(39) - 1, 99_000_000);
+  assert.deepEqual([poor.weapon.level, poor.state.wallet.gold], [39, hiddenWeaponBreakFee(39) - 1]);
+  assert.equal(train(hiddenWeaponBreakFee(39), 10, poor.state).weapon.level, 40);
 });
 
 test("quality never falls and the finer jade is better", () => {

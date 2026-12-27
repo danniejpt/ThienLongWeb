@@ -5,7 +5,7 @@ import { Money } from "./money";
 import { NpcMenuWindow } from "./npc-menu-window";
 import "./token-dialog.css";
 
-/** The window and small parts shared by the NPCs who improve a token, a hidden weapon or a dragon tattoo. */
+/** The window and small parts shared by the NPCs who improve equipment. */
 
 export type UpgradeTabProps<Item> = { state: EquipmentState; item: Item; busy: boolean; run: (intent: EquipmentIntent) => void };
 
@@ -35,15 +35,15 @@ export function Choices<T extends string | number>({ label, options, value, onCh
 }
 
 /** Shows how much of a material an action needs. Buys whatever is missing when the shop sells it. */
-export function Material({ state, material: { itemId, name, icon: image, price }, need, busy, run }: Pick<UpgradeTabProps<unknown>, "state" | "busy" | "run"> & {
-  material: { itemId: number; name: string; icon: string; price?: number }; need: number;
+export function Material({ state, material: { itemId, name, icon: image, price, source = "Rơi từ boss và sự kiện" }, need, busy, run }: Pick<UpgradeTabProps<unknown>, "state" | "busy" | "run"> & {
+  material: { itemId: number; name: string; icon: string; price?: number; source?: string }; need: number;
 }) {
   const have = materialCount(state, { itemId });
   const missing = Math.max(0, need - have);
   return <p className="ld-token-material">
     <Icon name={image} size={24} />
     <span data-short={missing > 0 || undefined}>{name}: {fmt(have)}/{fmt(need)}</span>
-    {missing > 0 && (price === undefined ? <small className="ld-token-dim">Rơi từ boss và sự kiện</small>
+    {missing > 0 && (price === undefined ? <small className="ld-token-dim">{source}</small>
       : <button type="button" disabled={busy || state.wallet.knb < missing * price}
         onClick={() => run({ type: "purchase", offerId: `knb-${itemId}`, quantity: missing })}>
         Mua {fmt(missing)} ({fmt(missing * price)} KNB)

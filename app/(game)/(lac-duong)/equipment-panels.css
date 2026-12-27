@@ -223,7 +223,13 @@
   display: grid;
   grid-template-columns: repeat(8, 35px);
   grid-auto-rows: 35px;
+  width: 287px;
+  max-height: 210px;
+  overflow: hidden auto;
 }
+.ld-equip-bag-grid::-webkit-scrollbar { width: 6px; }
+.ld-equip-bag-grid::-webkit-scrollbar-track { background: #120b06; }
+.ld-equip-bag-grid::-webkit-scrollbar-thumb { background: #a08349; }
 
 .ld-equip-panel :is(.ld-equip-cell, .ld-equip-gear-slot, .ld-equip-gem-action-slot) {
   display: grid;
@@ -639,6 +645,7 @@
 .ld-equip-gear-grid [data-slot="18"] { --slot-x: 180px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-dragon.png"); }
 .ld-equip-gear-grid [data-slot="19"] { --slot-x: 238px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-weapon.png"); }
 .ld-equip-gear-grid [data-slot="20"] { --slot-x: 276px; --slot-y: 106px; z-index: 2; }
+.ld-equip-gear-grid [data-slot="21"] { --slot-x: 276px; --slot-y: 143px; z-index: 2; }
 
 .ld-equip-character-preview {
   position: absolute;

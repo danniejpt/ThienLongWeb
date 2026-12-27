@@ -5,6 +5,9 @@ import { TOKEN_JEWEL_COLORS, TOKEN_JEWELS, TOKEN_MATERIALS, TOKEN_MAX_STARS, TOK
 import { TATTOO_EXTENDED, TATTOO_MATERIALS, tattooBase, tattooExtendedStat, tattooLineValue, type TattooData, type TattooExtendedKind } from "@/lib/lac-duong-combat/dragon-tattoo";
 import { ELEMENT_LABELS, HIDDEN_WEAPON_MATERIALS, HIDDEN_WEAPON_SKILLS, HIDDEN_WEAPON_STATS, HIDDEN_WEAPONS, hiddenWeaponAttack, hiddenWeaponAttribute,
   hiddenWeaponPoisonValue, hiddenWeaponQualityName, hiddenWeaponSkillText, type HiddenWeaponData } from "@/lib/lac-duong-combat/hidden-weapon";
+import { ENGRAVING_FEATURES, ENGRAVINGS, engravingText, type EngravingData } from "@/lib/lac-duong-combat/engraving";
+import { SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, soulExp, soulLineValue, soulSkill, soulStats, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
+import { APTITUDE_STATS, aptitudePercent, refinedBase } from "@/lib/lac-duong-combat/refinement";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import { createContext, memo, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { HOA_DANG_ASSETS, HOA_DANG_ITEMS, isHoaDangItem } from "@/lib/hoa-dang";
@@ -240,7 +243,36 @@ function TattooDetails({ tattoo: { level, stars, lines, extended } }: { tattoo: 
   </>;
 }
 
-const UPGRADE_MATERIAL_TEXT = new Map<number, string>([TOKEN_MATERIALS, HIDDEN_WEAPON_MATERIALS, TATTOO_MATERIALS].flatMap(items => Object.values(items)).map(({ itemId, description }) => [itemId, description]));
+function EngravingDetails({ engraving }: { engraving: EngravingData }) {
+  const { kind, level, advance, feature } = engraving;
+  return <>
+    <Line kind="title" value={`Điêu Văn ${ENGRAVINGS[kind].name} cấp ${level}${advance ? `, tinh hội ${advance}` : ""}`} />
+    <Line kind="line" value={engravingText(engraving, stat => STAT_LABELS[stat])} />
+    {feature !== undefined && <Line kind="line" value={`Đặc tính: ${ENGRAVING_FEATURES[feature].name}`} />}
+  </>;
+}
+
+function AptitudeDetails({ aptitude, stats }: { aptitude: readonly number[]; stats: Readonly<Record<string, number>> }) {
+  const rows = APTITUDE_STATS.flatMap((stat, index) => stats[stat] ? [{ stat, points: aptitude[index] }] : []);
+  return rows.length > 0 && <>
+    <Line kind="title" value="Tư chất" />
+    {rows.map(({ stat, points }) => <Line key={stat} kind="line" value={`${STAT_LABELS[stat]}: ${points} (+${aptitudePercent(stat, points)}%)`} />)}
+  </>;
+}
+
+function SoulDetails({ itemId, soul }: { itemId: number; soul: SoulData }) {
+  const { level, exp, growth, life, compose, slots, lines } = soul, stats = soulStats(itemId, { ...soul, life: SOUL_MAX_LIFE, lines: [] });
+  return <>
+    <Line kind="title" value={`Võ Hồn cấp ${level}, hợp thành ${compose}/${SOUL_MAX_COMPOSE}`} />
+    {soulExp(level) > 0 && <Line kind="line" value={`Kinh nghiệm ${exp.toLocaleString("vi-VN")}/${soulExp(level).toLocaleString("vi-VN")}`} />}
+    <Line kind="line" value={`Độ trưởng thành ${growth}, tuổi thọ ${life}/${SOUL_MAX_LIFE}`} />
+    {Object.entries(stats).map(([stat, value]) => <Line key={stat} kind="line" value={statLine(stat, value)} />)}
+    <Line kind="title" value={`Thuộc tính mở rộng (${lines.length}/${slots})`} />
+    {lines.map(({ family, level: rank }) => <Line key={family} kind="line" value={`${statLine(family, soulLineValue(family, rank, soul))} (Cấp ${rank})`} />)}
+  </>;
+}
+
+const UPGRADE_MATERIAL_TEXT = new Map([...MATERIAL_ITEMS.values()].flatMap(({ itemId, description }): [number, string][] => description ? [[itemId, description]] : []));
 
 function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentTooltipText[string] }) {
   const node = useRef<HTMLElement>(null);
@@ -263,10 +295,10 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
   const hasSockets = !!gear && !special;
   const shopStars = price === undefined ? undefined : shopEquipmentStars(itemId);
   const token = worn?.token;
-  const weapon = worn?.hiddenWeapon, tattoo = worn?.tattoo;
+  const weapon = worn?.hiddenWeapon, tattoo = worn?.tattoo, soul = worn?.soul;
   const kimSi = !!weapon?.combo;
-  const stars = weapon && !kimSi ? undefined : weapon?.stars ?? token?.stars ?? tattoo?.stars ?? worn?.stars ?? (special ? 9 : shopStars);
-  const titleColor = voucher ? "#ffd978" : special ? "#3c91ff" : gear && (gear.artifact || gear.trungLau ? "#ff0000" : gear.itemId === HIDDEN_WEAPONS[4].itemId ? "#ff0000" : gear.token || gear.hiddenWeapon || gear.tattoo ? "#3c91ff"
+  const stars = gear?.soul || (weapon && !kimSi) ? undefined : weapon?.stars ?? token?.stars ?? tattoo?.stars ?? worn?.stars ?? (special ? 9 : shopStars);
+  const titleColor = voucher ? "#ffd978" : special ? "#3c91ff" : gear && (gear.artifact || gear.trungLau ? "#ff0000" : gear.itemId === HIDDEN_WEAPONS[4].itemId ? "#ff0000" : gear.token || gear.hiddenWeapon || gear.tattoo || gear.soul ? "#3c91ff"
     : EQUIPMENT_TITLE_COLORS[Math.ceil((worn?.affixes.length ?? 0) / 2) - 1] ?? "#ffffff");
   const petItemType = petItem && { egg: "Trứng trân thú", skill: "Bí kíp trân thú", food: "Thức ăn thú",
     reset: "Hoàn Đồng Thiên Thư" }[petItem.kind];
@@ -282,8 +314,8 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
     ? `#r#cFFCC00${AUTO_RONG_VIET_VOUCHER_PENDING} •••• ${zaloLast4}`
     : "#r#c00FF00Nhấn chuột phải để đăng ký nhận giải qua Zalo.") : undefined;
   const base: [string, number][] = Object.entries(gear?.baseStats ?? gem?.stats ?? {})
-    .map(([stat, value]) => [stat, equipmentStatValue(value, worn?.stars)]);
-  const affixes = worn ? worn.affixes.map(({ stat, value }): [string, number] => [stat, equipmentStatValue(value, worn.stars)])
+    .map(([stat, value]) => [stat, gear ? refinedBase(equipmentStatValue(value, worn?.stars), stat, gear.equipPoint, worn?.enhance, worn?.aptitude) : value]);
+  const affixes = worn?.unidentified ? [] : worn ? worn.affixes.map(({ stat, value }): [string, number] => [stat, equipmentStatValue(value, worn.stars)])
     .sort(([a], [b]) => (ATTRIBUTE_ORDER.get(a) ?? Infinity) - (ATTRIBUTE_ORDER.get(b) ?? Infinity)) :
       Object.entries(gear?.fixedStats ?? {});
   useLayoutEffect(() => {
@@ -314,7 +346,7 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
 
   if (!name) return null;
   return <aside ref={node} id={TOOLTIP_ID} className="ld-super-tooltip" role="tooltip" data-kind={kind}>
-    <div className="ld-super-tooltip-title" style={{ color: titleColor }}>{name}</div>
+    <div className="ld-super-tooltip-title" style={{ color: titleColor }}>{name}{worn?.enhance ? ` +${worn.enhance}` : ""}</div>
     <div className="ld-super-tooltip-header">
       <div className="ld-super-tooltip-icon">
         <EquipmentItemIcon itemId={itemId} kind={kind} />
@@ -359,7 +391,11 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
     <div className="ld-super-tooltip-property ld-super-tooltip-text-frame">
       {worn?.bound && <div className="ld-super-tooltip-equipment-binding"><TooltipText value="Đã được cố định" /></div>}
       <TooltipStats rows={base} base={!!gear} />
+      {worn?.unidentified && <Line kind="title" value="Chưa giám định. Nhấp phải để giám định." />}
       <TooltipStats rows={affixes} className="ld-super-tooltip-affixes" />
+      {worn?.aptitude && <AptitudeDetails aptitude={worn.aptitude} stats={gear!.baseStats} />}
+      {worn?.engraving && <EngravingDetails engraving={worn.engraving} />}
+      {soul && <SoulDetails itemId={itemId} soul={soul} />}
       {token && <TokenDetails token={token} />}
       {weapon && <HiddenWeaponDetails weapon={weapon} />}
       {tattoo && <TattooDetails tattoo={tattoo} />}
@@ -377,9 +413,11 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
       : <NativeDescription description={voucherDescription ?? recoveryDescription ?? medicine?.description ??
         (petDescription && petItem?.kind === "food" ? petDescription + "#r#GChơi nâng hoan hỉ lên 60 khi đang dưới mức đó." : petDescription)
         ?? loot?.description ?? UPGRADE_MATERIAL_TEXT.get(itemId) ?? text?.description ?? (gear?.token ? "Nâng cấp tại Khổng Tướng Như ở lôi đài Lạc Dương."
-          : gear?.hiddenWeapon ? "Tu luyện và nâng cấp tại Yến Thanh ở Lạc Dương." : gear?.tattoo ? "Nâng cấp tại Tiêu Ưng ở lôi đài Lạc Dương." : "")}
+          : gear?.hiddenWeapon ? "Tu luyện và nâng cấp tại Yến Thanh ở Lạc Dương." : gear?.tattoo ? "Nâng cấp tại Tiêu Ưng ở lôi đài Lạc Dương." : gear?.soul ? "Nâng cấp tại Vũ Đồng ở lôi đài Lạc Dương." : "")}
         socketsOpen={hasSockets} />}
     {token && token.skill !== null && <NativeDescription description={`#G${tokenSkillText(token.skill, token.stars)}`} />}
+    {soul?.skills.map((skill, slot) => skill &&
+      <NativeDescription key={slot} description={`#Y${soulSkill(skill.id)!.name}#W (cấp ${skill.level})#r#G${soulSkill(skill.id)!.text(skill.level)}`} />)}
     {weapon?.skills.map((skill, slot) => skill !== null &&
       <NativeDescription key={slot} description={`#Y${HIDDEN_WEAPON_SKILLS[slot].name}#W#r#G${hiddenWeaponSkillText(weapon, slot)}`} />)}
     {effect && <NativeDescription description={`#Y${effect.name}#W#r${effect.chancePercent ? `Đánh trúng có #G${effect.chancePercent}%#W cơ hội` : "Khi mặc:"} ${effect.description}.`} />}

@@ -1,6 +1,7 @@
 import rankSource from "../../research/lac-duong-skills/skill-rank-16.json";
 import { BASIC_STEALTH } from "./basic-skills";
 import { HIDDEN_WEAPON_SKILLS } from "./hidden-weapon";
+import { SOUL_COMBAT_SKILLS } from "./martial-soul";
 import { schoolAttributeRates } from "./school-attributes";
 import impactSource from "./snapshot-effects.json";
 import { snapshotRound } from "./math";
@@ -937,6 +938,6 @@ export function getCombatCatalog(): CombatCatalog {
       skills: rankData.skills.filter(row => row.schoolId === id && !advancedTemplateIds.has(row.skillTemplateId)).map(toSkill),
     };
   });
-  catalog = { schools, basicSkills: [BASIC_STEALTH, ...HIDDEN_WEAPON_SKILLS] };
+  catalog = { schools, basicSkills: [BASIC_STEALTH, ...HIDDEN_WEAPON_SKILLS, ...SOUL_COMBAT_SKILLS] };
   return catalog;
 }

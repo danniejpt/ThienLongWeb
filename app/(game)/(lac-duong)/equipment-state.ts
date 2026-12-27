@@ -22,6 +22,16 @@ import { breakHiddenWeapon, HIDDEN_WEAPON_EXP_FEE, HIDDEN_WEAPON_FINE_ROLLS, HID
   hiddenWeaponPoisonCost, hiddenWeaponQualityMax, hiddenWeaponStats, hiddenWeaponWashLimit, newHiddenWeapon, newHiddenWeaponPoison,
   refineHiddenWeaponPoison, rollHiddenWeaponCombo, rollHiddenWeaponQuality, rollHiddenWeaponSkill, trainHiddenWeapon, validHiddenWeapon,
   type HiddenWeaponData, type HiddenWeaponGrade, type HiddenWeaponPoisonLine } from "@/lib/lac-duong-combat/hidden-weapon";
+import { ADVANCE_FEE, ADVANCE_LEVEL, ADVANCE_TOOL_ITEMS, advanceCap, advanceLeft, advanceRefund, advanceTool, activeFeatures, ENGRAVING_BLUEPRINTS, ENGRAVING_COMPOSE_FEE,
+  ENGRAVING_FEATURES, ENGRAVING_LEVEL, ENGRAVING_MATERIALS, ENGRAVING_MAX_COUNT, ENGRAVING_MAX_LEVEL, ENGRAVING_PRODUCTS, ENGRAVING_REMOVE_FEE, ENGRAVING_TRANSFER_FEE,
+  ENGRAVING_TRANSFER_LEVEL, ENGRAVINGS, engravingProduct, engravingProductId, engravingRaiseCost, engravingStats, FEATURE_ADVANCE, FEATURE_BOOKS, FEATURE_MAX_LEVEL,
+  FEATURE_STEPS, fitsEngraving, temperEngraving, USABLE_FEATURES, validEngraving, validFeatures, type EngravingData, type EngravingFeatures } from "@/lib/lac-duong-combat/engraving";
+import { APTITUDE_STATS, aptitudeFee, ENHANCE_MAX, ENHANCE_MAX_TRIES, ENHANCE_STEPS, enhanceTransferFee, REFINE_MATERIALS, refinedBase, rollAptitude, validAptitude,
+  validEnhance } from "@/lib/lac-duong-combat/refinement";
+import { growSoul, isSoul, newSoul, rollSoulGrowth, rollSoulSkill, SOUL_BEADS, SOUL_COMPOSE_FEE, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL,
+  SOUL_LIFE_KILLS, SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS, SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, SOUL_RENEW_FEE, SOUL_SHARD_EXP, SOUL_SKILL_LEVELS, SOUL_SKILL_MAX, SOUL_SLOT,
+  SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead, soulComposeRecipe, soulExpLeft, soulLineFee, soulPassivePercent, soulSkill, soulSkillFee, soulSlotStep, soulStats,
+  soulStone, SOULS, validSoul, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import type { CombatState, Elements } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
@@ -48,6 +58,7 @@ type EquipmentTemplate = {
   /** A hidden weapon and a dragon tattoo grow in the same way. */
   hiddenWeapon?: true;
   tattoo?: true;
+  soul?: true;
   fixedStats?: Stats;
   icon: string;
   requiredLevel: number;
@@ -81,8 +92,9 @@ type Material = {
   itemId: number;
   name: string;
   icon: string;
+  description?: string;
   level: number;
-  service: "socket" | "remove" | "token" | "hiddenWeapon" | "tattoo";
+  service: "socket" | "remove" | "token" | "hiddenWeapon" | "tattoo" | "refine" | "engraving" | "soul";
 };
 
 type ItemIdentity = {
@@ -97,6 +109,13 @@ export type EquipmentItem = ItemIdentity & {
   stars: Stars;
   affixes: { stat: string; value: number }[];
   sockets: [] | [number | null, number | null, number | null, number | null];
+  /** Gear from bosses and events hides its lines, and cannot be worn, until a scroll identifies it. */
+  unidentified?: true;
+  /** Judged points for each of APTITUDE_STATS. */
+  aptitude?: number[];
+  enhance?: number;
+  engraving?: EngravingData;
+  soul?: SoulData;
   /** Only a command token, a hidden weapon or a dragon tattoo has its own one of these. */
   token?: TokenData;
   hiddenWeapon?: HiddenWeaponData;
@@ -145,6 +164,8 @@ export type EquipmentState = {
   npcShopBuyback?: NpcShopBuybackEntry[];
   /** Command token skills this character has learned. */
   tokenSkills?: number[];
+  /** The level learned of each engraving feature. */
+  engravingFeatures?: EngravingFeatures;
 };
 
 export type EquipmentAction = (
@@ -198,13 +219,39 @@ export type EquipmentAction = (
   | { type: "tattooReroll"; itemId: string }
   | { type: "tattooExtend"; itemId: string; kind: TattooExtendedKind; element: Elements | null }
   | { type: "tattooBrush"; count: number }
+  | { type: "refineIdentify"; itemId: string }
+  | { type: "refineAptitude"; itemId: string }
+  | { type: "refineEnhance"; itemId: string; target: number; tries: number }
+  | { type: "refineTransfer"; itemId: string; targetId: string }
+  | { type: "engravingCompose"; kind: number; count: number }
+  | { type: "engravingApply"; itemId: string; product: number }
+  | { type: "engravingRaise"; itemId: string }
+  | { type: "engravingRemove"; itemId: string }
+  | { type: "engravingTransfer"; itemId: string; targetId: string }
+  | { type: "engravingAdvance"; itemId: string }
+  | { type: "engravingTemper"; itemId: string; fine: boolean; count: number }
+  | { type: "engravingRevert"; itemId: string }
+  | { type: "engravingLearn"; feature: number }
+  | { type: "engravingFeature"; itemId: string; feature: number | null }
+  | { type: "soulCompose"; itemId: string; foodId: string }
+  | { type: "soulSlot"; itemId: string; fine: boolean; tries: number }
+  | { type: "soulLearn"; itemId: string; family: string }
+  | { type: "soulForget"; itemId: string; family: string }
+  | { type: "soulRaise"; itemId: string; family: string }
+  | { type: "soulStone"; material: number; count: number }
+  | { type: "soulStudy"; itemId: string }
+  | { type: "soulSkillUp"; itemId: string; slot: number }
+  | { type: "soulReroll"; itemId: string }
+  | { type: "soulLife"; itemId: string }
+  | { type: "soulGrowth"; itemId: string; tries: number }
+  | { type: "soulFeed"; itemId: string; material: keyof typeof SOUL_SHARD_EXP; count: number }
 ) & { expectedRevision?: number };
 
 export type ShopOffer = {
   id: string;
   itemId: number;
   kind: Exclude<BagItem["kind"], "voucher" | "medicine">;
-  category?: ShopAppearanceCategory | "token" | "hiddenWeapon" | "tattoo" | "petEgg" | "petSkill" | "petChest";
+  category?: ShopAppearanceCategory | "token" | "hiddenWeapon" | "tattoo" | "refine" | "engraving" | "soul" | "petEgg" | "petSkill" | "petChest";
   price: number;
   name: string;
   level: number;
@@ -243,7 +290,9 @@ function validLootDenomination(itemId: number, denomination: number | undefined)
   if (itemId === SONGSHAN_KNB) return denomination === 1000 || denomination === 5000 || denomination === 10000;
   return (itemId === SONGSHAN_CHARM || isHoaDangItem(itemId) || PET_SHOP_ITEMS.has(itemId)) && denomination === undefined;
 }
-export const BAG_SIZES: Record<BagTab, number> = { items: 45, materials: 45, quest: 10 };
+export const BAG_SIZES: Record<BagTab, number> = { items: 45, materials: 90, quest: 10 };
+/** Older saves have a smaller tab for materials. It grows when they load. */
+const OLD_MATERIAL_SLOTS = 45;
 const BAG_TABS: BagTab[] = ["items", "materials", "quest"];
 const STAR_VALUES = [6, 7, 8, 9, 10] as const;
 export const PRIMARY_STATS = ["strength", "spirit", "vitality", "willpower", "agility"] as const;
@@ -287,6 +336,7 @@ export const EQUIP_SLOTS = [
   { id: TOKEN_SLOT, name: "Lệnh bài" },
   { id: HIDDEN_WEAPON_SLOT, name: "Ám khí" },
   { id: TATTOO_SLOT, name: "Long văn" },
+  { id: SOUL_SLOT, name: "Võ hồn" },
 ];
 
 function catalogStats(source: Record<string, number | undefined>): Stats {
@@ -343,9 +393,15 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
     equipmentType: 43, equipmentTypeName: TATTOO_NAME, durability: 200, initialValueSegment: 0,
     minimumAttributeCount: 0, maximumAttributeCount: 0, baseStats: {}, rollOptions: {}, visualId: null,
   }],
+  ...Object.values(SOULS).map(({ itemId, name, icon }): [number, EquipmentTemplate] => [itemId, {
+    itemId, name, icon, soul: true, requiredLevel: SOUL_LEVEL, equipPoint: SOUL_SLOT, equipmentType: 44, equipmentTypeName: "Võ Hồn", durability: 200, initialValueSegment: 0,
+    minimumAttributeCount: 0, maximumAttributeCount: 0, baseStats: {}, rollOptions: {}, visualId: null,
+  }]),
 ]);
 /** These items keep their strength in data of their own, not in stars and rolled lines. */
-const growsAlone = (template: EquipmentTemplate) => !!(template.token || template.hiddenWeapon || template.tattoo);
+const growsAlone = (template: EquipmentTemplate) => !!(template.token || template.hiddenWeapon || template.tattoo || template.soul);
+/** Ordinary gear: only this can be identified, judged, strengthened and engraved. */
+export const isPlainGear = (template: EquipmentTemplate | undefined): template is EquipmentTemplate => !!template && !template.fixedStats && !growsAlone(template);
 const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && !growsAlone(template) && template.requiredLevel >= 80 && template.requiredLevel <= 89);
 /** Only bosses drop gear above 8x and Trùng Lâu. */
@@ -394,18 +450,24 @@ function plainGemComposeMessage(text: string) {
 }
 export const GEM_FAMILIES: Readonly<Record<string, { label: string; typeCodes: number[]; tooltipEquipLabels: string[] }>> =
   gemCatalog.families;
+type UpgradeMaterial = { itemId: number; name: string; icon: string; description: string; price?: number; level?: number };
+const UPGRADE_MATERIALS: readonly (readonly [Exclude<Material["service"], "socket" | "remove">, readonly UpgradeMaterial[]])[] = [
+  ["token", Object.values(TOKEN_MATERIALS)], ["hiddenWeapon", Object.values(HIDDEN_WEAPON_MATERIALS)], ["tattoo", Object.values(TATTOO_MATERIALS)],
+  ["refine", Object.values(REFINE_MATERIALS)],
+  ["engraving", [...Object.values(ENGRAVING_MATERIALS), ...ENGRAVING_BLUEPRINTS, ...ENGRAVING_PRODUCTS, ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS]],
+  ["soul", [...Object.values(SOUL_MATERIALS), ...Object.values(SOUL_LINES).map(({ book }) => book), ...SOUL_STONES, ...SOUL_BEADS]],
+];
 export const MATERIAL_ITEMS: ReadonlyMap<number, Material> = new Map(
   Object.values(gemCatalog.socketMaterials).flatMap<[number, Material]>(item => {
     if (item.itemId === INSERT_CHARM) return [[item.itemId, { ...item, service: "socket", level: 0 }]];
     const level = item.itemId - FIRST_REMOVE_CHARM + 1;
     if (level < 1 || level > 9) return [];
     return [[item.itemId, { ...item, service: "remove", level }]];
-  }).concat(([["token", TOKEN_MATERIALS], ["hiddenWeapon", HIDDEN_WEAPON_MATERIALS], ["tattoo", TATTOO_MATERIALS]] as const).flatMap(([service, items]) =>
-    Object.values(items).map((item): [number, Material] => [item.itemId, { ...item, service, level: 0 }]))),
+  }).concat(UPGRADE_MATERIALS.flatMap(([service, items]) => items.map((item): [number, Material] => [item.itemId, { ...item, service, level: item.level ?? 0 }]))),
 );
 /** What the shop asks for upgrade materials. The best ones have no price: only bosses and events give them. */
-const UPGRADE_MATERIAL_PRICES: ReadonlyMap<number, number | undefined> = new Map([TOKEN_MATERIALS, HIDDEN_WEAPON_MATERIALS, TATTOO_MATERIALS].flatMap(items =>
-  Object.values(items).map((item: { itemId: number; price?: number }): [number, number | undefined] => [item.itemId, item.price])));
+const UPGRADE_MATERIAL_PRICES: ReadonlyMap<number, number | undefined> = new Map(UPGRADE_MATERIALS.flatMap(([, items]) =>
+  items.map((item): [number, number | undefined] => [item.itemId, item.price])));
 export const STAT_LABELS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(equipmentCatalog.attributeDefinitions).map(([key, value]) => [key, value.label])),
   iceResistanceReduction: "Giảm kháng băng",
@@ -421,7 +483,8 @@ export const STAT_LABELS: Readonly<Record<string, string>> = {
   internalAttackPercent: "Nội công",
 };
 // The gem tooltips allow every family on a token, as on a dragon tattoo (point 18). The table itself has no row for it.
-const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = { ...gemCatalog.uiGemTypesByEquipPoint, [TOKEN_SLOT]: gemCatalog.uiGemTypesByEquipPoint[18] };
+const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = { ...gemCatalog.uiGemTypesByEquipPoint, [TOKEN_SLOT]: gemCatalog.uiGemTypesByEquipPoint[18],
+  [SOUL_SLOT]: gemCatalog.uiGemTypesByEquipPoint[18] };
 const GEM_PRICES = [0, 20, 70, 200, 440, 900, 1800, 3600, 7200, 14400];
 const REMOVE_PRICES = [0, 4, 8, 16, 24, 40, 80, 150, 300, 600];
 const SHOP_GEM_LEVEL = 6;
@@ -445,6 +508,7 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
     return { id: "knb-" + itemId, itemId, name, icon, price, kind: "equipment", category: "hiddenWeapon", level };
   }),
   { id: "knb-" + TATTOO_ITEM_ID, itemId: TATTOO_ITEM_ID, name: TATTOO_NAME, icon: "LongVan", price: TATTOO_KNB, kind: "equipment", category: "tattoo", level: TATTOO_LEVEL },
+  ...Object.values(SOULS).map(({ itemId, name, icon }): ShopOffer => ({ id: "knb-" + itemId, itemId, name, icon, price: SOUL_KNB, kind: "equipment", category: "soul", level: SOUL_LEVEL })),
   ...SHOP_APPEARANCE.map(item => ({
     id: "knb-" + item.itemId, itemId: item.itemId, name: item.name, icon: item.icon,
     kind: "equipment" as const, category: item.category, price: item.price, level: item.requiredLevel,
@@ -590,19 +654,28 @@ function addMastery(stats: Stats, stat: string, percent: number) {
   if (value && percent) stats[stat] += Math.round(value * percent / 100);
 }
 
+/** What the features on worn engravings do together, by feature id. */
+export const wornFeatures = (state: Pick<EquipmentState, "equipped" | "engravingFeatures">) =>
+  activeFeatures(Object.values(state.equipped).map(item => item?.engraving), state.engravingFeatures);
+
 export function getCharacterStats(state: EquipmentState, schoolId?: number | null): Stats {
   const totals = Object.fromEntries(Object.keys(STAT_LABELS).map(stat => [stat, 0]));
   Object.assign(totals, BASE_STATS);
   const primaryBonuses: Stats = { ...state.character.allocatedPoints };
   collectStats(totals, primaryBonuses);
   const mastery = schoolId == null ? undefined : SCHOOL_MASTERY[schoolId];
+  const soul = state.equipped[SOUL_SLOT]?.soul;
 
   for (const [slot, equipment] of Object.entries(state.equipped)) {
     if (!equipment) continue;
     const template = EQUIPMENT_TEMPLATES.get(equipment.itemId);
     const itemStats: Stats = {};
     for (const [stat, value] of Object.entries(template?.baseStats ?? {})) {
-      itemStats[stat] = equipmentStatValue(value, equipment.stars);
+      itemStats[stat] = refinedBase(equipmentStatValue(value, equipment.stars), stat, template!.equipPoint, equipment.enhance, equipment.aptitude);
+    }
+    if (soul && template) {
+      if (ARMOR_MASTERY_SLOTS.has(Number(slot))) for (const stat of ["externalDefense", "internalDefense"]) addMastery(itemStats, stat, soulPassivePercent(soul, "armor"));
+      else if (slot === "0") for (const stat of ["externalAttack", "internalAttack"]) addMastery(itemStats, stat, soulPassivePercent(soul, { weaponType: template.equipmentType % 30 }));
     }
     for (const { stat, value } of equipment.affixes) {
       collectStats(itemStats, { [stat]: equipmentStatValue(value, equipment.stars) });
@@ -622,7 +695,7 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
       }
     }
     const grown = equipment.token ? tokenStats(equipment.token) : equipment.hiddenWeapon ? hiddenWeaponStats(equipment.hiddenWeapon)
-      : equipment.tattoo ? tattooStats(equipment.tattoo) : undefined;
+      : equipment.tattoo ? tattooStats(equipment.tattoo) : equipment.soul ? soulStats(equipment.itemId, equipment.soul) : equipment.engraving && engravingStats(equipment.engraving);
     if (grown) {
       collectStats(itemStats, grown);
       collectStats(primaryBonuses, grown);
@@ -647,6 +720,13 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
   totals.maxHp += Math.round(totals.maxHp * totals.maxHpPercent / 100);
   totals.externalAttack += Math.round(totals.externalAttack * totals.externalAttackPercent / 100);
   totals.internalAttack += Math.round(totals.internalAttack * totals.internalAttackPercent / 100);
+
+  const features = wornFeatures(state);
+  for (const [feature, side] of [[4, "external"], [5, "internal"]] as const) {
+    const moved = Math.ceil(totals[`${side}Defense`] * (features[feature] ?? 0) / 100);
+    totals[`${side}Defense`] -= moved;
+    totals[`${side}Attack`] += moved;
+  }
 
   totals.combatPower = Math.round(
     (totals.maxHp + totals.maxMp) / 20 + totals.externalAttack + totals.internalAttack +
@@ -720,6 +800,7 @@ function rollEquipment(template: EquipmentTemplate, state: EquipmentState, rando
   const grade = hiddenWeaponGrade(template.itemId);
   if (grade) return hiddenWeaponItem(template.itemId, newHiddenWeapon(grade, random), issueId(state));
   if (template.tattoo) return { ...growingItem(template.itemId, issueId(state)), tattoo: newTattoo(random) };
+  if (template.soul) return { ...growingItem(template.itemId, issueId(state)), soul: newSoul() };
   let stars = shopEquipmentStars(template.itemId);
   if (stars === undefined) {
     const chance = random();
@@ -750,14 +831,27 @@ export function rollKimSiLoot(random: () => number): HiddenWeaponDrop {
   return { itemId: HIDDEN_WEAPONS[4].itemId, quantity: 1, hiddenWeapon: newHiddenWeapon(4, random) };
 }
 
-/** Upgrade materials the shop does not sell. Every bundle is equally likely. The sizes are ours. */
+/** Upgrade materials the shop does not sell. The sizes and the odds are ours. */
 export const UPGRADE_BUNDLES = [
   [TATTOO_MATERIALS.brush3, 20], [TATTOO_MATERIALS.brush4, 10], [TATTOO_MATERIALS.life, 40], [TATTOO_MATERIALS.pierce, 40], [TATTOO_MATERIALS.attack, 40],
   [TATTOO_MATERIALS.fineGrowth, 10], [HIDDEN_WEAPON_MATERIALS.fineQuality, 3], [HIDDEN_WEAPON_MATERIALS.combo, 3],
   [HIDDEN_WEAPON_MATERIALS.poison, 10], [HIDDEN_WEAPON_MATERIALS.star, 20], [TOKEN_MATERIALS.star, 20],
+  [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100],
+  [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.featurePaint, 60],
+  ...ADVANCE_TOOL_ITEMS.map(tool => [tool, 1] as const), ...FEATURE_BOOKS.map(book => [book, 10] as const),
+  [SOUL_MATERIALS.fineArrow, 20], [SOUL_MATERIALS.growth, 20], [SOUL_BEADS[3], 2], [SOUL_BEADS[4], 1],
+  ...SOUL_STONES.filter(({ level }) => level >= 7).map(stone => [stone, 1] as const),
 ] as const;
+/** Bundles of one group are together as likely as one of the first eleven kinds. */
+const BUNDLE_GROUPS: readonly (readonly (typeof UPGRADE_BUNDLES[number])[])[] = (() => {
+  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES].map(({ itemId }) => itemId));
+  const of = (items: readonly { itemId: number }[]) => UPGRADE_BUNDLES.filter(([bundle]) => items.some(({ itemId }) => itemId === bundle.itemId));
+  return [...UPGRADE_BUNDLES.filter(([bundle]) => !single.has(bundle.itemId)).map(bundle => [bundle]), of(ADVANCE_TOOL_ITEMS), of(ADVANCE_TOOL_ITEMS), of(FEATURE_BOOKS), of(FEATURE_BOOKS),
+    of(SOUL_STONES), of(SOUL_STONES)];
+})();
 export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" }> {
-  const [{ itemId }, quantity] = UPGRADE_BUNDLES[randomInt(0, UPGRADE_BUNDLES.length - 1, random)];
+  const group = BUNDLE_GROUPS[randomInt(0, BUNDLE_GROUPS.length - 1, random)];
+  const [{ itemId }, quantity] = group[group.length === 1 ? 0 : randomInt(0, group.length - 1, random)];
   return { kind: "material", itemId, quantity };
 }
 /** Bundles the player who holds the claim on a boss always gets. */
@@ -795,7 +889,7 @@ export function rollBachLamHyLoot(random: () => number, { owner, damageShare }: 
 }
 
 export function bossEquipmentItem(item: BossEquipmentDrop, id: string): EquipmentItem {
-  return { kind: "equipment", id, itemId: item.itemId, bound: false, locked: false, stars: 10,
+  return { kind: "equipment", id, itemId: item.itemId, bound: false, locked: false, stars: 10, unidentified: true,
     affixes: item.affixes.map(affix => ({ ...affix })), sockets: [null, null, null, null] };
 }
 
@@ -910,13 +1004,18 @@ function findToken(state: EquipmentState, id: string) {
   return { item, token: item.token, grade: tokenGrade(item.itemId)! };
 }
 
-function ownedWith<K extends "token" | "hiddenWeapon" | "tattoo">({ bag, equipped }: EquipmentState, key: K) {
+function ownedWith<K extends "token" | "hiddenWeapon" | "tattoo" | "soul">({ bag, equipped }: EquipmentState, key: K) {
   return [...Object.values(equipped), ...bag.items].filter((item): item is EquipmentItem & Required<Pick<EquipmentItem, K>> =>
     item?.kind === "equipment" && !!item[key]);
 }
 export const ownedTokens = (state: EquipmentState) => ownedWith(state, "token");
 export const ownedHiddenWeapons = (state: EquipmentState) => ownedWith(state, "hiddenWeapon");
 export const ownedTattoos = (state: EquipmentState) => ownedWith(state, "tattoo");
+
+export const ownedSouls = (state: EquipmentState) => ownedWith(state, "soul");
+/** Ordinary gear that is worn or in the bag. */
+export const ownedGear = ({ bag, equipped }: EquipmentState) => [...Object.values(equipped), ...bag.items].filter((item): item is EquipmentItem =>
+  item?.kind === "equipment" && isPlainGear(EQUIPMENT_TEMPLATES.get(item.itemId)));
 
 export type TokenMaterial = keyof typeof TOKEN_MATERIALS;
 
@@ -955,17 +1054,50 @@ const HIDDEN_WEAPON_MISSING = "Hãy chọn một Ám Khí đang mở khóa.";
 const KIM_SI_ONLY = "Chỉ Kim Sí Linh Vũ mới có chức năng này.";
 const TATTOO_FAR = "Hãy đến gặp Tiêu Ưng ở lôi đài.";
 const TATTOO_MISSING = "Hãy chọn một Long Văn đang mở khóa.";
+const REFINE_FAR = "Hãy đến gặp Phong Hồ Tử ở lôi đài.";
+const GEAR_MISSING = "Hãy chọn một trang bị đang mở khóa.";
+const UNKNOWN_GEAR = "Hãy giám định trang bị trước.";
+const ENGRAVING_FAR = "Hãy đến gặp Trương Hàng Long ở lôi đài.";
+const NO_ENGRAVING = "Trang bị này chưa có điêu văn.";
+const SOUL_FAR = "Hãy đến gặp Vũ Đồng ở lôi đài.";
+const SOUL_MISSING = "Hãy chọn một Võ Hồn đang mở khóa.";
 const NO_GOLD = "Không đủ tiền.";
 const validTries = (tries: number) => Number.isInteger(tries) && tries >= 1 && tries <= HIDDEN_WEAPON_MAX_TRIES;
 
-/** Training from kills. Only the worn weapon learns. */
+/** Training from kills. Only the worn weapon learns. It breaks through bottlenecks on its own while the player can pay the fee. */
 export function trainWornHiddenWeapon(state: EquipmentState, exp: number, random: () => number) {
   const worn = state.equipped[HIDDEN_WEAPON_SLOT]?.hiddenWeapon;
-  if (!worn || worn.level >= HIDDEN_WEAPON_MAX_LEVEL || hiddenWeaponBlocked(worn.level)) return;
+  if (!worn || worn.level >= HIDDEN_WEAPON_MAX_LEVEL) return;
+  if (hiddenWeaponBlocked(worn.level) && state.wallet.gold < hiddenWeaponBreakFee(worn.level)) return;
   const next = structuredClone(state);
-  const levels = trainHiddenWeapon(next.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon!, exp, random);
+  const weapon = next.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon!;
+  let left = Math.max(0, Math.trunc(exp));
+  while (weapon.level < HIDDEN_WEAPON_MAX_LEVEL) {
+    if (hiddenWeaponBlocked(weapon.level)) {
+      const fee = hiddenWeaponBreakFee(weapon.level);
+      if (next.wallet.gold < fee) break;
+      next.wallet.gold -= fee;
+      breakHiddenWeapon(weapon, random);
+    } else {
+      const part = Math.min(left, hiddenWeaponExpToStop(weapon));
+      if (part <= 0) break;
+      left -= part;
+      trainHiddenWeapon(weapon, part, random);
+    }
+  }
   next.revision++;
-  return { state: next, levels };
+  return { state: next, levels: weapon.level - worn.level };
+}
+
+/** The worn soul learns from kills and loses life with them. */
+export function trainWornSoul(state: EquipmentState, exp: number, kills: number) {
+  const worn = state.equipped[SOUL_SLOT]?.soul;
+  if (!worn || worn.life <= 0) return;
+  const next = structuredClone(state), soul = next.equipped[SOUL_SLOT]!.soul!;
+  growSoul(soul, Math.max(0, Math.trunc(exp)), state.character.level);
+  soul.life = Math.max(0, soul.life - kills);
+  next.revision++;
+  return { state: next, changed: soul.level !== worn.level || soul.life === 0 };
 }
 
 export function consumePetItem(state: EquipmentState, itemId: string | number) {
@@ -994,7 +1126,8 @@ type ActionOutcome = { state: EquipmentState; ok: boolean; message: string; reco
 export function applyEquipmentAction(
   state: EquipmentState,
   action: EquipmentAction,
-  context: { nearGemNpc?: boolean; nearTokenNpc?: boolean; nearHiddenWeaponNpc?: boolean; nearTattooNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
+  context: { nearGemNpc?: boolean; nearTokenNpc?: boolean; nearHiddenWeaponNpc?: boolean; nearTattooNpc?: boolean;
+    nearRefineNpc?: boolean; nearEngravingNpc?: boolean; nearSoulNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
     random?: () => number; combat?: CombatState; schoolId?: number | null } = {},
 ): ActionOutcome {
   const reject = (message: string) => ({ state, ok: false, message });
@@ -1260,6 +1393,7 @@ export function applyEquipmentAction(
       if (!found || found.item.kind !== "equipment") return reject("Hãy chọn trang bị trong Tay nải.");
       if (found.item.locked) return reject("Hãy mở khóa thao tác của món đồ trước.");
       const template = EQUIPMENT_TEMPLATES.get(found.item.itemId)!;
+      if (found.item.unidentified) return reject(UNKNOWN_GEAR);
       if (draft.character.level < template.requiredLevel) return reject("Chưa đủ cấp để mặc trang bị này.");
       const compatible = equipmentSlotIds(template.equipPoint);
       const slot = action.slot ?? (compatible.find(point => !draft.equipped[point]) ?? compatible[0]);
@@ -1355,6 +1489,7 @@ export function applyEquipmentAction(
       const stack = findBagItem(draft, action.gemId)?.item;
       if (equipment?.kind !== "equipment" || equipment.locked) return reject("Hãy chọn trang bị mở khóa trong Tay nải.");
       if (!equipment.sockets.length) return reject("Trang bị này không có lỗ bảo thạch.");
+      if (equipment.unidentified) return reject(UNKNOWN_GEAR);
       if (stack?.kind !== "gem" || stack.locked) return reject("Hãy chọn bảo thạch trong Tay nải.");
       const gem = GEM_ITEMS.get(stack.itemId)!;
       const template = EQUIPMENT_TEMPLATES.get(equipment.itemId)!;
@@ -1641,6 +1776,26 @@ export function applyEquipmentAction(
       const { ok, message } = improveTattoo(draft, item.tattoo, action, context.random ?? Math.random);
       return ok ? accept(message) : reject(message);
     }
+
+    case "refineIdentify": case "refineAptitude": case "refineEnhance": case "refineTransfer": {
+      if (action.type !== "refineIdentify" && !context.nearRefineNpc) return reject(REFINE_FAR);
+      const { ok, message } = refineGear(draft, action, context.random ?? Math.random);
+      return ok ? accept(message) : reject(message);
+    }
+
+    case "engravingCompose": case "engravingApply": case "engravingRaise": case "engravingRemove": case "engravingTransfer": case "engravingAdvance": case "engravingTemper":
+    case "engravingRevert": case "engravingLearn": case "engravingFeature": {
+      if (!context.nearEngravingNpc) return reject(ENGRAVING_FAR);
+      const { ok, message } = engraveGear(draft, action);
+      return ok ? accept(message) : reject(message);
+    }
+
+    case "soulCompose": case "soulSlot": case "soulLearn": case "soulForget": case "soulRaise": case "soulStone": case "soulStudy": case "soulSkillUp": case "soulReroll":
+    case "soulLife": case "soulGrowth": case "soulFeed": {
+      if (!context.nearSoulNpc) return reject(SOUL_FAR);
+      const { ok, message } = improveSoul(draft, action, context.random ?? Math.random);
+      return ok ? accept(message) : reject(message);
+    }
   }
 }
 
@@ -1853,6 +2008,310 @@ function improveTattoo(draft: EquipmentState, tattoo: TattooData,
   }
 }
 
+type ActionOf<Prefix extends string> = Extract<EquipmentAction, { type: `${Prefix}${string}` }>;
+const spendGold = ({ wallet }: EquipmentState, fee: number) => { const enough = wallet.gold >= fee; if (enough) wallet.gold -= fee; return enough; };
+const plainGear = (draft: EquipmentState, id: string) => {
+  const item = findOwnEquipment(draft, id), template = item && EQUIPMENT_TEMPLATES.get(item.itemId);
+  return item && isPlainGear(template) ? { item, template } : undefined;
+};
+const samePlace = (first: EquipmentTemplate, second: EquipmentTemplate) => equipmentSlotIds(first.equipPoint)[0] === equipmentSlotIds(second.equipPoint)[0];
+
+function refineGear(draft: EquipmentState, action: ActionOf<"refine">, random: () => number): Improvement {
+  const gear = plainGear(draft, action.itemId);
+  if (!gear) return refuse(GEAR_MISSING);
+  const { item, template } = gear;
+  if (action.type === "refineIdentify") {
+    if (!item.unidentified) return refuse("Trang bị này đã được giám định.");
+    if (!spendMaterial(draft, REFINE_MATERIALS.scroll, 1)) return refuse(lackingItem(REFINE_MATERIALS.scroll, 1));
+    delete item.unidentified;
+    return done(`Đã giám định ${template.name}.`);
+  }
+  if (item.unidentified) return refuse(UNKNOWN_GEAR);
+  switch (action.type) {
+    case "refineAptitude": {
+      if (template.trungLau) return refuse("Trùng Lâu không có tư chất.");
+      const again = !!item.aptitude;
+      if (again && !spendMaterial(draft, REFINE_MATERIALS.sand, 1)) return refuse(lackingItem(REFINE_MATERIALS.sand, 1));
+      if (!spendGold(draft, aptitudeFee(template.requiredLevel, again))) return refuse(NO_GOLD);
+      item.aptitude = rollAptitude(!!template.artifact, random);
+      return done(again ? "Đã giám định lại tư chất." : "Đã giám định tư chất.");
+    }
+    case "refineEnhance": {
+      const before = item.enhance ?? 0;
+      if (!Number.isInteger(action.tries) || action.tries < 1 || action.tries > ENHANCE_MAX_TRIES || !Number.isInteger(action.target) || action.target > ENHANCE_MAX) {
+        return refuse("Lựa chọn không hợp lệ.");
+      }
+      if (before >= action.target) return refuse(before >= ENHANCE_MAX ? "Trang bị đã cường hóa đến cấp cao nhất." : "Hãy chọn cấp cao hơn cấp đang có.");
+      let level = before, used = 0;
+      while (used < action.tries && level < action.target) {
+        const { fee, chance, fall } = ENHANCE_STEPS[level];
+        if (draft.wallet.gold < fee || !spendMaterial(draft, REFINE_MATERIALS.essence, 1)) break;
+        spendGold(draft, fee);
+        used++;
+        level = random() * 10_000 < chance ? level + 1 : fall;
+      }
+      if (!used) return refuse(materialCount(draft, REFINE_MATERIALS.essence) ? NO_GOLD : lackingItem(REFINE_MATERIALS.essence, 1));
+      if (level) item.enhance = level;
+      else delete item.enhance;
+      return done(`Cường hóa ${used} lần, ${template.name} từ +${before} ${level >= before ? "lên" : "xuống"} +${level}.`);
+    }
+    case "refineTransfer": {
+      const target = plainGear(draft, action.targetId);
+      if (!target || target.item === item) return refuse("Hãy chọn trang bị nhận cường hóa.");
+      if (target.item.unidentified) return refuse(UNKNOWN_GEAR);
+      if (!samePlace(template, target.template)) return refuse("Hai trang bị phải cùng loại.");
+      const level = item.enhance ?? 0;
+      if (level <= (target.item.enhance ?? 0)) return refuse("Trang bị nhận phải có cấp cường hóa thấp hơn.");
+      if (!spendGold(draft, enhanceTransferFee(level))) return refuse(NO_GOLD);
+      target.item.enhance = level;
+      target.item.bound ||= item.bound;
+      delete item.enhance;
+      return done(`Đã chuyển cường hóa +${level} sang ${target.template.name}.`);
+    }
+  }
+}
+
+function engraveGear(draft: EquipmentState, action: ActionOf<"engraving">): Improvement {
+  const material = ENGRAVING_MATERIALS;
+  if (draft.character.level < ENGRAVING_LEVEL) return refuse(`Cần đạt cấp ${ENGRAVING_LEVEL}.`);
+  if (action.type === "engravingCompose") {
+    const kind = ENGRAVINGS[action.kind], { count } = action;
+    if (!kind || !Number.isInteger(count) || count < 1 || count > STACK_LIMIT) return refuse("Lựa chọn không hợp lệ.");
+    const blueprint = MATERIAL_ITEMS.get(kind.blueprintId)!;
+    if (!spendMaterial(draft, blueprint, count)) return refuse(lackingItem(blueprint, count));
+    if (!spendMaterial(draft, material.dye, kind.dye * count)) return refuse(lackingItem(material.dye, kind.dye * count));
+    if (kind.paper && !spendMaterial(draft, material.paper, kind.paper * count)) return refuse(lackingItem(material.paper, kind.paper * count));
+    if (!spendGold(draft, ENGRAVING_COMPOSE_FEE * count)) return refuse(NO_GOLD);
+    if (!addStack(draft, "material", engravingProductId(kind.id, 1), count, false)) return refuse(insufficientBagSpace("materials"));
+    return done(`Đã hợp thành ${count} điêu văn ${kind.name} cấp 1.`);
+  }
+  if (action.type === "engravingLearn") {
+    const feature = ENGRAVING_FEATURES[action.feature];
+    if (!feature || feature.idle) return refuse("Đặc tính không hợp lệ.");
+    const level = draft.engravingFeatures?.[feature.id] ?? 0;
+    if (level >= FEATURE_MAX_LEVEL) return refuse("Đặc tính đã đạt cấp cao nhất.");
+    const { books, fee, paint } = FEATURE_STEPS[level], book = MATERIAL_ITEMS.get(feature.bookId)!;
+    if (!spendMaterial(draft, book, books)) return refuse(lackingItem(book, books));
+    if (!spendMaterial(draft, material.featurePaint, paint)) return refuse(lackingItem(material.featurePaint, paint));
+    if (!spendGold(draft, fee)) return refuse(NO_GOLD);
+    draft.engravingFeatures = { ...draft.engravingFeatures, [feature.id]: level + 1 };
+    return done(`Đặc tính ${feature.name} đạt cấp ${level + 1}.`);
+  }
+  const gear = plainGear(draft, action.itemId);
+  if (!gear) return refuse(GEAR_MISSING);
+  const { item, template } = gear;
+  if (item.unidentified) return refuse(UNKNOWN_GEAR);
+  if (action.type === "engravingApply") {
+    if (item.engraving) return refuse("Trang bị này đã có điêu văn. Hãy tháo điêu văn cũ trước.");
+    const product = engravingProduct(action.product);
+    if (!product || !fitsEngraving(product.kind, template.equipPoint)) return refuse("Điêu văn này không khắc được vào trang bị đã chọn.");
+    if (!spendMaterial(draft, { itemId: action.product }, 1)) return refuse("Không có điêu văn này trong Tay nải.");
+    if (!spendMaterial(draft, material.solvent, 1)) return refuse(lackingItem(material.solvent, 1));
+    item.engraving = product;
+    return done(`Đã khắc ${ENGRAVINGS[product.kind].name} cấp ${product.level} vào ${template.name}.`);
+  }
+  const { engraving } = item;
+  if (!engraving) return refuse(NO_ENGRAVING);
+  switch (action.type) {
+    case "engravingRaise": {
+      if (engraving.level >= ENGRAVING_MAX_LEVEL) return refuse("Điêu văn đã đạt cấp cao nhất.");
+      const cost = engravingRaiseCost(engraving);
+      if (!spendMaterial(draft, material.silk, cost)) return refuse(lackingItem(material.silk, cost));
+      engraving.level++;
+      return done(`Điêu văn đã lên cấp ${engraving.level}.`);
+    }
+    case "engravingRemove": {
+      if (engraving.advance) return refuse("Hãy hồi thoái tinh hội trước khi tháo điêu văn.");
+      if (!spendMaterial(draft, material.powder, 1)) return refuse(lackingItem(material.powder, 1));
+      if (!spendGold(draft, ENGRAVING_REMOVE_FEE)) return refuse(NO_GOLD);
+      if (!addStack(draft, "material", engravingProductId(engraving.kind, engraving.level), 1, false)) return refuse(insufficientBagSpace("materials"));
+      delete item.engraving;
+      return done("Đã tháo điêu văn. Điêu văn giữ nguyên cấp trong Tay nải.");
+    }
+    case "engravingTransfer": {
+      const target = plainGear(draft, action.targetId);
+      if (!target || target.item === item) return refuse("Hãy chọn trang bị nhận điêu văn.");
+      if (target.item.unidentified) return refuse(UNKNOWN_GEAR);
+      if (!samePlace(template, target.template) || !fitsEngraving(engraving.kind, target.template.equipPoint)) return refuse("Hai trang bị phải cùng loại.");
+      if (target.item.engraving) return refuse("Trang bị nhận đã có điêu văn.");
+      if (Math.min(template.requiredLevel, target.template.requiredLevel) < ENGRAVING_TRANSFER_LEVEL) return refuse(`Cả hai trang bị cần từ cấp ${ENGRAVING_TRANSFER_LEVEL}.`);
+      if (!spendGold(draft, ENGRAVING_TRANSFER_FEE)) return refuse(NO_GOLD);
+      target.item.engraving = engraving;
+      target.item.bound ||= item.bound;
+      delete item.engraving;
+      return done(`Đã chuyển điêu văn sang ${target.template.name}.`);
+    }
+    case "engravingAdvance": {
+      if (engraving.advance) return refuse("Điêu văn này đã mở tinh hội.");
+      if (engraving.level < ADVANCE_LEVEL) return refuse(`Điêu văn cần đạt cấp ${ADVANCE_LEVEL}.`);
+      const tool = advanceTool(template.equipPoint)!;
+      if (!spendMaterial(draft, tool, 1)) return refuse(lackingItem(tool, 1));
+      if (!spendGold(draft, ADVANCE_FEE)) return refuse(NO_GOLD);
+      engraving.advance = 1;
+      engraving.exp = 0;
+      return done("Đã mở tinh hội cho điêu văn.");
+    }
+  }
+  if (!engraving.advance) return refuse("Hãy mở tinh hội cho điêu văn trước.");
+  switch (action.type) {
+    case "engravingTemper": {
+      if (!Number.isInteger(action.count) || action.count < 1 || action.count > ENGRAVING_MAX_COUNT) return refuse("Số lượng không hợp lệ.");
+      const left = advanceLeft(engraving);
+      if (!left) return refuse(engraving.level >= ENGRAVING_MAX_LEVEL ? "Tinh hội đã đạt cấp cao nhất." : `Tinh hội đã đạt cấp ${advanceCap(engraving.level)}. Hãy nâng cấp điêu văn.`);
+      const points = action.fine ? 5 : 1, silk = action.fine ? material.spiritSilk : material.silk;
+      const count = Math.min(action.count, Math.ceil(left / points), materialCount(draft, silk));
+      if (!count) return refuse(lackingItem(silk, 1));
+      spendMaterial(draft, silk, count);
+      temperEngraving(engraving, count * points);
+      return done(`Đã dùng ${count} ${silk.name}. Tinh hội đang ở cấp ${engraving.advance}.`);
+    }
+    case "engravingRevert": {
+      const { silk, knb } = advanceRefund(engraving);
+      if (draft.wallet.knb < knb) return refuse("Không đủ KNB.");
+      if (!addStack(draft, "material", advanceTool(template.equipPoint)!.itemId, 1, false) || (silk && !addStack(draft, "material", material.spiritSilk.itemId, silk, false))) {
+        return refuse(insufficientBagSpace("materials"));
+      }
+      draft.wallet.knb -= knb;
+      item.engraving = { kind: engraving.kind, level: engraving.level };
+      return done(`Đã hồi thoái tinh hội, nhận lại ${silk} ${material.spiritSilk.name}.`);
+    }
+    case "engravingFeature": {
+      if (action.feature === null) {
+        delete engraving.feature;
+        return done("Đã gỡ đặc tính khỏi điêu văn.");
+      }
+      if (engraving.advance < FEATURE_ADVANCE) return refuse(`Tinh hội cần đạt cấp ${FEATURE_ADVANCE}.`);
+      if (!USABLE_FEATURES.some(({ id }) => id === action.feature) || !draft.engravingFeatures?.[action.feature]) return refuse("Hãy học đặc tính này trước.");
+      engraving.feature = action.feature;
+      return done(`Đã gắn đặc tính ${ENGRAVING_FEATURES[action.feature].name}.`);
+    }
+  }
+}
+
+function improveSoul(draft: EquipmentState, action: ActionOf<"soul">, random: () => number): Improvement {
+  const material = SOUL_MATERIALS;
+  if (action.type === "soulStone") {
+    const recipe = soulComposeRecipe(action.material), source = MATERIAL_ITEMS.get(action.material);
+    if (!recipe || !source || !Number.isInteger(action.count) || action.count < 1 || action.count > STACK_LIMIT) return refuse("Nguyên liệu này không hợp thành được.");
+    const cost = recipe.count * action.count;
+    if (!spendMaterial(draft, source, cost)) return refuse(lackingItem(source, cost));
+    if (!spendGold(draft, recipe.fee * action.count)) return refuse(NO_GOLD);
+    if (!addStack(draft, "material", recipe.result.itemId, action.count, false)) return refuse(insufficientBagSpace("materials"));
+    return done(`Đã hợp thành ${action.count} ${recipe.result.name}.`);
+  }
+  const item = findOwnEquipment(draft, action.itemId), soul = item?.soul;
+  if (!item || !soul) return refuse(SOUL_MISSING);
+  switch (action.type) {
+    case "soulCompose": {
+      if (soul.compose >= SOUL_MAX_COMPOSE) return refuse("Võ Hồn đã hợp thành đến cấp cao nhất.");
+      const food = findBagItem(draft, action.foodId);
+      if (action.foodId === action.itemId || food?.item.kind !== "equipment" || !food.item.soul || food.item.locked) return refuse("Hãy chọn một Võ Hồn khác đang mở khóa trong Tay nải.");
+      if (food.item.soul.compose !== soul.compose) return refuse("Hai Võ Hồn phải cùng cấp hợp thành.");
+      if (food.item.sockets.some(gem => gem !== null)) return refuse("Hãy tháo bảo thạch khỏi Võ Hồn đó trước.");
+      if (!spendGold(draft, SOUL_COMPOSE_FEE)) return refuse(NO_GOLD);
+      food.slots[food.index] = null;
+      item.bound ||= food.item.bound;
+      soul.compose++;
+      return done(`Võ Hồn đạt cấp hợp thành ${soul.compose}.`);
+    }
+    case "soulSlot": {
+      if (!Number.isInteger(action.tries) || action.tries < 1 || action.tries > SOUL_SLOT_MAX_TRIES) return refuse("Số lần không hợp lệ.");
+      if (soul.slots >= soul.compose) return refuse(soul.compose >= SOUL_MAX_COMPOSE ? "Võ Hồn đã mở đủ ô thuộc tính." : "Hãy hợp thành Võ Hồn lên cấp cao hơn để mở thêm ô.");
+      const { chance, fineChance, fee } = soulSlotStep(soul.compose), arrow = action.fine ? material.fineArrow : material.arrow, before = soul.slots;
+      let used = 0;
+      while (used < action.tries && soul.slots === before) {
+        if (draft.wallet.gold < fee || !spendMaterial(draft, arrow, 1)) break;
+        spendGold(draft, fee);
+        used++;
+        if (random() * 1_000 < (action.fine ? fineChance : chance)) soul.slots++;
+      }
+      if (!used) return refuse(materialCount(draft, arrow) ? NO_GOLD : lackingItem(arrow, 1));
+      return done(soul.slots > before ? `Mở được ô thuộc tính thứ ${soul.slots} sau ${used} lần.` : `${used} lần chưa mở được ô mới.`);
+    }
+    case "soulLearn": {
+      const line = Object.hasOwn(SOUL_LINES, action.family) ? SOUL_LINES[action.family] : undefined;
+      if (!line) return refuse("Thuộc tính không hợp lệ.");
+      if (soul.lines.some(({ family }) => family === action.family)) return refuse("Võ Hồn đã có thuộc tính này.");
+      if (soul.lines.length >= soul.slots) return refuse("Hãy mở thêm ô thuộc tính trước.");
+      if (!spendMaterial(draft, line.book, 1)) return refuse(lackingItem(line.book, 1));
+      if (!spendGold(draft, SOUL_LEARN_FEE)) return refuse(NO_GOLD);
+      soul.lines.push({ family: action.family, level: 1 });
+      return done(`Võ Hồn đã học ${line.name}.`);
+    }
+    case "soulForget": case "soulRaise": {
+      const index = soul.lines.findIndex(({ family }) => family === action.family), line = soul.lines[index];
+      if (!line) return refuse("Võ Hồn chưa có thuộc tính này.");
+      if (action.type === "soulForget") {
+        if (!spendGold(draft, SOUL_FORGET_FEE)) return refuse(NO_GOLD);
+        soul.lines.splice(index, 1);
+        return done("Đã xóa thuộc tính mở rộng.");
+      }
+      if (line.level >= SOUL_LINE_MAX) return refuse("Thuộc tính này đã đạt cấp cao nhất.");
+      const stone = soulStone(line.family, line.level);
+      if (!spendMaterial(draft, stone, 1)) return refuse(lackingItem(stone, 1));
+      if (!spendGold(draft, soulLineFee(line.level))) return refuse(NO_GOLD);
+      line.level++;
+      return done(`${SOUL_LINES[line.family].name} đạt cấp ${line.level}.`);
+    }
+    case "soulStudy": {
+      const slot = soul.skills.indexOf(null);
+      if (slot < 0) return refuse("Võ Hồn đã học đủ ba kỹ năng.");
+      if (soul.level < SOUL_SKILL_LEVELS[slot]) return refuse(`Võ Hồn cần đạt cấp ${SOUL_SKILL_LEVELS[slot]}.`);
+      if (!spendGold(draft, SOUL_STUDY_FEES[slot])) return refuse(NO_GOLD);
+      const id = rollSoulSkill(slot, random);
+      soul.skills[slot] = { id, level: 1 };
+      return done(`Võ Hồn đã lĩnh ngộ ${soulSkill(id)!.name}.`);
+    }
+    case "soulSkillUp": {
+      const skill = soul.skills[action.slot];
+      if (!skill) return refuse("Võ Hồn chưa có kỹ năng này.");
+      if (skill.level >= SOUL_SKILL_MAX) return refuse("Kỹ năng đã đạt cấp cao nhất.");
+      const bead = soulBead(skill.level);
+      if (!spendMaterial(draft, bead, 1)) return refuse(lackingItem(bead, 1));
+      if (!spendGold(draft, soulSkillFee(skill.level))) return refuse(NO_GOLD);
+      skill.level++;
+      return done(`${soulSkill(skill.id)!.name} đạt cấp ${skill.level}.`);
+    }
+    case "soulReroll": {
+      if (!soul.skills[0]) return refuse("Võ Hồn chưa có kỹ năng nào.");
+      if (!spendMaterial(draft, material.reroll, 1)) return refuse(lackingItem(material.reroll, 1));
+      if (!spendGold(draft, SOUL_RENEW_FEE)) return refuse(NO_GOLD);
+      soul.skills = soul.skills.map((skill, slot) => skill && { id: rollSoulSkill(slot, random), level: skill.level });
+      return done("Võ Hồn đã lĩnh ngộ lại kỹ năng.");
+    }
+    case "soulLife": {
+      if (soul.life >= SOUL_MAX_LIFE) return refuse("Tuổi thọ của Võ Hồn đang đầy.");
+      if (!spendMaterial(draft, material.life, 1)) return refuse(lackingItem(material.life, 1));
+      if (!spendGold(draft, SOUL_RENEW_FEE)) return refuse(NO_GOLD);
+      soul.life = SOUL_MAX_LIFE;
+      return done("Đã hồi đầy tuổi thọ cho Võ Hồn.");
+    }
+    case "soulGrowth": {
+      if (!validTries(action.tries)) return refuse("Số lần không hợp lệ.");
+      const before = soul.growth;
+      let used = 0;
+      while (used < action.tries && soul.growth < 900) {
+        if (draft.wallet.gold < SOUL_RENEW_FEE || !spendMaterial(draft, material.growth, 1)) break;
+        spendGold(draft, SOUL_RENEW_FEE);
+        used++;
+        soul.growth = Math.max(soul.growth, rollSoulGrowth(random));
+      }
+      if (!used) return refuse(before >= 900 ? "Độ trưởng thành đã đạt mức cao nhất." : materialCount(draft, material.growth) ? NO_GOLD : lackingItem(material.growth, 1));
+      return done(soul.growth > before ? `Độ trưởng thành tăng từ ${before} lên ${soul.growth} sau ${used} lần tẩy.` : `${used} lần tẩy chưa ra mức cao hơn ${before}. Mức cũ được giữ nguyên.`);
+    }
+    case "soulFeed": {
+      if (!Object.hasOwn(SOUL_SHARD_EXP, action.material) || !Number.isInteger(action.count) || action.count < 1 || action.count > SOUL_FEED_MAX) return refuse("Số lượng không hợp lệ.");
+      const exp = SOUL_SHARD_EXP[action.material], shard = material[action.material], left = soulExpLeft(soul, draft.character.level);
+      if (!left) return refuse("Võ Hồn đã đạt cấp cao nhất.");
+      const count = Math.min(action.count, Math.ceil(left / exp), materialCount(draft, shard));
+      if (!count) return refuse(lackingItem(shard, 1));
+      spendMaterial(draft, shard, count);
+      growSoul(soul, count * exp, draft.character.level);
+      return done(`Đã dùng ${count} ${shard.name}. Võ Hồn đang ở cấp ${soul.level}.`);
+    }
+  }
+}
+
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -1898,6 +2357,14 @@ function validateSavedItem(value: unknown): value is BagItem {
   if (template.token ? !validToken(item.token, tokenGrade(item.itemId)!) : item.token !== undefined) return false;
   if (template.hiddenWeapon ? !validHiddenWeapon(item.hiddenWeapon, hiddenWeaponGrade(item.itemId)!) : item.hiddenWeapon !== undefined) return false;
   if (template.tattoo ? !validTattoo(item.tattoo) : item.tattoo !== undefined) return false;
+  if (template.soul ? !validSoul(item.soul) : item.soul !== undefined) return false;
+  if (isPlainGear(template)) {
+    if (item.unidentified !== undefined && item.unidentified !== true) return false;
+    if (item.aptitude !== undefined && (template.trungLau || !validAptitude(item.aptitude, !!template.artifact))) return false;
+    if (item.enhance !== undefined && !validEnhance(item.enhance)) return false;
+    if (item.engraving !== undefined && !validEngraving(item.engraving, template.equipPoint)) return false;
+    if (item.unidentified && (item.aptitude || item.enhance || item.engraving)) return false;
+  } else if (item.unidentified !== undefined || item.aptitude !== undefined || item.enhance !== undefined || item.engraving !== undefined) return false;
   const affixes = new Set<string>();
   if (template.fixedStats) {
     const fixed = template.fixedStats;
@@ -1957,6 +2424,8 @@ function validateSavedState(data: unknown): data is EquipmentState {
   if (state.tokenSkills !== undefined && (!Array.isArray(state.tokenSkills) || new Set(state.tokenSkills).size !== state.tokenSkills.length ||
     !state.tokenSkills.every(skill => skill > TOKEN_FREE_SKILLS && TOKEN_SKILLS.has(skill)))) return false;
 
+  if (state.engravingFeatures !== undefined && !validFeatures(state.engravingFeatures)) return false;
+
   const instanceIds = new Set<string>();
   function addToIds(item: BagItem) {
     const sequence = Number(item.id.slice(5));
@@ -1966,7 +2435,7 @@ function validateSavedState(data: unknown): data is EquipmentState {
   }
   for (const tab of BAG_TABS) {
     const slots = state.bag[tab];
-    if (!Array.isArray(slots) || slots.length !== BAG_SIZES[tab]) return false;
+    if (!Array.isArray(slots) || (slots.length !== BAG_SIZES[tab] && !(tab === "materials" && slots.length === OLD_MATERIAL_SLOTS))) return false;
     for (const value of slots) {
       if (value === null) continue;
       if (!validateSavedItem(value) || !addToIds(value)) return false;
@@ -1977,7 +2446,7 @@ function validateSavedState(data: unknown): data is EquipmentState {
   for (const [key, item] of Object.entries(state.equipped)) {
     const point = Number(key);
     if (String(point) !== key || !validateSavedItem(item) || item.kind !== "equipment" ||
-      item.locked || !addToIds(item)) return false;
+      item.unidentified || item.locked || !addToIds(item)) return false;
     const template = EQUIPMENT_TEMPLATES.get(item.itemId)!;
     if (!equipmentSlotIds(template.equipPoint).includes(point) || state.character.level < template.requiredLevel) return false;
   }
@@ -2031,6 +2500,7 @@ export function restoreEquipmentState(raw: string | null): EquipmentState {
       const value: unknown = JSON.parse(raw);
       if (validateSavedState(value)) {
         upgradeWeaponSkinStats(value);
+        while (value.bag.materials.length < BAG_SIZES.materials) value.bag.materials.push(null);
         moveSavedLoot(value.bag);
         for (const item of [...value.bag.items, ...Object.values(value.equipped)]) {
           if (item?.kind === "equipment" && shopAppearance(item.itemId)) item.sockets = [];

@@ -141,7 +141,7 @@ function preventsCasting(status: CombatStatus) {
 }
 
 function offensiveEffect(effect: CombatEffect): boolean {
-  return effect.recipient === "dummy" && (effect.kind === "damage" || effect.kind === "drain" || effect.kind === "hiddenWeapon" ||
+  return effect.recipient === "dummy" && (effect.kind === "damage" || effect.kind === "drain" || effect.kind === "hiddenWeapon" || effect.kind === "martialSoul" ||
     effect.kind === "randomStatus" || (effect.kind === "status" && effect.status.kind === "debuff") ||
     (effect.kind === "sequence" && effect.effects.some(offensiveEffect)));
 }

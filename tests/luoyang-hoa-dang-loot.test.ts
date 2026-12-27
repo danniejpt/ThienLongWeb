@@ -44,7 +44,7 @@ function rewardType(item: HoaDangDrop) {
     return "equipment";
   }
   if ("kind" in item && item.kind === "material") {
-    assert.ok(item.quantity > 1);
+    assert.ok(item.quantity >= 1);
     return "material";
   }
   if ("kind" in item) return "gem" + GEM_ITEMS.get(item.itemId)?.level;

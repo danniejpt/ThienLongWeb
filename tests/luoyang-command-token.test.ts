@@ -240,8 +240,9 @@ test("tokens come only from the NPC, and the star material only from bosses and 
   assert.ok(!SHOP_OFFERS.some(({ itemId }) => itemId === star.itemId));
   const { made, act } = player();
   assert.equal(act({ type: "purchase", offerId: `knb-${star.itemId}` }).ok, false);
-  const drop = rollUpgradeLoot(() => 0.999_999);
-  assert.equal(drop.itemId, star.itemId);
+  let turn = 0;
+  const drops = Array.from({ length: 200 }, () => rollUpgradeLoot(() => (turn++ % 200) / 200));
+  const drop = drops.find(({ itemId }) => itemId === star.itemId)!;
   assert.ok(act({ type: "pickupLoot", item: drop }).ok);
   assert.equal(materialCount(made.state, star), drop.quantity);
   const icons = [...Object.values(TOKEN_GRADES), ...Object.values(TOKEN_JEWEL_COLORS), ...Object.values(TOKEN_MATERIALS), ...TOKEN_SKILLS.values()];

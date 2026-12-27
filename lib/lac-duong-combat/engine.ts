@@ -1,5 +1,7 @@
 import { TOKEN_COOLDOWN_KEY, TOKEN_SKILL_CHANCE, tokenSkillEffect } from "./command-token";
 import { HIDDEN_WEAPON_COMBO_ID, hiddenWeaponSkillEffect, isHiddenWeaponSkill, knowsHiddenWeaponSkill } from "./hidden-weapon";
+import { engravedSkillId } from "./engraving";
+import { isSoulSkill, soulSkillEffect, soulSkillLevel } from "./martial-soul";
 import { EQUIPMENT_EFFECTS } from "./equipment-effects";
 import { blindWalkDestination, BLIND_TURN_MS, calculateCombatDamage, DAMAGE_CHANNELS, snapshotCriticalChance,
   snapshotHitChance, snapshotRound } from "./math";
@@ -162,7 +164,7 @@ function copyStats(stats: CombatStats): CombatStats {
 }
 
 function cooldownKey(state: Pick<CombatState, "schoolId">, skill: CombatSkill) {
-  const scope = skill.id === BASIC_STEALTH_ID || isHiddenWeaponSkill(skill.id) || skill.id === MOUNT_SKILL.id || skill.id === PET_SUMMON_SKILL.id
+  const scope = skill.id === BASIC_STEALTH_ID || isHiddenWeaponSkill(skill.id) || isSoulSkill(skill.id) || skill.id === MOUNT_SKILL.id || skill.id === PET_SUMMON_SKILL.id
     ? "basic" : state.schoolId ?? "none";
   return skill.cooldownGroup === null
     ? scope + "/skill/" + skill.id
@@ -384,7 +386,7 @@ export function combatAllowsMovement(state: CombatState, now = state.now) {
 export function combatMovementMultiplier(state: CombatState, now = state.now) {
   const speedPercent = state.statuses.player.reduce((total, instance) =>
     total + (activeStatus(instance, now) ? instance.status.movementSpeedPercent ?? 0 : 0), 100);
-  return Math.max(0, speedPercent / 100);
+  return Math.max(0, (speedPercent + (state.mounted ? 0 : state.player.stats.features?.[11] ?? 0)) / 100);
 }
 
 export function combatIsStealthed(state: CombatState) {
@@ -420,10 +422,29 @@ function stopCast(state: CombatState, reason?: string) {
   }
 }
 
+/** Features that stretch a control the attacker sets and shorten one set on the target. */
+const CONTROL_FEATURES = [["40", 27, 32], ["47", 28, 33], ["42", 29, 34], ["72", 30, 35], ["44", 31, 36]] as const;
+function controlTimePercent(state: CombatState, target: Recipient, status: CombatStatus) {
+  const own = state.player.stats.features, theirs = isMobRecipient(target) ? state.mobs?.[target]?.stats.features : undefined;
+  if (!own && !theirs) return 100;
+  const found = CONTROL_FEATURES.find(([group]) => containsGroup(status, group));
+  return found ? 100 + (own?.[found[1]] ?? 0) - (theirs?.[found[2]] ?? 0) : 100;
+}
+
+/** Special engravings also deepen what poison and burning take each time. */
+function deepenTicks(state: CombatState, status: CombatStatus): CombatStatus {
+  const { features } = state.player.stats;
+  const burning = containsGroup(status, "81"), extra = features?.[burning ? 10 : 9];
+  if (!extra || !(burning || ["5", "80", "82"].some(group => containsGroup(status, group))) || !status.tickEffects?.length) return status;
+  return { ...status, tickEffects: status.tickEffects.map(effect => effect.kind === "damage" ? { ...effect, flat: (effect.flat ?? 0) + extra } : effect) };
+}
+
 function grantStatus(
   state: CombatState, recipient: Recipient, status: CombatStatus, activeSkill: CombatSkill | undefined,
   target?: Recipient, skillId?: number,
 ) {
+  const hostile = status.kind === "debuff" && recipient !== "player";
+  if (hostile) status = deepenTicks(state, status);
   if ((status.durationMs !== null && status.durationMs <= 0) ||
       (recipient !== "player" && !recipientPosition(state, recipient)) ||
       (recipient === "dummy" && state.practice?.hp === 0)) return;
@@ -447,8 +468,9 @@ function grantStatus(
   if (instances.some(instance => replaces(instance) && (instance.status.priority ?? 0) > (status.priority ?? 0))) return;
   const castId = status.requiresActiveChannel ? state.cast?.phase === "channel" && state.cast.id : undefined;
   if (status.requiresActiveChannel && !castId) return;
-  const duration = status.cultivationDuration && status.durationMs !== null
+  let duration = status.cultivationDuration && status.durationMs !== null
     ? Math.round(status.durationMs * cultivationMultiplier(state, recipient)) : status.durationMs;
+  if (hostile && duration !== null) duration = Math.round(duration * controlTimePercent(state, recipient, status) / 100);
   const interval = status.intervalMs ?? 0;
   const nextTickAt = interval > 0 && status.tickEffects?.length ? state.now + interval : null;
   const castTicks = status.tickArea || status.tickEffects?.some(effect => effect.kind === "drain" || effect.kind === "placeTrap");
@@ -786,6 +808,12 @@ function applyEffects(
       attack: combatStatsFor(state, "player").attack });
     effects = effects.flatMap(effect => effect.kind !== "hiddenWeapon" ? [effect] : learned ? [learned] : []);
   }
+  if (skillId !== undefined && effects.some(effect => effect.kind === "martialSoul")) {
+    const learned = soulSkillEffect(state.player.equipmentEffects, skillId, state.schoolId);
+    effects = effects.flatMap(effect => effect.kind !== "martialSoul" ? [effect] : learned ? [learned] : []);
+  }
+  const { features, engravedSkill } = state.player.stats;
+  const firstSkill = !!features && state.schoolId !== null && skillId === engravedSkillId(state.schoolId, "skill1");
   const hit = new Map<Recipient, boolean>();
   const onHit = checkHit ? state.statuses.player.filter(({ status }) => status.onHit) : [];
   const sureCritical = checkHit ? state.statuses.player.filter(({ status }) => status.criticalHits) : [];
@@ -811,7 +839,8 @@ function applyEffects(
         && skill && !skill.area && (skill.delayMs > 0 || skill.chargeMs > 0);
       const accuracy = combatStatsFor(state, "player").accuracy;
       const evasion = combatStatsFor(state, target).evasion;
-      hit.set(target, !evading && draw() * 100 < (modifiers?.hitChancePercent ?? snapshotHitChance(accuracy, evasion)));
+      hit.set(target, !evading && draw() * 100 < (modifiers?.hitChancePercent ?? snapshotHitChance(accuracy, evasion)
+        + (features?.[18] ?? 0) - (combatStatsFor(state, target).features?.[26] ?? 0)));
       if (!hit.get(target)) appendEvent(state, { kind: "miss", target, label: evading ? "Né tránh" : "Trượt", skillId });
     }
     if (hostile && hit.get(target) === false) continue;
@@ -829,8 +858,13 @@ function applyEffects(
           defender.defense.external = 0;
           defender.defense.internal = 0;
         }
+        if (target !== "player" && defender.features?.[13] && draw() * 100 < defender.features[13]) {
+          appendEvent(state, { kind: "immune", target, label: "Ngự Kháng", skillId });
+          break;
+        }
+        if (features) convertPenetration(attacker, defender, features);
         const critical = !effect.noCritical && draw() * 100 < (sureCritical.length && target !== "player" ? 100 :
-          modifiers?.criticalChancePercent ?? snapshotCriticalChance(attacker.critical, defender.criticalDefense));
+          modifiers?.criticalChancePercent ?? snapshotCriticalChance(attacker.critical, defender.criticalDefense) + (features?.[17] ?? 0));
         if (checkHit && target !== "player") awardComboPoints(state, skill, critical, draw);
         // The snapshot's default variation is 8 percent. The discrete roll is part of the sandbox replay.
         const variation = Math.floor(draw() * 17) - 8;
@@ -848,6 +882,18 @@ function applyEffects(
         const damage = calculateCombatDamage(attacker, defender, school.traits, resolved, critical, variation, impactPower).total;
         const stage = attackChain && attackChain.status.attackChain?.[nextAttackChainStage(attackChain, state.now)];
         let total = stage && target !== "player" ? snapshotRound(damage * (100 + stage.percent) / 100) : damage;
+        if (engravedSkill && checkHit && target !== "player" && skillId === engravedSkill.skillId) {
+          total = snapshotRound(total * (100 + (engravedSkill.percent ?? 0)) / 100) + (engravedSkill.flat ?? 0);
+        }
+        if (features && checkHit && target !== "player" && total > 0) {
+          if (firstSkill && features[3] && draw() * 100 < features[3]) total *= 2;
+          if (critical && features[20] && draw() < 0.25) total = snapshotRound(total * (100 + features[20]) / 100);
+          if (features[16] && draw() < 0.1) {
+            const mana = changeResource(state, "mp", -Math.trunc(total * features[16] / 300), target);
+            if (mana) appendEvent(state, { kind: "notice", target, label: "Giảm Khí", amount: -mana, skillId });
+            total += snapshotRound(total * features[16] / 100);
+          }
+        }
         if (target === MOB_COMBAT_PLAYER && state.mobTurn) {
           const { damageScale, damageScaleBySkill } = state.mobTurn.tuning;
           const skillScale = skillId === undefined ? undefined : damageScaleBySkill?.[skillId];
@@ -871,6 +917,12 @@ function applyEffects(
                 const reflected = Math.min(reflect.maxAmount, snapshotRound(amount * reflect.percent / 100));
                 damagePlayer(state, catalog, reflected, reflectSkillId, false, { playerReflection: true });
               }
+            }
+            if (features?.[14] && checkHit && state.player.hp > 0 && draw() < 0.06) {
+              // The original only says that monsters give less.
+              const drained = Math.min(amount * features[14] / 100 * (isRivalPlayer(target) ? 1 : 0.5), state.player.maxHp * 0.05);
+              const restored = changeResource(state, "hp", Math.trunc(drained));
+              if (restored > 0) appendEvent(state, { kind: "heal", target: "player", label: "Cấp Thủ", amount: restored, skillId });
             }
             if (effect.healthTransferPercent && state.player.hp > 0) {
               const transfer = Math.trunc(amount * effect.healthTransferPercent / 100);
@@ -1007,6 +1059,13 @@ function applyEffects(
         }
       }
       if (!damagingHits.has(target)) continue;
+      if (firstSkill && features[2] && draw() < 0.02) {
+        const center = recipientPosition(state, target), { attack } = combatStatsFor(state, "player");
+        const splash = Math.round(Math.max(...ELEMENTS.map(element => attack[element])) * features[2] / 100);
+        for (const near of center ? enemiesInRange(state, center, 5, 6, skill) : []) {
+          applyEffects(state, catalog, [{ kind: "damage", recipient: "dummy", flat: splash, flatOnly: true, noCritical: true }], skillId, draw, false, undefined, near);
+        }
+      }
       for (const itemId of state.player.equipmentEffects ?? []) {
         const proc = EQUIPMENT_EFFECTS[itemId];
         if (proc?.effects && draw() * 100 < (proc.chancePercent ?? 0)) {
@@ -1025,6 +1084,23 @@ function applyEffects(
     removeStatuses(state, "player", instance => sureCritical.includes(instance) && instance.remainingSkillUses === 0, "Đã dùng hết");
   }
   return damageDone;
+}
+
+/** Reduction beyond what the target resists turns into a lower floor. */
+function convertPenetration(attacker: CombatStats, defender: CombatStats, features: Readonly<Record<number, number>>) {
+  for (const [index, element] of ELEMENTS.entries()) {
+    const rate = features[22 + index], excess = attacker.penetration[element] - defender.defense[element];
+    if (!rate || excess <= 0) continue;
+    const floor = attacker.resistanceFloor ?? { ice: 0, fire: 0, mystic: 0, poison: 0 };
+    attacker.resistanceFloor = { ...floor, [element]: floor[element] + Math.min(16, Math.floor(excess * rate / 200)) };
+  }
+}
+
+/** How far a skill reaches with the engravings this player wears. */
+export function skillReach(state: Pick<CombatState, "schoolId"> & { player: { stats: Pick<CombatStats, "features"> } }, skill: CombatSkill) {
+  const extra = state.player.stats.features?.[15], { max } = skill.range;
+  if (!extra || state.schoolId === null || max < 0 || max >= 15 || skill.id !== engravedSkillId(state.schoolId, "skill1")) return max;
+  return Math.min(15, max + extra);
 }
 
 function resourceCost(state: CombatState, skill: CombatSkill) {
@@ -1051,6 +1127,7 @@ function blockedReason(state: CombatState, skill: CombatSkill, target: Recipient
   if (isHiddenWeaponSkill(skill.id) && !knowsHiddenWeaponSkill(state.player.equipmentEffects, skill.id)) {
     return skill.id === HIDDEN_WEAPON_COMBO_ID ? "Cần đeo Kim Sí Linh Vũ" : "Cần đeo Ám Khí đã lĩnh ngộ kỹ năng này";
   }
+  if (isSoulSkill(skill.id) && !soulSkillLevel(state.player.equipmentEffects, skill.id)) return "Cần đeo Võ Hồn có kỹ năng này";
   if (skill.requiredGroups?.some(group => !state.statuses.player.some(({ status }) => containsGroup(status, group)))) {
     return skill.requiredGroups.includes("61") && !combatIsStealthed(state) ? "Cần tàng hình" : "Cần trạng thái phù hợp";
   }
@@ -1086,7 +1163,8 @@ function blockedReason(state: CombatState, skill: CombatSkill, target: Recipient
       if (level > skill.maximumEnemyLevel) return `Mục tiêu vượt cấp ${skill.maximumEnemyLevel}`;
     }
     const distance = distanceBetween(state.position, position);
-    if (distance < Math.max(0, skill.range.min) || (skill.range.max >= 0 && distance > skill.range.max)) return "Mục tiêu ngoài tầm";
+    const reach = skillReach(state, skill);
+    if (distance < Math.max(0, skill.range.min) || (reach >= 0 && distance > reach)) return "Mục tiêu ngoài tầm";
   }
   if (skillTargetsGround(skill)) {
     if (!ground || !isArenaPoint(ground)) return "Hãy chọn một điểm trên mặt đất";
@@ -1143,7 +1221,8 @@ function commitSkill(state: CombatState, skill: CombatSkill) {
   const cost = resourceCost(state, skill);
   state.player.mp -= cost.mp;
   state.player.rage -= cost.rage;
-  if (skill.cooldownMs > 0) state.cooldowns[cooldownKey(state, skill)] = state.now + skill.cooldownMs;
+  const saved = skill.id === BASIC_STEALTH_ID ? (state.player.stats.features?.[6] ?? 0) * 1_000 : 0;
+  if (skill.cooldownMs > 0) state.cooldowns[cooldownKey(state, skill)] = state.now + Math.max(0, skill.cooldownMs - saved);
   if (skill.actionMs > 0) state.recoveryUntil = state.now + skill.actionMs;
   if (skill.combo) state.comboPoints %= POINTS_PER_COMBO_SEGMENT;
   const groups = skill.removeGroups;
@@ -1239,7 +1318,7 @@ function skillTargets(state: CombatState, skill: CombatSkill, target: Recipient,
         (recipientPosition(state, target) || (skill.targetRule === "fallenAlly" && isAlly(state, target)))) return [target];
     return !state.mobs && !state.practice && !skill.targetRule ? ["dummy"] : [];
   }
-  const center = skill.area.center === "caster" ? state.position : ground;
+  const center = skill.area.center === "caster" ? state.position : skill.area.center === "target" ? recipientPosition(state, target) : ground;
   if (!center) return [];
   if (skill.targetRule === "friendly") {
     if (state.mobTurn) return Object.values(state.mobs ?? {}).filter(mob =>

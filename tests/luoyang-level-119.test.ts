@@ -81,6 +81,8 @@ test("bosses drop 11x gear more rarely than 8x then artifacts, then Trùng Lâu,
       const state = initialEquipmentState(avatar);
       const item = bossEquipmentItem(drop, "item-" + state.nextId++);
       assert.equal(item.stars, 10);
+      assert.ok(item.unidentified);
+      delete item.unidentified;
       state.bag.items[state.bag.items.indexOf(null)] = item;
       const worn = applyEquipmentAction(state, { type: "equip", itemId: item.id });
       assert.ok(worn.ok, template.name);
