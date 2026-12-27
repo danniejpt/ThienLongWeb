@@ -7,7 +7,7 @@ import { applyEquipmentAction, bossEquipmentItem, EQUIPMENT_TEMPLATES, gearBase,
 } from "../app/(game)/(lac-duong)/equipment-state";
 import { FORGE_NPCS } from "../app/(game)/(lac-duong)/forge-npcs";
 import { getCombatCatalog } from "../lib/lac-duong-combat/catalog";
-import { createCombatState, skillReach, updateCombat } from "../lib/lac-duong-combat/engine";
+import { createCombatState, pullDuelOpponent, pushDuelOpponent, skillReach, updateCombat } from "../lib/lac-duong-combat/engine";
 import { ADVANCE_TOOL_ITEMS, advanceLeft, advanceRefund, ENGRAVING_FEATURES, ENGRAVING_MATERIALS, ENGRAVINGS, engravedSkillId, engravingProductId, engravingValue, FEATURE_BOOKS,
   FEATURE_STEPS, temperEngraving, USABLE_FEATURES, validEngraving, type EngravingData } from "../lib/lac-duong-combat/engraving";
 import { newSoul, rollSoulGrowth, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS, SOUL_SLOT, SOUL_STONES, soulEffectIds, soulExp, soulLineValue, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillEffect,
@@ -262,6 +262,36 @@ test("piercing passes defense, five times as strong on monsters", () => {
   const plain = blows(0), pierced = blows(1_000);
   assert.ok(plain.length > 0);
   assert.equal(pierced[0] - plain[0], 5_000);
+});
+
+test("in a duel piercing costs the other player one point each, less what they guard", () => {
+  const self = "mob:duel:a" as const, other = "mob:duel:b" as const;
+  // Both sides carry real enhanced gear and their stats go through the command the server sends.
+  const suit = (slots: number[], enhance: number) => {
+    const state = rich();
+    for (const slot of slots) gear(state, slot, { enhance }, true);
+    return equipmentCombatCommand(state, 0).stats!.pierce;
+  };
+  const spear = suit([0, 6, 7], 60), shield = suit([1, 3, 4], 40);
+  assert.deepEqual([spear, shield], [{ damage: 3 * 680, defense: 0 }, { damage: 0, defense: 3 * 350 }]);
+  const lost = (pierce?: typeof spear, guard?: typeof spear, roll = 0.5, critical = 0) => {
+    const defender = createCombatState();
+    Object.assign(defender.player, { maxHp: 1e8, hp: 1e8 });
+    defender.baseResourceLimits = { ...defender.baseResourceLimits, hp: 1e8 };
+    if (guard) defender.player.stats = { ...defender.player.stats, pierce: guard };
+    let attacker = fight({ critical, ...(pierce && { pierce }) });
+    defender.position = { x: attacker.position.x + 1, z: attacker.position.z };
+    attacker = pullDuelOpponent(attacker, self, { id: other, name: "B", level: 119, state: defender });
+    const first = attacker.nextId;
+    attacker = updateCombat(attacker, { type: "selectTarget", selected: true, target: other }, catalog, 0, () => roll);
+    return 1e8 - pushDuelOpponent(strike(attacker, 281, roll), defender, self, other, first, catalog).player.hp;
+  };
+  const plain = lost();
+  assert.ok(plain > 0);
+  assert.equal(lost(spear) - plain, 2_040);
+  assert.equal(lost(spear, shield) - plain, 2_040 - 1_050);
+  assert.equal(lost(shield, spear), plain);
+  assert.equal(lost(spear, shield, 0.5, 1e6) - lost(undefined, undefined, 0.5, 1e6), 2 * (2_040 - 1_050));
 });
 
 test("engravings are made, set, raised, advanced, undone and taken off", () => {
