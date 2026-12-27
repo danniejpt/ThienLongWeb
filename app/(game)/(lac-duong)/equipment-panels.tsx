@@ -646,7 +646,7 @@ function CharacterPanel({ state, act, close, placement, stats, visual, reserved,
                   `Kháng ${name}: ${stats[key + "Resistance"] ?? 0}`,
                   `Giảm kháng ${name}: ${stats[key + "ResistanceReduction"] ?? 0}`,
                 ].join("\n")} />)}
-              {visual ?? <CharacterPreview {...equipmentAppearance(equipped)}
+              {visual ?? <CharacterPreview {...equipmentAppearance(state)}
                 weaponName={weapon?.name} quality={graphicsQuality} />}
               {open && <div className="ld-equip-character-identity">
                 <BitmapText className="ld-equip-character-level" value={`${character.level}  cấp`} />

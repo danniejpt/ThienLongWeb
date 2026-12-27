@@ -68,6 +68,17 @@ export function phantomToday(data: PhantomData | undefined, day: string | undefi
 export const phantomValue = (id: number, rank: number, side?: PhantomSide) => table.rows[rank][PHANTOMS[id].column + (side === "can" ? 0 : side === "khon" ? 1 : 2)];
 /** In 10,000. */
 export const phantomRate = (rank: number) => table.rows[rank][2];
+/** Which soul shows on the body: the phantom in Càn unless chosen otherwise. */
+export type SoulLook = "can" | "khon" | "hidden";
+/** The original visuals of each phantom at grades 1, 5 and 8. Those of Khôn are the same models under numbers 18 higher. */
+const PHANTOM_VISUALS: Readonly<Record<number, number>> = { 1: 744, 2: 741, 3: 732, 4: 735, 5: 738, 6: 729 };
+export function phantomVisual({ ranks, can, khon }: PhantomData, look: SoulLook = "can") {
+  // An empty place shows the phantom of the other one.
+  const id = look === "khon" ? khon ?? can : can ?? khon;
+  if (id === undefined) return;
+  const grade = phantomGrade(ranks[id]);
+  return PHANTOM_VISUALS[id] + (grade >= 8 ? 2 : grade >= 5 ? 1 : 0);
+}
 export const phantomSide = (data: PhantomData, id: number): PhantomSide | undefined => data.can === id ? "can" : data.khon === id ? "khon" : undefined;
 export function phantomStats(data: PhantomData) {
   const stats: Record<string, number> = {};

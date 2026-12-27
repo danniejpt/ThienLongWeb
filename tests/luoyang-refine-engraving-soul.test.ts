@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { equipmentAppearance } from "../app/(game)/(lac-duong)/equipped-appearance";
 import { test } from "node:test";
 import { applyEquipmentAction, bossEquipmentItem, EQUIPMENT_TEMPLATES, getCharacterStats, initialEquipmentState, isPlainGear, MATERIAL_ITEMS, materialCount,
   restoreEquipmentState, rollTenStarLoot, rollUpgradeLoot, SHOP_OFFERS, trainWornSoul, UPGRADE_BUNDLES, type EquipmentAction, type EquipmentItem, type EquipmentState,
@@ -12,7 +13,7 @@ import { ADVANCE_TOOL_ITEMS, advanceLeft, advanceRefund, ENGRAVING_FEATURES, ENG
 import { newSoul, rollSoulGrowth, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS, SOUL_SLOT, SOUL_STONES, soulEffectIds, soulExp, soulLineValue, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillEffect,
   soulStats, SOULS, validSoul, type SoulData } from "../lib/lac-duong-combat/martial-soul";
 import { calculateCombatDamage } from "../lib/lac-duong-combat/math";
-import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFull, phantomRates, PHANTOMS, phantomValue, validPhantoms } from "../lib/lac-duong-combat/phantom-soul";
+import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFull, phantomRates, PHANTOMS, phantomValue, phantomVisual, validPhantoms } from "../lib/lac-duong-combat/phantom-soul";
 import { DUMMY_POSITION, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
 import { APTITUDE_STATS, aptitudePercent, enhancePercent, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
@@ -313,6 +314,39 @@ test("phantoms are unlocked, raised, advanced and placed", () => {
   assert.deepEqual(stats(), [bare, undefined]);
 });
 
+test("the worn soul shows its original model, and the phantoms change it", () => {
+  let state = rich();
+  const shown = () => equipmentAppearance(state).soulVisual;
+  assert.equal(shown(), undefined);
+  const id = putOnSoul(state, { compose: 4 }), soul = find(state, id).soul!;
+  assert.equal(shown(), 699);
+  soul.compose = 5;
+  assert.equal(shown(), 703);
+  const grade = (value: number) => (value - 1) * 11;
+  state.phantoms = { ranks: { 1: grade(4), 6: grade(8) } };
+  assert.equal(shown(), 703, "a phantom needs a place");
+  state.phantoms.khon = 6;
+  assert.equal(shown(), 731, "an empty place shows the other phantom");
+  state.phantoms.can = 1;
+  assert.equal(shown(), 744);
+  state.phantoms.ranks[1] = grade(5);
+  assert.equal(shown(), 745);
+  state = apply(state, { type: "showSoul", look: "khon" });
+  assert.equal(shown(), 731);
+  state = apply(state, { type: "showSoul", look: "hidden" });
+  assert.equal(shown(), undefined);
+  state = apply(state, { type: "showSoul", look: "can" });
+  assert.equal(state.soulLook, undefined);
+  find(state, id).soul!.life = 0;
+  assert.equal(shown(), 703, "phantoms need life");
+  assert.deepEqual(restoreEquipmentState(JSON.stringify({ ...state, soulLook: "both" })).equipped, {}, "a wrong choice is not a valid save");
+
+  const visuals = new Set([699, 703, 704, 705]);
+  for (const phantom of Object.keys(PHANTOMS).map(Number)) for (const rank of [0, grade(5), grade(8)]) visuals.add(phantomVisual({ ranks: { [phantom]: rank }, can: phantom })!);
+  assert.equal(visuals.size, 22);
+  for (const visual of visuals) assert.ok(existsSync(`public/assets/lac-duong-local/souls/${visual}.glb`), String(visual));
+});
+
 test("phantoms change the damage of their own channel", () => {
   const stats = (changes: Partial<CombatStats>): CombatStats => ({ attack: { ...ZERO, ice: 1_000, fire: 1_000 }, defense: ZERO, penetration: { ice: 0, fire: 0, mystic: 0, poison: 0 },
     accuracy: 1, evasion: 1, critical: 1, criticalDefense: 1, ...changes });
@@ -329,7 +363,7 @@ test("each action needs its own NPC and has a network form", () => {
   for (const [action, name] of [[{ type: "refineAptitude", itemId: "item-1" }, /Phong Hồ Tử/], [{ type: "engravingRaise", itemId: "item-1" }, /Trương Hàng Long/],
     [{ type: "soulStudy", itemId: "item-1" }, /Vũ Đồng/], [{ type: "phantomAdvance", phantom: 1 }, /Vũ Đồng/]] as const) refused(state, action, name, {} as typeof near);
   const parse = (intent: object) => parseGameMessage({ type: "action", seq: 1, id: "00000000-0000-4000-8000-000000000001", action: { type: "equipment", intent } });
-  for (const good of [{ type: "phantomRaise", phantom: 6, tries: 100 }, { type: "phantomPlace", phantom: 1, side: null }, { type: "phantomPlace", phantom: 1, side: "khon" }, { type: "phantomDust", product: "sand", count: 10 },
+  for (const good of [{ type: "phantomRaise", phantom: 6, tries: 100 }, { type: "phantomPlace", phantom: 1, side: null }, { type: "phantomPlace", phantom: 1, side: "khon" }, { type: "phantomDust", product: "sand", count: 10 }, { type: "showSoul", look: "hidden" },
     { type: "soulQuick", product: SOUL_STONES[1].itemId, count: 1 }, { type: "soulGrowth", itemId: "item-1", fine: false, tries: 1 }]) assert.ok(parse(good), good.type);
   for (const bad of [{ type: "phantomAdvance", phantom: 7 }, { type: "phantomPlace", phantom: 1, side: "both" }, { type: "refineEnhance", itemId: "item-1", target: 10, tries: 1 }, { type: "soulSkillUp", itemId: "item-1", slot: 3 }]) assert.equal(parse(bad), null);
 });

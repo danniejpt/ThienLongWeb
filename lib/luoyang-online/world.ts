@@ -2,6 +2,7 @@ import { HIDDEN_WEAPON_NPC_ID } from "../lac-duong-combat/hidden-weapon";
 import { SOUL_LIFE_HITS } from "../lac-duong-combat/martial-soul";
 import { EQUIPMENT_EFFECTS } from "../lac-duong-combat/equipment-effects";
 import { randomInt, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { AUTO_SCAN_RANGE, autoAttackOptions, autoRecoveryItem, INITIAL_AUTO_SETTINGS, nearbyAutoTargets, shouldCheckAuto } from "../../app/(game)/(lac-duong)/auto-rong-viet";
 import { BLIND_WALK_SPEED_MULTIPLIER, createBlindWalk } from "../../app/(game)/(lac-duong)/blind-walk";
 import { canTraverseChallenge, CHALLENGE_STAIRS_OUTSIDE, isChallengePosition, stairCrossing } from "../../app/(game)/(lac-duong)/challenge-area";
@@ -204,7 +205,7 @@ export class GameWorld {
   private weaponShowcase?: WeaponShowcase;
   private peerRelocationId?: number;
   private walkedAt = -Infinity;
-  private peerEquipment?: { equipped: EquipmentState["equipped"]; appearance: EquippedAppearance };
+  private peerEquipment?: { source: EquipmentState; appearance: EquippedAppearance };
   private dirty = false;
   private positionDirty = false;
   private movementCheckpointAllowed = false;
@@ -374,10 +375,11 @@ export class GameWorld {
   }
 
   private publicEquipment() {
-    const equipped = this.equipment.equipped;
-    if (this.peerEquipment?.equipped === equipped) return this.peerEquipment.appearance;
-    const appearance = equipmentAppearance(equipped);
-    this.peerEquipment = { equipped, appearance };
+    const { equipment: source, peerEquipment: last } = this;
+    if (last?.source === source) return last.appearance;
+    let appearance = equipmentAppearance(source);
+    if (last && isDeepStrictEqual(last.appearance, appearance)) appearance = last.appearance;
+    this.peerEquipment = { source, appearance };
     return appearance;
   }
 

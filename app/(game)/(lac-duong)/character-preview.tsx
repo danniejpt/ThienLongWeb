@@ -44,7 +44,7 @@ function lightPreview(scene: THREE.Scene, roleControls: boolean) {
 }
 
 export const CharacterPreview = memo(function CharacterPreview({
-  weaponId, weaponGemId, weaponSkinId, armorId, outfitId, weaponName, quality = "medium", appearance, portrait, roleControls = false,
+  weaponId, weaponGemId, weaponSkinId, armorId, soulVisual, outfitId, weaponName, quality = "medium", appearance, portrait, roleControls = false,
   visible = true,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -57,7 +57,7 @@ export const CharacterPreview = memo(function CharacterPreview({
   const previewVisible = useRef(visible);
   const repaint = useRef<(() => void) | null>(null);
   const gender = appearance?.gender;
-  const equipped = useRef<EquippedAppearance>({ weaponId, weaponGemId, weaponSkinId, armorId });
+  const equipped = useRef<EquippedAppearance>({ weaponId, weaponGemId, weaponSkinId, armorId, soulVisual });
   const spin = useRef(0.22);
   const zoom = useRef(1);
   const drag = useRef<{ pointer: number; x: number } | null>(null);
@@ -106,14 +106,14 @@ export const CharacterPreview = memo(function CharacterPreview({
   }, [outfitId, player, visible]);
 
   useEffect(() => {
-    equipped.current = { weaponId, weaponGemId, weaponSkinId, armorId };
+    equipped.current = { weaponId, weaponGemId, weaponSkinId, armorId, soulVisual };
     if (!visible || !player) return;
     const loading = appear.current?.update(equipped.current);
     previewActor.current?.setWeapon(weaponId, weaponSkinId);
     previewActor.current?.update(0, 0);
     repaint.current?.();
     void loading?.then(() => repaint.current?.());
-  }, [weaponId, weaponGemId, weaponSkinId, armorId, player, visible]);
+  }, [weaponId, weaponGemId, weaponSkinId, armorId, soulVisual, player, visible]);
 
   useEffect(() => {
     const surface = canvas.current;

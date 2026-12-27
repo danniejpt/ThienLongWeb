@@ -307,6 +307,7 @@ const equipmentFields = {
   phantomAdvance: { phantom: field(integer(1, 6)) },
   phantomRaise: { phantom: field(integer(1, 6)), tries: field(integer(1, PHANTOM_DAILY_TRIES)) },
   phantomPlace: { phantom: field(integer(1, 6)), side: field(oneOf("can", "khon", null)) },
+  showSoul: { look: field(oneOf("can", "khon", "hidden")) },
   phantomDust: { product: field(oneOf("sand", "stone")), count: field(integer(1, 99)) },
 } satisfies Record<EquipmentIntent["type"], Fields>;
 

@@ -64,6 +64,7 @@ type Visual = {
   weaponId?: EquippedAppearance["weaponId"];
   weaponGemId?: EquippedAppearance["weaponGemId"];
   weaponSkinId?: EquippedAppearance["weaponSkinId"];
+  soulVisual?: number;
   effectsEnabled?: boolean;
 };
 type ShopItem = NonNullable<ReturnType<typeof shopAppearance>>;
@@ -625,14 +626,15 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
 
     const { equipment = EMPTY_EQUIPMENT, jump, stealthed, inCombat } = player;
     if (active.weaponId !== equipment.weaponId || active.weaponGemId !== equipment.weaponGemId ||
-        active.weaponSkinId !== equipment.weaponSkinId) {
+        active.weaponSkinId !== equipment.weaponSkinId || active.soulVisual !== equipment.soulVisual) {
       if (active.weaponId !== equipment.weaponId || active.weaponSkinId !== equipment.weaponSkinId) {
         active.actor.setWeapon(equipment.weaponId, equipment.weaponSkinId);
       }
       active.weaponId = equipment.weaponId;
       active.weaponGemId = equipment.weaponGemId;
       active.weaponSkinId = equipment.weaponSkinId;
-      if (equipment.weaponId != null || equipment.weaponSkinId != null) active.weapon ??= createEquipmentAppearance(active.actor.root, { models, prepare: warmup.prepare });
+      active.soulVisual = equipment.soulVisual;
+      if (equipment.weaponId != null || equipment.weaponSkinId != null || equipment.soulVisual !== undefined) active.weapon ??= createEquipmentAppearance(active.actor.root, { models, prepare: warmup.prepare });
       active.weapon?.update(equipment);
     }
 

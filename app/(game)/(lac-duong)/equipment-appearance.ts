@@ -5,6 +5,7 @@ import { playerJoint } from "./character-model";
 import { disposeScene } from "./client-assets";
 import type { EffectLightSample } from "./effect-lighting";
 import type { EquippedAppearance } from "./equipped-appearance";
+import { createSoulAppearance } from "./soul-appearance";
 import type { ModelStore } from "./shared-models";
 import { shopAppearance } from "./shop-appearance";
 import { loadWeaponEffect } from "./weapon-effects";
@@ -50,6 +51,7 @@ type Sharing = {
 export function createEquipmentAppearance(root: THREE.Object3D, { models, prepare }: Sharing = {}) {
   const right = playerJoint(root, "Bone02_m");
   const left = playerJoint(root, "Bone02_m_mirror01");
+  const soul = createSoulAppearance(root, { models, prepare });
   let previousWeapon: number | null | undefined;
   let weaponGemId: number | undefined;
   let weapons: THREE.Object3D[] = [];
@@ -225,6 +227,7 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
     if (typeof value === "number") {
       effectsEnabled = enableEffects;
       skinDetail = showSkinEffects;
+      soul.update(value);
       const animate = effectsEnabled && weaponVisible;
       weaponEffect?.update(value, animate);
       gemGlow?.update(value, animate);
@@ -237,6 +240,7 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
       return;
     }
     const { weaponId, weaponSkinId } = value;
+    const loadingSoul = soul.set(value.soulVisual);
     const skin = shopAppearance(weaponSkinId)?.category === "weaponSkin" ? weaponSkinId : undefined;
     const visibleId = skin ?? weaponId;
     const gemChanged = weaponGemId !== value.weaponGemId;
@@ -247,7 +251,7 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
       const native = weaponId != null && WEAPONS.has(weaponId) ? weaponId : undefined;
       if (skin === undefined && native === undefined) {
         clearWeapons();
-        return;
+        return loadingSoul;
       }
       const { signal } = pendingWeapon = new AbortController();
       async function replace() {
@@ -255,8 +259,10 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
         if (!signal.aborted && native !== undefined && await loadNativeWeapon(native, signal).catch(() => false)) return;
         if (!signal.aborted) clearWeapons();
       }
-      return replace();
-    } else if (gemChanged) gemGlow?.setGem(weaponGemId);
+      return loadingSoul ? Promise.all([replace(), loadingSoul]).then(() => undefined) : replace();
+    }
+    if (gemChanged) gemGlow?.setGem(weaponGemId);
+    return loadingSoul;
   }
 
   return {
@@ -273,6 +279,7 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
     dispose() {
       pendingWeapon?.abort();
       clearWeapons();
+      soul.dispose();
     },
   };
 }

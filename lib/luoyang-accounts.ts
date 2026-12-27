@@ -1,6 +1,5 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { equipmentAppearance, type EquippedAppearance } from "../app/(game)/(lac-duong)/equipped-appearance";
-import type { EquipmentState } from "../app/(game)/(lac-duong)/equipment-state";
+import { equipmentAppearance, type AppearanceSource, type EquippedAppearance } from "../app/(game)/(lac-duong)/equipped-appearance";
 import { AutoError } from "./auto-license-types";
 import type { LuoyangCharacter } from "./luoyang-character";
 import { violatesUnique, type Database } from "./luoyang-online/sqlite";
@@ -9,7 +8,7 @@ export type LuoyangPlayer = { id: string; username: string; character: LuoyangCh
 type PlayerRow = Omit<LuoyangPlayer, "character" | "equipment"> & {
   /** JSON columns. */
   character: string | null;
-  equipped: string | null;
+  equipment: string | null;
 };
 type CredentialsRow = { id: string; password_salt: Buffer; password_hash: Buffer };
 
@@ -53,7 +52,10 @@ export async function loadLuoyangPlayer(id: string, db: Database) {
     `SELECT account.id, account.username, CASE WHEN character.account_id IS NOT NULL THEN json_object(
        'name', character.name, 'gender', character.gender, 'hairId', character.hair_id,
        'faceId', character.face_id, 'hairColor', character.hair_color, 'avatarId', character.avatar_id
-     ) END AS character, world.equipment->'equipped' AS equipped
+     ) END AS character, CASE WHEN world.account_id IS NOT NULL THEN json_object(
+       'character', world.equipment->'character', 'equipped', world.equipment->'equipped',
+       'phantoms', world.equipment->'phantoms', 'soulLook', world.equipment->>'soulLook'
+     ) END AS equipment
      FROM luoyang_accounts AS account
      LEFT JOIN luoyang_characters AS character ON character.account_id = account.id
      LEFT JOIN luoyang_world_state AS world ON world.account_id = character.account_id
@@ -62,9 +64,10 @@ export async function loadLuoyangPlayer(id: string, db: Database) {
   );
   if (!account) return null;
   const character: LuoyangCharacter | null = account.character && JSON.parse(account.character);
-  const equipped: EquipmentState["equipped"] | null = account.equipped && JSON.parse(account.equipped);
+  const saved = account.equipment && JSON.parse(account.equipment);
+  const equipment: AppearanceSource | null = saved?.equipped ? { ...saved, phantoms: saved.phantoms ?? undefined, soulLook: saved.soulLook ?? undefined } : null;
   return { id: account.id, username: account.username, character,
-    equipment: equipped ? equipmentAppearance(equipped) : undefined } satisfies LuoyangPlayer;
+    equipment: equipment ? equipmentAppearance(equipment) : undefined } satisfies LuoyangPlayer;
 }
 
 /** Names that differ only by case or compatibility forms are the same name. */

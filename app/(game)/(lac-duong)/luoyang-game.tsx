@@ -588,7 +588,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
 
   useEffect(() => {
     if (status !== "ready") return;
-    world.current?.setEquipmentAppearance(equipmentAppearance(equipmentState.equipped));
+    world.current?.setEquipmentAppearance(equipmentAppearance(equipmentState));
     combat.syncEquipment(equipmentState);
   }, [combat, equipmentState, status]);
 
@@ -940,7 +940,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           display: activeDisplay.current,
           mobile,
           clockStartedAt: startedAt.current,
-          equipment: equipmentAppearance(currentEquipment.current.equipped),
+          equipment: equipmentAppearance(currentEquipment.current),
           combat,
           audio,
           spawnAt,
@@ -1409,7 +1409,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
               onBuy={(templateId, quantity) => { void runService(() => act({ type: "buyMedicine", templateId, quantity })); }}
               onBuyback={saleId => { void runService(() => act({ type: "buyBackAtPharmacy", saleId })); }} /> : undefined}
             act={act} graphicsQuality={display.quality} cooldownState={combatState}
-            characterVisual={(characterOpen || (!mobile && characterPreviewOpened)) && <CharacterPreview {...equipmentAppearance(equipmentState.equipped)}
+            characterVisual={(characterOpen || (!mobile && characterPreviewOpened)) && <CharacterPreview {...equipmentAppearance(equipmentState)}
               appearance={previewAppearance ?? appearance} visible={ready && characterOpen}
               weaponName={EQUIPMENT_TEMPLATES.get((equipmentState.equipped[WEAPON_SKIN_SLOT] ?? equipmentState.equipped[0])?.itemId ?? 0)?.name}
               quality={display.quality} />}

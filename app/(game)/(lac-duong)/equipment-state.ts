@@ -33,7 +33,7 @@ import { growSoul, isSoul, newSoul, rollSoulGrowth, rollSoulSkill, SOUL_BEADS, S
   SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead, soulComposeFee, soulComposeRecipe, soulExpLeft, soulLineFee, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillFee, soulSlotStep, soulStats,
   soulStone, SOULS, validSoul, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
 import { PHANTOM_COMPOSE, PHANTOM_DAILY_TRIES, PHANTOM_DUST, PHANTOM_DUST_RECIPES, PHANTOM_LEVEL, PHANTOM_MAX_RANK, PHANTOM_SHARDS, PHANTOM_UNLOCK, phantomChance, phantomCost,
-  phantomFull, phantomGrade, phantomLevel, PHANTOMS, phantomStats, phantomToday, validPhantoms, type PhantomData, type PhantomSide } from "@/lib/lac-duong-combat/phantom-soul";
+  phantomFull, phantomGrade, phantomLevel, PHANTOMS, phantomStats, phantomToday, validPhantoms, type PhantomData, type PhantomSide, type SoulLook } from "@/lib/lac-duong-combat/phantom-soul";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import type { CombatState, Elements } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
@@ -170,6 +170,8 @@ export type EquipmentState = {
   /** The level learned of each engraving feature. */
   engravingFeatures?: EngravingFeatures;
   phantoms?: PhantomData;
+  /** Unset shows the phantom in Càn. */
+  soulLook?: Exclude<SoulLook, "can">;
 };
 
 export type EquipmentAction = (
@@ -253,6 +255,7 @@ export type EquipmentAction = (
   | { type: "phantomAdvance"; phantom: number }
   | { type: "phantomRaise"; phantom: number; tries: number }
   | { type: "phantomPlace"; phantom: number; side: PhantomSide | null }
+  | { type: "showSoul"; look: SoulLook }
   | { type: "phantomDust"; product: keyof typeof PHANTOM_DUST_RECIPES; count: number }
 ) & { expectedRevision?: number };
 
@@ -1832,6 +1835,12 @@ export function applyEquipmentAction(
       return ok ? accept(message) : reject(message);
     }
 
+    case "showSoul":
+      if (action.look === "can") delete draft.soulLook;
+      else if (action.look === "khon" || action.look === "hidden") draft.soulLook = action.look;
+      else return reject("Kiểu hiển thị không hợp lệ.");
+      return accept(action.look === "hidden" ? "Đã ẩn Võ Hồn trên người." : `Võ Hồn hiện theo vị ${action.look === "can" ? "Càn" : "Khôn"}.`);
+
     case "phantomAdvance": case "phantomRaise": case "phantomPlace": case "phantomDust": {
       if (!context.nearSoulNpc) return reject(SOUL_FAR);
       const { ok, message } = improvePhantom(draft, action, context.random ?? Math.random, context.day);
@@ -2542,6 +2551,7 @@ function validateSavedState(data: unknown): data is EquipmentState {
 
   if (state.engravingFeatures !== undefined && !validFeatures(state.engravingFeatures)) return false;
   if (state.phantoms !== undefined && !validPhantoms(state.phantoms)) return false;
+  if (state.soulLook !== undefined && state.soulLook !== "khon" && state.soulLook !== "hidden") return false;
 
   const instanceIds = new Set<string>();
   function addToIds(item: BagItem) {

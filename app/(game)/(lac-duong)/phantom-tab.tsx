@@ -25,6 +25,8 @@ export function PhantomTab({ state, busy, run }: Pick<UpgradeTabProps<EquipmentI
   if (state.character.level < PHANTOM_LEVEL) return <p>Huyễn Hồn mở khi nhân vật đạt cấp {PHANTOM_LEVEL}.</p>;
   return <>
     {!activePhantoms(state) && <p className="ld-token-short">Huyễn Hồn chỉ có tác dụng khi đang đeo Võ Hồn hợp thành từ cấp {PHANTOM_COMPOSE} và còn tuổi thọ.</p>}
+    <Choices label="Hiện trên người" value={state.soulLook ?? "can"} onChoose={look => run({ type: "showSoul", look })}
+      options={[{ value: "can", label: "Theo vị Càn" }, { value: "khon", label: "Theo vị Khôn" }, { value: "hidden", label: "Ẩn Võ Hồn" }]} />
     <div className="ld-phantoms" role="group" aria-label="Huyễn Hồn">
       {Object.values(PHANTOMS).map(({ id, name, icon }) => {
         const own = data?.ranks[id], place = data && phantomSide(data, id);
