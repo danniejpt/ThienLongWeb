@@ -9,7 +9,7 @@ import { BASIC_STEALTH_ID, MOUNT_SKILL, PET_SUMMON_SKILL } from "./basic-skills"
 import { getDefaultAttackSkill } from "./catalog";
 import { lightStepTravelMs } from "./light-step";
 import { canCancelPlayerStatus } from "./manual-status-cancel";
-import { ELEMENTAL_MEDICINE_GROUP, medicineBlocker, medicineCooldownKey, NPC_PHARMACY_ASSETS, npcMedicine } from "../npc-pharmacy";
+import { ELEMENTAL_MEDICINE_GROUP, medicineBlocker, medicineCooldownKey, NPC_PHARMACY_ASSETS, npcMedicine, type NpcMedicine } from "../npc-pharmacy";
 import { ARENA_BOUNDS, DUMMY_POSITION, DUMMY_STATS, findCombatSkill, insideArenaBounds, isDuelRecipient, isMobRecipient, isPeerRecipient, RANK_16_MASTERY,
   skillTargetsGround } from "./model";
 import { provisionStatus } from "../secret-provisions";
@@ -720,6 +720,11 @@ function useRecoveryItem(state: CombatState, { itemId, amount }: Extract<CombatC
     label: item.resource === "hp" ? "Hồi Huyết" : "Hồi Khí", amount: restored });
 }
 
+function eatProvision(state: CombatState, { effect, icon }: NpcMedicine, catalog: CombatCatalog) {
+  if (effect.kind !== "provision" || state.player.hp <= 0) return;
+  grantStatus(state, "player", provisionStatus(effect.provision, state.schoolId, state.player.stats.features, NPC_PHARMACY_ASSETS + icon + ".png"), activeCastSkill(state, catalog));
+}
+
 function useNpcMedicine(state: CombatState, itemId: number, catalog: CombatCatalog) {
   const item = npcMedicine(itemId);
   if (!item || medicineBlocker(state, item)) return;
@@ -727,7 +732,7 @@ function useNpcMedicine(state: CombatState, itemId: number, catalog: CombatCatal
   removeStatuses(state, "player", ({ status }) => status.breakOnAction === true, "Phá");
   state.cooldowns[medicineCooldownKey(item)] = state.now + item.cooldownMs;
   if (effect.kind === "provision") {
-    grantStatus(state, "player", provisionStatus(effect.provision, state.schoolId, state.player.stats.features, NPC_PHARMACY_ASSETS + item.icon + ".png"), activeCastSkill(state, catalog));
+    eatProvision(state, item, catalog);
     return;
   }
   const attribute = { ice: "Băng công", fire: "Hỏa công", mystic: "Huyền công", poison: "Độc công" }[effect.element];
@@ -904,8 +909,9 @@ function applyEffects(
         if (engravedSkill && checkHit && target !== "player" && skillId === engravedSkill.skillId) {
           total = snapshotRound(total * (100 + (engravedSkill.percent ?? 0)) / 100) + (engravedSkill.flat ?? 0);
         }
-        const strongCritical = critical && checkHit && target !== "player" ? state.statuses.player.reduce((sum, { status }) => sum + (status.criticalDamagePercent ?? 0), 0) : 0;
-        if (strongCritical) total = snapshotRound(total * (100 + strongCritical) / 100);
+        const stronger = target === "player" ? 0 : state.statuses.player.reduce((sum, { status }) => sum + (status.outgoingDamagePercent ?? 0) +
+          (critical && checkHit ? status.criticalDamagePercent ?? 0 : 0), 0);
+        if (stronger) total = snapshotRound(total * (100 + stronger) / 100);
         if (features && checkHit && target !== "player" && total > 0) {
           if (firstSkill && features[3] && draw() * 100 < features[3]) total *= 2;
           if (critical && features[20] && draw() < 0.25) total = snapshotRound(total * (100 + features[20]) / 100);
@@ -2291,6 +2297,11 @@ export function updateCombat(
     case "useMedicine":
       useNpcMedicine(state, command.itemId, catalog);
       break;
+    case "joinFeast": {
+      const feast = npcMedicine(command.itemId);
+      if (feast) eatProvision(state, feast, catalog);
+      break;
+    }
     case "cancelBuff":
       removeStatuses(state, "player", instance => instance.instanceId === command.instanceId &&
         canCancelPlayerStatus(instance, state.now), "Đã hủy");

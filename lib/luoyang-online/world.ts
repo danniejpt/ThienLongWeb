@@ -66,6 +66,8 @@ import { DUEL_ABSENCE_MS, DUEL_COUNTDOWN_MS, DUEL_INVITE_MS, DUEL_LIMIT_MS, DUEL
   type DuelInvite, type DuelOutcome, type DuelView } from "./duel";
 import type { WorldGeometry } from "./geometry";
 import { WAR_PROTECT_MS, WAR_RELIVE_MS, type FieldFighter, type Hunt, type Battlefield, type WarFighter } from "./battlefield";
+import { npcMedicine } from "../npc-pharmacy";
+import { FEAST_GUESTS, FEAST_RANGE } from "../secret-provisions";
 import type { WarField } from "./guild-war";
 import type { PhoenixIntent, PhoenixView } from "./phoenix";
 import type { PhoenixField } from "./phoenix-war";
@@ -151,6 +153,7 @@ export type Multiplayer = { playerId: string; peerId?: PeerRecipient; songshan: 
   war?: WarField;
   phoenix?: PhoenixField;
   tonglieu?: TongLieuField;
+  connectedPeers?: () => Iterable<ConnectedPeer>;
   lookupPeer?: (id: PeerRecipient) => ConnectedPeer | undefined; onBachLamHyKill?: (killer: string) => void };
 
 export function createGameHunts(geography: WorldGeometry, random = serverRandom,
@@ -189,6 +192,7 @@ export class GameWorld {
   private pickups = new Set<string>();
   private huntHits: { amount: number; id: string; skillId?: number; pet?: ActiveWorldPet }[] = [];
   private incomingSupport: { from: GameWorld; support: PeerSupport }[] = [];
+  private incomingFeasts: number[] = [];
   private worldPet?: ActiveWorldPet;
   private pendingPetSummon?: { petId: string; castId: number };
   private petMap?: GameMapId;
@@ -624,6 +628,7 @@ export class GameWorld {
       if (this.now < until) this.skipIdleTime(until);
     }
     this.receiveSupport();
+    this.joinFeasts();
   }
 
   private skipIdleTime(now: number) {
@@ -1672,6 +1677,28 @@ export class GameWorld {
     return this.town && !this.data.challengeEntry && withinRange(this.state.position, FORGE_NPCS[service].point, FORGE_NPC_RANGE);
   }
 
+  /** Guild members nearby eat with the one who sets the feast. */
+  private shareFeast(itemId: number) {
+    const { guild } = this.data;
+    if (!guild) return;
+    const guests = [...this.multiplayer?.connectedPeers?.() ?? []].flatMap(peer => {
+      const { map, instance, position, challenging } = peer.world.peerPosition();
+      const far = distance(position, this.state.position);
+      return peer.world === this || peer.world.guild() !== guild || peer.world.state.player.hp <= 0 || challenging || map !== this.data.map || instance !== this.duel?.id || far > FEAST_RANGE
+        ? [] : [{ peer, far }];
+    }).sort((a, b) => a.far - b.far).slice(0, FEAST_GUESTS - 1);
+    for (const { peer } of guests) {
+      peer.world.incomingFeasts.push(itemId);
+      peer.wake();
+    }
+  }
+
+  private joinFeasts() {
+    if (!this.incomingFeasts.length) return;
+    for (const itemId of this.incomingFeasts.splice(0)) this.combat.command({ type: "joinFeast", itemId }, this.now);
+    this.dirty = true;
+  }
+
   private equipmentAction(action: EquipmentAction) {
     if (this.state.player.hp <= 0) return reject("player_defeated");
     // An idle combat session can lag behind the world clock between status deadlines.
@@ -1681,7 +1708,7 @@ export class GameWorld {
       nearTattooNpc: this.town && !this.data.challengeEntry && withinRange(this.state.position, TATTOO_NPC.point, TATTOO_NPC_RANGE),
       nearRefineNpc: this.nearForge("refine"), nearEngravingNpc: this.nearForge("engraving"), nearSoulNpc: this.nearForge("soul"),
       nearHiddenWeaponNpc: this.nearNpc(HIDDEN_WEAPON_NPC_ID),
-      nearGemNpc: this.nearNpc(GEM_NPC_ID), nearHealer: this.nearNpc(LONG_BA_THIEN.id), nearPharmacy: this.nearNpc(PHARMACY_NPC_ID),
+      nearGemNpc: this.nearNpc(GEM_NPC_ID), nearHealer: this.nearNpc(LONG_BA_THIEN.id), nearPharmacy: this.nearNpc(PHARMACY_NPC_ID), inTown: this.town,
       random: this.random, combat, schoolId: combat.schoolId, day: hoaDangDay(this.now) });
     if (!result.ok) return reject("equipment_rejected", result.message);
     if (result.state !== this.equipment) {
@@ -1691,7 +1718,11 @@ export class GameWorld {
           action.type === "socket" || action.type === "removeGem" || action.type === "grantSet" || /^(?:token|hiddenWeapon|tattoo|refine|engraving|soul|phantom)/.test(action.type)) this.syncOwnerPetAuras();
       if (!this.equipment.equipped[MOUNT_SLOT]) this.combat.dismount(this.now);
       if (result.recovery) this.combat.command({ type: "useRecovery", ...result.recovery }, this.now);
-      if (result.medicineId !== undefined) this.combat.command({ type: "useMedicine", itemId: result.medicineId }, this.now);
+      if (result.medicineId !== undefined) {
+        this.combat.command({ type: "useMedicine", itemId: result.medicineId }, this.now);
+        const medicine = npcMedicine(result.medicineId);
+        if (medicine?.effect.kind === "provision" && medicine.effect.provision.feast) this.shareFeast(medicine.id);
+      }
       if (result.voucherContact) this.changes.push({ type: "auto_voucher_contact", ...result.voucherContact });
       if (action.type === "treatAtHealer") this.combat.command({ type: "treatment" }, this.now);
       this.dirty = true;

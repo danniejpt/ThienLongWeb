@@ -1150,7 +1150,7 @@ export function applyEquipmentAction(
   state: EquipmentState,
   action: EquipmentAction,
   context: { nearGemNpc?: boolean; nearTokenNpc?: boolean; nearHiddenWeaponNpc?: boolean; nearTattooNpc?: boolean;
-    nearRefineNpc?: boolean; nearEngravingNpc?: boolean; nearSoulNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
+    nearRefineNpc?: boolean; nearEngravingNpc?: boolean; nearSoulNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean; inTown?: boolean;
     /** The day in Việt Nam, for limits that start again each day. */
     day?: string; random?: () => number; combat?: CombatState; schoolId?: number | null } = {},
 ): ActionOutcome {
@@ -1226,6 +1226,7 @@ export function applyEquipmentAction(
       if (item.locked) return reject("Hãy mở khóa thao tác của dược phẩm trước.");
       if (draft.character.level < definition.level) return reject("Chưa đủ cấp để dùng dược phẩm này.");
       if (!context.combat) return reject("Chưa thể dùng dược phẩm.");
+      if (context.inTown && definition.effect.kind === "provision" && definition.effect.provision.feast) return reject("Tiệc bang chỉ bày được ngoài thành.");
       const blocker = medicineBlocker(context.combat, definition);
       if (blocker) return reject(blocker);
       consumeStack(draft, item);

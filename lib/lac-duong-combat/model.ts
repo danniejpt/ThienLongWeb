@@ -235,6 +235,8 @@ export interface CombatStatus {
     taken?: Partial<Record<DamageChannel, number>>;
   };
   criticalDamagePercent?: number;
+  /** Raises the damage this fighter deals. */
+  outgoingDamagePercent?: number;
   statPercentChanges?: {
     attack: DamageChannels;
     defense: DamageChannels;
@@ -483,6 +485,7 @@ export type CombatCommand =
   | { type: "syncMobs"; mobs?: readonly CombatMobTarget[]; bounds?: ArenaBounds }
   | { type: "syncPeers"; peers: readonly CombatPeerTarget[] }
   | { type: "receivePeerSupport"; support: PeerSupport }
+  | { type: "joinFeast"; itemId: number }
   | { type: "petAttack"; pet: PetRecipient; target: MobRecipient | "dummy"; stats: CombatStats;
       channels: DamageChannels; effect: Extract<CombatEffect, { kind: "damage" }>; skillId?: number; hitChancePercent?: number }
   | { type: "clearPetStatuses"; pet: PetRecipient; aurasOnly?: true }

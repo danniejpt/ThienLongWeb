@@ -361,6 +361,10 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
     return { world: peer.world, character: peer.character, wake: () => { peer.nextFrameAt = 0; } };
   }
 
+  function connectedPeers() {
+    return [...peerChannels.keys()].flatMap(id => lookupPeer(id) ?? []);
+  }
+
   const botSpeaker = (bot: Bot) => ({ peer: undefined, bot, ...bot.world.peerPosition(), accountId: bot.id, id: bot.id,
     name: bot.character.name, level: bot.world.equipment.character.level });
 
@@ -519,7 +523,7 @@ export function createGameService(geometry: WorldGeometry, origins: ReadonlySet<
             if (!resumed && existing && existing.revision >= revision) { rejectAuth("connection_replaced"); return; }
             const now = CLOCK();
             const world = resumed?.world ?? new GameWorld(saved!.state, saved!.equipment, geometry, undefined, {
-              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, war, phoenix, tonglieu, lookupPeer,
+              playerId: ticket.accountId, peerId: `peer:${lease.writerId}`, songshan, arena, songshanGeneration, war, phoenix, tonglieu, lookupPeer, connectedPeers,
               onBachLamHyKill: killer => announceToServer("bach-lam-hy-defeat", killer),
             }, saved!.character);
             if (!resumed) for (const drop of saved!.voucher_drops) world.showVoucherDrop(drop, now);

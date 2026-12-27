@@ -9,6 +9,11 @@ import { engravedSkillId } from "../lib/lac-duong-combat/engraving";
 import { calculateCombatDamage } from "../lib/lac-duong-combat/math";
 import { DUMMY_POSITION, DUMMY_STATS, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
 import { enhancePercent } from "../lib/lac-duong-combat/refinement";
+import { defaultLuoyangAppearance } from "../lib/luoyang-character";
+import { createSongshanState } from "../lib/lac-duong-combat/songshan";
+import { loadWorldGeometry } from "../lib/luoyang-online/geometry";
+import { initialWorld } from "../lib/luoyang-online/state";
+import { GameWorld, type Multiplayer } from "../lib/luoyang-online/world";
 import { NPC_PHARMACY_ASSETS, npcMedicine, SECRET_PROVISIONS } from "../lib/npc-pharmacy";
 import { PROVISIONS, SECRET_FOOD_GROUP, SECRET_MEDICINE_GROUP } from "../lib/secret-provisions";
 
@@ -23,9 +28,9 @@ const active = (state: CombatState, group: string) => state.statuses.player.filt
 const id = (name: string) => PROVISIONS.find(item => item.name === name)!.id;
 
 test("every secret food and medicine has a picture, a text and exactly one way to get it", () => {
-  assert.deepEqual([PROVISIONS.filter(({ food }) => !food).length, PROVISIONS.filter(({ food }) => food).length], [22, 26]);
-  assert.equal(new Set(PROVISIONS.map(item => item.id)).size, 48);
-  assert.equal(new Set(PROVISIONS.map(item => item.statusId)).size, 48);
+  assert.deepEqual([PROVISIONS.filter(({ food }) => !food).length, PROVISIONS.filter(({ food }) => food).length], [22, 28]);
+  assert.equal(new Set(PROVISIONS.map(item => item.id)).size, 50);
+  assert.equal(new Set(PROVISIONS.map(item => item.statusId)).size, 50);
   const dropped = new Set(UPGRADE_BUNDLES.map(([bundle]) => bundle.itemId as number));
   for (const item of SECRET_PROVISIONS) {
     assert.ok(existsSync(`public${NPC_PHARMACY_ASSETS}${item.icon}.png`), item.icon);
@@ -140,4 +145,34 @@ test("Sinh Tân stays in place while the food works", () => {
 
 test("enhancement uses the small column of the original at these places", () => {
   for (let point = 0; point <= 18; point++) assert.equal(enhancePercent(point, 9), [0, 2, 8, 9, 10, 12, 13, 16, 17, 18].includes(point) ? 195 : 390, String(point));
+});
+
+test("a guild feast feeds the members nearby, at most thirty, and only outside the city", async () => {
+  const map = await loadWorldGeometry(), songshan = createSongshanState();
+  const feast = id("Yến Tiệc Dê Bò Nướng"), worlds: GameWorld[] = [];
+  const connectedPeers: Multiplayer["connectedPeers"] = () => worlds.map(world => ({ world, character: { ...defaultLuoyangAppearance("male"), name: "Khách" }, wake() {} }));
+  const add = (guild: "thanh-long" | "bach-ho", x: number, place: "songshan" | "luoyang" = "songshan") => {
+    const { state, equipment } = initialWorld({ ...defaultLuoyangAppearance("male"), name: `Khách ${worlds.length}` }, at);
+    const spot = map.maps[place].spawn;
+    state.map = place;
+    state.combat.position = { x: spot.x + x, z: spot.z };
+    equipment.bag.items[equipment.bag.items.indexOf(null)] = { kind: "medicine", id: "item-900", itemId: feast, quantity: 2, bound: false, locked: false };
+    const world = new GameWorld(state, equipment, map, undefined, { playerId: `p${worlds.length}`, songshan, songshanGeneration: "test", connectedPeers });
+    world.setGuild(guild);
+    worlds.push(world);
+    return world;
+  };
+  const host = add("thanh-long", 0), rival = add("bach-ho", 0.1), far = add("thanh-long", 30), city = add("thanh-long", 0, "luoyang");
+  const guests = Array.from({ length: 31 }, (_, index) => add("thanh-long", index / 100));
+  const eat = (world: GameWorld) => world.perform({ type: "equipment", intent: { type: "useMedicine", itemId: "item-900" } });
+  assert.match(eat(city).message ?? "", /ngoài thành/);
+  const result = eat(host);
+  assert.ok(result.ok, result.message ?? "");
+  for (const world of worlds) world.advance(at + 100);
+  const fed = (world: GameWorld) => active(world.view(0, false).combat, SECRET_FOOD_GROUP).length === 1;
+  assert.deepEqual([fed(host), fed(rival), fed(far), fed(city)], [true, false, false, false]);
+  assert.equal(guests.filter(fed).length, 29);
+  const guest = guests[0].view(0, false).combat;
+  assert.equal(guest.cooldowns["medicine:119"], undefined);
+  assert.equal(host.view(0, false).combat.cooldowns["medicine:119"], at + 20_000);
 });

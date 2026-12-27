@@ -1,7 +1,7 @@
 import catalog from "./npc-pharmacy-catalog.generated.json";
 import resale from "./npc-resale-values.generated.json";
 import type { CombatState, Elements } from "./lac-duong-combat/model";
-import { PROVISION_LEVEL, PROVISION_STACK, PROVISIONS, provisionText, SECRET_MEDICINE_GROUP, weakerProvision, type Provision } from "./secret-provisions";
+import { FEAST_COOLDOWN_MS, FEAST_GUESTS, PROVISION_LEVEL, PROVISION_STACK, PROVISIONS, provisionText, SECRET_MEDICINE_GROUP, weakerProvision, type Provision } from "./secret-provisions";
 
 type MedicineEffect = {
   kind: "element";
@@ -38,13 +38,14 @@ export const ELEMENTAL_MEDICINE_GROUP = "elementalMedicine";
 
 /** Secret food and medicine. No NPC trades in them. */
 export const SECRET_PROVISIONS: readonly NpcMedicine[] = PROVISIONS.map(provision => {
-  const { id, name, icon, food, seconds, grade, knb } = provision;
+  const { id, name, icon, food, seconds, grade, knb, feast } = provision;
+  const cooldownMs = feast ? FEAST_COOLDOWN_MS : food ? 10_000 : 60_000;
   const lasting = food ? `${seconds / 60} phút, chết cũng không mất` : `${seconds} giây`;
   return { id, name, icon, type: food ? "Món ăn bí chế" : "Dược phẩm bí chế", price: 0, sellPrice: 0, maxStack: PROVISION_STACK, level: PROVISION_LEVEL,
     // Food shares its cooldown with the potions of the pharmacy.
-    cooldownGroup: food ? 77 : 179, cooldownMs: food ? 10_000 : 60_000, effect: { kind: "provision", provision },
-    description: `#G${provisionText(provision, provision.power)}#W, duy trì ${lasting}.#rBậc ${grade}. ${food ? "Mỗi lúc chỉ một món ăn bí chế có hiệu lực."
-      : "Mỗi lúc chỉ một dược phẩm bí chế có hiệu lực."}#rHồi chiêu ${food ? 10 : 60} giây.${knb ? "" : " Chỉ rơi từ boss và sự kiện."}#r#c00FF00 (Nhấn chuột phải sử dụng)` };
+    cooldownGroup: feast ? 119 : food ? 77 : 179, cooldownMs, effect: { kind: "provision", provision },
+    description: `#G${provisionText(provision, provision.power)}#W, duy trì ${lasting}.${feast ? ` Bày ngoài thành, tối đa ${FEAST_GUESTS} người cùng bang ở gần cùng ăn.` : ""}#rBậc ${grade}. ${food ? "Mỗi lúc chỉ một món ăn bí chế có hiệu lực."
+      : "Mỗi lúc chỉ một dược phẩm bí chế có hiệu lực."}#rHồi chiêu ${cooldownMs / 1_000} giây.${knb ? "" : " Chỉ rơi từ boss và sự kiện."}#r#c00FF00 (Nhấn chuột phải sử dụng)` };
 });
 const medicineById = new Map<number, NpcMedicine>([...NPC_PHARMACY_STOCK, ...SECRET_PROVISIONS].map(item => [item.id, item]));
 const nativeResale: Readonly<Record<number, number>> = resale.copper;

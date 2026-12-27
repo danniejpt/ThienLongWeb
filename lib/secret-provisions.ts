@@ -5,13 +5,15 @@ import { schoolAttributeRates } from "./lac-duong-combat/school-attributes";
 export type ProvisionPower = {
   hp?: number; hpPercent?: number; accuracy?: number; evasion?: number; critical?: number; criticalDefense?: number;
   attack?: number; attackPercent?: number; penetration?: number; floor?: number; elementGuardPercent?: number; guardPercent?: number;
-  speedPercent?: number; hitRate?: number; dodgeRate?: number; criticalRate?: number; criticalDamagePercent?: number; attributes?: number;
+  speedPercent?: number; hitRate?: number; dodgeRate?: number; criticalRate?: number; criticalDamagePercent?: number; damagePercent?: number; attributes?: number;
 };
 export type Provision = {
   id: number; name: string; icon: string; food: boolean; grade: number; seconds: number; element?: Elements; power: ProvisionPower;
   /** The game's own price. Without one it only drops. */
   knb?: number;
   statusId: number;
+  /** Feeds members of the same guild nearby. */
+  feast?: true;
 };
 
 export const PROVISION_LEVEL = 50;
@@ -19,6 +21,10 @@ export const PROVISION_STACK = 250;
 export const SECRET_FOOD_GROUP = "secretFood";
 export const SECRET_MEDICINE_GROUP = "secretMedicine";
 const FOOD_MINUTES = 60;
+/** The one who sets the feast counts too. The original names the number of guests; the distance is ours. */
+export const FEAST_GUESTS = 30;
+export const FEAST_RANGE = 10;
+export const FEAST_COOLDOWN_MS = 20_000;
 /** Better grades than these are not sold. */
 const SOLD_GRADES = { food: 7, medicine: 6 };
 const KNB_PER_GRADE = { food: 5, medicine: 2 };
@@ -78,12 +84,18 @@ const FOODS: readonly Row[] = [
   [30103122, 333474, 10, "Kim Thang Phật Nhảy Tường", "Food3_5", { hpPercent: 8, guardPercent: 8 }],
 ];
 
+const FEASTS: readonly Row[] = [
+  [38003070, 38003070, 8, "Yến Tiệc Sâm Sí Ngọc Khoái", "Food_4", { damagePercent: 5, criticalRate: 2 }],
+  [38003071, 38003071, 9, "Yến Tiệc Dê Bò Nướng", "Food2_4", { hpPercent: 5, guardPercent: 5 }],
+];
+
 function provision(food: boolean) {
   const kind = food ? "food" as const : "medicine" as const;
   return ([id, statusId, grade, name, icon, power, element, seconds = food ? FOOD_MINUTES * 60 : 20]: Row): Provision => ({
     id, statusId, grade, name, icon, power, food, seconds, ...(element && { element }), ...(grade <= SOLD_GRADES[kind] && { knb: KNB_PER_GRADE[kind] * grade }) });
 }
-export const PROVISIONS: readonly Provision[] = [...MEDICINES.map(provision(false)), ...FOODS.map(provision(true))];
+export const PROVISIONS: readonly Provision[] = [...MEDICINES.map(provision(false)), ...FOODS.map(provision(true)),
+  ...FEASTS.map(row => ({ ...provision(true)(row), feast: true as const }))];
 
 const ELEMENT_NAMES: Readonly<Record<Elements, string>> = { ice: "Băng", fire: "Hỏa", mystic: "Huyền", poison: "Độc" };
 const POWER_TEXT: Readonly<Record<keyof ProvisionPower, (value: string, element: string) => string>> = {
@@ -91,13 +103,13 @@ const POWER_TEXT: Readonly<Record<keyof ProvisionPower, (value: string, element:
   critical: v => `Hội tâm công +${v}`, criticalDefense: v => `Hội tâm phòng +${v}`, attackPercent: (v, e) => `${e} công +${v}%`, attack: (v, e) => `${e} công +${v}`,
   penetration: (v, e) => `Giảm kháng ${e} +${v}`, floor: (v, e) => `Giới hạn giảm kháng ${e} thêm ${v}`, elementGuardPercent: (v, e) => `Sát thương ${e} phải nhận giảm ${v}%`,
   guardPercent: v => `Sát thương phải nhận giảm ${v}%`, speedPercent: v => `Tốc độ di chuyển +${v}%`, hitRate: v => `Tỷ lệ đánh trúng +${v}%`, dodgeRate: v => `Tỷ lệ né tránh +${v}%`,
-  criticalRate: v => `Tỷ lệ hội tâm +${v}%`, criticalDamagePercent: v => `Sát thương hội tâm +${v}%`, attributes: v => `Mọi thuộc tính +${v}`,
+  criticalRate: v => `Tỷ lệ hội tâm +${v}%`, criticalDamagePercent: v => `Sát thương hội tâm +${v}%`, damagePercent: v => `Sát thương gây ra +${v}%`, attributes: v => `Mọi thuộc tính +${v}`,
 };
 export function provisionText({ element }: Pick<Provision, "element">, power: ProvisionPower) {
   return Object.entries(power).map(([key, value]) => POWER_TEXT[key as keyof ProvisionPower](value.toLocaleString("vi-VN"), element ? ELEMENT_NAMES[element] : "")).join(", ");
 }
 
-const PERCENTS: ReadonlySet<string> = new Set(["hpPercent", "attackPercent", "elementGuardPercent", "guardPercent"]);
+const PERCENTS: ReadonlySet<string> = new Set(["damagePercent", "criticalRate", "hpPercent", "attackPercent", "elementGuardPercent", "guardPercent"]);
 /** Sinh Tân makes food stronger. Points stay whole. */
 export function strongerFood(power: ProvisionPower, percent: number): ProvisionPower {
   return Object.fromEntries(Object.entries(power).map(([key, value]) => {
@@ -135,6 +147,7 @@ export function provisionStatus(item: Provision, schoolId: number | null, featur
     ...(power.hpPercent && { resourceLimitPercentChanges: { hp: power.hpPercent } }),
     ...(power.guardPercent && { incomingDamagePercent: -power.guardPercent }),
     ...(power.speedPercent && { movementSpeedPercent: power.speedPercent }),
+    ...(power.damagePercent && { outgoingDamagePercent: power.damagePercent }),
     ...(power.criticalDamagePercent && { criticalDamagePercent: power.criticalDamagePercent }),
   };
 }
