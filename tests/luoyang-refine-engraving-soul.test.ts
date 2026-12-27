@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { equipmentAppearance } from "../app/(game)/(lac-duong)/equipped-appearance";
 import { test } from "node:test";
-import { applyEquipmentAction, bossEquipmentItem, EQUIPMENT_TEMPLATES, getCharacterStats, initialEquipmentState, isPlainGear, MATERIAL_ITEMS, materialCount,
+import { applyEquipmentAction, bossEquipmentItem, EQUIPMENT_TEMPLATES, gearBase, getCharacterStats, initialEquipmentState, isPlainGear, MATERIAL_ITEMS, materialCount,
   restoreEquipmentState, rollTenStarLoot, rollUpgradeLoot, SHOP_OFFERS, trainWornSoul, UPGRADE_BUNDLES, type EquipmentAction, type EquipmentItem, type EquipmentState,
 } from "../app/(game)/(lac-duong)/equipment-state";
 import { FORGE_NPCS } from "../app/(game)/(lac-duong)/forge-npcs";
@@ -12,11 +12,14 @@ import { ADVANCE_TOOL_ITEMS, advanceLeft, advanceRefund, ENGRAVING_FEATURES, ENG
   FEATURE_STEPS, temperEngraving, USABLE_FEATURES, validEngraving, type EngravingData } from "../lib/lac-duong-combat/engraving";
 import { newSoul, rollSoulGrowth, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS, SOUL_SLOT, SOUL_STONES, soulEffectIds, soulExp, soulLineValue, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillEffect,
   soulStats, SOULS, validSoul, type SoulData } from "../lib/lac-duong-combat/martial-soul";
-import { calculateCombatDamage } from "../lib/lac-duong-combat/math";
+import { newTattoo, TATTOO_ITEM_ID } from "../lib/lac-duong-combat/dragon-tattoo";
+import { HIDDEN_WEAPONS, newHiddenWeapon } from "../lib/lac-duong-combat/hidden-weapon";
+import { calculateCombatDamage, pierceDamage } from "../lib/lac-duong-combat/math";
 import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFull, phantomRates, PHANTOMS, phantomValue, phantomVisual, validPhantoms } from "../lib/lac-duong-combat/phantom-soul";
 import { DUMMY_POSITION, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
 import APTITUDE_TABLE from "../research/lac-duong-equipment/aptitude.json";
-import { APTITUDE_STATS, aptitudePercent, enhancePercent, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
+import ENHANCEMENT_TABLE from "../research/lac-duong-equipment/enhancement.json";
+import { APTITUDE_STATS, aptitudePercent, ENHANCE_SCROLLS, ENHANCE_SET_LEVELS, ENHANCE_SETS, ENHANCE_STEPS, enhancePercent, enhancePierce, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
 import { npcMedicine } from "../lib/npc-pharmacy";
 import { equipmentCombatCommand } from "../lib/luoyang-online/equipment-combat";
@@ -70,7 +73,7 @@ test("everything has an icon and is either sold or dropped or made", () => {
   const sold = new Set(SHOP_OFFERS.map(({ itemId }) => itemId)), dropped = new Set<number>(UPGRADE_BUNDLES.map(([{ itemId }]) => itemId));
   for (const { itemId, icon, name } of MATERIAL_ITEMS.values()) assert.ok(existsSync(`public/assets/lac-duong-local/equipment-icons/${icon}.png`), `${name}: ${icon}`);
   for (const id of dropped) assert.ok(!sold.has(id) && (MATERIAL_ITEMS.has(id) || npcMedicine(id)), `${id}`);
-  for (const { itemId } of [REFINE_MATERIALS.essence, ENGRAVING_MATERIALS.spiritSilk, ENGRAVING_MATERIALS.featurePaint, SOUL_MATERIALS.fineArrow, SOUL_MATERIALS.fineGrowth, PHANTOM_DUST.sand, PHANTOM_DUST.stone, ...PHANTOM_SHARDS,
+  for (const { itemId } of [REFINE_MATERIALS.essence, REFINE_MATERIALS.supreme, ...ENHANCE_SCROLLS, ENGRAVING_MATERIALS.spiritSilk, ENGRAVING_MATERIALS.featurePaint, SOUL_MATERIALS.fineArrow, SOUL_MATERIALS.fineGrowth, PHANTOM_DUST.sand, PHANTOM_DUST.stone, ...PHANTOM_SHARDS,
     ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES.filter(({ level }) => level >= 8)]) assert.ok(dropped.has(itemId), `${itemId}`);
   for (const { itemId } of [REFINE_MATERIALS.scroll, REFINE_MATERIALS.sand, ENGRAVING_MATERIALS.silk, SOUL_MATERIALS.arrow, SOUL_MATERIALS.growth, PHANTOM_DUST.dust, ...Object.values(SOULS), ...Object.values(SOUL_LINES).map(({ book }) => book)]) {
     assert.ok(sold.has(itemId), `${itemId}`);
@@ -130,29 +133,135 @@ test("aptitude follows the original table and only raises base values", () => {
   assert.ok(getCharacterStats(state).externalDefense > before.externalDefense);
 });
 
-test("strengthening uses the original odds and falls", () => {
-  assert.deepEqual([1, 5, 9].map(level => [enhancePercent(0, level), enhancePercent(1, level)]), [[10, 20], [44, 88], [195, 390]]);
+test("strengthening follows every row of the original client", () => {
+  assert.equal(ENHANCE_STEPS.length, 99);
+  // Our slot by the place in the original. Clothes, tattoos and outfits have other numbers there.
+  const slots: Record<number, number> = { 2: 16, 16: 2, 19: 18, 18: 21 };
+  let cells = 0;
+  for (const point of [0, 1, 2, 3, 4, 5, 6, 7, 12, 14, 15, 17, 19, 20]) {
+    const row = ENHANCEMENT_TABLE.points[String(point) as "0"], slot = slots[point] ?? point;
+    for (let level = 1; level <= 99; level++) {
+      assert.equal(enhancePercent(slot, level), row.percent[level - 1], `${point} +${level}`);
+      const { pierceDamage: damage = 0, pierceDefense: defense = 0 } = enhancePierce(slot, level);
+      assert.deepEqual([damage, defense], [row.damage[level - 1], row.defense[level - 1]], `${point} +${level}`);
+      cells += 3;
+    }
+  }
+  assert.equal(cells, 14 * 99 * 3);
+  assert.deepEqual(enhancePierce(SOUL_SLOT, 99), {});
+  for (const [, type, from, , ...values] of ENHANCEMENT_TABLE.sets.filter(row => row[2] > 0)) {
+    const { stats, pierce = 0 } = ENHANCE_SETS[type].tiers[ENHANCE_SET_LEVELS.indexOf(from as 30)];
+    assert.deepEqual([type ? stats.evasion : stats.accuracy, (type ? stats.maxHp : stats.iceAttack) ?? 0, (type ? stats.poisonResistance : stats.poisonResistanceReduction) ?? 0, pierce], values);
+  }
+});
+
+test("a failure keeps the level and makes success certain in the end", () => {
   let state = rich();
   const id = gear(state, 1, { enhance: 5 });
   stock(state, REFINE_MATERIALS.essence.itemId, 9_999);
-  // The sixth step succeeds below 2,000 in 10,000 and a failure keeps +5.
-  assert.equal(find(apply(state, { type: "refineEnhance", itemId: id, target: 6, tries: 1 }, () => 0.19), id).enhance, 6);
-  assert.equal(find(apply(state, { type: "refineEnhance", itemId: id, target: 6, tries: 1 }, () => 0.2), id).enhance, 5);
-  find(state, id).enhance = 4;
-  assert.equal(find(apply(state, { type: "refineEnhance", itemId: id, target: 5, tries: 1 }, () => 0.99), id).enhance, 1);
-  const used = materialCount(state, REFINE_MATERIALS.essence);
+  const once = (target: number, luck: number) => { state = apply(state, { type: "refineEnhance", itemId: id, target, tries: 1 }, () => luck); return find(state, id); };
+  // The sixth step succeeds below 2,000 in 10,000, then below 4,000.
+  assert.deepEqual([once(6, 0.2).enhance, find(state, id).enhanceFails], [5, 1]);
+  assert.deepEqual([once(6, 0.39).enhance, find(state, id).enhanceFails], [6, undefined]);
+  find(state, id).enhance = 8;
+  // Half a percent, so the 200th try cannot fail.
+  state = apply(state, { type: "refineEnhance", itemId: id, target: 9, tries: 199 }, () => 0.99999);
+  assert.deepEqual([find(state, id).enhance, find(state, id).enhanceFails], [8, 199]);
+  assert.equal(once(9, 0.99999).enhance, 9);
+
+  refused(state, { type: "refineEnhance", itemId: id, target: 10, tries: 1 }, /Chí Tôn/);
+  stock(state, REFINE_MATERIALS.supreme.itemId, 9_999);
+  const plain = materialCount(state, REFINE_MATERIALS.essence);
+  state = apply(state, { type: "refineEnhance", itemId: id, target: 99, tries: 11 }, () => 0.99999);
+  assert.equal(find(state, id).enhance, 20);
+  assert.equal(plain, materialCount(state, REFINE_MATERIALS.essence));
   const random = seeded(11);
-  while ((find(state, id).enhance ?? 0) < 9 && materialCount(state, REFINE_MATERIALS.essence)) state = apply(state, { type: "refineEnhance", itemId: id, target: 9, tries: 500 }, random);
-  assert.equal(find(state, id).enhance, 9);
-  assert.ok(used > materialCount(state, REFINE_MATERIALS.essence));
-  refused(state, { type: "refineEnhance", itemId: id, target: 9, tries: 1 }, /cao nhất/);
+  while (find(state, id).enhance! < 99) state = apply(state, { type: "refineEnhance", itemId: id, target: 99, tries: 500 }, random);
+  refused(state, { type: "refineEnhance", itemId: id, target: 99, tries: 1 }, /cao nhất/);
 
   const other = gear(state, 1), shoes = gear(state, 4), gold = state.wallet.gold;
   refused(state, { type: "refineTransfer", itemId: id, targetId: shoes }, /cùng loại/);
+  find(state, other).enhance = 7;
+  find(state, other).enhanceFails = 3;
   state = apply(state, { type: "refineTransfer", itemId: id, targetId: other });
-  assert.equal(find(state, other).enhance, 9);
-  assert.equal(find(state, id).enhance, undefined);
-  assert.equal(gold - state.wallet.gold, 45 * 10_000);
+  assert.deepEqual([find(state, other).enhance, find(state, other).enhanceFails, find(state, id).enhance], [99, undefined, undefined]);
+  assert.equal(gold - state.wallet.gold, 100 * 10_000);
+
+  for (const { itemId } of ENHANCE_SCROLLS) stock(state, itemId, 1);
+  state = apply(state, { type: "refineScroll", itemId: id, level: 7 });
+  assert.equal(find(state, id).enhance, 7);
+  refused(state, { type: "refineScroll", itemId: id, level: 5 }, /thấp hơn/);
+  state = apply(state, { type: "refineScroll", itemId: id, level: 9 });
+  refused(state, { type: "refineScroll", itemId: other, level: 6 }, /không hợp lệ/);
+  const broken = structuredClone(state);
+  find(broken, id).enhanceFails = 1;
+  assert.notDeepEqual(restoreEquipmentState(JSON.stringify(broken)), broken, "+9 to +10 never fails");
+});
+
+test("tokens, hidden weapons and tattoos are judged and strengthened as well", () => {
+  let state = rich();
+  const extra = (itemId: number, slot: number, data: Partial<EquipmentItem>) => {
+    state.equipped[slot] = { kind: "equipment", id: `item-${state.nextId++}`, itemId, bound: false, locked: false, stars: 9, affixes: [], sockets: [null, null, null, null], ...data };
+    return state.equipped[slot]!.id;
+  };
+  const stone = extra(HIDDEN_WEAPONS[1].itemId, 17, { hiddenWeapon: newHiddenWeapon(1, seeded()) });
+  const tattoo = extra(TATTOO_ITEM_ID, 18, { tattoo: newTattoo(seeded()) });
+  stock(state, REFINE_MATERIALS.essence.itemId, 9_999);
+  const before = getCharacterStats(state), attack = gearBase(find(state, stone)).externalAttack, dodge = gearBase(find(state, tattoo));
+  refused(state, { type: "refineIdentify", itemId: stone }, /không cần/);
+  // The stone is level 30, so it takes the lesser essence.
+  refused(state, { type: "refineEnhance", itemId: stone, target: 1, tries: 1 }, /Địa Sát/);
+  stock(state, REFINE_MATERIALS.lowEssence.itemId, 9_999);
+  for (const itemId of [stone, tattoo]) {
+    state = apply(state, { type: "refineEnhance", itemId, target: 9, tries: 9 }, () => 0);
+    state = apply(state, { type: "refineAptitude", itemId }, () => 0.9999);
+  }
+  const after = getCharacterStats(state), grown = (stat: string, value: number) => { const strong = value + Math.floor(value * 195 / 100); return strong + Math.floor((strong * aptitudePercent(stat, 250) + 50) / 100) - value; };
+  assert.equal(after.externalAttack - before.externalAttack, grown("externalAttack", attack));
+  assert.equal(after.evasion - before.evasion, grown("evasion", dodge.evasion));
+  assert.equal(after.pierceDamage, 84);
+  const soul = extra(EXTERNAL, SOUL_SLOT, { soul: newSoul() });
+  refused(state, { type: "refineEnhance", itemId: soul, target: 1, tries: 1 }, /./);
+  assert.equal(restoreEquipmentState(JSON.stringify(state))!.equipped[17]!.enhance, 9);
+});
+
+test("six pieces at +30 to +60 wake Thiên Nhuệ and Địa Bàn", () => {
+  const state = rich();
+  for (const slot of [0, 6, 7, 12, 14]) gear(state, slot, { enhance: 60 }, true);
+  for (const slot of [1, 3, 4, 5, 15, 16]) gear(state, slot, { enhance: 40 }, true);
+  const five = getCharacterStats(state);
+  assert.equal(five.pierceDamage, 5 * 680);
+  assert.equal(five.pierceDefense, 6 * 350);
+  state.equipped[11] = { ...find(state, state.equipped[6]!.id), id: `item-${state.nextId++}`, enhance: 30, affixes: [] };
+  const base = getCharacterStats({ ...state, equipped: { ...state.equipped, 11: { ...state.equipped[11]!, enhance: 29 } } });
+  assert.equal(getCharacterStats(state).accuracy - base.accuracy, 874);
+  state.equipped[11]!.enhance = 60;
+  const full = getCharacterStats(state);
+  assert.equal(full.accuracy - base.accuracy, 1_881);
+  assert.equal(full.fireAttack - base.fireAttack, 54);
+  assert.equal(full.poisonResistanceReduction - base.poisonResistanceReduction, 46);
+  assert.equal(full.pierceDamage, Math.floor(6 * 680 * 1.05));
+  state.equipped[1]!.enhance = 39;
+  const lower = getCharacterStats(state);
+  assert.equal(full.evasion - lower.evasion, 547 - 436);
+  assert.ok(full.maxHp - lower.maxHp >= 7_045);
+  const { stats } = equipmentCombatCommand(state, 0);
+  assert.deepEqual(stats!.pierce, { damage: lower.pierceDamage, defense: lower.pierceDefense });
+});
+
+test("piercing passes defense, five times as strong on monsters", () => {
+  const fighter = (damage: number, defense: number) => ({ pierce: { damage, defense } }) as unknown as CombatStats;
+  assert.equal(pierceDamage(fighter(1_000, 0), fighter(0, 400), true, false), 600);
+  assert.equal(pierceDamage(fighter(1_000, 0), fighter(0, 400), true, true), 1_200);
+  assert.equal(pierceDamage(fighter(1_000, 0), {} as CombatStats, false, false), 5_000);
+  assert.equal(pierceDamage(fighter(100, 0), fighter(0, 400), true, true), 0);
+
+  const blows = (damage: number) => {
+    return strike(fight(damage ? { pierce: { damage, defense: 0 } } : {}), 281).events.filter(event => event.kind === "damage" && event.target === "dummy").map(event => event.amount!);
+  };
+  const plain = blows(0), pierced = blows(1_000);
+  assert.ok(plain.length > 0);
+  assert.equal(pierced[0] - plain[0], 5_000);
 });
 
 test("engravings are made, set, raised, advanced, undone and taken off", () => {
@@ -374,7 +483,7 @@ test("each action needs its own NPC and has a network form", () => {
   const parse = (intent: object) => parseGameMessage({ type: "action", seq: 1, id: "00000000-0000-4000-8000-000000000001", action: { type: "equipment", intent } });
   for (const good of [{ type: "phantomRaise", phantom: 6, tries: 100 }, { type: "phantomPlace", phantom: 1, side: null }, { type: "phantomPlace", phantom: 1, side: "khon" }, { type: "phantomDust", product: "sand", count: 10 }, { type: "showSoul", look: "hidden" },
     { type: "soulQuick", product: SOUL_STONES[1].itemId, count: 1 }, { type: "soulGrowth", itemId: "item-1", fine: false, tries: 1 }]) assert.ok(parse(good), good.type);
-  for (const bad of [{ type: "phantomAdvance", phantom: 7 }, { type: "phantomPlace", phantom: 1, side: "both" }, { type: "refineEnhance", itemId: "item-1", target: 10, tries: 1 }, { type: "soulSkillUp", itemId: "item-1", slot: 3 }]) assert.equal(parse(bad), null);
+  for (const bad of [{ type: "phantomAdvance", phantom: 7 }, { type: "phantomPlace", phantom: 1, side: "both" }, { type: "refineEnhance", itemId: "item-1", target: 100, tries: 1 }, { type: "soulSkillUp", itemId: "item-1", slot: 3 }]) assert.equal(parse(bad), null);
 });
 
 const ZERO = { external: 0, internal: 0, ice: 0, fire: 0, mystic: 0, poison: 0 };

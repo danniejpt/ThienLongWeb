@@ -144,7 +144,7 @@ test("Sinh Tân stays in place while the food works", () => {
 });
 
 test("enhancement uses the small column of the original at these places", () => {
-  for (let point = 0; point <= 18; point++) assert.equal(enhancePercent(point, 9), [0, 2, 8, 9, 10, 12, 13, 16, 17, 18].includes(point) ? 195 : 390, String(point));
+  for (let point = 0; point <= 18; point++) assert.equal(enhancePercent(point, 9), [0, 2, 8, 9, 10, 16, 17, 18].includes(point) ? 195 : 390, String(point));
 });
 
 test("a guild feast feeds the members nearby, at most thirty, and only outside the city", async () => {

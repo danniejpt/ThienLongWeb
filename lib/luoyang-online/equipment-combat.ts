@@ -47,6 +47,7 @@ export function equipmentCombatCommand(equipment: EquipmentState, schoolId: numb
       penetration: { ice: stats.iceResistanceReduction, fire: stats.fireResistanceReduction,
         mystic: stats.mysticResistanceReduction, poison: stats.poisonResistanceReduction },
       ...(floor && { resistanceFloor: floor }),
+      ...((stats.pierceDamage > 0 || stats.pierceDefense > 0) && { pierce: { damage: stats.pierceDamage, defense: stats.pierceDefense } }),
       ...(Object.keys(features).length > 0 && { features }),
       ...(channelRates && { channelRates }),
       ...(engraved && { engravedSkill: { skillId: engravedSkillId(schoolId!, engraved.skill), [engraved.skill === "skill1" ? "flat" : "percent"]: engraved.value } }),

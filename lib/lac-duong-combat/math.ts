@@ -30,6 +30,11 @@ export function snapshotCriticalChance(critical: number, criticalDefense: number
   return Math.min(100, Math.round(numerator / denominator / 0.25));
 }
 
+/** What piercing adds to a skill that lands: five times as much on anything that is not a player. */
+export function pierceDamage(attacker: CombatStats, defender: CombatStats, player: boolean, critical: boolean) {
+  return Math.max(0, (attacker.pierce?.damage ?? 0) - (defender.pierce?.defense ?? 0)) * (player ? 1 : 5) * (critical ? 2 : 1);
+}
+
 export function calculateCombatDamage(
   attacker: CombatStats, defender: CombatStats, traits: DamageChannels,
   effect: DamageEffect, critical: boolean, variationPercent = 0, impactPowerPercents: number[] = [],

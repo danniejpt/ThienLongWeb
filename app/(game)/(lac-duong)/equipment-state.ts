@@ -13,12 +13,12 @@ import { newToken, rollTokenLine, TOKEN_CLAIM_KNB, TOKEN_FREE_SKILLS, TOKEN_GRAD
   tokenJewelRefund, tokenStats, validToken, type TokenData, type TokenGrade, type TokenStars } from "@/lib/lac-duong-combat/command-token";
 import { growTattoo, newTattoo, rollTattooLines, TATTOO_BRUSH_TRADE, TATTOO_BRUSHES, TATTOO_EXTENDED, TATTOO_EXTENDED_MAX, TATTOO_FEE, TATTOO_FEED_MAX,
   TATTOO_GROWTH, TATTOO_ITEM_ID, TATTOO_KNB, TATTOO_LEVEL, TATTOO_MATERIALS, TATTOO_MAX_LEVEL, TATTOO_MAX_STARS, TATTOO_NAME, TATTOO_SLOT, TATTOO_STARS,
-  tattooExtendedCost, tattooGrowthLeft, tattooStats, validTattoo, type TattooData, type TattooExtendedKind,
+  tattooBase, tattooExtendedCost, tattooGrowthLeft, tattooStats, validTattoo, type TattooData, type TattooExtendedKind,
 } from "@/lib/lac-duong-combat/dragon-tattoo";
 import { breakHiddenWeapon, HIDDEN_WEAPON_EXP_FEE, HIDDEN_WEAPON_FINE_ROLLS, HIDDEN_WEAPON_MATERIALS, HIDDEN_WEAPON_MAX_LEVEL, HIDDEN_WEAPON_MAX_STARS,
   HIDDEN_WEAPON_MAX_TRIES, HIDDEN_WEAPON_POISON_FEE, HIDDEN_WEAPON_POISON_MAX, HIDDEN_WEAPON_PRICES, HIDDEN_WEAPON_QUALITY_FEE, HIDDEN_WEAPON_REBIRTH_FEE,
   HIDDEN_WEAPON_REFINE_FEE, HIDDEN_WEAPON_SKILL_FEE, HIDDEN_WEAPON_SLOT, HIDDEN_WEAPON_STAR_FEE, HIDDEN_WEAPON_STARS, HIDDEN_WEAPON_UPGRADES,
-  HIDDEN_WEAPON_WASH_FEE, HIDDEN_WEAPONS, hiddenWeaponBlocked, hiddenWeaponBreakFee, hiddenWeaponExp, hiddenWeaponExpToStop, hiddenWeaponGrade,
+  HIDDEN_WEAPON_WASH_FEE, HIDDEN_WEAPONS, hiddenWeaponBase, hiddenWeaponBlocked, hiddenWeaponBreakFee, hiddenWeaponExp, hiddenWeaponExpToStop, hiddenWeaponGrade,
   hiddenWeaponPoisonCost, hiddenWeaponQualityMax, hiddenWeaponStats, hiddenWeaponWashLimit, newHiddenWeapon, newHiddenWeaponPoison,
   refineHiddenWeaponPoison, rollHiddenWeaponCombo, rollHiddenWeaponQuality, rollHiddenWeaponSkill, trainHiddenWeapon, validHiddenWeapon,
   type HiddenWeaponData, type HiddenWeaponGrade, type HiddenWeaponPoisonLine } from "@/lib/lac-duong-combat/hidden-weapon";
@@ -26,8 +26,8 @@ import { ADVANCE_FEE, ADVANCE_LEVEL, ADVANCE_TOOL_ITEMS, advanceCap, advanceLeft
   ENGRAVING_FEATURES, ENGRAVING_LEVEL, ENGRAVING_MATERIALS, ENGRAVING_MAX_COUNT, ENGRAVING_MAX_LEVEL, ENGRAVING_PRODUCTS, ENGRAVING_REMOVE_FEE, ENGRAVING_TRANSFER_FEE,
   ENGRAVING_TRANSFER_LEVEL, ENGRAVINGS, engravingProduct, engravingProductId, engravingRaiseCost, engravingStats, FEATURE_ADVANCE, FEATURE_BOOKS, FEATURE_MAX_LEVEL,
   FEATURE_STEPS, fitsEngraving, temperEngraving, USABLE_FEATURES, validEngraving, validFeatures, type EngravingData, type EngravingFeatures } from "@/lib/lac-duong-combat/engraving";
-import { APTITUDE_STATS, aptitudeFee, ENHANCE_MAX, ENHANCE_MAX_TRIES, ENHANCE_STEPS, enhanceTransferFee, REFINE_MATERIALS, refinedBase, rollAptitude, validAptitude,
-  validEnhance } from "@/lib/lac-duong-combat/refinement";
+import { APTITUDE_STATS, aptitudeFee, ENHANCE_LOW_GEAR, ENHANCE_MAX, ENHANCE_MAX_TRIES, ENHANCE_SCROLLS, ENHANCE_SETS, ENHANCE_STEPS, enhanceChance, enhanceEssence, enhancePierce,
+  enhanceSetTier, enhanceTransferFee, REFINE_MATERIALS, refinedBase, rollAptitude, validAptitude, validEnhance, validEnhanceFails } from "@/lib/lac-duong-combat/refinement";
 import { growSoul, isSoul, newSoul, rollSoulGrowth, rollSoulSkill, SOUL_BEADS, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL,
   SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS, SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, SOUL_RENEW_FEE, SOUL_SHARD_EXP, SOUL_SKILL_LEVELS, SOUL_SKILL_MAX, SOUL_SLOT,
   SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead, soulComposeFee, soulComposeRecipe, soulExpLeft, soulLineFee, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillFee, soulSlotStep, soulStats,
@@ -117,6 +117,8 @@ export type EquipmentItem = ItemIdentity & {
   /** Judged points for each of APTITUDE_STATS. */
   aptitude?: number[];
   enhance?: number;
+  /** Failures since the last success. Each makes the next try likelier. */
+  enhanceFails?: number;
   engraving?: EngravingData;
   soul?: SoulData;
   /** Only a command token, a hidden weapon or a dragon tattoo has its own one of these. */
@@ -228,6 +230,7 @@ export type EquipmentAction = (
   | { type: "refineIdentify"; itemId: string }
   | { type: "refineAptitude"; itemId: string }
   | { type: "refineEnhance"; itemId: string; target: number; tries: number }
+  | { type: "refineScroll"; itemId: string; level: number }
   | { type: "refineTransfer"; itemId: string; targetId: string }
   | { type: "engravingCompose"; kind: number; count: number }
   | { type: "engravingApply"; itemId: string; product: number }
@@ -412,8 +415,10 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
 ]);
 /** These items keep their strength in data of their own, not in stars and rolled lines. */
 const growsAlone = (template: EquipmentTemplate) => !!(template.token || template.hiddenWeapon || template.tattoo || template.soul);
-/** Ordinary gear: only this can be identified, judged, strengthened and engraved. */
+/** Ordinary gear: only this can be identified and engraved. */
 export const isPlainGear = (template: EquipmentTemplate | undefined): template is EquipmentTemplate => !!template && !template.fixedStats && !growsAlone(template);
+/** Command tokens, hidden weapons and dragon tattoos can be judged and strengthened too. Martial souls and outfits cannot. */
+export const isRefinable = (template: EquipmentTemplate | undefined): template is EquipmentTemplate => !!template && !template.fixedStats && !template.soul;
 const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && !growsAlone(template) && template.requiredLevel >= 80 && template.requiredLevel <= 89);
 /** Only bosses drop gear above 8x and Trùng Lâu. */
@@ -465,7 +470,7 @@ export const GEM_FAMILIES: Readonly<Record<string, { label: string; typeCodes: n
 type UpgradeMaterial = { itemId: number; name: string; icon: string; description: string; price?: number; level?: number };
 const UPGRADE_MATERIALS: readonly (readonly [Exclude<Material["service"], "socket" | "remove">, readonly UpgradeMaterial[]])[] = [
   ["token", Object.values(TOKEN_MATERIALS)], ["hiddenWeapon", Object.values(HIDDEN_WEAPON_MATERIALS)], ["tattoo", Object.values(TATTOO_MATERIALS)],
-  ["refine", Object.values(REFINE_MATERIALS)],
+  ["refine", [...Object.values(REFINE_MATERIALS), ...ENHANCE_SCROLLS]],
   ["engraving", [...Object.values(ENGRAVING_MATERIALS), ...ENGRAVING_BLUEPRINTS, ...ENGRAVING_PRODUCTS, ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS]],
   ["soul", [...Object.values(SOUL_MATERIALS), ...Object.values(SOUL_LINES).map(({ book }) => book), ...SOUL_STONES, ...SOUL_BEADS,
     ...Object.values(PHANTOM_DUST), ...PHANTOM_SHARDS]],
@@ -494,6 +499,8 @@ export const STAT_LABELS: Readonly<Record<string, string>> = {
   maxHpPercent: "Giới hạn huyết",
   externalAttackPercent: "Ngoại công",
   internalAttackPercent: "Nội công",
+  pierceDamage: "Xuyên Thích",
+  pierceDefense: "Kháng Xuyên Thích",
 };
 // The gem tooltips allow every family on a token, as on a dragon tattoo (point 18). The table itself has no row for it.
 const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = { ...gemCatalog.uiGemTypesByEquipPoint, [TOKEN_SLOT]: gemCatalog.uiGemTypesByEquipPoint[18],
@@ -668,6 +675,17 @@ function addMastery(stats: Stats, stat: string, percent: number) {
   if (value && percent) stats[stat] += Math.round(value * percent / 100);
 }
 
+/** The base values that strengthening and aptitude work on, before they do. */
+export function gearBase(item: EquipmentItem): Stats {
+  if (item.hiddenWeapon) return hiddenWeaponBase(item.hiddenWeapon.level);
+  if (item.tattoo) return tattooBase(item.tattoo.level);
+  return Object.fromEntries(Object.entries(EQUIPMENT_TEMPLATES.get(item.itemId)?.baseStats ?? {}).map(([stat, value]) => [stat, equipmentStatValue(value, item.stars)]));
+}
+export const gearRefined = (item: EquipmentItem): Stats => {
+  const { equipPoint } = EQUIPMENT_TEMPLATES.get(item.itemId)!;
+  return Object.fromEntries(Object.entries(gearBase(item)).map(([stat, value]) => [stat, refinedBase(value, stat, equipPoint, item.enhance, item.aptitude)]));
+};
+
 /** What the features on worn engravings do together, by feature id. */
 export const wornFeatures = (state: Pick<EquipmentState, "equipped" | "engravingFeatures">) =>
   activeFeatures(Object.values(state.equipped).map(item => item?.engraving), state.engravingFeatures);
@@ -689,10 +707,7 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
   for (const [slot, equipment] of Object.entries(state.equipped)) {
     if (!equipment) continue;
     const template = EQUIPMENT_TEMPLATES.get(equipment.itemId);
-    const itemStats: Stats = {};
-    for (const [stat, value] of Object.entries(template?.baseStats ?? {})) {
-      itemStats[stat] = refinedBase(equipmentStatValue(value, equipment.stars), stat, template!.equipPoint, equipment.enhance, equipment.aptitude);
-    }
+    const itemStats: Stats = template ? gearRefined(equipment) : {};
     if (soul && template) {
       if (ARMOR_MASTERY_SLOTS.has(Number(slot))) for (const stat of ["externalDefense", "internalDefense"]) addMastery(itemStats, stat, soulPassivePercent(soul, "armor"));
       else if (slot === "0") for (const stat of ["externalAttack", "internalAttack"]) addMastery(itemStats, stat, soulPassivePercent(soul, { weaponType: template.equipmentType % 30 }));
@@ -717,12 +732,23 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
     const grown = equipment.token ? tokenStats(equipment.token) : equipment.hiddenWeapon ? hiddenWeaponStats(equipment.hiddenWeapon)
       : equipment.tattoo ? tattooStats(equipment.tattoo) : equipment.soul ? soulStats(equipment.itemId, equipment.soul) : equipment.engraving && engravingStats(equipment.engraving);
     if (grown) {
-      collectStats(itemStats, grown);
-      collectStats(primaryBonuses, grown);
+      // What a hidden weapon or a tattoo has as its base is already in, strengthened.
+      const rest = equipment.hiddenWeapon || equipment.tattoo ? { ...grown } : grown;
+      if (rest !== grown) for (const [stat, value] of Object.entries(gearBase(equipment))) rest[stat] -= value;
+      collectStats(itemStats, rest);
+      collectStats(primaryBonuses, rest);
     }
     collectStats(totals, itemStats);
+    collectStats(totals, enhancePierce(Number(slot), equipment.enhance));
     totals.maxHpPercent += EQUIPMENT_EFFECTS[equipment.itemId]?.maxHpPercent ?? 0;
     if (template?.fixedStats) collectStats(primaryBonuses, itemStats);
+  }
+
+  for (const { slots, tiers, pierced } of ENHANCE_SETS) {
+    const tier = tiers[enhanceSetTier(slots, state.equipped) - 1];
+    if (!tier) continue;
+    collectStats(totals, tier.stats);
+    totals[pierced] += Math.floor(totals[pierced] * (tier.pierce ?? 0) / 100);
   }
 
   const phantoms = activePhantoms(state);
@@ -760,6 +786,7 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
     (totals.iceResistanceReduction + totals.fireResistanceReduction +
       totals.mysticResistanceReduction + totals.poisonResistanceReduction +
       totals.iceResistanceFloor + totals.fireResistanceFloor + totals.mysticResistanceFloor + totals.poisonResistanceFloor) * 4 +
+    totals.pierceDamage * 6 + totals.pierceDefense * 4 +
     PRIMARY_STATS.reduce((sum, stat) => sum + totals[stat], 0) * 5,
   );
   return totals;
@@ -861,6 +888,7 @@ export const UPGRADE_BUNDLES = [
   [TATTOO_MATERIALS.fineGrowth, 10], [HIDDEN_WEAPON_MATERIALS.fineQuality, 3], [HIDDEN_WEAPON_MATERIALS.combo, 3],
   [HIDDEN_WEAPON_MATERIALS.poison, 10], [HIDDEN_WEAPON_MATERIALS.star, 20], [TOKEN_MATERIALS.star, 20],
   [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100],
+  [REFINE_MATERIALS.supreme, 50], [REFINE_MATERIALS.supreme, 50], [REFINE_MATERIALS.supreme, 50], ...ENHANCE_SCROLLS.map(scroll => [scroll, 1] as const),
   [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.featurePaint, 60],
   ...ADVANCE_TOOL_ITEMS.map(tool => [tool, 1] as const), ...FEATURE_BOOKS.map(book => [book, 10] as const),
   [SOUL_MATERIALS.fineArrow, 20], [SOUL_MATERIALS.fineGrowth, 20], [SOUL_BEADS[3], 2], [SOUL_BEADS[4], 1],
@@ -870,10 +898,10 @@ export const UPGRADE_BUNDLES = [
 ] as const;
 /** Bundles of one group are together as likely as one of the first eleven kinds. */
 const BUNDLE_GROUPS: readonly (readonly (typeof UPGRADE_BUNDLES[number])[])[] = (() => {
-  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES, ...PHANTOM_SHARDS, ...BEST_PROVISIONS].map(({ itemId }) => itemId));
+  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES, ...PHANTOM_SHARDS, ...ENHANCE_SCROLLS, ...BEST_PROVISIONS].map(({ itemId }) => itemId));
   const of = (items: readonly { itemId: number }[]) => UPGRADE_BUNDLES.filter(([bundle]) => items.some(({ itemId }) => itemId === bundle.itemId));
   return [...UPGRADE_BUNDLES.filter(([bundle]) => !single.has(bundle.itemId)).map(bundle => [bundle]), of(ADVANCE_TOOL_ITEMS), of(ADVANCE_TOOL_ITEMS), of(FEATURE_BOOKS), of(FEATURE_BOOKS),
-    of(SOUL_STONES), of(SOUL_STONES), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(BEST_PROVISIONS), of(BEST_PROVISIONS)];
+    of(SOUL_STONES), of(SOUL_STONES), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(BEST_PROVISIONS), of(BEST_PROVISIONS), of(ENHANCE_SCROLLS)];
 })();
 export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" | "medicine" }> {
   const group = BUNDLE_GROUPS[randomInt(0, BUNDLE_GROUPS.length - 1, random)];
@@ -1042,6 +1070,9 @@ export const ownedSouls = (state: EquipmentState) => ownedWith(state, "soul");
 /** Ordinary gear that is worn or in the bag. */
 export const ownedGear = ({ bag, equipped }: EquipmentState) => [...Object.values(equipped), ...bag.items].filter((item): item is EquipmentItem =>
   item?.kind === "equipment" && isPlainGear(EQUIPMENT_TEMPLATES.get(item.itemId)));
+/** Ordinary gear first, then what grows on its own. */
+export const refinableGear = (state: EquipmentState) => [...ownedGear(state), ...[...Object.values(state.equipped), ...state.bag.items].filter((item): item is EquipmentItem =>
+  item?.kind === "equipment" && !!(item.token || item.hiddenWeapon || item.tattoo))];
 
 export type TokenMaterial = keyof typeof TOKEN_MATERIALS;
 
@@ -1813,7 +1844,7 @@ export function applyEquipmentAction(
       return ok ? accept(message) : reject(message);
     }
 
-    case "refineIdentify": case "refineAptitude": case "refineEnhance": case "refineTransfer": {
+    case "refineIdentify": case "refineAptitude": case "refineEnhance": case "refineScroll": case "refineTransfer": {
       if (action.type !== "refineIdentify" && !context.nearRefineNpc) return reject(REFINE_FAR);
       const { ok, message } = refineGear(draft, action, context.random ?? Math.random);
       return ok ? accept(message) : reject(message);
@@ -2060,18 +2091,25 @@ function improveTattoo(draft: EquipmentState, tattoo: TattooData,
 
 type ActionOf<Prefix extends string> = Extract<EquipmentAction, { type: `${Prefix}${string}` }>;
 const spendGold = ({ wallet }: EquipmentState, fee: number) => { const enough = wallet.gold >= fee; if (enough) wallet.gold -= fee; return enough; };
-const plainGear = (draft: EquipmentState, id: string) => {
+const gearOf = (allowed: typeof isPlainGear) => (draft: EquipmentState, id: string) => {
   const item = findOwnEquipment(draft, id), template = item && EQUIPMENT_TEMPLATES.get(item.itemId);
-  return item && isPlainGear(template) ? { item, template } : undefined;
+  return item && allowed(template) ? { item, template } : undefined;
 };
+const plainGear = gearOf(isPlainGear), refinableItem = gearOf(isRefinable);
+function setEnhance(item: EquipmentItem, level: number, fails = 0) {
+  if (level) item.enhance = level;
+  else delete item.enhance;
+  if (fails) item.enhanceFails = fails;
+  else delete item.enhanceFails;
+}
 const samePlace = (first: EquipmentTemplate, second: EquipmentTemplate) => equipmentSlotIds(first.equipPoint)[0] === equipmentSlotIds(second.equipPoint)[0];
 
 function refineGear(draft: EquipmentState, action: ActionOf<"refine">, random: () => number): Improvement {
-  const gear = plainGear(draft, action.itemId);
+  const gear = refinableItem(draft, action.itemId);
   if (!gear) return refuse(GEAR_MISSING);
   const { item, template } = gear;
   if (action.type === "refineIdentify") {
-    if (!item.unidentified) return refuse("Trang bị này đã được giám định.");
+    if (!item.unidentified) return refuse(isPlainGear(template) ? "Trang bị này đã được giám định." : "Vật phẩm này không cần giám định.");
     if (!spendMaterial(draft, REFINE_MATERIALS.scroll, 1)) return refuse(lackingItem(REFINE_MATERIALS.scroll, 1));
     delete item.unidentified;
     return done(`Đã giám định ${template.name}.`);
@@ -2092,30 +2130,40 @@ function refineGear(draft: EquipmentState, action: ActionOf<"refine">, random: (
         return refuse("Lựa chọn không hợp lệ.");
       }
       if (before >= action.target) return refuse(before >= ENHANCE_MAX ? "Trang bị đã cường hóa đến cấp cao nhất." : "Hãy chọn cấp cao hơn cấp đang có.");
-      let level = before, used = 0;
+      let level = before, fails = item.enhanceFails ?? 0, used = 0;
       while (used < action.tries && level < action.target) {
-        const { fee, chance, fall } = ENHANCE_STEPS[level];
-        if (draft.wallet.gold < fee || !spendMaterial(draft, REFINE_MATERIALS.essence, 1)) break;
+        const { fee } = ENHANCE_STEPS[level];
+        if (draft.wallet.gold < fee || !spendMaterial(draft, enhanceEssence(template.requiredLevel, level), 1)) break;
         spendGold(draft, fee);
         used++;
-        level = random() * 10_000 < chance ? level + 1 : fall;
+        if (random() * 10_000 < enhanceChance(level, fails)) [level, fails] = [level + 1, 0];
+        else fails++;
       }
-      if (!used) return refuse(materialCount(draft, REFINE_MATERIALS.essence) ? NO_GOLD : lackingItem(REFINE_MATERIALS.essence, 1));
-      if (level) item.enhance = level;
-      else delete item.enhance;
-      return done(`Cường hóa ${used} lần, ${template.name} từ +${before} ${level >= before ? "lên" : "xuống"} +${level}.`);
+      const essence = enhanceEssence(template.requiredLevel, before);
+      if (!used) return refuse(materialCount(draft, essence) ? NO_GOLD : lackingItem(essence, 1));
+      setEnhance(item, level, fails);
+      return done(`Cường hóa ${used} lần, ${template.name} ${level > before ? `từ +${before} lên +${level}` : `vẫn +${level}, tỷ lệ lần sau ${(enhanceChance(level, fails) / 100).toLocaleString("vi-VN")}%`}.`);
+    }
+    case "refineScroll": {
+      const scroll = ENHANCE_SCROLLS.find(({ level }) => level === action.level);
+      if (!scroll) return refuse("Lựa chọn không hợp lệ.");
+      if ((item.enhance ?? 0) >= scroll.level) return refuse(`Trang bị phải thấp hơn +${scroll.level}.`);
+      if (!spendMaterial(draft, scroll, 1)) return refuse(lackingItem(scroll, 1));
+      setEnhance(item, scroll.level);
+      return done(`${template.name} đã lên +${scroll.level}.`);
     }
     case "refineTransfer": {
-      const target = plainGear(draft, action.targetId);
+      const target = refinableItem(draft, action.targetId);
       if (!target || target.item === item) return refuse("Hãy chọn trang bị nhận cường hóa.");
       if (target.item.unidentified) return refuse(UNKNOWN_GEAR);
       if (!samePlace(template, target.template)) return refuse("Hai trang bị phải cùng loại.");
+      if (template.requiredLevel < ENHANCE_LOW_GEAR !== target.template.requiredLevel < ENHANCE_LOW_GEAR) return refuse(`Hai trang bị phải cùng dưới cấp ${ENHANCE_LOW_GEAR} hoặc cùng từ cấp ${ENHANCE_LOW_GEAR}.`);
       const level = item.enhance ?? 0;
       if (level <= (target.item.enhance ?? 0)) return refuse("Trang bị nhận phải có cấp cường hóa thấp hơn.");
       if (!spendGold(draft, enhanceTransferFee(level))) return refuse(NO_GOLD);
-      target.item.enhance = level;
+      setEnhance(target.item, level);
       target.item.bound ||= item.bound;
-      delete item.enhance;
+      setEnhance(item, 0);
       return done(`Đã chuyển cường hóa +${level} sang ${target.template.name}.`);
     }
   }
@@ -2483,13 +2531,16 @@ function validateSavedItem(value: unknown): value is BagItem {
   if (template.hiddenWeapon ? !validHiddenWeapon(item.hiddenWeapon, hiddenWeaponGrade(item.itemId)!) : item.hiddenWeapon !== undefined) return false;
   if (template.tattoo ? !validTattoo(item.tattoo) : item.tattoo !== undefined) return false;
   if (template.soul ? !validSoul(item.soul) : item.soul !== undefined) return false;
-  if (isPlainGear(template)) {
-    if (item.unidentified !== undefined && item.unidentified !== true) return false;
+  if (isRefinable(template)) {
     if (item.aptitude !== undefined && (template.trungLau || !validAptitude(item.aptitude, !!template.artifact))) return false;
     if (item.enhance !== undefined && !validEnhance(item.enhance)) return false;
+    if (item.enhanceFails !== undefined && !validEnhanceFails(item.enhanceFails, item.enhance)) return false;
+  } else if (item.aptitude !== undefined || item.enhance !== undefined || item.enhanceFails !== undefined) return false;
+  if (isPlainGear(template)) {
+    if (item.unidentified !== undefined && item.unidentified !== true) return false;
     if (item.engraving !== undefined && !validEngraving(item.engraving, template.equipPoint)) return false;
-    if (item.unidentified && (item.aptitude || item.enhance || item.engraving)) return false;
-  } else if (item.unidentified !== undefined || item.aptitude !== undefined || item.enhance !== undefined || item.engraving !== undefined) return false;
+    if (item.unidentified && (item.aptitude || item.enhance || item.enhanceFails || item.engraving)) return false;
+  } else if (item.unidentified !== undefined || item.engraving !== undefined) return false;
   const affixes = new Set<string>();
   if (template.fixedStats) {
     const fixed = template.fixedStats;

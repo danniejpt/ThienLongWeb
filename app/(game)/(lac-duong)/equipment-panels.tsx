@@ -674,7 +674,11 @@ function CharacterPanel({ state, act, close, placement, stats, visual, reserved,
               <th scope="row"><BitmapText className="ld-equip-character-text" value={name} /></th>
               {[key + "Attack", key + "Resistance", key + "ResistanceReduction"].map(stat =>
                 <td key={stat}><BitmapText className="ld-equip-character-text" value={String(stats[stat] ?? 0)} /></td>)}
-            </tr>)}</tbody>
+            </tr>)}
+              {["pierceDamage", "pierceDefense"].map(stat => <tr key={stat}>
+                <th scope="row" colSpan={3}><BitmapText className="ld-equip-character-text" value={STAT_LABELS[stat]} /></th>
+                <td><BitmapText className="ld-equip-character-text" value={String(stats[stat] ?? 0)} /></td>
+              </tr>)}</tbody>
           </table> : <>
             <dl className="ld-equip-character-values ld-equip-primary-values">
               {PRIMARY_STATS.map(stat => <div key={stat} tabIndex={0}

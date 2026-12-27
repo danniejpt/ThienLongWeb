@@ -65,6 +65,8 @@ export interface CombatStats {
   criticalDefense: number;
   /** How far below zero this attacker can push the resistance of a target. */
   resistanceFloor?: Readonly<Record<Elements, number>>;
+  /** Damage added to every skill that lands, past all defense, and what takes it off. */
+  pierce?: Readonly<{ damage: number; defense: number }>;
   /** What special engravings do, by feature id, in the units of their text. */
   features?: Readonly<Record<number, number>>;
   /** The skill a necklace engraving strengthens: by points of damage or by percent. */

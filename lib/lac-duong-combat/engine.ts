@@ -3,7 +3,7 @@ import { HIDDEN_WEAPON_COMBO_ID, hiddenWeaponSkillEffect, isHiddenWeaponSkill, k
 import { engravedSkillId } from "./engraving";
 import { isSoulSkill, soulSkillEffect, soulSkillLevel } from "./martial-soul";
 import { EQUIPMENT_EFFECTS } from "./equipment-effects";
-import { blindWalkDestination, BLIND_TURN_MS, calculateCombatDamage, DAMAGE_CHANNELS, snapshotCriticalChance,
+import { blindWalkDestination, BLIND_TURN_MS, calculateCombatDamage, DAMAGE_CHANNELS, pierceDamage, snapshotCriticalChance,
   snapshotHitChance, snapshotRound } from "./math";
 import { BASIC_STEALTH_ID, MOUNT_SKILL, PET_SUMMON_SKILL } from "./basic-skills";
 import { getDefaultAttackSkill } from "./catalog";
@@ -926,12 +926,13 @@ function applyEffects(
           const skillScale = skillId === undefined ? undefined : damageScaleBySkill?.[skillId];
           total = snapshotRound(total * (skillScale ?? damageScale));
         }
-        if (total <= 0) {
+        const pierced = checkHit && skillId !== undefined && target !== "player" ? pierceDamage(attacker, defender, isRivalPlayer(target), critical) : 0;
+        if (total + pierced <= 0) {
           appendEvent(state, { kind: "notice", target, label: "Trúng đòn · 0 sát thương", amount: 0, skillId });
         } else if (target === "player") {
           damagePlayer(state, catalog, total, skillId, critical);
         } else {
-          const amount = damageEnemy(state, catalog, target, absorbDamage(state, target, damageTaken(state, target, total, skillId), skillId),
+          const amount = damageEnemy(state, catalog, target, absorbDamage(state, target, damageTaken(state, target, total, skillId) + pierced, skillId),
             critical ? "Hội công" : "Sát thương", draw, skillId, critical);
           if (amount > 0) {
             damagingHits.add(target);

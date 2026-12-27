@@ -2,12 +2,12 @@
 
 import { TOKEN_JEWEL_COLORS, TOKEN_JEWELS, TOKEN_MATERIALS, TOKEN_MAX_STARS, TOKEN_SKILLS, tokenJewelValue, tokenLineValue, tokenSkillText,
   type TokenData } from "@/lib/lac-duong-combat/command-token";
-import { TATTOO_EXTENDED, TATTOO_MATERIALS, tattooBase, tattooExtendedStat, tattooLineValue, type TattooData, type TattooExtendedKind } from "@/lib/lac-duong-combat/dragon-tattoo";
+import { TATTOO_EXTENDED, TATTOO_MATERIALS, tattooExtendedStat, tattooLineValue, type TattooData, type TattooExtendedKind } from "@/lib/lac-duong-combat/dragon-tattoo";
 import { ELEMENT_LABELS, HIDDEN_WEAPON_MATERIALS, HIDDEN_WEAPON_SKILLS, HIDDEN_WEAPON_STATS, HIDDEN_WEAPONS, hiddenWeaponAttack, hiddenWeaponAttribute,
   hiddenWeaponPoisonValue, hiddenWeaponQualityName, hiddenWeaponSkillText, type HiddenWeaponData } from "@/lib/lac-duong-combat/hidden-weapon";
 import { ENGRAVING_FEATURES, ENGRAVINGS, engravingText, type EngravingData } from "@/lib/lac-duong-combat/engraving";
 import { SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, soulExp, soulLineValue, soulSkill, soulStats, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
-import { APTITUDE_STATS, aptitudePercent, refinedBase } from "@/lib/lac-duong-combat/refinement";
+import { APTITUDE_STATS, aptitudePercent, enhancePierce, refinedBase } from "@/lib/lac-duong-combat/refinement";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import { createContext, memo, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { HOA_DANG_ASSETS, HOA_DANG_ITEMS, isHoaDangItem } from "@/lib/hoa-dang";
@@ -16,7 +16,7 @@ import { RECOVERY_ITEM_COOLDOWN_MS, RECOVERY_ITEMS } from "@/lib/lac-duong-comba
 import { PET_SHOP_ITEMS } from "@/lib/lac-duong-pets/catalog";
 import { NPC_PHARMACY_ASSETS, npcMedicine } from "@/lib/npc-pharmacy";
 import { AUTO_RONG_VIET_VOUCHER_DESCRIPTION, EQUIPMENT_TEMPLATES, GEM_FAMILIES, GEM_ITEMS, equipmentStatValue, getLootItemName, shopEquipmentStars,
-  LOOT_ITEMS, MATERIAL_ITEMS, SHOP_OFFERS, STAT_LABELS,
+  gearBase, gearRefined, LOOT_ITEMS, MATERIAL_ITEMS, SHOP_OFFERS, STAT_LABELS,
   type BagItem, type EquipmentState } from "./equipment-state";
 import { BitmapText } from "./hud-font";
 import { Money } from "./money";
@@ -209,11 +209,11 @@ const Line = ({ kind, value }: { kind: "title" | "line"; value: string }) =>
   <div className={`ld-super-tooltip-token-${kind}`}><TooltipText value={value} /></div>;
 const statLine = (stat: string, value: number) => `${STAT_LABELS[stat]} +${value.toLocaleString("vi-VN")}${stat.endsWith("Percent") ? "%" : ""}`;
 
-function HiddenWeaponDetails({ weapon }: { weapon: HiddenWeaponData }) {
+function HiddenWeaponDetails({ weapon, base }: { weapon: HiddenWeaponData; base: Readonly<Record<string, number>> }) {
   const { level, quality, points, combo, poison, stars } = weapon;
   return <>
     <Line kind="title" value={`Tu luyện cấp ${level}, phẩm chất ${quality} (${hiddenWeaponQualityName(quality)})`} />
-    <Line kind="line" value={`Nội ngoại công +${hiddenWeaponAttack(level)}`} />
+    <Line kind="line" value={`Nội ngoại công +${base.externalAttack === base.internalAttack ? base.externalAttack : `${base.internalAttack}/${base.externalAttack}`}`} />
     {HIDDEN_WEAPON_STATS.map((stat, index) => <Line key={stat} kind="line" value={statLine(stat, hiddenWeaponAttribute(points[index], quality))} />)}
     {poison && <>
       <Line kind="title" value="Tôi độc" />
@@ -226,8 +226,7 @@ function HiddenWeaponDetails({ weapon }: { weapon: HiddenWeaponData }) {
   </>;
 }
 
-function TattooDetails({ tattoo: { level, stars, lines, extended } }: { tattoo: TattooData }) {
-  const { accuracy, evasion } = tattooBase(level);
+function TattooDetails({ tattoo: { level, stars, lines, extended }, base: { accuracy, evasion } }: { tattoo: TattooData; base: Readonly<Record<string, number>> }) {
   return <>
     <Line kind="title" value={`Long Văn cấp ${level}`} />
     <Line kind="line" value={statLine("accuracy", accuracy)} />
@@ -391,14 +390,15 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
     <div className="ld-super-tooltip-property ld-super-tooltip-text-frame">
       {worn?.bound && <div className="ld-super-tooltip-equipment-binding"><TooltipText value="Đã được cố định" /></div>}
       <TooltipStats rows={base} base={!!gear} />
+      {worn?.enhance && <TooltipStats rows={Object.entries(enhancePierce(gear!.equipPoint, worn.enhance))} />}
       {worn?.unidentified && <Line kind="title" value="Chưa giám định. Nhấp phải để giám định." />}
       <TooltipStats rows={affixes} className="ld-super-tooltip-affixes" />
-      {worn?.aptitude && <AptitudeDetails aptitude={worn.aptitude} stats={gear!.baseStats} />}
+      {worn?.aptitude && <AptitudeDetails aptitude={worn.aptitude} stats={gearBase(worn)} />}
       {worn?.engraving && <EngravingDetails engraving={worn.engraving} />}
       {soul && <SoulDetails itemId={itemId} soul={soul} />}
       {token && <TokenDetails token={token} />}
-      {weapon && <HiddenWeaponDetails weapon={weapon} />}
-      {tattoo && <TattooDetails tattoo={tattoo} />}
+      {weapon && <HiddenWeaponDetails weapon={weapon} base={gearRefined(worn!)} />}
+      {tattoo && <TattooDetails tattoo={tattoo} base={gearRefined(worn!)} />}
       {worn?.sockets.map((id, slot) => {
         const socketGem = id === null ? undefined : GEM_ITEMS.get(id);
         if (!socketGem) return null;

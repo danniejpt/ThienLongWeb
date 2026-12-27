@@ -280,6 +280,7 @@ const equipmentFields = {
   refineIdentify: { itemId: field(id) },
   refineAptitude: { itemId: field(id) },
   refineEnhance: { itemId: field(id), target: field(integer(1, ENHANCE_MAX)), tries: field(integer(1, ENHANCE_MAX_TRIES)) },
+  refineScroll: { itemId: field(id), level: field(integer(1, ENHANCE_MAX)) },
   refineTransfer: { itemId: field(id), targetId: field(id) },
   engravingCompose: { kind: field(integer(0, 41)), count: field(integer(1, 99)) },
   engravingApply: { itemId: field(id), product: field(numericId) },

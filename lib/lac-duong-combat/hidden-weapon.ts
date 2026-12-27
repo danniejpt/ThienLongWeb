@@ -181,8 +181,9 @@ export const HIDDEN_WEAPON_COMBO = [10, 12, 15, 20, 30] as const;
 export const rollHiddenWeaponCombo = (random: () => number): Elements[] => HIDDEN_WEAPON_COMBO.map(() => ELEMENTS[pick(4, random)]);
 export const hiddenWeaponComboPercent = (strike: number, stars: number) => HIDDEN_WEAPON_COMBO[strike] * (100 + HIDDEN_WEAPON_STARS[stars].bonus) / 100;
 
+export const hiddenWeaponBase = (level: number): Record<string, number> => ({ externalAttack: hiddenWeaponAttack(level), internalAttack: hiddenWeaponAttack(level) });
 export function hiddenWeaponStats({ level, points, quality, poison, stars }: HiddenWeaponData): Record<string, number> {
-  const stats: Record<string, number> = { externalAttack: hiddenWeaponAttack(level), internalAttack: hiddenWeaponAttack(level) };
+  const stats = hiddenWeaponBase(level);
   HIDDEN_WEAPON_STATS.forEach((stat, index) => { stats[stat] = hiddenWeaponAttribute(points[index], quality); });
   if (poison) {
     stats.maxHp = hiddenWeaponPoisonValue(poison, "maxHp", stars);
