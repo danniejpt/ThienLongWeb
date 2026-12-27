@@ -421,6 +421,8 @@ export interface CombatState {
     armed: boolean;
     stats: CombatStats;
     proficiency: CombatProficiency;
+    /** Worn items that have an entry in EQUIPMENT_EFFECTS. */
+    equipmentEffects?: readonly number[];
   };
   baseResourceLimits: CombatResourceLimits;
   statuses: Record<Recipient, AppliedStatus[]>;
@@ -453,7 +455,7 @@ export type CombatCommand =
   | { type: "clearPetStatuses"; pet: PetRecipient; aurasOnly?: true }
   | { type: "petCleanse"; family: "sleep" }
   | { type: "leaveScene" }
-  | { type: "syncEquipment"; stats: CombatStats; armed: boolean;
+  | { type: "syncEquipment"; stats: CombatStats; armed: boolean; equipmentEffects?: readonly number[];
       proficiency?: CombatProficiency;
       resources?: Partial<Pick<CombatState["player"], "hp" | "maxHp" | "mp" | "maxMp" | "rage" | "maxRage">> }
   | { type: "lightStep"; destination: ArenaPoint; terrain?: "walkable" | "blocked"; baseMoveSpeed?: number }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { applyEquipmentAction, bossEquipmentItem, BOSS_11X_DROP_PERCENT, BOSS_ARTIFACT_DROP_PERCENT, CHARACTER_LEVEL, EQUIPMENT_TEMPLATES, getCharacterStats,
+import { applyEquipmentAction, bossEquipmentItem, BOSS_11X_DROP_PERCENT, BOSS_ARTIFACT_DROP_PERCENT, BOSS_TRUNG_LAU_DROP_PERCENT, CHARACTER_LEVEL, EQUIPMENT_TEMPLATES, getCharacterStats,
   initialEquipmentState, raiseCharacterLevel, restoreEquipmentState, rollBachLamHyLoot, SHOP_OFFERS } from "../app/(game)/(lac-duong)/equipment-state";
 import weaponGlow from "../app/(game)/(lac-duong)/weapon-gem-client.json";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
@@ -39,12 +39,12 @@ test("a level 89 character rises to 119 and keeps points, gear and money", async
 });
 
 const asset = (path: string) => existsSync(new URL("../public/assets/lac-duong-local/" + path, import.meta.url));
-const highGear = [...EQUIPMENT_TEMPLATES.values()].filter(item => !item.fixedStats && item.requiredLevel >= 100);
-const drops11x = highGear.filter(item => !item.artifact);
+const highGear = [...EQUIPMENT_TEMPLATES.values()].filter(item => !item.fixedStats && (item.requiredLevel >= 100 || item.trungLau));
+const drops11x = highGear.filter(item => !item.artifact && !item.trungLau);
 
 test("high level gear has its icon and model, and the shop sells none of it", () => {
   assert.equal(drops11x.length, 24);
-  assert.equal(highGear.length, 33);
+  assert.equal(highGear.length, 36);
   for (const item of highGear) {
     assert.ok(asset(`equipment-icons/${item.icon}.png`), item.name);
     if (item.equipPoint !== 0) continue;
@@ -64,17 +64,18 @@ test("neither bots nor the free starter set hand out boss gear", () => {
   }
 });
 
-test("bosses drop 11x gear more rarely than 8x and artifacts most rarely, and all can be worn and saved", () => {
+test("bosses drop 11x gear more rarely than 8x then artifacts, then Trùng Lâu, and all can be worn and saved", () => {
   let seed = 11;
   const random = () => (seed = seed * 16_807 % 2_147_483_647) / 2_147_483_647;
   const found = new Set<number>();
   for (const tier of [{ owner: true, damageShare: 0.6 }, { owner: false, damageShare: 0 }, { owner: false, damageShare: 0.5 }]) {
-    let artifacts = 0, high = 0, low = 0;
-    for (let kill = 0; kill < 8_000; kill++) for (const drop of rollBachLamHyLoot(random, tier)) {
+    let treasures = 0, artifacts = 0, high = 0, low = 0;
+    for (let kill = 0; kill < 20_000; kill++) for (const drop of rollBachLamHyLoot(random, tier)) {
       if (!("affixes" in drop)) continue;
       const template = EQUIPMENT_TEMPLATES.get(drop.itemId)!;
-      if (template.requiredLevel < 100) { low++; continue; }
-      if (template.artifact) artifacts++; else high++;
+      if (template.trungLau) treasures++;
+      else if (template.requiredLevel < 100) { low++; continue; }
+      else if (template.artifact) artifacts++; else high++;
       if (found.has(drop.itemId)) continue;
       found.add(drop.itemId);
       const state = initialEquipmentState(avatar);
@@ -85,10 +86,11 @@ test("bosses drop 11x gear more rarely than 8x and artifacts most rarely, and al
       assert.ok(worn.ok, template.name);
       assert.deepEqual(restoreEquipmentState(JSON.stringify(worn.state)), worn.state, template.name);
     }
-    assert.ok(artifacts > 0 && artifacts < high && high < low / 3, `${artifacts} artifacts, ${high} 11x, ${low} 8x`);
+    assert.ok(treasures > 0 && treasures < artifacts && artifacts < high && high < low / 3, `${treasures} treasures, ${artifacts} artifacts, ${high} 11x, ${low} 8x`);
     if (!tier.owner) continue;
-    assert.ok(Math.abs(high / 8_000 - BOSS_11X_DROP_PERCENT / 100) < 0.015, String(high));
-    assert.ok(Math.abs(artifacts / 8_000 - BOSS_ARTIFACT_DROP_PERCENT / 100) < 0.01, String(artifacts));
+    assert.ok(Math.abs(high / 20_000 - BOSS_11X_DROP_PERCENT / 100) < 0.015, String(high));
+    assert.ok(Math.abs(artifacts / 20_000 - BOSS_ARTIFACT_DROP_PERCENT / 100) < 0.01, String(artifacts));
+    assert.ok(Math.abs(treasures / 20_000 - BOSS_TRUNG_LAU_DROP_PERCENT / 100) < 0.004, String(treasures));
   }
   assert.equal(found.size, highGear.length);
 });

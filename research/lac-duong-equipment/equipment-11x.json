@@ -1,6 +1,36 @@
 {
   "valueSegments": [
     {
+      "segmentId": 100,
+      "values": {
+        "maxHp": 12520,
+        "maxMp": 6441,
+        "iceAttack": 23,
+        "iceResistance": 12,
+        "fireAttack": 23,
+        "fireResistance": 12,
+        "mysticAttack": 23,
+        "mysticResistance": 12,
+        "poisonAttack": 23,
+        "poisonResistance": 12,
+        "externalAttack": 1106,
+        "externalDefense": 1101,
+        "internalAttack": 1106,
+        "internalDefense": 1101,
+        "accuracy": 1230,
+        "evasion": 410,
+        "criticalAttack": 10,
+        "strength": 115,
+        "spirit": 115,
+        "vitality": 114,
+        "willpower": 114,
+        "agility": 62,
+        "criticalDefense": 10,
+        "allPrimaryAttributes": 21,
+        "maxHpPercent": 5
+      }
+    },
+    {
       "segmentId": 112,
       "values": {
         "maxHp": 13966,
@@ -26,7 +56,8 @@
         "willpower": 128,
         "agility": 76,
         "criticalDefense": 12,
-        "allPrimaryAttributes": 26
+        "allPrimaryAttributes": 26,
+        "maxHpPercent": 5
       }
     },
     {
@@ -55,7 +86,8 @@
         "willpower": 125,
         "agility": 74,
         "criticalDefense": 11,
-        "allPrimaryAttributes": 25
+        "allPrimaryAttributes": 25,
+        "maxHpPercent": 5
       }
     },
     {
@@ -84,7 +116,8 @@
         "willpower": 128,
         "agility": 76,
         "criticalDefense": 12,
-        "allPrimaryAttributes": 26
+        "allPrimaryAttributes": 26,
+        "maxHpPercent": 5
       }
     },
     {
@@ -113,7 +146,8 @@
         "willpower": 130,
         "agility": 79,
         "criticalDefense": 12,
-        "allPrimaryAttributes": 26
+        "allPrimaryAttributes": 26,
+        "maxHpPercent": 5
       }
     },
     {
@@ -142,7 +176,8 @@
         "willpower": 131,
         "agility": 80,
         "criticalDefense": 12,
-        "allPrimaryAttributes": 27
+        "allPrimaryAttributes": 27,
+        "maxHpPercent": 5
       }
     },
     {
@@ -171,7 +206,8 @@
         "willpower": 132,
         "agility": 81,
         "criticalDefense": 13,
-        "allPrimaryAttributes": 27
+        "allPrimaryAttributes": 27,
+        "maxHpPercent": 5
       }
     },
     {
@@ -200,7 +236,8 @@
         "willpower": 134,
         "agility": 84,
         "criticalDefense": 13,
-        "allPrimaryAttributes": 28
+        "allPrimaryAttributes": 28,
+        "maxHpPercent": 5
       }
     }
   ],
@@ -975,7 +1012,8 @@
         "criticalAttack": 1,
         "strength": 1,
         "agility": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1002,7 +1040,8 @@
         "criticalAttack": 1,
         "vitality": 1,
         "agility": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1029,7 +1068,8 @@
         "criticalAttack": 1,
         "strength": 1,
         "vitality": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1056,7 +1096,8 @@
         "criticalAttack": 1,
         "spirit": 1,
         "agility": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1083,7 +1124,8 @@
         "criticalAttack": 1,
         "spirit": 1,
         "willpower": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1110,7 +1152,8 @@
         "criticalAttack": 1,
         "spirit": 1,
         "vitality": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1137,7 +1180,8 @@
         "criticalAttack": 1,
         "spirit": 1,
         "willpower": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1164,7 +1208,8 @@
         "strength": 1,
         "spirit": 1,
         "vitality": 1,
-        "allPrimaryAttributes": 1
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
       }
     },
     {
@@ -1190,6 +1235,97 @@
         "accuracy": 1,
         "criticalAttack": 1,
         "strength": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1,
+        "maxHpPercent": 1
+      }
+    },
+    {
+      "itemId": 10422016,
+      "name": "Trùng Lâu Giới",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 6,
+      "equipmentType": 22,
+      "equipmentTypeName": "Giới Chỉ",
+      "durability": 255,
+      "icon": "Ring2_15",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 331,
+        "internalAttack": 331
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10423024,
+      "name": "Trùng Lâu Ngọc",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 12,
+      "equipmentType": 23,
+      "equipmentTypeName": "Hộ Phù",
+      "durability": 255,
+      "icon": "Amulet3_5",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 331,
+        "internalAttack": 331
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10423025,
+      "name": "Chân · Trùng Lâu Ngọc",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 12,
+      "equipmentType": 23,
+      "equipmentTypeName": "Hộ Phù",
+      "durability": 255,
+      "icon": "Amulet3_5",
+      "visualId": null,
+      "baseStats": {
+        "externalAttack": 331,
+        "internalAttack": 331
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "vitality": 1,
+        "willpower": 1,
         "agility": 1,
         "allPrimaryAttributes": 1
       }

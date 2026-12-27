@@ -56,6 +56,7 @@ const TOPICS: readonly Topic[] = [
       "Võ Đang, Nga My, Tinh Túc: Thu Thủy Vô Ngấn Kiếm. Bản cấp 102 là Đại Thương Trần Ảnh, Đại Chu Lam Dạ, Đại Tấn Tinh Ngân.",
       "Thiên Long, Thiên Sơn, Tiêu Dao: Vạn Hác Tùng Phong Phiến hoặc Bích Hải Ngân Đào Hoàn. Bản cấp 102 là Đại Hán Hoằng Cương, Đại Tùy Ngưng Sương, Đại Tống Quân Sầm.",
       "Thần khí cấp 102 không bán, chỉ boss sự kiện mới rơi.",
+      "Thần khí có hiệu ứng riêng khi đánh trúng, xem trong bảng thông tin của món đồ.",
     ],
   },
   {
@@ -85,7 +86,8 @@ const TOPICS: readonly Topic[] = [
     lines: [
       "Nhấp phải món đồ trong Tay nải để mặc. Trong bảng Nhân vật, nhấp phải để tháo.",
       "Bành Hoài Ngọc khảm, gỡ và hợp thành bảo thạch. Tiệm Nguyên Bảo cạnh bản đồ nhỏ bán đồ bằng KNB.",
-      "Đồ 11x và thần khí 102 không bán. Bạch Lâm Hy và boss bang chiến có thể rơi. Đồ 11x hiếm hơn đồ 8x, thần khí 102 hiếm nhất.",
+      "Đồ 11x và thần khí 102 không bán. Bạch Lâm Hy và boss bang chiến có thể rơi. Đồ 11x hiếm hơn đồ 8x, thần khí 102 còn hiếm hơn.",
+      "Hiếm nhất là Trùng Lâu Giới, Trùng Lâu Ngọc và Chân · Trùng Lâu Ngọc: cấp 50 đã đeo được, luôn đủ chín dòng, đánh trúng có cơ hội phong huyệt hoặc tê liệt đối thủ.",
       "Điểm tiềm năng còn dư nằm trong bảng Nhân vật.",
     ],
   },

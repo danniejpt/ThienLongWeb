@@ -74,6 +74,9 @@ type SkillActions = Variant & { variants?: Record<number, Variant> };
 type SourceSkill = SkillActions & { start: Binding[]; hitEffect?: StatusAttachment };
 type SourceLocator = { bone: string; translation: Vector; rotation: Quaternion };
 type StatusAttachment = { effect: string; point: string };
+/** The seals of Trùng Lâu look like the acupoint seal of Minh Giáo. */
+const SEAL_PRESENTATIONS: Readonly<Record<number, number>> = { 464: 113, 465: 113 };
+
 type StatusPresentation = { start?: StatusAttachment; persistent?: StatusAttachment; connection?: string };
 type Manifest = {
   skills: Record<number, SourceSkill>;
@@ -495,7 +498,7 @@ export function createCombatProjectiles(scene: THREE.Object3D, { assetUrl = PREF
   function syncStatus(key: EffectKey, id: number, appliedAt: number, caster: THREE.Object3D,
     target: HitTarget | undefined, source: THREE.Object3D | undefined, previous: ActiveStatusEffect | undefined,
     signal?: AbortSignal) {
-    const presentation = manifest?.statuses?.[id];
+    const presentation = manifest?.statuses?.[SEAL_PRESENTATIONS[id] ?? id];
     if (!presentation) return;
     const root = target?.root ?? caster;
     const owner = presentation.connection ? source : undefined;

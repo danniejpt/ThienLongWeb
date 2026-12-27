@@ -6,7 +6,7 @@ import catalog from "../../research/lac-duong-equipment/equipment-8x.json";
 import { createGlb, loadPixels } from "./tlbb-glb";
 import { readOgreMesh } from "./tlbb-files";
 
-// Adds the level 110 to 118 gear and the level 102 artifacts of the original TLBB client. Usage:
+// Adds the level 110 to 118 gear, the level 102 artifacts and the Trùng Lâu treasures of the original TLBB client. Usage:
 //   node --import tsx scripts/lac-duong/import-tlbb-gear.ts <folder with Client/>
 const [folder] = process.argv.slice(2);
 if (!folder) throw new Error("Usage: import-tlbb-gear.ts <client folder>");
@@ -26,6 +26,9 @@ const ARTIFACTS: Record<number, string> = {
   10303100: "Đại Chu Lam Dạ", 10303200: "Đại Tấn Tinh Ngân", 10304100: "Đại Tống Quân Sầm", 10305100: "Đại Hán Hoằng Cương",
   10305200: "Đại Tùy Ngưng Sương",
 };
+const TRUNG_LAU: Record<number, string> = { 10422016: "Trùng Lâu Giới", 10423024: "Trùng Lâu Ngọc", 10423025: "Chân · Trùng Lâu Ngọc" };
+/** Icons of the statuses that artifacts and Trùng Lâu set off. */
+const STATUS_ICONS = ["Buff0_9", "Buff2_8", "Buff2_10", "Buff2_12", "Buff2_13", "Buff6_13"];
 const BASE_COLUMNS = { externalAttack: 26, internalAttack: 27, externalDefense: 28, internalDefense: 29, accuracy: 30, evasion: 31 };
 /** The client calls the robe slot 2, but characters in this game wear it in slot 16. */
 const ROBE = { source: 2, slot: 16 };
@@ -44,39 +47,44 @@ const positive = (columns: [string, number][], row: string[]) =>
 async function main() {
   const [rows, segments, visuals, objects, materials] = await Promise.all([
     table("EquipBase.txt"), table("ItemSegValue.txt"), table("ItemVisualLocator.txt"), gbk("Model", "all.obj"), gbk("Material", "all.material")]);
-  const definitions = Object.entries(catalog.attributeDefinitions);
+  const definitions = [...Object.entries(catalog.attributeDefinitions), ["maxHpPercent", { equipBaseColumn: 33, itemSegValueColumn: 2 }] as const];
 
-  const templates = Object.entries({ ...NAMES, ...ARTIFACTS }).map(([id, name]) => {
+  const templates = Object.entries({ ...NAMES, ...ARTIFACTS, ...TRUNG_LAU }).map(([id, name]) => {
     const row = rows.get(id);
     if (!row) throw new Error("The client has no item " + id);
-    const type = Number(row[3]), point = Number(row[5]), artifact = id in ARTIFACTS;
+    const type = Number(row[3]), point = Number(row[5]), artifact = id in ARTIFACTS, trungLau = id in TRUNG_LAU;
     const relative = catalog.templates.find(item => item.equipmentType === type);
     if (!relative) throw new Error("Unknown gear type " + type);
     const rollOptions = positive(definitions.map(([stat, { equipBaseColumn }]) => [stat, equipBaseColumn]), row);
     return {
-      itemId: Number(id), name, ...(artifact && { artifact }), requiredLevel: Number(row[11]), equipPoint: point === ROBE.source ? ROBE.slot : point,
+      itemId: Number(id), name, ...(artifact && { artifact }), ...(trungLau && { trungLau }), requiredLevel: Number(row[11]), equipPoint: point === ROBE.source ? ROBE.slot : point,
       equipmentType: type, equipmentTypeName: relative.equipmentTypeName, durability: Number(row[16]), icon: row[21],
       visualId: point === 0 ? Number(row[6]) : null, baseStats: positive(Object.entries(BASE_COLUMNS), row), initialValueSegment: Number(row[91]),
-      minimumAttributeCount: relative.minimumAttributeCount, maximumAttributeCount: relative.maximumAttributeCount, rollOptions,
+      minimumAttributeCount: trungLau ? Number(row[92]) : relative.minimumAttributeCount,
+      maximumAttributeCount: trungLau ? Number(row[93]) : relative.maximumAttributeCount, rollOptions,
     };
   });
   const valueSegments = [...new Set(templates.map(item => item.initialValueSegment))].sort((left, right) => left - right).map(segmentId => {
     const row = segments.get(String(segmentId));
     if (!row) throw new Error("The client has no value segment " + segmentId);
-    return { segmentId, values: positive(definitions.map(([stat, { itemSegValueColumn }]) => [stat, itemSegValueColumn]), row) };
+    const values = positive(definitions.map(([stat, { itemSegValueColumn }]) => [stat, itemSegValueColumn]), row);
+    // The table does not name the unit. Tenths of a percent are the only reading that keeps the line near the others.
+    return { segmentId, values: { ...values, maxHpPercent: values.maxHpPercent / 10 } };
   });
   await writeFile(join("research", "lac-duong-equipment", "equipment-11x.json"), JSON.stringify({ valueSegments, templates }, null, 2) + "\n");
 
   const iconsPath = join(ASSETS, "equipment-icons"), manifestPath = join(iconsPath, "manifest.json");
   const manifest = await json(manifestPath);
-  for (const icon of new Set(templates.map(item => item.icon))) {
+  const crop = async (icon: string, target: string) => {
     const sheet = icon.replace(/_\d+$/, "");
     const image = (await gbk("Interface", "Icons", sheet + ".imageset.xml")).match(new RegExp(`Name="${icon}" XPos="(\\d+)" YPos="(\\d+)" Width="(\\d+)" Height="(\\d+)"`));
     if (!image) throw new Error("No icon " + icon);
     const [left, top, width, height] = image.slice(1).map(Number);
-    await sharp(join(DATA, "Material", "Icons", sheet + ".jpg")).extract({ left, top, width, height }).png({ compressionLevel: 9 }).toFile(join(iconsPath, icon + ".png"));
-    manifest.images[icon + ".png"] = { crop: [left, top, left + width, top + height] };
-  }
+    await sharp(join(DATA, "Material", "Icons", sheet + ".jpg")).extract({ left, top, width, height }).png({ compressionLevel: 9 }).toFile(join(target, icon + ".png"));
+    return [left, top, left + width, top + height];
+  };
+  for (const icon of new Set(templates.map(item => item.icon))) manifest.images[icon + ".png"] = { crop: await crop(icon, iconsPath) };
+  for (const icon of STATUS_ICONS) await crop(icon, join(ASSETS, "combat", "icons"));
   manifest.images = Object.fromEntries(Object.entries(manifest.images).sort(([left], [right]) => left < right ? -1 : 1));
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
@@ -131,8 +139,8 @@ async function main() {
 
   const textPath = join(ASSETS, "equipment-ui", "tooltip-text.json");
   const texts = await json(textPath);
-  for (const { itemId, equipmentTypeName, artifact, requiredLevel } of templates) {
-    texts[itemId] = { description: artifact ? `#YThần khí#W cấp ${requiredLevel}, sức công ngang vũ khí cấp 110.` : `Trang bị cấp ${requiredLevel}, dòng thuộc tính cao hơn đồ 8x.`,
+  for (const { itemId, equipmentTypeName, artifact, trungLau, requiredLevel } of templates) {
+    texts[itemId] = { description: trungLau ? "Thần khí Ma giới, bên trong phong ấn nguyên linh Ma Tôn Trùng Lâu. Luôn đủ chín dòng thuộc tính." : artifact ? `#YThần khí#W cấp ${requiredLevel}, sức công ngang vũ khí cấp 110.` : `Trang bị cấp ${requiredLevel}, dòng thuộc tính cao hơn đồ 8x.`,
       type: equipmentTypeName };
   }
   await writeFile(textPath, JSON.stringify(texts) + "\n");

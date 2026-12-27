@@ -1,3 +1,4 @@
+import { EQUIPMENT_EFFECTS } from "../lac-duong-combat/equipment-effects";
 import { randomInt, randomUUID } from "node:crypto";
 import { AUTO_SCAN_RANGE, autoAttackOptions, autoRecoveryItem, INITIAL_AUTO_SETTINGS, nearbyAutoTargets, shouldCheckAuto } from "../../app/(game)/(lac-duong)/auto-rong-viet";
 import { BLIND_WALK_SPEED_MULTIPLIER, createBlindWalk } from "../../app/(game)/(lac-duong)/blind-walk";
@@ -226,7 +227,7 @@ export class GameWorld {
     if (upgradeWeaponSkinStats(equipment)) {
       this.combat.syncEquipment(equipment);
       this.dirty = true;
-    } else if (Object.values(equipment.equipped).some(item => item?.stars === 10)) this.combat.syncEquipment(equipment);
+    } else if (Object.values(equipment.equipped).some(item => item && (item.stars === 10 || item.itemId in EQUIPMENT_EFFECTS))) this.combat.syncEquipment(equipment);
     this.lastPosition = state.combat.position;
     const hunts = multiplayer ?? createGameHunts(geography, random);
     this.songshan = hunts.songshan;

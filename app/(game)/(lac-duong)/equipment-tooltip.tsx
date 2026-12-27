@@ -1,5 +1,6 @@
 "use client";
 
+import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import { createContext, memo, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { HOA_DANG_ASSETS, HOA_DANG_ITEMS, isHoaDangItem } from "@/lib/hoa-dang";
 import { AUTO_RONG_VIET_VOUCHER_NAME, AUTO_RONG_VIET_VOUCHER_PENDING, HOA_DANG_VOUCHER_SERIAL } from "@/lib/lac-duong-combat/auto-rong-viet-voucher";
@@ -177,7 +178,7 @@ function TooltipStats({ rows, className, base }: { rows: [string, number][]; cla
   if (!rows.length) return null;
   return <div className={className}>{rows.map(([stat, value]) =>
     <div key={stat}>
-      <TooltipText value={`${(base ? BASE_ATTRIBUTE_NAMES[stat] : undefined) ?? STAT_LABELS[stat] ?? stat} ${value >= 0 ? "+" : ""}${value}`} />
+      <TooltipText value={`${(base ? BASE_ATTRIBUTE_NAMES[stat] : undefined) ?? STAT_LABELS[stat] ?? stat} ${value >= 0 ? "+" : ""}${value}${stat === "maxHpPercent" ? "%" : ""}`} />
     </div>)}</div>;
 }
 
@@ -197,11 +198,12 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
   const name = voucher ? AUTO_RONG_VIET_VOUCHER_NAME : loot ? getLootItemName(itemId, item?.kind === "loot" ? item.denomination : denomination)
     : (gear ?? gem ?? material ?? recovery ?? medicine)?.name;
   const worn = item?.kind === "equipment" ? item : undefined;
+  const effect = gear && EQUIPMENT_EFFECTS[gear.itemId];
   const special = shopAppearance(itemId);
   const hasSockets = !!gear && !special;
   const shopStars = price === undefined ? undefined : shopEquipmentStars(itemId);
   const stars = worn?.stars ?? (special ? 9 : shopStars);
-  const titleColor = voucher ? "#ffd978" : special ? "#3c91ff" : gear && (gear.artifact ? "#ff0000"
+  const titleColor = voucher ? "#ffd978" : special ? "#3c91ff" : gear && (gear.artifact || gear.trungLau ? "#ff0000"
     : EQUIPMENT_TITLE_COLORS[Math.ceil((worn?.affixes.length ?? 0) / 2) - 1] ?? "#ffffff");
   const petItemType = petItem && { egg: "Trứng trân thú", skill: "Bí kíp trân thú", food: "Thức ăn thú",
     reset: "Hoàn Đồng Thiên Thư" }[petItem.kind];
@@ -310,5 +312,6 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
         (petDescription && petItem?.kind === "food" ? petDescription + "#r#GChơi nâng hoan hỉ lên 60 khi đang dưới mức đó." : petDescription)
         ?? loot?.description ?? text?.description ?? ""}
         socketsOpen={hasSockets} />}
+    {effect && <NativeDescription description={`#Y${effect.name}#W#rĐánh trúng có #G${effect.chancePercent}%#W cơ hội ${effect.description}.`} />}
   </aside>;
 }

@@ -25,6 +25,8 @@ type EquipmentTemplate = {
   itemId: number;
   name: string;
   artifact?: true;
+  /** One of the Trùng Lâu treasures, which always carry every line. */
+  trungLau?: true;
   fixedStats?: Stats;
   icon: string;
   requiredLevel: number;
@@ -259,8 +261,8 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
   ...equipmentCatalog.templates.map((item): [number, EquipmentTemplate] => [item.itemId, {
     ...item, baseStats: catalogStats(item.baseStats), rollOptions: catalogStats(item.rollOptions),
   }]),
-  ...highLevelCatalog.templates.map(({ artifact, ...item }): [number, EquipmentTemplate] => [item.itemId, {
-    ...item, ...(artifact && { artifact: true }), baseStats: catalogStats(item.baseStats), rollOptions: catalogStats(item.rollOptions),
+  ...highLevelCatalog.templates.map(({ artifact, trungLau, ...item }): [number, EquipmentTemplate] => [item.itemId, {
+    ...item, ...(artifact && { artifact: true }), ...(trungLau && { trungLau: true }), baseStats: catalogStats(item.baseStats), rollOptions: catalogStats(item.rollOptions),
   }]),
   ...artifactWeapons.map((item): [number, EquipmentTemplate] => [item.itemId, item]),
   ...SHOP_APPEARANCE.map((item): [number, EquipmentTemplate] => [item.itemId, {
@@ -273,11 +275,13 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
 ]);
 const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && template.requiredLevel >= 80 && template.requiredLevel <= 89);
-/** Only bosses drop gear above 8x. */
+/** Only bosses drop gear above 8x and Trùng Lâu. */
 const BOSS_ONLY_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
-  !template.fixedStats && template.requiredLevel >= 100);
-const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact);
+  !template.fixedStats && (template.requiredLevel >= 100 || template.trungLau));
+const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact && !template.trungLau);
 const HIGH_ARTIFACTS = BOSS_ONLY_EQUIPMENT.filter(template => template.artifact);
+const TRUNG_LAU_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => template.trungLau);
+const TRUE_TRUNG_LAU_JADE = 10423025;
 const NINE_STAR_EQUIPMENT_IDS = new Set([...LEVEL_8X_EQUIPMENT, ...highLevelCatalog.templates].map(template => template.itemId));
 
 export function shopEquipmentStars(itemId: number): Stars | undefined {
@@ -330,6 +334,7 @@ export const STAT_LABELS: Readonly<Record<string, string>> = {
   fireResistanceReduction: "Giảm kháng hỏa",
   mysticResistanceReduction: "Giảm kháng huyền",
   poisonResistanceReduction: "Giảm kháng độc",
+  maxHpPercent: "Giới hạn huyết",
 };
 const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = gemCatalog.uiGemTypesByEquipPoint;
 const GEM_PRICES = [0, 20, 70, 200, 440, 900, 1800, 3600, 7200, 14400];
@@ -542,6 +547,8 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
     criticalAttack: Math.round(agility * critical / 100), criticalDefense: Math.round(agility * criticalDefense / 100),
   });
 
+  totals.maxHp += Math.round(totals.maxHp * totals.maxHpPercent / 100);
+
   totals.combatPower = Math.round(
     (totals.maxHp + totals.maxMp) / 20 + totals.externalAttack + totals.internalAttack +
     totals.externalDefense + totals.internalDefense + totals.accuracy + totals.evasion +
@@ -575,6 +582,7 @@ function attributeLimits(template: EquipmentTemplate, stat: string, stars: Stars
 }
 
 function attributeCountLimits(template: EquipmentTemplate, stars: Stars): [number, number] {
+  if (template.trungLau) return [template.maximumAttributeCount, template.maximumAttributeCount];
   if (stars >= 9) {
     const available = Object.values(template.rollOptions).filter(weight => weight > 0).length;
     const count = Math.min(template.maximumAttributeCount, stars === 10 ? available - 1 : available);
@@ -624,9 +632,10 @@ const gemsAtLevel = (level: 8 | 9) => [...GEM_ITEMS.values()].filter(gem =>
   gem.catalogVariant === "standard" && gem.level === level && (gem.secondaryLevel ?? level) === level);
 const HIGH_LEVEL_GEMS = { 8: gemsAtLevel(8), 9: gemsAtLevel(9) };
 
-/** Chances, in percent, that the player who holds the claim on a boss also gets an 11x item or a level 102 artifact. */
+/** Chances, in percent, that the player who holds the claim on a boss also gets an 11x item, a level 102 artifact or a Trùng Lâu treasure. */
 export const BOSS_11X_DROP_PERCENT = 10;
 export const BOSS_ARTIFACT_DROP_PERCENT = 3;
+export const BOSS_TRUNG_LAU_DROP_PERCENT = 1;
 
 export function rollTenStarLoot(random: () => number, pool = LEVEL_8X_EQUIPMENT): BossEquipmentDrop {
   const template = pool[randomInt(0, pool.length - 1, random)];
@@ -650,6 +659,10 @@ export function rollBachLamHyLoot(random: () => number, { owner, damageShare }: 
   const chance = owner ? BOSS_11X_DROP_PERCENT / 100 : Math.min(0.06, 0.01 + damageShare / 5);
   if (random() < chance) items.push(rollTenStarLoot(random, LEVEL_11X_EQUIPMENT));
   if (random() < chance * BOSS_ARTIFACT_DROP_PERCENT / BOSS_11X_DROP_PERCENT) items.push(rollTenStarLoot(random, HIGH_ARTIFACTS));
+  if (random() < chance * BOSS_TRUNG_LAU_DROP_PERCENT / BOSS_11X_DROP_PERCENT) {
+    const best = random() < 0.2;
+    items.push(rollTenStarLoot(random, TRUNG_LAU_EQUIPMENT.filter(({ itemId }) => (itemId === TRUE_TRUNG_LAU_JADE) === best)));
+  }
   return items;
 }
 
@@ -1280,7 +1293,9 @@ function validateSavedItem(value: unknown): value is BagItem {
     if (item.sockets.length !== 4 || !STAR_VALUES.includes(stars) ||
       (stars >= 9 && !NINE_STAR_EQUIPMENT_IDS.has(item.itemId))) return false;
     const [min, max] = attributeCountLimits(template, stars);
-    if (item.affixes.length < min || item.affixes.length > max) return false;
+    // Level 102 artifacts had one line fewer before they could roll the percentage of health.
+    const fewest = template.rollOptions.maxHpPercent ? min - 1 : min;
+    if (item.affixes.length < fewest || item.affixes.length > max) return false;
     for (const affix of item.affixes) {
       if (!affix || typeof affix.stat !== "string" || !Object.hasOwn(template.rollOptions, affix.stat) ||
         affixes.has(affix.stat)) return false;

@@ -1,3 +1,4 @@
+import { EQUIPMENT_EFFECTS } from "./equipment-effects";
 import { blindWalkDestination, BLIND_TURN_MS, calculateCombatDamage, DAMAGE_CHANNELS, snapshotCriticalChance,
   snapshotHitChance, snapshotRound } from "./math";
 import { BASIC_STEALTH_ID, MOUNT_SKILL, PET_SUMMON_SKILL } from "./basic-skills";
@@ -980,6 +981,13 @@ function applyEffects(
           if (instance.chainHits >= stages.length) removeStatuses(state, "player", entry => entry === instance, "Đã dùng hết");
         }
       }
+      if (!damagingHits.has(target)) continue;
+      for (const itemId of state.player.equipmentEffects ?? []) {
+        const proc = EQUIPMENT_EFFECTS[itemId];
+        if (proc && draw() * 100 < proc.chancePercent) {
+          applyEffects(state, catalog, [...proc.effects], skillId, draw, false, undefined, target);
+        }
+      }
     }
   }
   return damageDone;
@@ -1578,6 +1586,8 @@ function syncEquipment(state: CombatState, command: Extract<CombatCommand, { typ
   const { resources } = command;
   player.armed = command.armed;
   player.stats = copyStats(command.stats);
+  if (command.equipmentEffects?.length) player.equipmentEffects = command.equipmentEffects;
+  else delete player.equipmentEffects;
   if (command.proficiency && Number.isFinite(command.proficiency.masteryLevel) && Number.isFinite(command.proficiency.trainingScore)) {
     player.proficiency = {
       masteryLevel: Math.max(0, Math.trunc(command.proficiency.masteryLevel)),
