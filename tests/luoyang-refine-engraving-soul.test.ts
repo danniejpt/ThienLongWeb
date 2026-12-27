@@ -15,6 +15,7 @@ import { newSoul, rollSoulGrowth, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS
 import { calculateCombatDamage } from "../lib/lac-duong-combat/math";
 import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFull, phantomRates, PHANTOMS, phantomValue, phantomVisual, validPhantoms } from "../lib/lac-duong-combat/phantom-soul";
 import { DUMMY_POSITION, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
+import APTITUDE_TABLE from "../research/lac-duong-equipment/aptitude.json";
 import { APTITUDE_STATS, aptitudePercent, enhancePercent, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
 import { npcMedicine } from "../lib/npc-pharmacy";
@@ -108,7 +109,15 @@ test("aptitude follows the original table and only raises base values", () => {
   assert.deepEqual([250, 251, 252, 253, 254, 255].map(points => aptitudePercent("externalAttack", points)), [20, 25, 30, 35, 45, 60]);
   assert.deepEqual([250, 254, 255].map(points => aptitudePercent("evasion", points)), [19, 19, 20]);
   const random = seeded(9);
-  for (let turn = 0; turn < 500; turn++) for (const value of rollAptitude(true, random)) assert.ok(value >= 126 && value <= 255);
+  for (const [artifact, [low, high]] of [[false, APTITUDE_TABLE.roll.gear], [true, APTITUDE_TABLE.roll.artifact]] as const) {
+    assert.deepEqual(rollAptitude(artifact, () => 0), Array(6).fill(low));
+    assert.deepEqual(rollAptitude(artifact, () => 0.999999), Array(6).fill(high));
+    for (let turn = 0; turn < 500; turn++) for (const value of rollAptitude(artifact, random)) assert.ok(value >= low && value <= high);
+  }
+  for (const stat of APTITUDE_STATS) {
+    const column = stat === "evasion" || stat === "accuracy" ? APTITUDE_TABLE.evasionAccuracy : APTITUDE_TABLE.attackDefense;
+    assert.deepEqual(column.map((_, index) => aptitudePercent(stat, index + 1)), column, stat);
+  }
   assert.equal(refinedBase(1000, "externalAttack", 0, 9, [255, 1, 1, 1, 1, 1]), 2950 + 1770);
   assert.equal(refinedBase(1000, "externalAttack", 3, 9), 4900);
   assert.equal(refinedBase(100, "maxHp", 3, 0, [255, 255, 255, 255, 255, 255]), 100);

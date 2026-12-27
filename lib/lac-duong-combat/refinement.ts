@@ -25,7 +25,9 @@ export const enhancePercent = (equipPoint: number, level: number) => (SMALL_POIN
 export const enhanceTransferFee = (level: number) => Math.min(level * 5, 100) * 10_000;
 
 export const APTITUDE_STATS = ["externalAttack", "internalAttack", "externalDefense", "internalDefense", "evasion", "accuracy"] as const;
+/** The table goes to 255, but every row of gear in the original rolls to 250 at most. Only gear with a fixed aptitude has 255. */
 export const APTITUDE_MAX = 255;
+export const APTITUDE_ROLL_MAX = 250;
 const APTITUDE_STEPS = [1, 14, 39, 63, 64, 80, 95, 110, 125, 133, 147, 161, 175, 188, 189, 206, 222, 239];
 const APTITUDE_TOP = [[255, 60], [254, 45], [253, 35], [252, 30], [251, 25], [250, 20]] as const;
 /** Percent of the base value that a judged point total adds. */
@@ -42,7 +44,7 @@ export function aptitudePercent(stat: string, points: number) {
 export const aptitudeLow = (artifact: boolean) => artifact ? 126 : 1;
 export function rollAptitude(artifact: boolean, random: () => number) {
   const low = aptitudeLow(artifact);
-  return APTITUDE_STATS.map(() => low + Math.min(APTITUDE_MAX - low, Math.floor(random() * (APTITUDE_MAX - low + 1))));
+  return APTITUDE_STATS.map(() => low + Math.min(APTITUDE_ROLL_MAX - low, Math.floor(random() * (APTITUDE_ROLL_MAX - low + 1))));
 }
 const APTITUDE_FEES = [10, 100, 1_000, 3_000, 4_000, 5_000, 6_000, 7_000, 8_000, 10_000, 20_000, 30_000, 40_000];
 export const aptitudeFee = (level: number, again: boolean) => again ? 20 * level + 50 : APTITUDE_FEES[Math.min(12, Math.floor(level / 10))];

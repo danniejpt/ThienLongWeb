@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { APTITUDE_MAX, APTITUDE_STATS, aptitudeFee, aptitudeLow, aptitudePercent, ENHANCE_MAX, ENHANCE_STEPS, enhancePercent, enhanceTransferFee,
+import { APTITUDE_ROLL_MAX, APTITUDE_STATS, aptitudeFee, aptitudeLow, aptitudePercent, ENHANCE_MAX, ENHANCE_STEPS, enhancePercent, enhanceTransferFee,
   REFINE_MATERIALS } from "@/lib/lac-duong-combat/refinement";
 import type { ActionResult, EquipmentIntent } from "@/lib/luoyang-online/protocol";
 import { EQUIPMENT_TEMPLATES, equipmentSlotIds, materialCount, ownedGear, STAT_LABELS, type EquipmentItem, type EquipmentState } from "./equipment-state";
@@ -79,7 +79,7 @@ function AptitudeTab({ state, item, busy, run }: TabProps) {
   if (template.trungLau) return <p>Trùng Lâu không có tư chất.</p>;
   if (item.unidentified) return <NotIdentified />;
   return <>
-    <p>Tư chất tăng thêm chỉ số cơ bản của trang bị. Mỗi loại từ {aptitudeLow(!!template.artifact)} đến {APTITUDE_MAX} điểm. Chỉ loại có trên món đồ mới có tác dụng.</p>
+    <p>Tư chất tăng thêm chỉ số cơ bản của trang bị. Mỗi loại từ {aptitudeLow(!!template.artifact)} đến {APTITUDE_ROLL_MAX} điểm. Chỉ loại có trên món đồ mới có tác dụng.</p>
     {aptitude && <table className="ld-token-table"><thead><tr><th>Tư chất</th><th>Điểm</th><th>Tăng</th></tr></thead><tbody>
       {APTITUDE_STATS.map((stat, index) => <tr key={stat} aria-current={template.baseStats[stat] ? true : undefined}>
         <th>{STAT_LABELS[stat]}</th><td>{aptitude[index]}</td><td>{aptitudePercent(stat, aptitude[index])}%</td>
