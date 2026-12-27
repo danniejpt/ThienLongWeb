@@ -44,7 +44,7 @@ const drops11x = highGear.filter(item => !item.artifact && !item.trungLau);
 
 test("high level gear has its icon and model, and the shop sells none of it", () => {
   assert.equal(drops11x.length, 24);
-  assert.equal(highGear.length, 36);
+  assert.equal(highGear.length, 42);
   for (const item of highGear) {
     assert.ok(asset(`equipment-icons/${item.icon}.png`), item.name);
     if (item.equipPoint !== 0) continue;

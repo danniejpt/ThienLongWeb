@@ -197,6 +197,7 @@ export interface CombatStatus {
   immunityGroups?: string[];
   immunityPriority?: number;
   immuneToControl?: boolean;
+  controlResistPercent?: number;
   bypassImmunity?: boolean;
   dispellable?: boolean;
   resistanceReduction?: Partial<Record<Elements, number>>;

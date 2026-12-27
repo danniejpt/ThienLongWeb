@@ -5,7 +5,8 @@ import { applyEquipmentAction, bossEquipmentItem, EQUIPMENT_TEMPLATES, getCharac
   rollTenStarLoot, type EquipmentState } from "../app/(game)/(lac-duong)/equipment-state";
 import { getCombatCatalog } from "../lib/lac-duong-combat/catalog";
 import { EQUIPMENT_EFFECTS } from "../lib/lac-duong-combat/equipment-effects";
-import { createCombatState, updateCombat } from "../lib/lac-duong-combat/engine";
+import { createCombatState, pullDuelOpponent, pushDuelOpponent, updateCombat } from "../lib/lac-duong-combat/engine";
+import { canCancelPlayerStatus } from "../lib/lac-duong-combat/manual-status-cancel";
 import { DUMMY_POSITION } from "../lib/lac-duong-combat/model";
 import { equipmentCombatCommand } from "../lib/luoyang-online/equipment-combat";
 import { defaultLuoyangAppearance } from "../lib/luoyang-character";
@@ -51,8 +52,9 @@ function fight(itemId: number, seconds = 600) {
 }
 
 test("every effect belongs to a real item and its icons exist", () => {
-  for (const [id, { effects }] of Object.entries(EQUIPMENT_EFFECTS)) {
+  for (const [id, { effects = [], aura }] of Object.entries(EQUIPMENT_EFFECTS)) {
     assert.ok(EQUIPMENT_TEMPLATES.has(Number(id)), id);
+    if (aura) assert.ok(existsSync(new URL("../public" + aura.iconUrl, import.meta.url)), aura.label);
     for (const effect of effects) if (effect.kind === "status") {
       assert.ok(existsSync(new URL("../public" + effect.status.iconUrl, import.meta.url)), effect.status.label);
     }
@@ -61,7 +63,7 @@ test("every effect belongs to a real item and its icons exist", () => {
 });
 
 test("Trùng Lâu always carries all nine lines and can be worn from level 50", () => {
-  for (const id of [10422016, 10423024, 10423025]) {
+  for (const id of [10422016, 10423024, 10423025, 10420088, 10420089, 10413102, 10413104, 10415055, 10415056]) {
     const template = EQUIPMENT_TEMPLATES.get(id)!;
     assert.equal(template.requiredLevel, 50);
     const { state, item } = wear(initialEquipmentState(avatar), id);
@@ -95,6 +97,70 @@ test("Trùng Lâu seals the enemy now and then, and taking it off ends that", ()
   assert.ok(locked > 0 && locked < 1_500, String(locked));
   const bare = updateCombat(state, equipmentCombatCommand(initialEquipmentState(avatar), 0), catalog, state.now);
   assert.equal(bare.player.equipmentEffects, undefined);
+});
+
+test("the Trùng Lâu necklace blinds, and its robe raises health by a percentage", () => {
+  assert.ok(fight(10420088).seen.has(5983), "the necklace never blinded");
+  assert.ok(fight(10420089).seen.has(5985), "the true necklace never blinded");
+  for (const [id, percent] of [[10413102, 5], [10413104, 10]]) {
+    const { state } = wear(initialEquipmentState(avatar), id);
+    const raised = getCharacterStats(state, 0).maxHp;
+    const plain = raised / (1 + percent / 100);
+    assert.equal(getCharacterStats(state, 0).maxHpPercent, percent);
+    state.equipped[16]!.itemId = 10415055;
+    assert.ok(Math.abs(getCharacterStats(state, 0).maxHp - plain) < 1);
+  }
+});
+
+test("the Trùng Lâu shoulder guard softens blows, sometimes shrugs off control, and leaves with the item", () => {
+  const now = 1_800_000_000_000;
+  const plain = equipmentCombatCommand(initialEquipmentState(avatar), 0, true);
+  const guarded = (id: number) => equipmentCombatCommand(wear(initialEquipmentState(avatar), id).state, 0, true);
+  const auras = (state: ReturnType<typeof createCombatState>) => state.statuses.player.filter(({ status }) => status.controlResistPercent);
+  // The same attacker strikes the same defender, who differs only by the aura.
+  const strike = (command: typeof plain, randomSeed = 5, roll = 0.5, equipmentEffects: number[] = []) => {
+    const self = "mob:duel:a" as const, other = "mob:duel:b" as const;
+    const defender = updateCombat(createCombatState(now), { ...command, stats: plain.stats, resources: { maxHp: 1e9, maxMp: 1e4, maxRage: 1e3, hp: 1e9, mp: 1e4 } }, catalog, now);
+    let attacker = updateCombat({ ...createCombatState(now), schoolId: 0, randomSeed }, { ...plain, armed: true, equipmentEffects }, catalog, now);
+    defender.position = { x: attacker.position.x + 1, z: attacker.position.z };
+    attacker = pullDuelOpponent(attacker, self, { id: other, name: "B", level: 119, state: defender });
+    const first = attacker.nextId;
+    let time = now;
+    const run = (next: Parameters<typeof updateCombat>[1]) => { attacker = updateCombat(attacker, next, catalog, time, () => roll); };
+    run({ type: "selectTarget", selected: true, target: other });
+    run({ type: "cast", skillId: STRIKE });
+    for (let step = 0; step < 20; step++) { time += 200; run({ type: "advance" }); }
+    const back = pushDuelOpponent(attacker, defender, self, other, first, catalog);
+    assert.deepEqual(auras(back).map(({ status }) => status.id), auras(defender).map(({ status }) => status.id));
+    return back;
+  };
+  const struck = (command: typeof plain) => 1e9 - strike(command).player.hp;
+  const full = struck(plain);
+  assert.ok(full > 100, String(full));
+  assert.ok(Math.abs(struck(guarded(10415055)) / full - 0.95) < 0.01);
+  assert.ok(Math.abs(struck(guarded(10415056)) / full - 0.90) < 0.01);
+
+  // With a roll of 0 the attacker's ring seals on every hit, so only the guard can stop it.
+  const shoulder = guarded(10415055);
+  let resisted = 0;
+  for (let index = 1; index <= 2_000; index++) {
+    const after = strike(shoulder, Math.imul(index, 2_654_435_761) >>> 0 || 1, 0, [10422016]);
+    if (!after.statuses.player.some(({ status }) => status.id === 5954)) resisted++;
+  }
+  assert.ok(resisted > 60 && resisted < 140, String(resisted));
+  assert.ok(strike(plain, 5, 0, [10422016]).statuses.player.some(({ status }) => status.id === 5954));
+
+  let state = updateCombat(createCombatState(now), guarded(10415055), catalog, now);
+  const [aura] = auras(state);
+  assert.equal(aura.status.id, 5988);
+  assert.equal(canCancelPlayerStatus(aura, now), false);
+  state = updateCombat(state, guarded(10415055), catalog, now + 1);
+  assert.equal(auras(state)[0].instanceId, aura.instanceId);
+  state = updateCombat(state, { type: "joinSchool", schoolId: 3 }, catalog, now + 2);
+  assert.equal(auras(state).length, 1);
+  state = updateCombat(state, guarded(10415056), catalog, now + 3);
+  assert.deepEqual(auras(state).map(({ status }) => status.id), [5989]);
+  assert.equal(auras(updateCombat(state, plain, catalog, now + 4)).length, 0);
 });
 
 test("artifacts weaken the enemy, strengthen the wearer, slow or drain health", () => {

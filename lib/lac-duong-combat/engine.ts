@@ -18,6 +18,7 @@ import type {
 } from "./model";
 
 const ACTION_GATES = ["action1", "action2"] as const;
+const EQUIPMENT_AURA_IDS: ReadonlySet<number> = new Set(Object.values(EQUIPMENT_EFFECTS).flatMap(({ aura }) => aura ? [aura.id] : []));
 const MAX_EVENTS = 80;
 const DEFAULT_SEED = 0x32f62ab;
 const DEFAULT_HP = 40_000;
@@ -417,7 +418,8 @@ function grantStatus(
   const control = status.moveLocked || status.actionLocks?.length || status.blocksSkillUse;
   const turn = state.mobTurn;
   const immune = !status.bypassImmunity && status.kind === "debuff" && instances.some(instance =>
-    (control && instance.status.immuneToControl) ||
+    (control && (instance.status.immuneToControl ||
+      (instance.status.controlResistPercent && combatRandom(state)() * 100 < instance.status.controlResistPercent))) ||
     ((status.priority ?? 0) <= (instance.status.immunityPriority ?? Infinity) &&
       instance.status.immunityGroups?.some(group => containsGroup(status, group))));
   if (immune) {
@@ -984,7 +986,7 @@ function applyEffects(
       if (!damagingHits.has(target)) continue;
       for (const itemId of state.player.equipmentEffects ?? []) {
         const proc = EQUIPMENT_EFFECTS[itemId];
-        if (proc && draw() * 100 < proc.chancePercent) {
+        if (proc?.effects && draw() * 100 < (proc.chancePercent ?? 0)) {
           applyEffects(state, catalog, [...proc.effects], skillId, draw, false, undefined, target);
         }
       }
@@ -1581,6 +1583,18 @@ function advance(
   state.now = now;
 }
 
+/** Keeps the lasting effects of worn items on the player without touching those already there. */
+function wearAuras(state: CombatState) {
+  const auras = new Map((state.player.equipmentEffects ?? []).flatMap(itemId => {
+    const aura = EQUIPMENT_EFFECTS[itemId]?.aura;
+    return aura ? [[aura.id, aura] as const] : [];
+  }));
+  const kept = state.statuses.player.filter(({ status }) => !EQUIPMENT_AURA_IDS.has(status.id) || auras.delete(status.id));
+  state.statuses.player = [...kept, ...Array.from(auras.values(), (status): AppliedStatus => ({
+    instanceId: state.nextId++, status, appliedAt: state.now, expiresAt: null, nextTickAt: null,
+  }))];
+}
+
 function syncEquipment(state: CombatState, command: Extract<CombatCommand, { type: "syncEquipment" }>) {
   const { player } = state;
   const { resources } = command;
@@ -1588,6 +1602,7 @@ function syncEquipment(state: CombatState, command: Extract<CombatCommand, { typ
   player.stats = copyStats(command.stats);
   if (command.equipmentEffects?.length) player.equipmentEffects = command.equipmentEffects;
   else delete player.equipmentEffects;
+  wearAuras(state);
   if (command.proficiency && Number.isFinite(command.proficiency.masteryLevel) && Number.isFinite(command.proficiency.trainingScore)) {
     player.proficiency = {
       masteryLevel: Math.max(0, Math.trunc(command.proficiency.masteryLevel)),
@@ -2063,6 +2078,7 @@ export function updateCombat(
       state.pendingHits = [];
       state.traps = [];
       state.statuses = { player: [], dummy: [] };
+      wearAuras(state);
       updateResourceLimits(state);
       appendEvent(state, { kind: "school", label: "Gia nhập " + school.name });
       break;

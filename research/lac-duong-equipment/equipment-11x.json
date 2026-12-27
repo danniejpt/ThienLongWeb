@@ -1241,6 +1241,186 @@
       }
     },
     {
+      "itemId": 10413102,
+      "name": "Trùng Lâu Giáp",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 16,
+      "equipmentType": 13,
+      "equipmentTypeName": "Y Phục",
+      "durability": 255,
+      "icon": "NewCloth5_6",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 880,
+        "internalDefense": 880
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10413104,
+      "name": "Chân · Trùng Lâu Giáp",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 16,
+      "equipmentType": 13,
+      "equipmentTypeName": "Y Phục",
+      "durability": 255,
+      "icon": "NewCloth5_6",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 880,
+        "internalDefense": 880
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10415055,
+      "name": "Trùng Lâu Kiên",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 15,
+      "equipmentType": 15,
+      "equipmentTypeName": "Hộ Kiên",
+      "durability": 255,
+      "icon": "Shoulder2_16",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 330,
+        "internalDefense": 330
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10415056,
+      "name": "Chân · Trùng Lâu Kiên",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 15,
+      "equipmentType": 15,
+      "equipmentTypeName": "Hộ Kiên",
+      "durability": 255,
+      "icon": "Shoulder2_16",
+      "visualId": null,
+      "baseStats": {
+        "externalDefense": 330,
+        "internalDefense": 330
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "externalDefense": 1,
+        "internalDefense": 1,
+        "evasion": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "criticalDefense": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10420088,
+      "name": "Trùng Lâu Liên",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 7,
+      "equipmentType": 20,
+      "equipmentTypeName": "Hạng Liên",
+      "durability": 255,
+      "icon": "Necklace2_15",
+      "visualId": null,
+      "baseStats": {
+        "accuracy": 410,
+        "evasion": 136
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
+      "itemId": 10420089,
+      "name": "Chân · Trùng Lâu Liên",
+      "trungLau": true,
+      "requiredLevel": 50,
+      "equipPoint": 7,
+      "equipmentType": 20,
+      "equipmentTypeName": "Hạng Liên",
+      "durability": 255,
+      "icon": "Necklace2_15",
+      "visualId": null,
+      "baseStats": {
+        "accuracy": 410,
+        "evasion": 136
+      },
+      "initialValueSegment": 100,
+      "minimumAttributeCount": 9,
+      "maximumAttributeCount": 9,
+      "rollOptions": {
+        "maxHp": 1,
+        "maxMp": 1,
+        "accuracy": 1,
+        "evasion": 1,
+        "criticalAttack": 1,
+        "vitality": 1,
+        "willpower": 1,
+        "agility": 1,
+        "allPrimaryAttributes": 1
+      }
+    },
+    {
       "itemId": 10422016,
       "name": "Trùng Lâu Giới",
       "trungLau": true,

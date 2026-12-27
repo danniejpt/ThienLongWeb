@@ -7,9 +7,9 @@ import { createGlb, loadPixels } from "./tlbb-glb";
 import { readOgreMesh } from "./tlbb-files";
 
 // Adds the level 110 to 118 gear, the level 102 artifacts and the Trùng Lâu treasures of the original TLBB client. Usage:
-//   node --import tsx scripts/lac-duong/import-tlbb-gear.ts <folder with Client/>
-const [folder] = process.argv.slice(2);
-if (!folder) throw new Error("Usage: import-tlbb-gear.ts <client folder>");
+//   node --import tsx scripts/lac-duong/import-tlbb-gear.ts <folder with Client/> <EquipBase.txt of a later server>
+const [folder, laterItems] = process.argv.slice(2);
+if (!folder || !laterItems) throw new Error("Usage: import-tlbb-gear.ts <client folder> <later EquipBase.txt>");
 const DATA = join(folder, "Client", "Data"), ASSETS = join("public", CLIENT_ASSET_ROOT);
 
 const NAMES: Record<number, string> = {
@@ -27,6 +27,11 @@ const ARTIFACTS: Record<number, string> = {
   10305200: "Đại Tùy Ngưng Sương",
 };
 const TRUNG_LAU: Record<number, string> = { 10422016: "Trùng Lâu Giới", 10423024: "Trùng Lâu Ngọc", 10423025: "Chân · Trùng Lâu Ngọc" };
+/** The client predates these, so they come from a later server's table. Their icon sheets (Necklace2, Shoulder2 and NewCloth5) must come from a later client too. */
+const LATER_TRUNG_LAU: Record<number, string> = {
+  10413102: "Trùng Lâu Giáp", 10413104: "Chân · Trùng Lâu Giáp", 10415055: "Trùng Lâu Kiên", 10415056: "Chân · Trùng Lâu Kiên",
+  10420088: "Trùng Lâu Liên", 10420089: "Chân · Trùng Lâu Liên",
+};
 /** Icons of the statuses that artifacts and Trùng Lâu set off. */
 const STATUS_ICONS = ["Buff0_9", "Buff2_8", "Buff2_10", "Buff2_12", "Buff2_13", "Buff6_13"];
 const BASE_COLUMNS = { externalAttack: 26, internalAttack: 27, externalDefense: 28, internalDefense: 29, accuracy: 30, evasion: 31 };
@@ -39,7 +44,8 @@ const HANDS = {
 };
 
 const gbk = async (...path: string[]) => new TextDecoder("gbk").decode(await readFile(join(DATA, ...path)));
-const table = async (name: string) => new Map((await gbk("Config", name)).split(/\r?\n/).map(line => line.split("\t")).map(row => [row[0], row]));
+const parseTable = (text: string) => new Map(text.split(/\r?\n/).map(line => line.split("\t")).map(row => [row[0], row]));
+const table = async (name: string) => parseTable(await gbk("Config", name));
 const json = async (path: string) => JSON.parse(await readFile(path, "utf8"));
 const positive = (columns: [string, number][], row: string[]) =>
   Object.fromEntries(columns.map(([stat, column]) => [stat, Number(row[column])]).filter(([, value]) => Number(value) > 0));
@@ -47,12 +53,20 @@ const positive = (columns: [string, number][], row: string[]) =>
 async function main() {
   const [rows, segments, visuals, objects, materials] = await Promise.all([
     table("EquipBase.txt"), table("ItemSegValue.txt"), table("ItemVisualLocator.txt"), gbk("Model", "all.obj"), gbk("Material", "all.material")]);
+  const later = parseTable(new TextDecoder("gbk").decode(await readFile(laterItems)));
+  for (const id of Object.keys(LATER_TRUNG_LAU)) {
+    const row = later.get(id);
+    if (!row) throw new Error("The later table has no item " + id);
+    // The later table lacks column 23 of the client's.
+    rows.set(id, [...row.slice(0, 23), "-1", ...row.slice(23)]);
+  }
+  const trungLauNames = { ...TRUNG_LAU, ...LATER_TRUNG_LAU };
   const definitions = [...Object.entries(catalog.attributeDefinitions), ["maxHpPercent", { equipBaseColumn: 33, itemSegValueColumn: 2 }] as const];
 
-  const templates = Object.entries({ ...NAMES, ...ARTIFACTS, ...TRUNG_LAU }).map(([id, name]) => {
+  const templates = Object.entries({ ...NAMES, ...ARTIFACTS, ...trungLauNames }).map(([id, name]) => {
     const row = rows.get(id);
     if (!row) throw new Error("The client has no item " + id);
-    const type = Number(row[3]), point = Number(row[5]), artifact = id in ARTIFACTS, trungLau = id in TRUNG_LAU;
+    const type = Number(row[3]), point = Number(row[5]), artifact = id in ARTIFACTS, trungLau = id in trungLauNames;
     const relative = catalog.templates.find(item => item.equipmentType === type);
     if (!relative) throw new Error("Unknown gear type " + type);
     const rollOptions = positive(definitions.map(([stat, { equipBaseColumn }]) => [stat, equipBaseColumn]), row);

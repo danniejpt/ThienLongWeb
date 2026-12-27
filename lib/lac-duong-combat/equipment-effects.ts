@@ -1,11 +1,14 @@
 import type { CombatEffect, CombatStatus } from "./model";
 
-/** What a worn item may set off when the wearer damages an enemy. */
+/** What a worn item may set off when the wearer damages an enemy, and what it gives for as long as it is worn. */
 export interface EquipmentEffect {
   name: string;
   description: string;
-  chancePercent: number;
-  effects: readonly CombatEffect[];
+  chancePercent?: number;
+  effects?: readonly CombatEffect[];
+  /** Stays on the wearer until the item comes off. */
+  aura?: CombatStatus;
+  maxHpPercent?: number;
 }
 
 const icon = (name: string) => `/assets/lac-duong-local/combat/icons/${name}.png`;
@@ -19,6 +22,21 @@ function seal(id: number, label: string, seconds: number, group: string, exclusi
   return lasting({ id, label, presentationId, iconUrl: icon(iconName), clientDescription: `${label}: Không thể di chuyển và ra chiêu, không thể giải.`,
     kind: "debuff", durationMs: seconds * 1_000, group, collections: [group, "60", "88", "143"], exclusiveGroup, priority: 1000,
     dispellable: false, actionLocks: ["action1", "action2"], moveLocked: true });
+}
+
+/** Blinded fighters stumble about and cannot act. */
+function blind(id: number, seconds: number, priority: number) {
+  return lasting({ id, label: "Thất minh", presentationId: 125, iconUrl: icon("FightSkillGaiBang1_8"),
+    clientDescription: "Thất minh: Chạy loạn, không thể ra chiêu, không thể giải.", kind: "debuff", durationMs: seconds * 1_000,
+    group: "42", collections: ["42", "60", "88"], exclusiveGroup: 1267, priority, dispellable: false,
+    actionLocks: ["action1", "action2"], moveLocked: true, disoriented: true });
+}
+
+function guard(name: string, id: number, presentationId: number, reduction: number, priority: number): EquipmentEffect {
+  const description = `giảm ${reduction}% sát thương phải chịu, 5% cơ hội miễn khống chế`;
+  return { name, description, aura: { id, label: name, presentationId, iconUrl: "/assets/lac-duong-local/equipment-icons/Shoulder2_16.png",
+    clientDescription: `${name}: ${description}`, kind: "buff", durationMs: null, exclusiveGroup: 5988, priority, dispellable: false,
+    incomingDamagePercent: -reduction, controlResistPercent: 5 } };
 }
 
 const buff = (id: number, label: string, description: string, iconName: string, exclusiveGroup: number, statChanges: CombatStatus["statChanges"]) =>
@@ -35,7 +53,8 @@ const lifesteal = (name: string): EquipmentEffect => ({
   effects: [{ kind: "damage", recipient: "dummy", flat: 200, flatOnly: true, schoolImpact: true, healthTransferPercent: 100 }],
 });
 
-/** Keyed by the item that carries the effect. Numbers and status IDs come from the original game's EquipBase and StandardImpact tables. */
+/** Keyed by the item that carries the effect. Numbers and status IDs come from the original game's EquipBase and StandardImpact tables,
+ * or a later server's for the robe, shoulder guard and necklace of Trùng Lâu. */
 export const EQUIPMENT_EFFECTS: Readonly<Record<number, EquipmentEffect>> = {
   10300004: { name: "Dung Kim Lạc Nhật", chancePercent: 18,
     description: "gây thêm 172 sát thương; trong 10 giây tăng 477 ngoại công bản thân, giảm 477 ngoại phòng đối thủ",
@@ -70,4 +89,12 @@ export const EQUIPMENT_EFFECTS: Readonly<Record<number, EquipmentEffect>> = {
     effects: [seal(5955, "Tê liệt", 15, "47", 14, 465, "Buff6_13")] },
   10423025: { name: "Chân Trùng Lâu", chancePercent: 3, description: "tê liệt đối thủ 20 giây, không thể giải",
     effects: [seal(5966, "Tê liệt", 20, "47", 55, 465, "Buff6_13")] },
+  10420088: { name: "Trùng Lâu Già Mục", chancePercent: 2, description: "làm đối thủ thất minh 15 giây, không thể giải",
+    effects: [blind(5983, 15, 110)] },
+  10420089: { name: "Chân · Trùng Lâu Già Mục", chancePercent: 3, description: "làm đối thủ thất minh 20 giây, không thể giải",
+    effects: [blind(5985, 20, 111)] },
+  10413102: { name: "Trùng Lâu Độn Giáp", maxHpPercent: 5, description: "tăng 5% giới hạn Huyết" },
+  10413104: { name: "Chân · Trùng Lâu Độn Giáp", maxHpPercent: 10, description: "tăng 10% giới hạn Huyết" },
+  10415055: guard("Trùng Lâu Bá Thể", 5988, 2603, 5, 10),
+  10415056: guard("Chân · Trùng Lâu Bá Thể", 5989, 2604, 10, 20),
 };

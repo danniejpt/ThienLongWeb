@@ -7,6 +7,7 @@ import { AUTO_RONG_VIET_VOUCHER_ID, AUTO_RONG_VIET_VOUCHER_NAME, AUTO_RONG_VIET_
 import { HOA_DANG_DAILY_COUNT, HOA_DANG_ITEM, HOA_DANG_ITEMS, HOA_DANG_PROTECTION, HOA_DANG_PROTECTION_PRICE,
   isHoaDangItem, type HoaDangDrop, type HoaDangItemId } from "@/lib/hoa-dang";
 import { schoolAttributeRates } from "@/lib/lac-duong-combat/catalog";
+import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import type { CombatState } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
 import { SONGSHAN_CHARM, SONGSHAN_GOLD, SONGSHAN_KNB, type BossEquipmentDrop, type SongshanLootItem } from "@/lib/lac-duong-combat/songshan";
@@ -281,7 +282,8 @@ const BOSS_ONLY_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
 const LEVEL_11X_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => !template.artifact && !template.trungLau);
 const HIGH_ARTIFACTS = BOSS_ONLY_EQUIPMENT.filter(template => template.artifact);
 const TRUNG_LAU_EQUIPMENT = BOSS_ONLY_EQUIPMENT.filter(template => template.trungLau);
-const TRUE_TRUNG_LAU_JADE = 10423025;
+/** The stronger Chân versions. */
+const TRUE_TRUNG_LAU = new Set([10413104, 10415056, 10420089, 10423025]);
 const NINE_STAR_EQUIPMENT_IDS = new Set([...LEVEL_8X_EQUIPMENT, ...highLevelCatalog.templates].map(template => template.itemId));
 
 export function shopEquipmentStars(itemId: number): Stars | undefined {
@@ -532,6 +534,7 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
       }
     }
     collectStats(totals, itemStats);
+    totals.maxHpPercent += EQUIPMENT_EFFECTS[equipment.itemId]?.maxHpPercent ?? 0;
     if (template?.fixedStats) collectStats(primaryBonuses, itemStats);
   }
 
@@ -661,7 +664,7 @@ export function rollBachLamHyLoot(random: () => number, { owner, damageShare }: 
   if (random() < chance * BOSS_ARTIFACT_DROP_PERCENT / BOSS_11X_DROP_PERCENT) items.push(rollTenStarLoot(random, HIGH_ARTIFACTS));
   if (random() < chance * BOSS_TRUNG_LAU_DROP_PERCENT / BOSS_11X_DROP_PERCENT) {
     const best = random() < 0.2;
-    items.push(rollTenStarLoot(random, TRUNG_LAU_EQUIPMENT.filter(({ itemId }) => (itemId === TRUE_TRUNG_LAU_JADE) === best)));
+    items.push(rollTenStarLoot(random, TRUNG_LAU_EQUIPMENT.filter(({ itemId }) => TRUE_TRUNG_LAU.has(itemId) === best)));
   }
   return items;
 }

@@ -312,6 +312,6 @@ function EquipmentTooltip({ hover, text }: { hover: Hover; text?: EquipmentToolt
         (petDescription && petItem?.kind === "food" ? petDescription + "#r#GChơi nâng hoan hỉ lên 60 khi đang dưới mức đó." : petDescription)
         ?? loot?.description ?? text?.description ?? ""}
         socketsOpen={hasSockets} />}
-    {effect && <NativeDescription description={`#Y${effect.name}#W#rĐánh trúng có #G${effect.chancePercent}%#W cơ hội ${effect.description}.`} />}
+    {effect && <NativeDescription description={`#Y${effect.name}#W#r${effect.chancePercent ? `Đánh trúng có #G${effect.chancePercent}%#W cơ hội` : "Khi mặc:"} ${effect.description}.`} />}
   </aside>;
 }
