@@ -86,7 +86,14 @@ test("bosses and Tống Liêu drop Kim Sí Linh Vũ and materials that can be pi
     assert.ok(state.bag.items.some(item => item?.itemId === HIDDEN_WEAPONS[4].itemId));
     assert.equal(materialCount(state, bundles[0]), bundles.reduce((sum, { quantity }) => sum + quantity, 0));
   }
-  const random = seeded(3);
+  // The simple generator above repeats a pattern that skews this count, so this one mixes its bits (mulberry32).
+  let seed = 3;
+  const random = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296;
+  };
   let weapons = 0;
   for (let index = 0; index < 20_000; index++) if (rollBachLamHyLoot(random, { owner: true, damageShare: 1 }).some(item => "hiddenWeapon" in item)) weapons++;
   assert.ok(weapons > 500 && weapons < 700, String(weapons));

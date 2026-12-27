@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { SOUL_BEADS, SOUL_COMPOSE_FEE, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL, SOUL_LIFE_KILLS, SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS,
+import { SOUL_BEADS, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL, SOUL_GROWTH_ODDS, SOUL_LIFE_HITS, SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS,
   SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, SOUL_RENEW_FEE, SOUL_SHARD_EXP, SOUL_SKILL_LEVELS, SOUL_SKILL_MAX, SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead,
-  soulComposeRecipe, soulExp, soulExpLeft, soulLineFee, soulLineValue, soulSkill, soulSkillFee, soulSlotStep, soulStats, soulStone, SOULS, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
+  soulComposeFee, soulComposeRecipe, soulExp, soulExpLeft, soulLineFee, soulLineValue, soulQuickRecipe, soulSkill, soulSkillFee, soulSlotStep, soulStats, soulStone, SOULS, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
 import type { ActionResult, EquipmentIntent } from "@/lib/luoyang-online/protocol";
 import { materialCount, ownedSouls, type EquipmentItem, type EquipmentState } from "./equipment-state";
 import { FORGE_NPCS } from "./forge-npcs";
 import { Money } from "./money";
+import { PhantomTab } from "./phantom-tab";
 import { Choices, Fee, fmt, Icon, Material, statText, UpgradeDialog, type UpgradeTabProps } from "./upgrade-dialog";
 
 type Soul = EquipmentItem & { soul: SoulData };
@@ -17,12 +18,14 @@ const TABS = [
   { id: "lines", label: "Mở rộng" },
   { id: "skills", label: "Kỹ năng" },
   { id: "stones", label: "Hợp đá" },
+  { id: "phantom", label: "Huyễn Hồn" },
 ] as const;
 const MATERIALS = SOUL_MATERIALS;
 const SHARDS = Object.keys(SOUL_SHARD_EXP) as (keyof typeof SOUL_SHARD_EXP)[];
 
 function GrowTab({ state, item, busy, run }: TabProps) {
-  const [shard, setShard] = useState<keyof typeof SOUL_SHARD_EXP>("shard1"), [count, setCount] = useState(10), [tries, setTries] = useState(1);
+  const [shard, setShard] = useState<keyof typeof SOUL_SHARD_EXP>("shard1"), [count, setCount] = useState(10), [tries, setTries] = useState(1), [fine, setFine] = useState(0);
+  const growth = fine ? MATERIALS.fineGrowth : MATERIALS.growth, odds = SOUL_GROWTH_ODDS[fine ? "fine" : "plain"];
   const { soul } = item, left = soulExpLeft(soul, state.character.level), need = Math.min(count, Math.ceil(left / SOUL_SHARD_EXP[shard]));
   return <>
     {left ? <>
@@ -33,7 +36,7 @@ function GrowTab({ state, item, busy, run }: TabProps) {
       <button type="button" className="ld-token-main" disabled={busy || !materialCount(state, MATERIALS[shard])} onClick={() => run({ type: "soulFeed", itemId: item.id, material: shard, count: need })}>Dùng</button>
     </> : <p>Võ Hồn cấp {soul.level}, đã đạt cấp cao nhất hiện tại.</p>}
     <hr />
-    <p>Tuổi thọ {soul.life}/{SOUL_MAX_LIFE}. Mỗi {SOUL_LIFE_KILLS} quái hạ được trừ 1. Hết tuổi thọ thì Võ Hồn mất tác dụng.</p>
+    <p>Tuổi thọ {soul.life}/{SOUL_MAX_LIFE}. Cứ {SOUL_LIFE_HITS} đòn đánh trúng thì trừ 1. Hết tuổi thọ thì Võ Hồn mất tác dụng.</p>
     {soul.life < SOUL_MAX_LIFE && <>
       <Material {...{ state, busy, run }} material={MATERIALS.life} need={1} />
       <Fee><Money copper={SOUL_RENEW_FEE} /></Fee>
@@ -42,10 +45,12 @@ function GrowTab({ state, item, busy, run }: TabProps) {
     <hr />
     <p>Độ trưởng thành {soul.growth}/900. Trưởng thành càng cao, mọi thuộc tính càng mạnh. Tẩy ra mức thấp hơn thì giữ mức cũ.</p>
     {soul.growth < 900 && <>
+      <Choices label="Loại đá" value={fine} onChoose={setFine} options={[{ value: 0, label: MATERIALS.growth.name }, { value: 1, label: MATERIALS.fineGrowth.name }]} />
+      <p className="ld-token-dim">Tỷ lệ: từ 700 là {fmt((odds[2] + odds[3] + odds[4] + odds[5]) / 10)}%, từ 750 là {fmt((odds[3] + odds[4] + odds[5]) / 10)}%, đạt 900 là {fmt(odds[5] / 10)}%.</p>
       <Choices label="Số lần tẩy" value={tries} onChoose={setTries} options={[1, 10, 50].map(value => ({ value, label: `${value} lần` }))} />
-      <Material {...{ state, busy, run }} material={MATERIALS.growth} need={1} />
+      <Material {...{ state, busy, run }} material={growth} need={1} />
       <Fee><Money copper={SOUL_RENEW_FEE} /> mỗi lần</Fee>
-      <button type="button" disabled={busy || !materialCount(state, MATERIALS.growth) || state.wallet.gold < SOUL_RENEW_FEE} onClick={() => run({ type: "soulGrowth", itemId: item.id, tries })}>Tẩy trưởng thành</button>
+      <button type="button" disabled={busy || !materialCount(state, growth) || state.wallet.gold < SOUL_RENEW_FEE} onClick={() => run({ type: "soulGrowth", itemId: item.id, fine: !!fine, tries })}>Tẩy trưởng thành</button>
     </>}
   </>;
 }
@@ -65,8 +70,8 @@ function ComposeTab({ state, item, busy, run }: TabProps) {
       <option value="">{foods.length ? "Chọn Võ Hồn nguyên liệu" : "Không có Võ Hồn cùng cấp trong Tay nải"}</option>
       {foods.map(other => <option key={other.id} value={other.id}>{SOULS[other.itemId].name} cấp {other.soul.level}</option>)}
     </select></div>
-    <Fee><Money copper={SOUL_COMPOSE_FEE} />, chắc chắn thành công</Fee>
-    <button type="button" className="ld-token-main" disabled={busy || !foods.some(({ id }) => id === chosen) || state.wallet.gold < SOUL_COMPOSE_FEE}
+    <Fee><Money copper={soulComposeFee(soul.compose)} />, chắc chắn thành công</Fee>
+    <button type="button" className="ld-token-main" disabled={busy || !foods.some(({ id }) => id === chosen) || state.wallet.gold < soulComposeFee(soul.compose)}
       onClick={() => { if (window.confirm("Võ Hồn nguyên liệu sẽ mất. Tiếp tục?")) run({ type: "soulCompose", itemId: item.id, foodId: chosen }); }}>Hợp thành</button>
     <hr />
     <p className="ld-token-dim">Mua thêm Võ Hồn cấp hợp thành 1:</p>
@@ -148,6 +153,7 @@ function SkillsTab({ state, item, busy, run }: TabProps) {
   </>;
 }
 
+const QUICK = [...SOUL_STONES, ...SOUL_BEADS].filter(({ itemId, level }) => level > 2 && soulQuickRecipe(itemId));
 const COMPOSABLE = [...SOUL_STONES, ...SOUL_BEADS].filter(({ itemId }) => soulComposeRecipe(itemId));
 
 function StonesTab({ state, busy, run }: TabProps) {
@@ -164,10 +170,26 @@ function StonesTab({ state, busy, run }: TabProps) {
     <Fee><Money copper={fee * count} /></Fee>
     <button type="button" className="ld-token-main" disabled={busy || materialCount(state, source) < each * count || state.wallet.gold < fee * count}
       onClick={() => run({ type: "soulStone", material: chosen, count })}>Hợp thành</button>
+    <hr />
+    <QuickStones {...{ state, busy, run }} />
   </>;
 }
 
-const PANELS = { grow: GrowTab, compose: ComposeTab, lines: LinesTab, skills: SkillsTab, stones: StonesTab };
+/** From level 1 to the wanted level in one step. */
+function QuickStones({ state, busy, run }: Pick<TabProps, "state" | "busy" | "run">) {
+  const [chosen, setChosen] = useState(QUICK[0].itemId), { result, source, count, fee } = soulQuickRecipe(chosen)!;
+  return <>
+    <p>Hợp nhanh thẳng từ đá cấp 1:</p>
+    <div className="ld-token-swap"><select aria-label="Thành phẩm hợp nhanh" value={chosen} onChange={event => setChosen(Number(event.target.value))}>
+      {QUICK.map(entry => <option key={entry.itemId} value={entry.itemId}>{entry.name}</option>)}
+    </select></div>
+    <Material {...{ state, busy, run }} material={source} need={count} />
+    <Fee><Money copper={fee} /></Fee>
+    <button type="button" disabled={busy || materialCount(state, source) < count || state.wallet.gold < fee} onClick={() => run({ type: "soulQuick", product: result.itemId, count: 1 })}>Hợp nhanh 1 viên</button>
+  </>;
+}
+
+const PANELS = { grow: GrowTab, compose: ComposeTab, lines: LinesTab, skills: SkillsTab, stones: StonesTab, phantom: PhantomTab };
 
 export function SoulDialog({ state, send, onClose }: {
   state: EquipmentState; send: (intent: EquipmentIntent) => Promise<ActionResult>; onClose: () => void;

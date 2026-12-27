@@ -86,7 +86,8 @@ Ba NPC ở lôi đài Lạc Dương được khai báo trong [forge-npcs.ts](app
 
 - Phong Hồ Tử: giám định, tư chất, cường hóa tới +9 và chuyển cường hóa. Quy tắc nằm trong [refinement.ts](lib/lac-duong-combat/refinement.ts). Đồ mua ở tiệm đã giám định sẵn, đồ boss và sự kiện thì chưa.
 - Trương Hàng Long: 42 loại điêu văn 10 cấp, tinh hội 50 cấp và đặc tính. Quy tắc nằm trong [engraving.ts](lib/lac-duong-combat/engraving.ts), bảng số nằm trong [engraving.json](research/lac-duong-equipment/engraving.json). Hai đặc tính về món ăn và dược phẩm bí chế không dùng được, vì game chưa có hai loại vật phẩm đó.
-- Vũ Đồng: Võ Hồn 119 cấp, hợp thành 7 cấp, 16 dòng mở rộng và 44 kỹ năng. Quy tắc nằm trong [martial-soul.ts](lib/lac-duong-combat/martial-soul.ts), bảng số nằm trong [martial-soul.json](research/lac-duong-equipment/martial-soul.json). Hệ số kinh nghiệm khi diệt quái là `SOUL_KILL_EXP` trong `lib/luoyang-online/world.ts`, tốc độ hao tuổi thọ là `SOUL_LIFE_KILLS`.
+- Vũ Đồng: Võ Hồn 119 cấp, hợp thành 7 cấp, 16 dòng mở rộng và 44 kỹ năng. Quy tắc nằm trong [martial-soul.ts](lib/lac-duong-combat/martial-soul.ts), bảng số nằm trong [martial-soul.json](research/lac-duong-equipment/martial-soul.json). Hệ số kinh nghiệm khi diệt quái là `SOUL_KILL_EXP` trong `lib/luoyang-online/world.ts`, tốc độ hao tuổi thọ là `SOUL_LIFE_HITS` (số đòn đánh trúng cho mỗi điểm).
+- Huyễn Hồn nằm trong cửa sổ của Vũ Đồng: 6 loại, 10 bậc, mỗi bậc 10 cấp, hai vị Càn và Khôn, tối đa 100 lần nâng mỗi ngày. Quy tắc nằm trong [phantom-soul.ts](lib/lac-duong-combat/phantom-soul.ts), bảng số nằm trong [phantom-soul.json](research/lac-duong-equipment/phantom-soul.json). Không có nguồn hình ảnh gốc, nên biểu tượng được tô màu từ biểu tượng Võ Hồn và game không hiện ngoại hình Huyễn Hồn.
 
 Ngăn Nguyên liệu có 90 ô. Dữ liệu cũ 45 ô tự mở rộng khi nạp, không cần cập nhật database.
 

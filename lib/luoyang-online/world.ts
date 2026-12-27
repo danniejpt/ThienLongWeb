@@ -1,5 +1,5 @@
 import { HIDDEN_WEAPON_NPC_ID } from "../lac-duong-combat/hidden-weapon";
-import { SOUL_LIFE_KILLS } from "../lac-duong-combat/martial-soul";
+import { SOUL_LIFE_HITS } from "../lac-duong-combat/martial-soul";
 import { EQUIPMENT_EFFECTS } from "../lac-duong-combat/equipment-effects";
 import { randomInt, randomUUID } from "node:crypto";
 import { AUTO_SCAN_RANGE, autoAttackOptions, autoRecoveryItem, INITIAL_AUTO_SETTINGS, nearbyAutoTargets, shouldCheckAuto } from "../../app/(game)/(lac-duong)/auto-rong-viet";
@@ -185,7 +185,7 @@ export class GameWorld {
   private changes: WorldChange[] = [];
   private petExperience?: number[];
   private weaponExp = { amount: 0, flushAt: 0 };
-  private soulKills = 0;
+  private soulHits = 0;
   private pickups = new Set<string>();
   private huntHits: { amount: number; id: string; skillId?: number; pet?: ActiveWorldPet }[] = [];
   private incomingSupport: { from: GameWorld; support: PeerSupport }[] = [];
@@ -241,7 +241,7 @@ export class GameWorld {
     this.blindWalk = createBlindWalk((from, to) =>
       this.multiplayer ? this.map.playerRoute(from, to) : this.map.route(from, to), random);
     this.combat = createCityCombatSession({
-      initialState: { ...refreshThienTuPenetration(state.combat), unreadEvents: [], unreadSupport: [],
+      initialState: { ...refreshThienTuPenetration(state.combat), unreadEvents: [], unreadSupport: [], unreadStrikes: 0,
         cast: state.combat.cast?.skillId === PET_SUMMON_SKILL.id ? null : state.combat.cast },
       recoveryAt: state.nextRecoveryAt, now: () => this.now, random,
     });
@@ -866,8 +866,10 @@ export class GameWorld {
     const thienTuDeath = events.length && this.data.encounter && (thienTu ? thienTu.hp === 0 : this.battle.corpses()[THIEN_TU])
       ? events.findLast(event => event.kind === "damage" && event.target === THIEN_TU && event.hpBefore === event.amount)
       : undefined;
-    if (events.length || support.length) this.combat.applyEncounter(state => ({ ...state, unreadEvents: [],
+    this.soulHits += this.state.unreadStrikes ?? 0;
+    if (events.length || support.length) this.combat.applyEncounter(state => ({ ...state, unreadEvents: [], unreadStrikes: 0,
       ...(state.unreadSupport && { unreadSupport: [] }) }));
+    if (this.soulHits >= SOUL_LIFE_HITS) this.wearSoul();
     for (const effect of support) {
       const peer = this.supportTarget(effect);
       if (!peer) continue;
@@ -1643,11 +1645,8 @@ export class GameWorld {
   /** Kills add up for a few seconds, so that hunting does not send the whole bag on every kill. */
   private trainHiddenWeapon(experience: number) {
     this.weaponExp.amount += experience;
-    this.soulKills++;
     if (this.now < this.weaponExp.flushAt) return;
-    const lost = Math.floor(this.soulKills / SOUL_LIFE_KILLS);
-    const soul = trainWornSoul(this.equipment, this.weaponExp.amount * SOUL_KILL_EXP, lost);
-    this.soulKills -= lost * SOUL_LIFE_KILLS;
+    const soul = trainWornSoul(this.equipment, this.weaponExp.amount * SOUL_KILL_EXP, 0);
     if (soul) this.equipment = soul.state;
     const trained = trainWornHiddenWeapon(this.equipment, this.weaponExp.amount * HIDDEN_WEAPON_KILL_EXP, this.random);
     this.weaponExp = { amount: 0, flushAt: this.now + HIDDEN_WEAPON_TRAIN_MS };
@@ -1657,6 +1656,15 @@ export class GameWorld {
       this.combat.syncEquipment(this.equipment);
       this.syncOwnerPetAuras();
     }
+    this.dirty = true;
+  }
+
+  private wearSoul() {
+    const worn = trainWornSoul(this.equipment, 0, Math.floor(this.soulHits / SOUL_LIFE_HITS));
+    this.soulHits %= SOUL_LIFE_HITS;
+    if (!worn) return;
+    this.equipment = worn.state;
+    if (worn.changed) this.combat.syncEquipment(this.equipment);
     this.dirty = true;
   }
 
@@ -1674,13 +1682,13 @@ export class GameWorld {
       nearRefineNpc: this.nearForge("refine"), nearEngravingNpc: this.nearForge("engraving"), nearSoulNpc: this.nearForge("soul"),
       nearHiddenWeaponNpc: this.nearNpc(HIDDEN_WEAPON_NPC_ID),
       nearGemNpc: this.nearNpc(GEM_NPC_ID), nearHealer: this.nearNpc(LONG_BA_THIEN.id), nearPharmacy: this.nearNpc(PHARMACY_NPC_ID),
-      random: this.random, combat, schoolId: combat.schoolId });
+      random: this.random, combat, schoolId: combat.schoolId, day: hoaDangDay(this.now) });
     if (!result.ok) return reject("equipment_rejected", result.message);
     if (result.state !== this.equipment) {
       this.equipment = result.state;
       this.combat.syncEquipment(this.equipment);
       if (action.type === "equip" || action.type === "unequip" || action.type === "allocatePoints" ||
-          action.type === "socket" || action.type === "removeGem" || action.type === "grantSet" || /^(?:token|hiddenWeapon|tattoo|refine|engraving|soul)/.test(action.type)) this.syncOwnerPetAuras();
+          action.type === "socket" || action.type === "removeGem" || action.type === "grantSet" || /^(?:token|hiddenWeapon|tattoo|refine|engraving|soul|phantom)/.test(action.type)) this.syncOwnerPetAuras();
       if (!this.equipment.equipped[MOUNT_SLOT]) this.combat.dismount(this.now);
       if (result.recovery) this.combat.command({ type: "useRecovery", ...result.recovery }, this.now);
       if (result.medicineId !== undefined) this.combat.command({ type: "useMedicine", itemId: result.medicineId }, this.now);
@@ -3025,7 +3033,7 @@ export class GameWorld {
   }
 
   checkpoint() {
-    const { unreadEvents: _events, unreadSupport: _support, peers: _peers, ...combat } = this.state;
+    const { unreadEvents: _events, unreadSupport: _support, unreadStrikes: _strikes, peers: _peers, ...combat } = this.state;
     const collectedLoot = this.data.collectedLoot && Object.fromEntries(Object.entries(this.data.collectedLoot)
       .filter(([, expiresAt]) => expiresAt > this.now));
     this.data.collectedLoot = collectedLoot;
@@ -3053,7 +3061,7 @@ export class GameWorld {
   }
 
   view(revision: number, includeEquipment: boolean, visibleMobs = this.visibleHuntMobs()): WorldView {
-    const { unreadEvents: _events, unreadSupport: _support, ...state } = this.state;
+    const { unreadEvents: _events, unreadSupport: _support, unreadStrikes: _strikes, ...state } = this.state;
     const hunt = this.hunt;
     const actions: BossPresentation["actions"] = {};
     for (const [id, action] of [

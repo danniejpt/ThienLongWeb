@@ -15,13 +15,14 @@ export const SOUL_LINE_MAX = 10;
 export const SOUL_SKILL_MAX = 6;
 /** The price of a soul is ours. */
 export const SOUL_KNB = 500;
-export const SOUL_COMPOSE_FEE = 10_000;
+/** By the composing level the soul leaves. */
+export const soulComposeFee = (compose: number) => [10_000, 10_000, 15_000, 15_000, 20_000, 20_000][compose - 1];
 export const SOUL_LEARN_FEE = 80_000;
 export const SOUL_FORGET_FEE = 1_000;
 export const SOUL_RENEW_FEE = 50_000;
 export const SOUL_FEED_MAX = 999;
-/** The original wears a soul down as it strikes. This game keeps no count of blows, so kills wear it down: one point of life for this many. */
-export const SOUL_LIFE_KILLS = 20;
+/** One point of life for this many blows that landed: EquipmentDamagePoint of the original server. */
+export const SOUL_LIFE_HITS = 500;
 
 export type SoulSide = "external" | "internal";
 export const SOULS: Readonly<Record<number, { itemId: number; name: string; icon: string; side: SoulSide }>> = {
@@ -84,15 +85,24 @@ export const SOUL_STONES: readonly (SoulItem & { stone: SoulStone; level: number
 export const SOUL_BEADS: readonly (SoulItem & { level: number })[] = Array.from({ length: 5 }, (_, index) => ({ level: index + 1, itemId: FIRST_BEAD + index,
   name: `Hồn Băng Châu (cấp ${index + 1})`, icon: `Wuhun2_${index + 1}`, ...(index === 0 ? { price: 15 } : COMPOSED),
   description: `Nâng kỹ năng Võ Hồn từ cấp ${index + 1} lên cấp ${index + 2} tại Vũ Đồng.` }));
-export const soulStone = (family: string, level: number) => SOUL_STONES.find(item => item.stone === SOUL_LINES[family].stone && item.level === level)!;
+const soulStoneOf = (stone: SoulStone, level: number) => SOUL_STONES.find(item => item.stone === stone && item.level === level)!;
+export const soulStone = (family: string, level: number) => soulStoneOf(SOUL_LINES[family].stone, level);
 export const soulBead = (level: number) => SOUL_BEADS[level - 1];
 
 /** Composing stones stops at level 7, and beads at level 5. */
 export function soulComposeRecipe(itemId: number) {
   const stone = SOUL_STONES.find(item => item.itemId === itemId);
-  if (stone && stone.level < 7) return { result: SOUL_STONES.find(item => item.itemId === itemId + 1)!, count: stone.level <= 4 ? 3 : 2, fee: [5_000, 5_000, 10_000, 10_000, 15_000, 15_000][stone.level - 1] };
+  if (stone && stone.level < 7) return { result: SOUL_STONES.find(item => item.itemId === itemId + 1)!, count: stone.level <= 4 ? 3 : 2, fee: [5_000, 10_000, 10_000, 15_000, 15_000, 20_000][stone.level - 1] };
   const bead = SOUL_BEADS.find(item => item.itemId === itemId);
   if (bead && bead.level < 5) return { result: SOUL_BEADS[bead.level], count: 5, fee: [5_000, 5_000, 10_000, 10_000][bead.level - 1] };
+}
+/** Straight from level 1 to this product. */
+export function soulQuickRecipe(productId: number) {
+  const stone = SOUL_STONES.find(item => item.itemId === productId), bead = SOUL_BEADS.find(item => item.itemId === productId);
+  if (stone && stone.level > 1 && stone.level <= 7) {
+    return { result: stone, source: soulStoneOf(stone.stone, 1), count: [3, 9, 27, 81, 162, 324][stone.level - 2], fee: [5_000, 20_000, 70_000, 220_000, 455_000, 925_000][stone.level - 2] };
+  }
+  if (bead && bead.level > 1) return { result: bead, source: SOUL_BEADS[0], count: 5 ** (bead.level - 1), fee: [5_000, 30_000, 160_000, 810_000][bead.level - 2] };
 }
 
 export const SOUL_MATERIALS = {
@@ -101,8 +111,10 @@ export const SOUL_MATERIALS = {
     description: "Mở ô thuộc tính mở rộng của Võ Hồn tại Vũ Đồng, tỷ lệ cao hơn Lân Mộc Tiễn. Chỉ rơi từ boss và sự kiện." },
   reroll: { itemId: 30700213, name: "Ức Hồn Thạch", icon: "Wuhun3_16", price: 60, description: "Đổi các kỹ năng của Võ Hồn, giữ nguyên cấp kỹ năng, tại Vũ Đồng." },
   life: { itemId: 30700233, name: "Võ Hồn Diên Thọ Đan", icon: "Wuhun3_15", price: 20, description: "Hồi đầy 300 tuổi thọ cho Võ Hồn tại Vũ Đồng." },
-  growth: { itemId: 30700240, name: "Hồi Thiên Thần Thạch", icon: "CircularTaskTool8_9",
-    description: "Tẩy độ trưởng thành của Võ Hồn tại Vũ Đồng. Chỉ giữ kết quả không thấp hơn cũ. Chỉ rơi từ boss và sự kiện." },
+  growth: { itemId: 30700237, name: "Hồi Thiên Tinh Thạch", icon: "CircularTaskTool8_8", price: 40,
+    description: "Tẩy độ trưởng thành của Võ Hồn tại Vũ Đồng. Chỉ giữ kết quả không thấp hơn cũ." },
+  fineGrowth: { itemId: 30700240, name: "Hồi Thiên Thần Thạch", icon: "CircularTaskTool8_9",
+    description: "Tẩy độ trưởng thành của Võ Hồn tại Vũ Đồng, dễ ra mức cao hơn Hồi Thiên Tinh Thạch. Chỉ giữ kết quả không thấp hơn cũ. Chỉ rơi từ boss và sự kiện." },
   shard1: { itemId: 30700230, name: "Linh Hồn Toái Phiến - Xích", icon: "Wuhun2_7", price: 3, description: "Tăng 3.000 kinh nghiệm cho Võ Hồn tại Vũ Đồng." },
   shard2: { itemId: 30700231, name: "Linh Hồn Toái Phiến - Tranh", icon: "Wuhun2_6", price: 4, description: "Tăng 4.000 kinh nghiệm cho Võ Hồn tại Vũ Đồng." },
   shard3: { itemId: 30700232, name: "Linh Hồn Toái Phiến - Hoàng", icon: "Wuhun2_8", price: 5, description: "Tăng 5.000 kinh nghiệm cho Võ Hồn tại Vũ Đồng." },
@@ -118,10 +130,19 @@ export const SOUL_SKILL_LEVELS = [40, 70, 90] as const;
 export const SOUL_STUDY_FEES = [50_000, 100_000, 150_000] as const;
 
 const between = (low: number, high: number, random: () => number) => low + Math.min(high - low, Math.floor(random() * (high - low + 1)));
-export function rollSoulGrowth(random: () => number) {
-  const luck = between(1, 100, random);
-  const [low, high] = luck === 100 ? [820, 900] : luck >= 98 ? [750, 820] : luck >= 95 ? [700, 750] : luck >= 80 ? [650, 700] : [600, 650];
-  return between(low, high, random);
+/** The six tiers of growth, and in 1,000 how often each stone reaches them (KFSBase). The table does not say where inside
+ * a tier a roll lands, so it is even up to the next tier. */
+const GROWTH_TIERS = [600, 650, 700, 750, 820, 900];
+export const SOUL_GROWTH_ODDS = { plain: [738, 200, 50, 9, 2, 1], fine: [0, 875, 100, 18, 6, 1] } as const;
+export function rollSoulGrowth(fine: boolean, random: () => number) {
+  let luck = random() * 1_000, tier = 0;
+  for (const odds of SOUL_GROWTH_ODDS[fine ? "fine" : "plain"]) {
+    if (luck < odds) break;
+    luck -= odds;
+    tier++;
+  }
+  tier = Math.min(tier, GROWTH_TIERS.length - 1);
+  return tier === GROWTH_TIERS.length - 1 ? GROWTH_TIERS[tier] : between(GROWTH_TIERS[tier], GROWTH_TIERS[tier + 1] - 1, random);
 }
 
 export const soulExp = (level: number) => level >= SOUL_MAX_LEVEL ? 0 : table.exp[level - 1];

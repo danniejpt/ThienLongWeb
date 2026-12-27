@@ -9,16 +9,21 @@ import { getCombatCatalog } from "../lib/lac-duong-combat/catalog";
 import { createCombatState, skillReach, updateCombat } from "../lib/lac-duong-combat/engine";
 import { ADVANCE_TOOL_ITEMS, advanceLeft, advanceRefund, ENGRAVING_FEATURES, ENGRAVING_MATERIALS, ENGRAVINGS, engravedSkillId, engravingProductId, engravingValue, FEATURE_BOOKS,
   FEATURE_STEPS, temperEngraving, USABLE_FEATURES, validEngraving, type EngravingData } from "../lib/lac-duong-combat/engraving";
-import { newSoul, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS, SOUL_SLOT, SOUL_STONES, soulEffectIds, soulExp, soulLineValue, soulPassivePercent, soulSkill, soulSkillEffect,
+import { newSoul, rollSoulGrowth, SOUL_COMBAT_SKILLS, SOUL_LINES, SOUL_MATERIALS, SOUL_SLOT, SOUL_STONES, soulEffectIds, soulExp, soulLineValue, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillEffect,
   soulStats, SOULS, validSoul, type SoulData } from "../lib/lac-duong-combat/martial-soul";
+import { calculateCombatDamage } from "../lib/lac-duong-combat/math";
+import { PHANTOM_DUST, PHANTOM_MAX_RANK, PHANTOM_SHARDS, phantomCost, phantomFull, phantomRates, PHANTOMS, phantomValue, validPhantoms } from "../lib/lac-duong-combat/phantom-soul";
 import { DUMMY_POSITION, type CombatState, type CombatStats } from "../lib/lac-duong-combat/model";
 import { APTITUDE_STATS, aptitudePercent, enhancePercent, REFINE_MATERIALS, refinedBase, rollAptitude } from "../lib/lac-duong-combat/refinement";
+import { defaultLuoyangAppearance } from "../lib/luoyang-character";
 import { equipmentCombatCommand } from "../lib/luoyang-online/equipment-combat";
 import { loadWorldGeometry } from "../lib/luoyang-online/geometry";
 import { parseGameMessage } from "../lib/luoyang-online/protocol";
+import { initialWorld } from "../lib/luoyang-online/state";
+import { GameWorld } from "../lib/luoyang-online/world";
 
 const catalog = getCombatCatalog();
-const near = { nearRefineNpc: true, nearEngravingNpc: true, nearSoulNpc: true };
+const near = { nearRefineNpc: true, nearEngravingNpc: true, nearSoulNpc: true, day: "2026-12-27" };
 const EXTERNAL = 10156001;
 
 function seeded(seed = 7) {
@@ -62,9 +67,9 @@ test("everything has an icon and is either sold or dropped or made", () => {
   const sold = new Set(SHOP_OFFERS.map(({ itemId }) => itemId)), dropped = new Set<number>(UPGRADE_BUNDLES.map(([{ itemId }]) => itemId));
   for (const { itemId, icon, name } of MATERIAL_ITEMS.values()) assert.ok(existsSync(`public/assets/lac-duong-local/equipment-icons/${icon}.png`), `${name}: ${icon}`);
   for (const id of dropped) assert.ok(!sold.has(id) && MATERIAL_ITEMS.has(id), `${id}`);
-  for (const { itemId } of [REFINE_MATERIALS.essence, ENGRAVING_MATERIALS.spiritSilk, ENGRAVING_MATERIALS.featurePaint, SOUL_MATERIALS.fineArrow, SOUL_MATERIALS.growth,
+  for (const { itemId } of [REFINE_MATERIALS.essence, ENGRAVING_MATERIALS.spiritSilk, ENGRAVING_MATERIALS.featurePaint, SOUL_MATERIALS.fineArrow, SOUL_MATERIALS.fineGrowth, PHANTOM_DUST.sand, PHANTOM_DUST.stone, ...PHANTOM_SHARDS,
     ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES.filter(({ level }) => level >= 8)]) assert.ok(dropped.has(itemId), `${itemId}`);
-  for (const { itemId } of [REFINE_MATERIALS.scroll, REFINE_MATERIALS.sand, ENGRAVING_MATERIALS.silk, SOUL_MATERIALS.arrow, ...Object.values(SOULS), ...Object.values(SOUL_LINES).map(({ book }) => book)]) {
+  for (const { itemId } of [REFINE_MATERIALS.scroll, REFINE_MATERIALS.sand, ENGRAVING_MATERIALS.silk, SOUL_MATERIALS.arrow, SOUL_MATERIALS.growth, PHANTOM_DUST.dust, ...Object.values(SOULS), ...Object.values(SOUL_LINES).map(({ book }) => book)]) {
     assert.ok(sold.has(itemId), `${itemId}`);
   }
   for (const { iconUrl, name } of SOUL_COMBAT_SKILLS) assert.ok(existsSync("public" + iconUrl), `${name}: ${iconUrl}`);
@@ -225,7 +230,7 @@ test("a martial soul grows, composes, opens lines and learns skills", () => {
   state = apply(state, { type: "soulReroll", itemId: id }, random);
   assert.deepEqual(soul().skills.map(skill => skill!.level), [1, 6, 1]);
   const { growth } = soul();
-  state = apply(state, { type: "soulGrowth", itemId: id, tries: 50 }, random);
+  state = apply(state, { type: "soulGrowth", itemId: id, fine: true, tries: 50 }, random);
   assert.ok(soul().growth > growth && soul().growth <= 900);
   state = apply(state, { type: "soulForget", itemId: id, family: "iceAttack" });
   assert.equal(soul().lines.length, 0);
@@ -233,7 +238,7 @@ test("a martial soul grows, composes, opens lines and learns skills", () => {
   assert.equal(materialCount(state, SOUL_STONES[0]), 999 - 9 - 0 + 9 - 15);
 });
 
-test("a soul without life gives nothing, and kills wear it down", () => {
+test("a soul without life gives nothing, and its blows wear it down", () => {
   const state = rich();
   const bare = getCharacterStats(state), id = putOnSoul(state, { level: 50, life: 2, skills: [{ id: 1361, level: 6 }, null, null] });
   assert.ok(getCharacterStats(state).strength > bare.strength);
@@ -248,12 +253,84 @@ test("a soul without life gives nothing, and kills wear it down", () => {
   assert.ok(!validSoul({ ...newSoul(), skills: [{ id: 1361, level: 1 }, null, null] }));
 });
 
+test("the two growth stones and the quick recipes follow the original tables", () => {
+  const random = seeded(11), share = (fine: boolean, from: number) => Array.from({ length: 50_000 }, () => rollSoulGrowth(fine, random)).filter(value => value >= from).length / 50;
+  assert.equal(rollSoulGrowth(true, () => 0.9999), 900);
+  assert.equal(rollSoulGrowth(false, () => 0), 600);
+  assert.ok(Math.abs(share(false, 650) - 262) < 12 && Math.abs(share(false, 700) - 62) < 8);
+  assert.ok(share(true, 650) === 1_000 && Math.abs(share(true, 700) - 125) < 10);
+  let state = rich();
+  stock(state, SOUL_STONES[0].itemId, 400);
+  const recipe = soulQuickRecipe(SOUL_STONES[6].itemId)!, { gold } = state.wallet;
+  assert.deepEqual([recipe.count, recipe.fee, recipe.source.itemId], [324, 925_000, SOUL_STONES[0].itemId]);
+  state = apply(state, { type: "soulQuick", product: SOUL_STONES[6].itemId, count: 1 });
+  assert.deepEqual([materialCount(state, SOUL_STONES[0]), materialCount(state, SOUL_STONES[6]), gold - state.wallet.gold], [76, 1, 925_000]);
+  refused(state, { type: "soulQuick", product: SOUL_STONES[7].itemId, count: 1 }, /không hợp thành/);
+});
+
+test("phantoms are unlocked, raised, advanced and placed", () => {
+  let state = rich();
+  for (const { itemId } of [...PHANTOM_SHARDS, ...Object.values(PHANTOM_DUST)]) stock(state, itemId, 9_999);
+  refused(state, { type: "phantomRaise", phantom: 3, tries: 1 }, /kích hoạt/);
+  state = apply(state, { type: "phantomAdvance", phantom: 3 });
+  assert.equal(materialCount(state, PHANTOMS[3].shard), 9_949);
+  refused(state, { type: "phantomAdvance", phantom: 3 }, /cấp 10/);
+  // The odds start at 100 and fall to 40 with each success of the day.
+  const raise = (roll: number) => { state = apply(state, { type: "phantomRaise", phantom: 3, tries: 5 }, () => roll); };
+  raise(0.39);
+  assert.deepEqual([state.phantoms!.ranks[3], state.phantoms!.tries, state.phantoms!.wins], [5, 5, 5]);
+  const dust = materialCount(state, PHANTOM_DUST.dust);
+  raise(0.4);
+  assert.deepEqual([state.phantoms!.ranks[3], state.phantoms!.tries, state.phantoms!.wins, dust - materialCount(state, PHANTOM_DUST.dust)], [5, 10, 5, 20]);
+  raise(0);
+  assert.ok(phantomFull(state.phantoms!.ranks[3]));
+  assert.deepEqual([phantomCost(3, 10).material, phantomCost(3, 10).count, phantomCost(3, 10).fee], [PHANTOMS[3].shard, 20, 200_000]);
+  state = apply(state, { type: "phantomAdvance", phantom: 3 });
+  assert.equal(state.phantoms!.ranks[3], 11);
+  state.phantoms!.tries = 100;
+  refused(state, { type: "phantomRaise", phantom: 3, tries: 1 }, /ngày mai/);
+  const tomorrow = applyEquipmentAction(state, { type: "phantomRaise", phantom: 3, tries: 1 }, { ...near, day: "2026-12-28", random: () => 0.99 });
+  assert.deepEqual([tomorrow.state.phantoms!.ranks[3], tomorrow.state.phantoms!.tries], [12, 1]);
+  state = apply(state, { type: "phantomDust", product: "stone", count: 10 });
+  assert.equal(materialCount(state, PHANTOM_DUST.stone), 10_009);
+
+  state.phantoms = { ranks: { 3: PHANTOM_MAX_RANK, 4: 0 } };
+  refused(state, { type: "phantomAdvance", phantom: 3 }, /cao nhất/);
+  state = apply(state, { type: "phantomPlace", phantom: 3, side: "can" });
+  state = apply(state, { type: "phantomPlace", phantom: 3, side: "khon" });
+  assert.deepEqual([state.phantoms!.can, state.phantoms!.khon], [undefined, 3], "one phantom has one place");
+  state = apply(state, { type: "phantomPlace", phantom: 3, side: "can" });
+  assert.deepEqual([phantomValue(3, PHANTOM_MAX_RANK, "can"), phantomValue(3, PHANTOM_MAX_RANK, "khon"), phantomValue(3, PHANTOM_MAX_RANK), phantomValue(1, PHANTOM_MAX_RANK, "can")], [330, 247, 165, 4_950]);
+
+  // Only a worn soul composed to level 5, with life, wakes them.
+  const stats = () => { const command = equipmentCombatCommand(state, 0); return [command.stats.attack.ice, command.stats.channelRates?.dealt?.ice]; };
+  const id = putOnSoul(state, { compose: 4 }), [bare] = stats();
+  assert.equal(stats()[1], undefined);
+  find(state, id).soul!.compose = 5;
+  assert.deepEqual(stats(), [bare! + 330, 1_500]);
+  find(state, id).soul!.life = 0;
+  assert.deepEqual(stats(), [bare, undefined]);
+});
+
+test("phantoms change the damage of their own channel", () => {
+  const stats = (changes: Partial<CombatStats>): CombatStats => ({ attack: { ...ZERO, ice: 1_000, fire: 1_000 }, defense: ZERO, penetration: { ice: 0, fire: 0, mystic: 0, poison: 0 },
+    accuracy: 1, evasion: 1, critical: 1, criticalDefense: 1, ...changes });
+  const top = PHANTOM_MAX_RANK, traits = { external: 1, internal: 1, ice: 1, fire: 1, mystic: 1, poison: 1 };
+  const hit = (attacker: CombatStats, defender: CombatStats) => calculateCombatDamage(attacker, defender, traits, { kind: "damage", recipient: "dummy" }, false).channels;
+  const dealt = stats({ channelRates: phantomRates({ ranks: { 3: top }, can: 3 }) }), taken = stats({ channelRates: phantomRates({ ranks: { 3: top }, khon: 3 }) });
+  assert.deepEqual([hit(dealt, stats({})).ice, hit(dealt, stats({})).fire], [1_150, 1_000]);
+  assert.deepEqual([hit(stats({}), taken).ice, hit(dealt, taken).ice], [850, 1_000]);
+  for (const bad of [{ ranks: { 7: 0 } }, { ranks: { 1: 110 } }, { ranks: {}, can: 1 }, { ranks: { 1: 0 }, can: 1, khon: 1 }, { ranks: { 1: 0 }, day: "2026-12-27", tries: 1, wins: 2 }, []]) assert.ok(!validPhantoms(bad));
+});
+
 test("each action needs its own NPC and has a network form", () => {
   const state = rich();
   for (const [action, name] of [[{ type: "refineAptitude", itemId: "item-1" }, /Phong Hồ Tử/], [{ type: "engravingRaise", itemId: "item-1" }, /Trương Hàng Long/],
-    [{ type: "soulStudy", itemId: "item-1" }, /Vũ Đồng/]] as const) refused(state, action, name, {} as typeof near);
-  const parse = (intent: object) => parseGameMessage(JSON.stringify({ type: "action", id: 1, action: { type: "equipment", intent } }));
-  for (const bad of [{ type: "refineEnhance", itemId: "item-1", target: 10, tries: 1 }, { type: "soulSkillUp", itemId: "item-1", slot: 3 }]) assert.equal(parse(bad), null);
+    [{ type: "soulStudy", itemId: "item-1" }, /Vũ Đồng/], [{ type: "phantomAdvance", phantom: 1 }, /Vũ Đồng/]] as const) refused(state, action, name, {} as typeof near);
+  const parse = (intent: object) => parseGameMessage({ type: "action", seq: 1, id: "00000000-0000-4000-8000-000000000001", action: { type: "equipment", intent } });
+  for (const good of [{ type: "phantomRaise", phantom: 6, tries: 100 }, { type: "phantomPlace", phantom: 1, side: null }, { type: "phantomPlace", phantom: 1, side: "khon" }, { type: "phantomDust", product: "sand", count: 10 },
+    { type: "soulQuick", product: SOUL_STONES[1].itemId, count: 1 }, { type: "soulGrowth", itemId: "item-1", fine: false, tries: 1 }]) assert.ok(parse(good), good.type);
+  for (const bad of [{ type: "phantomAdvance", phantom: 7 }, { type: "phantomPlace", phantom: 1, side: "both" }, { type: "refineEnhance", itemId: "item-1", target: 10, tries: 1 }, { type: "soulSkillUp", itemId: "item-1", slot: 3 }]) assert.equal(parse(bad), null);
 });
 
 const ZERO = { external: 0, internal: 0, ice: 0, fire: 0, mystic: 0, poison: 0 };
@@ -288,6 +365,13 @@ test("soul skills work only while the soul that knows them is worn", () => {
   }
 });
 
+test("a blow that lands is counted once", () => {
+  const state = { ...fight(), unreadStrikes: 0 };
+  assert.equal(strike(state, SOUL_COMBAT_SKILLS[0].id).unreadStrikes, 0);
+  const worn = { ...fight({}, soulEffectIds({ ...newSoul(), level: 90, skills: [{ id: 1361, level: 1 }, { id: SOUL_COMBAT_SKILLS[0].id, level: 1 }, { id: SOUL_COMBAT_SKILLS.at(-1)!.id, level: 1 }] })), unreadStrikes: 0 };
+  assert.equal(strike(worn, SOUL_COMBAT_SKILLS.at(-1)!.id).unreadStrikes, 1);
+});
+
 test("engravings and features change damage and reach", () => {
   const first = engravedSkillId(0, "skill1"), base = damage(strike(fight(), first));
   assert.ok(base > 0);
@@ -303,6 +387,19 @@ test("engravings and features change damage and reach", () => {
   const reach = skillReach(fight({ features: { 15: 2 } }), skill);
   assert.ok(skill.range.max < 0 || skill.range.max >= 15 || reach === Math.min(15, skill.range.max + 2));
   for (const feature of Object.values(ENGRAVING_FEATURES)) for (const value of feature.values) assert.doesNotMatch(feature.text(value / feature.divisor), /undefined|NaN/);
+});
+
+test("500 blows take one point of life from the worn soul", async () => {
+  const made = initialWorld({ ...defaultLuoyangAppearance("male"), name: "Thử" }, 1_800_000_000_000);
+  const id = putOnSoul(made.equipment, { level: 50, life: 10 });
+  const world = new GameWorld(made.state, made.equipment, await loadWorldGeometry());
+  // Reaches past the walls of the class: no public call lands hundreds of blows quickly.
+  const inside = world as unknown as { soulHits: number; wearSoul(): void };
+  for (const [hits, life, rest] of [[500, 9, 0], [1_250, 7, 250]]) {
+    inside.soulHits = hits;
+    inside.wearSoul();
+    assert.deepEqual([find(world.equipment, id).soul!.life, inside.soulHits], [life, rest]);
+  }
 });
 
 test("the three NPCs stand where a player can reach them", async () => {

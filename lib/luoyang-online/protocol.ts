@@ -8,6 +8,7 @@ import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type Co
 import { TATTOO_FEED_MAX } from "../lac-duong-combat/dragon-tattoo";
 import { ENGRAVING_MAX_COUNT } from "../lac-duong-combat/engraving";
 import { SOUL_FEED_MAX, SOUL_SLOT_MAX_TRIES } from "../lac-duong-combat/martial-soul";
+import { PHANTOM_DAILY_TRIES } from "../lac-duong-combat/phantom-soul";
 import { ENHANCE_MAX, ENHANCE_MAX_TRIES } from "../lac-duong-combat/refinement";
 import { HIDDEN_WEAPON_MAX_TRIES } from "../lac-duong-combat/hidden-weapon";
 import { TOKEN_JEWEL_MAX_LEVEL, TOKEN_MATERIAL_STACK, TOKEN_MAX_TRIES } from "../lac-duong-combat/command-token";
@@ -296,12 +297,17 @@ const equipmentFields = {
   soulForget: { itemId: field(id), family: field(id) },
   soulRaise: { itemId: field(id), family: field(id) },
   soulStone: { material: field(numericId), count: field(integer(1, 99)) },
+  soulQuick: { product: field(numericId), count: field(integer(1, 99)) },
   soulStudy: { itemId: field(id) },
   soulSkillUp: { itemId: field(id), slot: field(integer(0, 2)) },
   soulReroll: { itemId: field(id) },
   soulLife: { itemId: field(id) },
-  soulGrowth: { itemId: field(id), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
+  soulGrowth: { itemId: field(id), fine: field(boolean), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
   soulFeed: { itemId: field(id), material: field(oneOf("shard1", "shard2", "shard3")), count: field(integer(1, SOUL_FEED_MAX)) },
+  phantomAdvance: { phantom: field(integer(1, 6)) },
+  phantomRaise: { phantom: field(integer(1, 6)), tries: field(integer(1, PHANTOM_DAILY_TRIES)) },
+  phantomPlace: { phantom: field(integer(1, 6)), side: field(oneOf("can", "khon", null)) },
+  phantomDust: { product: field(oneOf("sand", "stone")), count: field(integer(1, 99)) },
 } satisfies Record<EquipmentIntent["type"], Fields>;
 
 const recovery: Validator = value => exact(value, {

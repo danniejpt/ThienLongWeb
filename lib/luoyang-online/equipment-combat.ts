@@ -3,8 +3,9 @@ import { tokenEffectId } from "../lac-duong-combat/command-token";
 import { hiddenWeaponEffectIds } from "../lac-duong-combat/hidden-weapon";
 import { engravedSkillId, engravingSkill } from "../lac-duong-combat/engraving";
 import { soulEffectIds } from "../lac-duong-combat/martial-soul";
+import { phantomRates } from "../lac-duong-combat/phantom-soul";
 import { EQUIPMENT_EFFECTS } from "../lac-duong-combat/equipment-effects";
-import { GEM_ITEMS, getCharacterStats, wornFeatures, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
+import { activePhantoms, GEM_ITEMS, getCharacterStats, wornFeatures, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 
 const GEM_TRAINING_POINTS = [0, 1, 2, 4, 7, 10, 15, 20, 30, 50];
 
@@ -31,6 +32,7 @@ export function equipmentCombatCommand(equipment: EquipmentState, schoolId: numb
   }))];
   // Features 4 and 5 are already part of the totals.
   const features = Object.fromEntries(Object.entries(wornFeatures(equipment)).filter(([id]) => id !== "4" && id !== "5"));
+  const phantoms = activePhantoms(equipment), channelRates = phantoms && phantomRates(phantoms);
   // Only a necklace takes an engraving that strengthens a skill.
   const engraving = equipment.equipped[7]?.engraving, engraved = schoolId !== null && engraving ? engravingSkill(engraving) : undefined;
   return {
@@ -46,6 +48,7 @@ export function equipmentCombatCommand(equipment: EquipmentState, schoolId: numb
         mystic: stats.mysticResistanceReduction, poison: stats.poisonResistanceReduction },
       ...(floor && { resistanceFloor: floor }),
       ...(Object.keys(features).length > 0 && { features }),
+      ...(channelRates && { channelRates }),
       ...(engraved && { engravedSkill: { skillId: engravedSkillId(schoolId!, engraved.skill), [engraved.skill === "skill1" ? "flat" : "percent"]: engraved.value } }),
       accuracy: stats.accuracy, evasion: stats.evasion,
       critical: stats.criticalAttack, criticalDefense: stats.criticalDefense,

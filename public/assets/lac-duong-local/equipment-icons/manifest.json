@@ -3656,6 +3656,88 @@
       "modulate": {
         "hue": 250
       }
+    },
+    "CircularTaskTool8_8.png": {
+      "crop": [
+        192,
+        64,
+        256,
+        128
+      ]
+    },
+    "CircularTaskTool20_1.png": {
+      "crop": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "CircularTaskTool20_2.png": {
+      "crop": [
+        64,
+        0,
+        128,
+        64
+      ]
+    },
+    "CircularTaskTool20_3.png": {
+      "crop": [
+        128,
+        0,
+        192,
+        64
+      ]
+    },
+    "Wuhun4_5.png": {
+      "crop": [
+        0,
+        64,
+        64,
+        128
+      ]
+    },
+    "HuyenHon1.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "saturation": 0.25,
+        "brightness": 1.35
+      }
+    },
+    "HuyenHon2.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "hue": 20,
+        "saturation": 1.5
+      }
+    },
+    "HuyenHon3.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "hue": 170,
+        "saturation": 1.5
+      }
+    },
+    "HuyenHon4.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "hue": 330,
+        "saturation": 1.9
+      }
+    },
+    "HuyenHon5.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "hue": 240,
+        "saturation": 1.5
+      }
+    },
+    "HuyenHon6.png": {
+      "from": "Wuhun4_5",
+      "modulate": {
+        "hue": 80,
+        "saturation": 1.6
+      }
     }
   }
 }

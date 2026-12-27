@@ -66,6 +66,10 @@ export function calculateCombatDamage(
   }
 
   const flat = multiplier * Math.max(0, snapshotRound(adjustedImpactValue(effect.flat ?? 0)));
+  for (const channel of DAMAGE_CHANNELS) {
+    const rate = (attacker.channelRates?.dealt?.[channel] ?? 0) - (defender.channelRates?.taken?.[channel] ?? 0);
+    if (rate) channels[channel] = Math.round(channels[channel] * (10_000 + Math.max(-10_000, rate)) / 10_000);
+  }
   for (const channel of defender.immune ?? []) channels[channel] = 0;
   const total = DAMAGE_CHANNELS.reduce((sum, channel) => sum + channels[channel], flat);
   return { channels, flat, total };

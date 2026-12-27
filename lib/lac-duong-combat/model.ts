@@ -1,3 +1,4 @@
+import type { ChannelRates } from "./phantom-soul";
 import type { ActiveTrap, TrapDetonation, TrapPlacement } from "./traps";
 
 export type DamageChannel = "external" | "internal" | "ice" | "fire" | "mystic" | "poison";
@@ -68,6 +69,8 @@ export interface CombatStats {
   features?: Readonly<Record<number, number>>;
   /** The skill a necklace engraving strengthens: by points of damage or by percent. */
   engravedSkill?: Readonly<{ skillId: number; flat?: number; percent?: number }>;
+  /** What phantom souls change in the damage this fighter deals and takes. */
+  channelRates?: ChannelRates;
   /** Channels that do no damage to this fighter. */
   immune?: readonly DamageChannel[];
 }
@@ -457,6 +460,8 @@ export interface CombatState {
   events: CombatEvent[];
   unreadEvents?: CombatEvent[];
   unreadSupport?: PeerSupport[];
+  /** Blows of this player that landed and were not counted yet. */
+  unreadStrikes?: number;
   nextId: number;
   randomSeed: number;
   mobTurn?: { id: MobRecipient; controlUntil: number; tuning: MobCombatTuning };

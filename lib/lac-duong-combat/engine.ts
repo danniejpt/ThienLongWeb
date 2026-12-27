@@ -1043,7 +1043,10 @@ function applyEffects(
   }
   for (const [target, landed] of hit) {
     if (landed) {
-      if (damagingHits.has(target)) gainRage(state, "player", "hit");
+      if (damagingHits.has(target)) {
+        gainRage(state, "player", "hit");
+        if (state.unreadStrikes !== undefined) state.unreadStrikes++;
+      }
       if (hitPresentation) appendEvent(state, { kind: "impact", target, skillId, label: skill.name });
       for (const instance of onHit) {
         const { onHit: proc, attackChain: stages } = instance.status;

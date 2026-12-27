@@ -28,10 +28,12 @@ import { ADVANCE_FEE, ADVANCE_LEVEL, ADVANCE_TOOL_ITEMS, advanceCap, advanceLeft
   FEATURE_STEPS, fitsEngraving, temperEngraving, USABLE_FEATURES, validEngraving, validFeatures, type EngravingData, type EngravingFeatures } from "@/lib/lac-duong-combat/engraving";
 import { APTITUDE_STATS, aptitudeFee, ENHANCE_MAX, ENHANCE_MAX_TRIES, ENHANCE_STEPS, enhanceTransferFee, REFINE_MATERIALS, refinedBase, rollAptitude, validAptitude,
   validEnhance } from "@/lib/lac-duong-combat/refinement";
-import { growSoul, isSoul, newSoul, rollSoulGrowth, rollSoulSkill, SOUL_BEADS, SOUL_COMPOSE_FEE, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL,
-  SOUL_LIFE_KILLS, SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS, SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, SOUL_RENEW_FEE, SOUL_SHARD_EXP, SOUL_SKILL_LEVELS, SOUL_SKILL_MAX, SOUL_SLOT,
-  SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead, soulComposeRecipe, soulExpLeft, soulLineFee, soulPassivePercent, soulSkill, soulSkillFee, soulSlotStep, soulStats,
+import { growSoul, isSoul, newSoul, rollSoulGrowth, rollSoulSkill, SOUL_BEADS, SOUL_FEED_MAX, SOUL_FORGET_FEE, SOUL_KNB, SOUL_LEARN_FEE, SOUL_LEVEL,
+  SOUL_LINE_MAX, SOUL_LINES, SOUL_MATERIALS, SOUL_MAX_COMPOSE, SOUL_MAX_LIFE, SOUL_RENEW_FEE, SOUL_SHARD_EXP, SOUL_SKILL_LEVELS, SOUL_SKILL_MAX, SOUL_SLOT,
+  SOUL_SLOT_MAX_TRIES, SOUL_STONES, SOUL_STUDY_FEES, soulBead, soulComposeFee, soulComposeRecipe, soulExpLeft, soulLineFee, soulPassivePercent, soulQuickRecipe, soulSkill, soulSkillFee, soulSlotStep, soulStats,
   soulStone, SOULS, validSoul, type SoulData } from "@/lib/lac-duong-combat/martial-soul";
+import { PHANTOM_COMPOSE, PHANTOM_DAILY_TRIES, PHANTOM_DUST, PHANTOM_DUST_RECIPES, PHANTOM_LEVEL, PHANTOM_MAX_RANK, PHANTOM_SHARDS, PHANTOM_UNLOCK, phantomChance, phantomCost,
+  phantomFull, phantomGrade, phantomLevel, PHANTOMS, phantomStats, phantomToday, validPhantoms, type PhantomData, type PhantomSide } from "@/lib/lac-duong-combat/phantom-soul";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
 import type { CombatState, Elements } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
@@ -166,6 +168,7 @@ export type EquipmentState = {
   tokenSkills?: number[];
   /** The level learned of each engraving feature. */
   engravingFeatures?: EngravingFeatures;
+  phantoms?: PhantomData;
 };
 
 export type EquipmentAction = (
@@ -239,12 +242,17 @@ export type EquipmentAction = (
   | { type: "soulForget"; itemId: string; family: string }
   | { type: "soulRaise"; itemId: string; family: string }
   | { type: "soulStone"; material: number; count: number }
+  | { type: "soulQuick"; product: number; count: number }
   | { type: "soulStudy"; itemId: string }
   | { type: "soulSkillUp"; itemId: string; slot: number }
   | { type: "soulReroll"; itemId: string }
   | { type: "soulLife"; itemId: string }
-  | { type: "soulGrowth"; itemId: string; tries: number }
+  | { type: "soulGrowth"; itemId: string; fine: boolean; tries: number }
   | { type: "soulFeed"; itemId: string; material: keyof typeof SOUL_SHARD_EXP; count: number }
+  | { type: "phantomAdvance"; phantom: number }
+  | { type: "phantomRaise"; phantom: number; tries: number }
+  | { type: "phantomPlace"; phantom: number; side: PhantomSide | null }
+  | { type: "phantomDust"; product: keyof typeof PHANTOM_DUST_RECIPES; count: number }
 ) & { expectedRevision?: number };
 
 export type ShopOffer = {
@@ -455,7 +463,8 @@ const UPGRADE_MATERIALS: readonly (readonly [Exclude<Material["service"], "socke
   ["token", Object.values(TOKEN_MATERIALS)], ["hiddenWeapon", Object.values(HIDDEN_WEAPON_MATERIALS)], ["tattoo", Object.values(TATTOO_MATERIALS)],
   ["refine", Object.values(REFINE_MATERIALS)],
   ["engraving", [...Object.values(ENGRAVING_MATERIALS), ...ENGRAVING_BLUEPRINTS, ...ENGRAVING_PRODUCTS, ...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS]],
-  ["soul", [...Object.values(SOUL_MATERIALS), ...Object.values(SOUL_LINES).map(({ book }) => book), ...SOUL_STONES, ...SOUL_BEADS]],
+  ["soul", [...Object.values(SOUL_MATERIALS), ...Object.values(SOUL_LINES).map(({ book }) => book), ...SOUL_STONES, ...SOUL_BEADS,
+    ...Object.values(PHANTOM_DUST), ...PHANTOM_SHARDS]],
 ];
 export const MATERIAL_ITEMS: ReadonlyMap<number, Material> = new Map(
   Object.values(gemCatalog.socketMaterials).flatMap<[number, Material]>(item => {
@@ -658,6 +667,12 @@ function addMastery(stats: Stats, stat: string, percent: number) {
 export const wornFeatures = (state: Pick<EquipmentState, "equipped" | "engravingFeatures">) =>
   activeFeatures(Object.values(state.equipped).map(item => item?.engraving), state.engravingFeatures);
 
+/** Phantoms work only through a worn martial soul that has life and is composed far enough. */
+export function activePhantoms({ character, equipped, phantoms }: Pick<EquipmentState, "character" | "equipped" | "phantoms">) {
+  const soul = equipped[SOUL_SLOT]?.soul;
+  return character.level >= PHANTOM_LEVEL && soul && soul.life > 0 && soul.compose >= PHANTOM_COMPOSE ? phantoms : undefined;
+}
+
 export function getCharacterStats(state: EquipmentState, schoolId?: number | null): Stats {
   const totals = Object.fromEntries(Object.keys(STAT_LABELS).map(stat => [stat, 0]));
   Object.assign(totals, BASE_STATS);
@@ -704,6 +719,9 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
     totals.maxHpPercent += EQUIPMENT_EFFECTS[equipment.itemId]?.maxHpPercent ?? 0;
     if (template?.fixedStats) collectStats(primaryBonuses, itemStats);
   }
+
+  const phantoms = activePhantoms(state);
+  if (phantoms) collectStats(totals, phantomStats(phantoms));
 
   const [hp, mp, external, internal, externalDefense, internalDefense, accuracy, evasion, critical, criticalDefense] =
     schoolAttributeRates[schoolId ?? -1] ?? [5500, 2900, 507, 507, 507, 507, 750, 250, 5, 5];
@@ -839,15 +857,16 @@ export const UPGRADE_BUNDLES = [
   [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100], [REFINE_MATERIALS.essence, 100],
   [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.spiritSilk, 500], [ENGRAVING_MATERIALS.featurePaint, 60],
   ...ADVANCE_TOOL_ITEMS.map(tool => [tool, 1] as const), ...FEATURE_BOOKS.map(book => [book, 10] as const),
-  [SOUL_MATERIALS.fineArrow, 20], [SOUL_MATERIALS.growth, 20], [SOUL_BEADS[3], 2], [SOUL_BEADS[4], 1],
+  [SOUL_MATERIALS.fineArrow, 20], [SOUL_MATERIALS.fineGrowth, 20], [SOUL_BEADS[3], 2], [SOUL_BEADS[4], 1],
+  [PHANTOM_DUST.sand, 100], [PHANTOM_DUST.stone, 100], ...PHANTOM_SHARDS.map(shard => [shard, 200] as const),
   ...SOUL_STONES.filter(({ level }) => level >= 7).map(stone => [stone, 1] as const),
 ] as const;
 /** Bundles of one group are together as likely as one of the first eleven kinds. */
 const BUNDLE_GROUPS: readonly (readonly (typeof UPGRADE_BUNDLES[number])[])[] = (() => {
-  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES].map(({ itemId }) => itemId));
+  const single = new Set<number>([...ADVANCE_TOOL_ITEMS, ...FEATURE_BOOKS, ...SOUL_STONES, ...PHANTOM_SHARDS].map(({ itemId }) => itemId));
   const of = (items: readonly { itemId: number }[]) => UPGRADE_BUNDLES.filter(([bundle]) => items.some(({ itemId }) => itemId === bundle.itemId));
   return [...UPGRADE_BUNDLES.filter(([bundle]) => !single.has(bundle.itemId)).map(bundle => [bundle]), of(ADVANCE_TOOL_ITEMS), of(ADVANCE_TOOL_ITEMS), of(FEATURE_BOOKS), of(FEATURE_BOOKS),
-    of(SOUL_STONES), of(SOUL_STONES)];
+    of(SOUL_STONES), of(SOUL_STONES), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS), of(PHANTOM_SHARDS)];
 })();
 export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" }> {
   const group = BUNDLE_GROUPS[randomInt(0, BUNDLE_GROUPS.length - 1, random)];
@@ -1089,13 +1108,13 @@ export function trainWornHiddenWeapon(state: EquipmentState, exp: number, random
   return { state: next, levels: weapon.level - worn.level };
 }
 
-/** The worn soul learns from kills and loses life with them. */
-export function trainWornSoul(state: EquipmentState, exp: number, kills: number) {
+/** The worn soul learns from kills and loses life with the blows it strikes. */
+export function trainWornSoul(state: EquipmentState, exp: number, wear: number) {
   const worn = state.equipped[SOUL_SLOT]?.soul;
   if (!worn || worn.life <= 0) return;
   const next = structuredClone(state), soul = next.equipped[SOUL_SLOT]!.soul!;
   growSoul(soul, Math.max(0, Math.trunc(exp)), state.character.level);
-  soul.life = Math.max(0, soul.life - kills);
+  soul.life = Math.max(0, soul.life - wear);
   next.revision++;
   return { state: next, changed: soul.level !== worn.level || soul.life === 0 };
 }
@@ -1128,7 +1147,8 @@ export function applyEquipmentAction(
   action: EquipmentAction,
   context: { nearGemNpc?: boolean; nearTokenNpc?: boolean; nearHiddenWeaponNpc?: boolean; nearTattooNpc?: boolean;
     nearRefineNpc?: boolean; nearEngravingNpc?: boolean; nearSoulNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
-    random?: () => number; combat?: CombatState; schoolId?: number | null } = {},
+    /** The day in Việt Nam, for limits that start again each day. */
+    day?: string; random?: () => number; combat?: CombatState; schoolId?: number | null } = {},
 ): ActionOutcome {
   const reject = (message: string) => ({ state, ok: false, message });
   if (action.expectedRevision !== undefined && state.revision !== action.expectedRevision) {
@@ -1790,10 +1810,16 @@ export function applyEquipmentAction(
       return ok ? accept(message) : reject(message);
     }
 
-    case "soulCompose": case "soulSlot": case "soulLearn": case "soulForget": case "soulRaise": case "soulStone": case "soulStudy": case "soulSkillUp": case "soulReroll":
+    case "soulCompose": case "soulSlot": case "soulLearn": case "soulForget": case "soulRaise": case "soulStone": case "soulQuick": case "soulStudy": case "soulSkillUp": case "soulReroll":
     case "soulLife": case "soulGrowth": case "soulFeed": {
       if (!context.nearSoulNpc) return reject(SOUL_FAR);
       const { ok, message } = improveSoul(draft, action, context.random ?? Math.random);
+      return ok ? accept(message) : reject(message);
+    }
+
+    case "phantomAdvance": case "phantomRaise": case "phantomPlace": case "phantomDust": {
+      if (!context.nearSoulNpc) return reject(SOUL_FAR);
+      const { ok, message } = improvePhantom(draft, action, context.random ?? Math.random, context.day);
       return ok ? accept(message) : reject(message);
     }
   }
@@ -2199,6 +2225,15 @@ function improveSoul(draft: EquipmentState, action: ActionOf<"soul">, random: ()
     if (!addStack(draft, "material", recipe.result.itemId, action.count, false)) return refuse(insufficientBagSpace("materials"));
     return done(`Đã hợp thành ${action.count} ${recipe.result.name}.`);
   }
+  if (action.type === "soulQuick") {
+    const recipe = soulQuickRecipe(action.product);
+    if (!recipe || !Number.isInteger(action.count) || action.count < 1 || action.count > STACK_LIMIT) return refuse("Nguyên liệu này không hợp thành được.");
+    const { result, source, count, fee } = recipe;
+    if (!spendMaterial(draft, source, count * action.count)) return refuse(lackingItem(source, count * action.count));
+    if (!spendGold(draft, fee * action.count)) return refuse(NO_GOLD);
+    if (!addStack(draft, "material", result.itemId, action.count, false)) return refuse(insufficientBagSpace("materials"));
+    return done(`Đã hợp thành ${action.count} ${result.name}.`);
+  }
   const item = findOwnEquipment(draft, action.itemId), soul = item?.soul;
   if (!item || !soul) return refuse(SOUL_MISSING);
   switch (action.type) {
@@ -2208,7 +2243,7 @@ function improveSoul(draft: EquipmentState, action: ActionOf<"soul">, random: ()
       if (action.foodId === action.itemId || food?.item.kind !== "equipment" || !food.item.soul || food.item.locked) return refuse("Hãy chọn một Võ Hồn khác đang mở khóa trong Tay nải.");
       if (food.item.soul.compose !== soul.compose) return refuse("Hai Võ Hồn phải cùng cấp hợp thành.");
       if (food.item.sockets.some(gem => gem !== null)) return refuse("Hãy tháo bảo thạch khỏi Võ Hồn đó trước.");
-      if (!spendGold(draft, SOUL_COMPOSE_FEE)) return refuse(NO_GOLD);
+      if (!spendGold(draft, soulComposeFee(soul.compose))) return refuse(NO_GOLD);
       food.slots[food.index] = null;
       item.bound ||= food.item.bound;
       soul.compose++;
@@ -2288,15 +2323,15 @@ function improveSoul(draft: EquipmentState, action: ActionOf<"soul">, random: ()
     }
     case "soulGrowth": {
       if (!validTries(action.tries)) return refuse("Số lần không hợp lệ.");
-      const before = soul.growth;
+      const before = soul.growth, stone = action.fine ? material.fineGrowth : material.growth;
       let used = 0;
       while (used < action.tries && soul.growth < 900) {
-        if (draft.wallet.gold < SOUL_RENEW_FEE || !spendMaterial(draft, material.growth, 1)) break;
+        if (draft.wallet.gold < SOUL_RENEW_FEE || !spendMaterial(draft, stone, 1)) break;
         spendGold(draft, SOUL_RENEW_FEE);
         used++;
-        soul.growth = Math.max(soul.growth, rollSoulGrowth(random));
+        soul.growth = Math.max(soul.growth, rollSoulGrowth(action.fine, random));
       }
-      if (!used) return refuse(before >= 900 ? "Độ trưởng thành đã đạt mức cao nhất." : materialCount(draft, material.growth) ? NO_GOLD : lackingItem(material.growth, 1));
+      if (!used) return refuse(before >= 900 ? "Độ trưởng thành đã đạt mức cao nhất." : materialCount(draft, stone) ? NO_GOLD : lackingItem(stone, 1));
       return done(soul.growth > before ? `Độ trưởng thành tăng từ ${before} lên ${soul.growth} sau ${used} lần tẩy.` : `${used} lần tẩy chưa ra mức cao hơn ${before}. Mức cũ được giữ nguyên.`);
     }
     case "soulFeed": {
@@ -2310,6 +2345,66 @@ function improveSoul(draft: EquipmentState, action: ActionOf<"soul">, random: ()
       return done(`Đã dùng ${count} ${shard.name}. Võ Hồn đang ở cấp ${soul.level}.`);
     }
   }
+}
+
+function improvePhantom(draft: EquipmentState, action: ActionOf<"phantom">, random: () => number, day: string | undefined): Improvement {
+  if (action.type === "phantomDust") {
+    const recipe = Object.hasOwn(PHANTOM_DUST_RECIPES, action.product) ? PHANTOM_DUST_RECIPES[action.product] : undefined;
+    if (!recipe || !Number.isInteger(action.count) || action.count < 1 || action.count > STACK_LIMIT) return refuse("Số lượng không hợp lệ.");
+    const { dust, [action.product]: result } = PHANTOM_DUST;
+    if (!spendMaterial(draft, dust, recipe.count * action.count)) return refuse(lackingItem(dust, recipe.count * action.count));
+    if (!spendGold(draft, recipe.fee * action.count)) return refuse(NO_GOLD);
+    if (!addStack(draft, "material", result.itemId, action.count, false)) return refuse(insufficientBagSpace("materials"));
+    return done(`Đã hợp thành ${action.count} ${result.name}.`);
+  }
+  if (draft.character.level < PHANTOM_LEVEL) return refuse(`Nhân vật cần đạt cấp ${PHANTOM_LEVEL}.`);
+  const phantom = Object.hasOwn(PHANTOMS, action.phantom) ? PHANTOMS[action.phantom] : undefined;
+  if (!phantom) return refuse("Huyễn Hồn không hợp lệ.");
+  const data: PhantomData = draft.phantoms ??= { ranks: {} }, { id, name, shard } = phantom, rank = data.ranks[id];
+  if (action.type === "phantomAdvance") {
+    if (rank === undefined) {
+      if (!spendMaterial(draft, shard, PHANTOM_UNLOCK.shards)) return refuse(lackingItem(shard, PHANTOM_UNLOCK.shards));
+      if (!spendGold(draft, PHANTOM_UNLOCK.fee)) return refuse(NO_GOLD);
+      data.ranks[id] = 0;
+      return done(`Đã kích hoạt Huyễn Hồn ${name}.`);
+    }
+    if (rank >= PHANTOM_MAX_RANK) return refuse("Huyễn Hồn này đã đạt bậc cao nhất.");
+    if (!phantomFull(rank)) return refuse("Huyễn Hồn cần đạt cấp 10 mới thăng bậc được.");
+    const { count, fee } = phantomCost(id, rank);
+    if (!spendMaterial(draft, shard, count)) return refuse(lackingItem(shard, count));
+    if (!spendGold(draft, fee)) return refuse(NO_GOLD);
+    data.ranks[id] = rank + 1;
+    return done(`${name} đã thăng lên bậc ${phantomGrade(rank + 1)}.`);
+  }
+  if (rank === undefined) return refuse("Hãy kích hoạt Huyễn Hồn này trước.");
+  if (action.type === "phantomPlace") {
+    if (data.can === id) delete data.can;
+    if (data.khon === id) delete data.khon;
+    if (action.side === null) return done(`Đã gỡ ${name}.`);
+    if (action.side !== "can" && action.side !== "khon") return refuse("Vị trí không hợp lệ.");
+    data[action.side] = id;
+    return done(`Đã đặt ${name} vào vị ${action.side === "can" ? "Càn" : "Khôn"}.`);
+  }
+  if (!day || !Number.isInteger(action.tries) || action.tries < 1 || action.tries > PHANTOM_DAILY_TRIES) return refuse("Số lần không hợp lệ.");
+  if (phantomFull(rank)) return refuse(rank >= PHANTOM_MAX_RANK ? "Huyễn Hồn này đã đạt cấp cao nhất." : "Huyễn Hồn đã đạt cấp 10. Hãy thăng bậc.");
+  let { tries, wins } = phantomToday(data, day), now = rank, used = 0;
+  if (tries >= PHANTOM_DAILY_TRIES) return refuse(`Hôm nay đã nâng cấp đủ ${PHANTOM_DAILY_TRIES} lần. Hãy quay lại vào ngày mai.`);
+  const { material, count, fee } = phantomCost(id, rank);
+  while (used < action.tries && tries < PHANTOM_DAILY_TRIES && !phantomFull(now)) {
+    const cost = phantomCost(id, now);
+    if (draft.wallet.gold < cost.fee || !spendMaterial(draft, cost.material, cost.count)) break;
+    spendGold(draft, cost.fee);
+    used++;
+    tries++;
+    if (random() * 100 < phantomChance(wins)) {
+      wins++;
+      now++;
+    }
+  }
+  if (!used) return refuse(draft.wallet.gold < fee ? NO_GOLD : lackingItem(material, count));
+  data.ranks[id] = now;
+  Object.assign(data, { day, tries, wins });
+  return done(now > rank ? `${name} đạt cấp ${phantomLevel(now)} sau ${used} lần nâng.` : `${used} lần nâng chưa thành công.`);
 }
 
 function isCount(value: unknown): value is number {
@@ -2425,6 +2520,7 @@ function validateSavedState(data: unknown): data is EquipmentState {
     !state.tokenSkills.every(skill => skill > TOKEN_FREE_SKILLS && TOKEN_SKILLS.has(skill)))) return false;
 
   if (state.engravingFeatures !== undefined && !validFeatures(state.engravingFeatures)) return false;
+  if (state.phantoms !== undefined && !validPhantoms(state.phantoms)) return false;
 
   const instanceIds = new Set<string>();
   function addToIds(item: BagItem) {
