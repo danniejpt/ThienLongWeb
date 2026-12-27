@@ -171,3 +171,10 @@
   overflow-wrap: break-word;
   color: #fff263;
 }
+.ld-super-tooltip-token-jewel { display: flex; align-items: center; gap: 3px; color: #9b8d61; }
+.ld-super-tooltip-token-jewel[data-color="red"] { color: #ff6060; }
+.ld-super-tooltip-token-jewel[data-color="green"] { color: #30f060; }
+.ld-super-tooltip-token-jewel[data-color="blue"] { color: #43dbff; }
+.ld-super-tooltip-token-jewel[data-color="yellow"] { color: #ffff66; }
+.ld-super-tooltip-token-title { color: #ff66ff; }
+.ld-super-tooltip-token-line { color: #30f060; }

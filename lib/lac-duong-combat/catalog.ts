@@ -1,5 +1,7 @@
 import rankSource from "../../research/lac-duong-skills/skill-rank-16.json";
 import { BASIC_STEALTH } from "./basic-skills";
+import { HIDDEN_WEAPON_SKILLS } from "./hidden-weapon";
+import { schoolAttributeRates } from "./school-attributes";
 import impactSource from "./snapshot-effects.json";
 import { snapshotRound } from "./math";
 import { trapSourceRows } from "./traps";
@@ -111,17 +113,6 @@ const skillCollections: Record<number, readonly number[]> = {
 };
 
 
-export const schoolAttributeRates = [
-  [7000, 2500, 761, 380, 825, 571, 650, 200, 4, 4],
-  [5600, 2000, 825, 444, 571, 444, 750, 300, 6, 6],
-  [6000, 2000, 761, 380, 761, 507, 800, 400, 6, 6],
-  [4400, 3200, 444, 888, 444, 761, 700, 250, 5, 5],
-  [5000, 4000, 380, 761, 507, 825, 750, 200, 4, 4],
-  [5200, 3600, 444, 761, 444, 888, 600, 300, 6, 6],
-  [5800, 2700, 634, 634, 634, 634, 900, 300, 3, 3],
-  [5500, 2500, 761, 888, 698, 444, 800, 334, 7, 7],
-  [5000, 3600, 444, 761, 507, 825, 750, 400, 5, 5],
-] as const;
 
 const casterParameters = new Set(["instantCaster", "casterImpact", "channelCaster"]);
 const targetParameters = new Set(["instantTarget", "attackImpact", "targetImpact", "channelTarget"]);
@@ -946,6 +937,6 @@ export function getCombatCatalog(): CombatCatalog {
       skills: rankData.skills.filter(row => row.schoolId === id && !advancedTemplateIds.has(row.skillTemplateId)).map(toSkill),
     };
   });
-  catalog = { schools, basicSkills: [BASIC_STEALTH] };
+  catalog = { schools, basicSkills: [BASIC_STEALTH, ...HIDDEN_WEAPON_SKILLS] };
   return catalog;
 }

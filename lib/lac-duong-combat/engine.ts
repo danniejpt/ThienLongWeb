@@ -1,3 +1,5 @@
+import { TOKEN_COOLDOWN_KEY, TOKEN_SKILL_CHANCE, tokenSkillEffect } from "./command-token";
+import { HIDDEN_WEAPON_COMBO_ID, hiddenWeaponSkillEffect, isHiddenWeaponSkill, knowsHiddenWeaponSkill } from "./hidden-weapon";
 import { EQUIPMENT_EFFECTS } from "./equipment-effects";
 import { blindWalkDestination, BLIND_TURN_MS, calculateCombatDamage, DAMAGE_CHANNELS, snapshotCriticalChance,
   snapshotHitChance, snapshotRound } from "./math";
@@ -160,7 +162,7 @@ function copyStats(stats: CombatStats): CombatStats {
 }
 
 function cooldownKey(state: Pick<CombatState, "schoolId">, skill: CombatSkill) {
-  const scope = skill.id === BASIC_STEALTH_ID || skill.id === MOUNT_SKILL.id || skill.id === PET_SUMMON_SKILL.id
+  const scope = skill.id === BASIC_STEALTH_ID || isHiddenWeaponSkill(skill.id) || skill.id === MOUNT_SKILL.id || skill.id === PET_SUMMON_SKILL.id
     ? "basic" : state.schoolId ?? "none";
   return skill.cooldownGroup === null
     ? scope + "/skill/" + skill.id
@@ -211,6 +213,17 @@ export function combatStatsFor(state: CombatState, recipient: Recipient) {
     const reduction = statuses.reduce((sum, { status }) => sum + (status.resistanceReduction?.[channel] ?? 0), 0);
     result.defense[channel] = Math.max(0, result.defense[channel] - reduction);
   }
+  for (const { status } of statuses) {
+    result.accuracy += snapshotRound(result.accuracy * (status.accuracyPercent ?? 0) / 100);
+    result.evasion += snapshotRound(result.evasion * (status.evasionPercent ?? 0) / 100);
+  }
+  const converted = statuses.findLast(({ status }) => status.convertElements)?.status.convertElements;
+  if (converted) {
+    const sum = ELEMENTS.reduce((total, channel) => total + result.attack[channel], 0);
+    for (const channel of ELEMENTS) result.attack[channel] = channel === converted ? sum : 0;
+  }
+  const immune = statuses.flatMap(({ status }) => status.immuneChannels ?? []);
+  if (immune.length) result.immune = immune;
   return result;
 }
 
@@ -451,7 +464,7 @@ function grantStatus(
       ...(status.tickEffects?.length && { target, ...(castTicks && { skillId }) }),
       ...(status.burst && { skillId }),
       absorbRemaining: status.absorb?.amount,
-      remainingSkillUses: status.skillModifier?.uses,
+      remainingSkillUses: status.skillModifier?.uses ?? status.criticalHits,
     },
   ];
   if (turn && recipient === MOB_COMBAT_PLAYER && control && duration !== null) {
@@ -766,8 +779,16 @@ function applyEffects(
   const school = catalog.schools.find(entry => entry.id === state.schoolId);
   const skill = findCombatSkill(catalog, state.schoolId, skillId);
   if (!school && !skill && supportMastery === undefined) return 0;
+  if (skillId !== undefined && effects.some(effect => effect.kind === "hiddenWeapon")) {
+    const cast = state.cast;
+    const learned = hiddenWeaponSkillEffect(state.player.equipmentEffects, skillId, draw, { schoolId: state.schoolId,
+      strike: cast && skill?.intervalMs ? Math.round((state.now - cast.startedAt) / skill.intervalMs) : 0,
+      attack: combatStatsFor(state, "player").attack });
+    effects = effects.flatMap(effect => effect.kind !== "hiddenWeapon" ? [effect] : learned ? [learned] : []);
+  }
   const hit = new Map<Recipient, boolean>();
   const onHit = checkHit ? state.statuses.player.filter(({ status }) => status.onHit) : [];
+  const sureCritical = checkHit ? state.statuses.player.filter(({ status }) => status.criticalHits) : [];
   const attackChain = checkHit ? onHit.find(({ status }) => status.attackChain) : undefined;
   const damagingHits = new Set<Recipient>();
   let damageDone = 0;
@@ -808,8 +829,8 @@ function applyEffects(
           defender.defense.external = 0;
           defender.defense.internal = 0;
         }
-        const critical = !effect.noCritical && draw() * 100 <
-          (modifiers?.criticalChancePercent ?? snapshotCriticalChance(attacker.critical, defender.criticalDefense));
+        const critical = !effect.noCritical && draw() * 100 < (sureCritical.length && target !== "player" ? 100 :
+          modifiers?.criticalChancePercent ?? snapshotCriticalChance(attacker.critical, defender.criticalDefense));
         if (checkHit && target !== "player") awardComboPoints(state, skill, critical, draw);
         // The snapshot's default variation is 8 percent. The discrete roll is part of the sandbox replay.
         const variation = Math.floor(draw() * 17) - 8;
@@ -870,6 +891,8 @@ function applyEffects(
         if (tuning?.healTarget?.recipient === target) {
           amount = Math.ceil(body.maxHp * tuning.healTarget.hpPercent / 100) - body.hp;
         } else if (tuning) amount = snapshotRound(amount * tuning.healScale);
+        const healing = statusList(state, target).reduce((sum, { status }) => sum + (status.healingPercent ?? 0), 100);
+        if (healing !== 100) amount = Math.max(0, Math.ceil(amount * healing / 100));
         const actual = Math.min(body.maxHp - body.hp, amount);
         const announceFull = actual === 0 && amount > 0 && checkHit && target === "player"
           && skill?.target === "self" && !skill.area && skill.effects.length === 1;
@@ -989,8 +1012,17 @@ function applyEffects(
         if (proc?.effects && draw() * 100 < (proc.chancePercent ?? 0)) {
           applyEffects(state, catalog, [...proc.effects], skillId, draw, false, undefined, target);
         }
+        const token = tokenSkillEffect(itemId);
+        if (token && (state.cooldowns[TOKEN_COOLDOWN_KEY] ?? 0) <= state.now && draw() * 100 < TOKEN_SKILL_CHANCE) {
+          state.cooldowns[TOKEN_COOLDOWN_KEY] = state.now + token.cooldownMs;
+          applyEffects(state, catalog, [token.effect], skillId, draw, false, undefined, target);
+        }
       }
     }
+  }
+  if (sureCritical.length && damagingHits.size) {
+    for (const instance of sureCritical) if (instance.remainingSkillUses) instance.remainingSkillUses--;
+    removeStatuses(state, "player", instance => sureCritical.includes(instance) && instance.remainingSkillUses === 0, "Đã dùng hết");
   }
   return damageDone;
 }
@@ -1001,7 +1033,7 @@ function resourceCost(state: CombatState, skill: CombatSkill) {
     Math.max(0, Math.trunc(value * (100 + percent) / 100)), amount);
   return {
     hp: adjustedCost((skill.cost.hp ?? 0) + snapshotRound(state.player.maxHp * (skill.cost.hpPercent ?? 0) / 100)),
-    mp: adjustedCost(skill.cost.mp ?? 0),
+    mp: adjustedCost((skill.cost.mp ?? 0) + snapshotRound(state.player.maxMp * (skill.cost.mpPercent ?? 0) / 100)),
     rage: adjustedCost((skill.cost.rage ?? 0) + Math.ceil(state.player.maxRage * (skill.cost.ragePercent ?? 0) / 100)),
   };
 }
@@ -1016,6 +1048,9 @@ function blockedReason(state: CombatState, skill: CombatSkill, target: Recipient
   if (skillLocked(state, skill, now)) return "Hành động bị khóa";
   if (skill.presentation?.mountedRestricted && state.mounted) return "Hãy xuống thú cưỡi trước khi dùng kỹ năng";
   if (skill.requiresWeapon && !state.player.armed) return "Cần trang bị vũ khí";
+  if (isHiddenWeaponSkill(skill.id) && !knowsHiddenWeaponSkill(state.player.equipmentEffects, skill.id)) {
+    return skill.id === HIDDEN_WEAPON_COMBO_ID ? "Cần đeo Kim Sí Linh Vũ" : "Cần đeo Ám Khí đã lĩnh ngộ kỹ năng này";
+  }
   if (skill.requiredGroups?.some(group => !state.statuses.player.some(({ status }) => containsGroup(status, group)))) {
     return skill.requiredGroups.includes("61") && !combatIsStealthed(state) ? "Cần tàng hình" : "Cần trạng thái phù hợp";
   }

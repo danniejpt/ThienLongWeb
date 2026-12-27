@@ -8,6 +8,9 @@ import { SACH_LAM } from "./sach-lam";
 import { PHOENIX_CRYSTALS, PHOENIX_FLAG_POINT, PHOENIX_GATES, PHOENIX_NPC } from "./phoenix-map";
 import { TONGLIEU_CAULDRONS, TONGLIEU_NPC, TONGLIEU_STRUCTURES } from "./tonglieu-map";
 import { STARTER_NPC } from "./starter-npc";
+import { HIDDEN_WEAPON_NPC_ID } from "@/lib/lac-duong-combat/hidden-weapon";
+import { TATTOO_NPC } from "./tattoo-npc";
+import { TOKEN_NPC } from "./token-npc";
 import { WAR_BOSS_POINT, WAR_GATES, WAR_NPC } from "./war-map";
 import nativeGuide from "./travel-guide-data.json";
 
@@ -30,6 +33,9 @@ type GuideMonster = { hp: number; position: MapPoint; spawn: GuideSpecies };
 
 const LUOYANG_GUIDE_NPCS = [
   { id: STARTER_NPC.id, summary: "Tặng đồ", tooltip: "Nhận trọn bộ trang bị theo môn phái, một lần", ahead: 2 },
+  { id: TOKEN_NPC.id, summary: "Lệnh Bài", tooltip: "Nhận và nâng cấp Bang Hội Lệnh Bài", ahead: 2 },
+  { id: TATTOO_NPC.id, summary: "Long Văn", tooltip: "Mua và nâng cấp Long Văn", ahead: 2 },
+  { id: HIDDEN_WEAPON_NPC_ID, summary: "Ám Khí", tooltip: "Mua, tu luyện và nâng cấp Ám Khí", ahead: 2 },
   { id: WAR_NPC.id, summary: "Bang chiến", tooltip: "Chọn bang hội và vào Cổ Chiến Trường", ahead: -2 },
   { id: PHOENIX_NPC.id, summary: "Đoạt trụ, cướp cờ", tooltip: "Chọn bang hội và vào Phượng Hoàng Cổ Thành", ahead: -2 },
   { id: TONGLIEU_NPC.id, summary: "Tống Liêu", tooltip: "Ghi danh Tống Liêu Đại Chiến và nhận thưởng", ahead: -2 },

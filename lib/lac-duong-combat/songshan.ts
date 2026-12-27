@@ -1,4 +1,5 @@
 import { HOA_DANG_ITEM, HOA_DANG_TUNG_SON_DROP_PERCENT } from "../hoa-dang";
+import type { HiddenWeaponData } from "./hidden-weapon";
 import { insideArenaBounds as insideActivity, type AppliedStatus, type ArenaBounds, type ArenaPoint,
   type CombatEvent, type CombatState, type CombatStats, type Elements, type PeerRecipient } from "./model";
 import { blindWalkDestination, BLIND_TURN_MS } from "./math";
@@ -32,8 +33,11 @@ export type SongshanLootItem =
   | { itemId: typeof SONGSHAN_GOLD; quantity: 1; goldValue: 10 | 20 }
   | BossEquipmentDrop
   | { kind: "gem"; itemId: number; quantity: 1 }
+  | { kind: "material"; itemId: number; quantity: number }
+  | HiddenWeaponDrop
   | AutoRongVietVoucherDrop;
 
+export type HiddenWeaponDrop = { itemId: number; quantity: 1; hiddenWeapon: HiddenWeaponData };
 export type BossEquipmentDrop = { itemId: number; quantity: 1; affixes: { stat: string; value: number }[] };
 export type SongshanDrop = { itemId: typeof SONGSHAN_CHARM | typeof SONGSHAN_KNB | typeof SONGSHAN_GOLD | typeof HOA_DANG_ITEM;
   percent: number };

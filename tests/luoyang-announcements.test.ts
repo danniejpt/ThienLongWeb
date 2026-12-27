@@ -207,7 +207,7 @@ test("Bạch Lâm Hy's final hitter can claim a separate voucher and keep it aft
   world.advance(now + 650);
 
   assert.equal(arena.target(id)?.phase, "dead");
-  assert.equal([...arena.bagsFor("helper")].length, 2);
+  assert.equal([...arena.bagsFor("helper")].length, 3);
   assert.ok([...arena.bagsFor("owner")].length > 0);
   world.advance(now + 1_000);
   assert.deepEqual(killers, ["Vân Khách"]);

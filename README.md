@@ -72,6 +72,14 @@ npm run admin give tenban gold 500
 
 Quân Nhu Quan ở lôi đài Lạc Dương tặng mỗi nhân vật một lần trọn bộ đồ Tiệm Nguyên Bảo hợp phái, mỗi món tối đa 4 ngọc. Dấu đã nhận nằm trong dữ liệu nhân vật, không cần cập nhật database.
 
+## Lệnh bài
+
+Khổng Tướng Như ở lôi đài Lạc Dương trao Bang Hội Lệnh Bài và làm mọi thao tác nâng cấp: thăng 5 cấp, tăng 8 sao, tẩy luyện dòng mở rộng, Tứ Tượng Bảo Châu tới cấp 50, học và đổi kỹ năng bị động. Bảng số và phí nằm trong [command-token.ts](lib/lac-duong-combat/command-token.ts). Game chưa có điểm cống hiến bang, nên 1 điểm trong bảng gốc được tính thành 10 KNB. Những số ghi "suy ra" trong tệp không có nguồn gốc rõ ràng. Lệnh Bài nằm trong dữ liệu nhân vật, không cần cập nhật database.
+
+Yến Thanh (NPC 114 có sẵn ở Lạc Dương) lo Ám Khí: tu luyện tới cấp 119, đột phá, tẩy điểm, tẩy phẩm chất, lĩnh ngộ kỹ năng, luyện chế lên Kim Sí Linh Vũ, tăng 8 sao, tẩy Liên Kích, tôi độc và luyện độc. Ám Khí đang đeo nhận điểm tu luyện khi diệt quái. Bảng số nằm trong [hidden-weapon.ts](lib/lac-duong-combat/hidden-weapon.ts). Tiêu Ưng ở lôi đài lo Long Văn: trưởng thành tới cấp 100, tăng 9 sao, tẩy thuộc tính chính, học và tăng ba dòng mở rộng. Quy tắc nằm trong [dragon-tattoo.ts](lib/lac-duong-combat/dragon-tattoo.ts), bảng giá trị theo cấp nằm trong [dragon-tattoo.json](research/lac-duong-equipment/dragon-tattoo.json).
+
+Kim Sí Linh Vũ và nguyên liệu không có `price` trong ba tệp trên (gồm cả Hoán Linh Dịch để tăng sao Lệnh Bài) không bán bằng KNB. Chúng rơi từ boss, Tống Liêu, Phượng Hoàng Cổ Thành; nguyên liệu còn có trong Hoa Đăng. Danh sách gói nguyên liệu là `UPGRADE_BUNDLES` trong `equipment-state.ts`. Các món này nằm trong dữ liệu nhân vật, không cần cập nhật database.
+
 ## Bot và bang chiến
 
 Bot chạy ngay trong máy chủ game, mặc định 60 bot chia đều cho Thanh Long Bang và Bạch Hổ Bang. Thêm, bớt, chia bang, đưa bot về Lạc Dương hoặc gọi boss ở [/admin/bot](http://127.0.0.1:3229/admin/bot). Máy chủ nhận thay đổi sau khoảng 2 giây. Tối đa 80 bot. Đồ của bot mua từ Tiệm Nguyên Bảo theo bốn mức, và bot không nhận phần thưởng boss. Bình thường bot đi dạo khắp Lạc Dương. Khi người chơi bấm Gọi bang chiến ở Sứ Giả Bang Chiến, bot chạy về, vào trận theo cổng của bang và đợi nhau 7 đến 10 giây trước mỗi lần lên boss. 30 giây sau khi boss ngã, bot về lại Lạc Dương.

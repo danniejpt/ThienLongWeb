@@ -52,6 +52,7 @@ const TOPICS = [
     replies: [
       "À, món các hạ hỏi sẽ hiện 10 sao trong túi đồ. Khi hạ Bạch Lâm Hy, người giữ quyền nhận một món ngẫu nhiên. Người góp sát thương cũng có cơ hội nhận phần riêng.",
       "Đồ 11x và thần khí 102 thì không tiệm nào bán, chỉ boss sự kiện mới rơi. Đồ 11x đã hiếm, thần khí 102 còn hiếm hơn, Trùng Lâu thì hiếm nhất.",
+      "Kim Sí Linh Vũ và các nguyên liệu nâng cấp xịn nhất của Ám Khí, Long Văn, Lệnh Bài cũng chỉ rơi từ boss và sự kiện.",
       "Nếu nhặt được món ưng mắt, cứ so với đồ đang mặc trước nhé. Ta thường giữ món vừa hợp võ học vừa bù được chỉ số mình còn thiếu.",
     ],
   },
@@ -60,7 +61,7 @@ const TOPICS = [
     label: "Khiêu chiến Bạch Lâm Hy",
     challenge: {
       area: "Ta từng nghe tin về y quanh khu võ đài Lạc Dương và vùng thư viện Tung Sơn.",
-      rewards: `Có thể rơi đồ chế 8x 10 sao, hiếm hơn là đồ 11x, thần khí 102 và Trùng Lâu, ngọc 8 hoặc 9, Phiếu KNB và Cao Cấp Bảo Thạch Hợp Thành Phù. Người kết liễu có ${BACH_LAM_HY_VOUCHER_DROP_PERCENT}% cơ hội nhận phiếu Auto Rồng Việt khi còn suất.`,
+      rewards: `Có thể rơi đồ chế 8x 10 sao, hiếm hơn là đồ 11x, thần khí 102, Kim Sí Linh Vũ và Trùng Lâu, nguyên liệu Ám Khí, Long Văn và Lệnh Bài, ngọc 8 hoặc 9, Phiếu KNB và Cao Cấp Bảo Thạch Hợp Thành Phù. Người kết liễu có ${BACH_LAM_HY_VOUCHER_DROP_PERCENT}% cơ hội nhận phiếu Auto Rồng Việt khi còn suất.`,
       story: "Một kiếm khách kể vừa so đòn đã lạnh run tay. Lần sau, vị ấy đổi một viên công sang ngọc kháng băng. Gặp lại ta, vị ấy cười bảo đã đủ sức đánh hết bài kiếm.",
     },
   },

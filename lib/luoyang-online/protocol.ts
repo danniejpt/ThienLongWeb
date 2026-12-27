@@ -5,6 +5,9 @@ import { PHOENIX_GATES } from "../../app/(game)/(lac-duong)/phoenix-map";
 import type { WeaponShowcase } from "../../app/(game)/(lac-duong)/weapon-showcase";
 import { isMobRecipient, isPeerRecipient, isPetRecipient, SHORTCUT_KEYS, type CombatMobTarget, type CombatState, type ArenaPoint, type MobRecipient, type PeerRecipient, type PetRecipient, type Recipient,
   type ShortcutSlots } from "../lac-duong-combat/model";
+import { TATTOO_FEED_MAX } from "../lac-duong-combat/dragon-tattoo";
+import { HIDDEN_WEAPON_MAX_TRIES } from "../lac-duong-combat/hidden-weapon";
+import { TOKEN_JEWEL_MAX_LEVEL, TOKEN_MATERIAL_STACK, TOKEN_MAX_TRIES } from "../lac-duong-combat/command-token";
 import type { DuelView } from "./duel";
 import { isGuildId, type GuildId, type WarIntent, type WarView } from "./guilds";
 import type { TongLieuIntent, TongLieuView } from "./tonglieu";
@@ -206,6 +209,7 @@ const petTarget: Validator = value => {
 };
 const peerTarget: Validator = value => typeof value === "string" && isPeerRecipient(value) && isCommandId(value.slice(5));
 const selectableTarget: Validator = value => target(value) || petTarget(value) || peerTarget(value);
+const oneOf = (...values: readonly unknown[]): Validator => value => values.includes(value);
 const tab: Validator = value => value === "items" || value === "materials" || value === "quest";
 
 function exact(value: unknown, fields: Fields) {
@@ -220,7 +224,7 @@ const direction: Validator = value => exact(value, { x: field(axis), z: field(ax
 const points = Object.fromEntries(["strength", "spirit", "vitality", "willpower", "agility"].map(key =>
   [key, optional(integer(0, 9999))]));
 const equipmentFields = {
-  purchase: { offerId: field(id), quantity: optional(integer(1, 99)) },
+  purchase: { offerId: field(id), quantity: optional(integer(1, TOKEN_MATERIAL_STACK)) },
   buyMedicine: { templateId: field(numericId), quantity: field(integer(1, NPC_SHOP_MAX_PURCHASE)) },
   sellAtPharmacy: { itemId: field(id) },
   buyBackAtPharmacy: { saleId: field(id) },
@@ -235,7 +239,7 @@ const equipmentFields = {
   move: { tab: field(tab), from: field(integer(0, 44)), to: field(integer(0, 44)) },
   sort: { tab: field(tab) },
   toggleLock: { itemId: field(id) },
-  split: { itemId: field(id), quantity: field(integer(1, Math.max(99, ...NPC_PHARMACY_STOCK.map(item => item.maxStack)))) },
+  split: { itemId: field(id), quantity: field(integer(1, Math.max(TOKEN_MATERIAL_STACK, ...NPC_PHARMACY_STOCK.map(item => item.maxStack)))) },
   destroy: { itemId: field(id) },
   socket: { equipmentId: field(id), gemId: field(id), materialId: optional(id) },
   removeGem: { equipmentId: field(id), socket: field(integer(0, 3)), materialId: optional(id) },
@@ -243,6 +247,32 @@ const equipmentFields = {
     gemIds: field(value => Array.isArray(value) && value.length <= 5 && value.every(id)),
     charmId: optional(id), confirmed: field(boolean),
   },
+  tokenClaim: {},
+  tokenUpgrade: { itemId: field(id) },
+  tokenStar: { itemId: field(id), tries: field(integer(1, TOKEN_MAX_TRIES)) },
+  tokenReforge: { itemId: field(id), lines: field(value => Array.isArray(value) && value.length >= 1 && value.length <= 3 && value.every(integer(0, 2))) },
+  tokenJewel: { itemId: field(id), slot: field(integer(0, 3)), jewel: field(id) },
+  tokenJewelUp: { itemId: field(id), slot: field(integer(0, 3)), levels: field(integer(1, TOKEN_JEWEL_MAX_LEVEL - 1)) },
+  tokenShatter: { itemId: field(id), slot: field(integer(0, 3)) },
+  tokenLearn: { skill: field(integer(1, 99)) },
+  tokenSkill: { itemId: field(id), skill: field(integer(1, 99)) },
+  hiddenWeaponTrain: { itemId: field(id), full: field(boolean) },
+  hiddenWeaponBreak: { itemId: field(id) },
+  hiddenWeaponWash: { itemId: field(id), stat: field(integer(0, 4)), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
+  hiddenWeaponSkill: { itemId: field(id) },
+  hiddenWeaponQuality: { itemId: field(id), fine: field(boolean), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
+  hiddenWeaponRebirth: { itemId: field(id) },
+  hiddenWeaponUpgrade: { itemId: field(id) },
+  hiddenWeaponStar: { itemId: field(id) },
+  hiddenWeaponCombo: { itemId: field(id) },
+  hiddenWeaponPoison: { itemId: field(id), element: field(oneOf("ice", "fire", "mystic", "poison")) },
+  hiddenWeaponRefine: { itemId: field(id), line: field(oneOf("maxHp", "attack", "accuracy")), tries: field(integer(1, HIDDEN_WEAPON_MAX_TRIES)) },
+  tattooGrow: { itemId: field(id), material: field(oneOf("growth", "fineGrowth")), count: field(integer(1, TATTOO_FEED_MAX)) },
+  tattooFeed: { itemId: field(id), foodId: field(id) },
+  tattooStar: { itemId: field(id) },
+  tattooReroll: { itemId: field(id) },
+  tattooExtend: { itemId: field(id), kind: field(oneOf("life", "pierce", "attack")), element: field(oneOf("ice", "fire", "mystic", "poison", null)) },
+  tattooBrush: { count: field(integer(1, TOKEN_MATERIAL_STACK)) },
 } satisfies Record<EquipmentIntent["type"], Fields>;
 
 const recovery: Validator = value => exact(value, {

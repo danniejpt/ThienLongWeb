@@ -26,10 +26,13 @@ import {
 } from "./equipment-window-layout";
 import {
   EQUIP_SLOTS, EQUIPMENT_TEMPLATES, GEM_FAMILIES, GEM_ITEMS, MATERIAL_ITEMS, SHOP_OFFERS, STAT_LABELS,
-  canEquipGem, gemComposeRecipe, getBagItemName, getSocketFee, isGemComposeCharm, npcShopSellPrice, PRIMARY_STATS, type PrimaryAllocation, type Stats,
+  canEquipGem, gemComposeRecipe, getBagItemName, getSocketFee, isGemComposeCharm, npcShopSellPrice, purchaseLimit, PRIMARY_STATS, type PrimaryAllocation, type Stats,
   type BagItem, type BagTab, type EquipmentAction, type EquipmentItem, type EquipmentState, type StackItem,
 } from "./equipment-state";
 import { MOUNT_SLOT, OUTFIT_SLOT, WEAPON_SKIN_SLOT } from "./shop-appearance";
+import { TOKEN_SLOT } from "@/lib/lac-duong-combat/command-token";
+import { TATTOO_SLOT } from "@/lib/lac-duong-combat/dragon-tattoo";
+import { HIDDEN_WEAPON_SLOT } from "@/lib/lac-duong-combat/hidden-weapon";
 import { isHoaDangItem } from "@/lib/hoa-dang";
 import "./equipment-panels.css";
 import "./equipment-appearance-slots.css";
@@ -99,11 +102,14 @@ const SHOP_CATEGORIES: { id: ShopCategory; label: string }[] = [
   { id: "weaponSkin", label: "Huyễn sắc" },
   { id: "gem", label: "Bảo thạch" },
   { id: "material", label: "Phù khảm/tháo" },
+  { id: "token", label: "Lệnh bài" },
+  { id: "hiddenWeapon", label: "Ám khí" },
+  { id: "tattoo", label: "Long văn" },
   { id: "petEgg", label: "Trứng Trân Thú" },
   { id: "petSkill", label: "Kỹ năng Trân Thú" },
   { id: "petChest", label: "Trân Thú Bách Bảo Rương" },
 ];
-const SHOP_EQUIPMENT_TYPES = EQUIP_SLOTS.filter(slot => ![0, 11, 13, OUTFIT_SLOT, MOUNT_SLOT, WEAPON_SKIN_SLOT].includes(slot.id))
+const SHOP_EQUIPMENT_TYPES = EQUIP_SLOTS.filter(slot => ![0, 11, 13, OUTFIT_SLOT, MOUNT_SLOT, WEAPON_SKIN_SLOT, TOKEN_SLOT, HIDDEN_WEAPON_SLOT, TATTOO_SLOT].includes(slot.id))
   .map(slot => ({ id: slot.id, name: slot.name.replace(/ [12]$/, "") }));
 const SHOP_PAGE_SIZE = 20;
 const ITEM_DRAG = "application/x-lac-duong-item";
@@ -121,10 +127,7 @@ const GEM_NPC_GREETING = "    Ngươi có thể đem mấy viên Bảo Thạch g
 const EMPTY_COMPOSE_SLOTS: readonly null[] = GEM_COMPOSE_SLOTS.map(() => null);
 const COMPOSE_TITLE = gemComposeClient.texts.title.replace(/^#g[\da-f]{6}/i, "");
 
-const CHARACTER_PLACEHOLDERS = [
-  { id: 17, name: "Ám khí" },
-  { id: 18, name: "Long văn" },
-];
+const GEM_SHOP: ReadonlySet<string> = new Set(["gem", "material", "token", "hiddenWeapon", "tattoo"]);
 const COMBAT_STATS = [
   "externalAttack", "internalAttack", "externalDefense", "internalDefense",
   "accuracy", "evasion", "criticalAttack", "criticalDefense",
@@ -422,13 +425,13 @@ function ShopPanel({ state, act, close, placement }: PanelProps) {
     setQuantity("1");
   }
 
-  const gemShop = kind === "gem" || kind === "material";
+  const gemShop = GEM_SHOP.has(kind);
   const recoveryShop = kind === "recovery";
   const petShop = kind === "petEgg" || kind === "petSkill" || kind === "petChest";
   const shopCategories = SHOP_CATEGORIES.filter(({ id }) => {
     if (petShop) return id === "petEgg" || id === "petSkill" || id === "petChest";
-    if (gemShop) return id === "gem" || id === "material";
-    return id !== "petEgg" && id !== "petSkill" && id !== "petChest" && id !== "gem" && id !== "material";
+    if (gemShop) return GEM_SHOP.has(id);
+    return id !== "petEgg" && id !== "petSkill" && id !== "petChest" && !GEM_SHOP.has(id);
   });
 
   function chooseOffer(offer: Offer) {
@@ -533,7 +536,7 @@ function ShopPanel({ state, act, close, placement }: PanelProps) {
         {selected.category && <ShopAppearanceDescription itemId={selected.itemId} className="ld-equip-buy-description" />}
         {selected.kind !== "equipment" && <label className="ld-equip-buy-count">
           <BitmapText className="ld-equip-shop-text" value="Số lượng" />
-          <input aria-label="Số lượng mua" type="number" min="1" max="99" value={quantity}
+          <input aria-label="Số lượng mua" type="number" min="1" max={purchaseLimit(selected)} value={quantity}
             onChange={event => setQuantity(event.target.value)} required />
         </label>}
         <div className="ld-equip-buy-actions">
@@ -629,8 +632,6 @@ function CharacterPanel({ state, act, close, placement, stats, visual, reserved,
                 </button>
               );
             })}
-            {open && CHARACTER_PLACEHOLDERS.map(slot => <span key={slot.id} className="ld-equip-gear-placeholder"
-              data-slot={slot.id} data-ld-tooltip={slot.name} aria-hidden="true" />)}
             <div className="ld-equip-model ld-equip-character-preview">
               {open && ELEMENTS.map(({ name, key }) => <img key={key} className="ld-equip-character-element" data-element={key}
                 src={`/assets/lac-duong-local/equipment-ui/element-${key}.png`} alt={name} width={16} height={16}

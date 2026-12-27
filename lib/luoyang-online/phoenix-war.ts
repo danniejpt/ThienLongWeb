@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { LEVEL_11X_EQUIPMENT, rollHighLevelGemLoot, rollTenStarLoot } from "../../app/(game)/(lac-duong)/equipment-state";
+import { LEVEL_11X_EQUIPMENT, rollHighLevelGemLoot, rollKimSiLoot, rollTenStarLoot, rollUpgradeLoot } from "../../app/(game)/(lac-duong)/equipment-state";
 import { PHOENIX_CRYSTALS, PHOENIX_FLAG_POINT, PHOENIX_GATES, PHOENIX_NPC } from "../../app/(game)/(lac-duong)/phoenix-map";
 import type { ArenaPoint, PeerRecipient } from "../lac-duong-combat/model";
 import { createSongshanState, SONGSHAN_KNB, SONGSHAN_RULES, type SongshanLootItem, type SongshanMob, type SongshanSpawn } from "../lac-duong-combat/songshan";
@@ -307,6 +307,8 @@ export function rollPhoenixPrize(random: () => number, won: boolean, rank: numbe
   if (random() < (won ? 0.3 : 0.1)) items.push(rollHighLevelGemLoot(8, random));
   if (random() < (won ? 0.2 : 0.05)) items.push(rollTenStarLoot(random));
   if (random() < (won ? 0.03 : 0) + (rank === 0 ? 0.03 : 0)) items.push(rollTenStarLoot(random, LEVEL_11X_EQUIPMENT));
+  if (random() < (won ? 0.01 : 0) + (rank === 0 ? 0.01 : 0)) items.push(rollKimSiLoot(random));
+  for (let left = (won ? 1 : 0) + (ranked ? 1 : 0) + (rank === 0 ? 1 : 0); left > 0; left--) items.push(rollUpgradeLoot(random));
   return items;
 }
 

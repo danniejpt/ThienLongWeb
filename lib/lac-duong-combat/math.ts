@@ -49,7 +49,7 @@ export function calculateCombatDamage(
   function elementalDamage(channel: Elements) {
     const attack = Math.max(0, attacker.attack[channel] + attackAdd(channel));
     const resistance = defender.defense[channel];
-    const residual = resistance < 0 ? resistance : Math.max(0, Math.min(100, resistance - attacker.penetration[channel]));
+    const residual = resistance < 0 ? resistance : Math.max(-(attacker.resistanceFloor?.[channel] ?? 0), Math.min(100, resistance - attacker.penetration[channel]));
     return attack * (100 - residual) / 100;
   }
 
@@ -66,6 +66,7 @@ export function calculateCombatDamage(
   }
 
   const flat = multiplier * Math.max(0, snapshotRound(adjustedImpactValue(effect.flat ?? 0)));
+  for (const channel of defender.immune ?? []) channels[channel] = 0;
   const total = DAMAGE_CHANNELS.reduce((sum, channel) => sum + channels[channel], flat);
   return { channels, flat, total };
 }

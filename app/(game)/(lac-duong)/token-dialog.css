@@ -1,0 +1,73 @@
+.ld-equip-panel.ld-token-dialog[data-window="gem"][data-mode="menu"] {
+  top: 50%;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 470px;
+  max-width: calc(100% - 16px);
+  height: 480px;
+  max-height: calc(100% - 36px);
+  transform: translateY(-50%);
+  border: 1px solid #a08349;
+  background: linear-gradient(#3a2817, #1c120a);
+}
+.ld-token-body {
+  position: absolute;
+  inset: 34px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 12px 8px;
+  color: #fff;
+  line-height: 18px;
+}
+.ld-token-body p { margin: 0 0 6px; }
+.ld-token-wallet { display: flex; justify-content: space-between; color: #fdeb78; }
+.ld-token-summary { display: flex; align-items: center; gap: 10px; }
+.ld-token-summary strong { color: #6fb1ff; font-size: 14px; }
+.ld-token-icon { vertical-align: middle; }
+.ld-token-stars { display: inline-flex; gap: 2px; }
+.ld-token-stars i { width: 12px; height: 12px; background: url("/assets/lac-duong-local/equipment-ui/star.png") center / contain no-repeat; }
+.ld-token-stars i[data-lit="false"] { filter: grayscale(1) brightness(0.45); }
+.ld-equip-panel .ld-token-body button {
+  padding: 2px 8px;
+  border: 1px solid #a08349;
+  background: #4a3319;
+  color: #fdeb78;
+  white-space: nowrap;
+}
+.ld-equip-panel .ld-token-body button:hover:not(:disabled) { background: #6a4a24; }
+.ld-equip-panel .ld-token-body button[aria-pressed="true"] { background: #8a6330; color: #fff; }
+.ld-equip-panel .ld-token-body button:disabled { background: #2b2016; color: #9b8d61; }
+.ld-token-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.ld-token-panel { flex: 1; min-height: 0; padding: 8px; border: 1px solid #6b5328; background: #120b06b0; overflow: auto; }
+.ld-equip-panel .ld-token-body .ld-token-main { min-width: 150px; padding: 5px 12px; }
+.ld-token-table { width: 100%; margin-bottom: 8px; border-collapse: collapse; }
+.ld-token-table :is(th, td) { padding: 3px 5px; border-bottom: 1px solid #4b3a1e; font-weight: 400; text-align: center; }
+.ld-token-table th:first-child { text-align: left; }
+.ld-token-table thead { color: #c9b98a; }
+.ld-token-table tr[aria-current] { background: #5a401f; color: #fdeb78; }
+.ld-token-choices, .ld-token-slots { display: flex; gap: 6px; margin-bottom: 8px; }
+.ld-token-material, .ld-token-swap, .ld-token-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ld-token-swap { margin: 8px 0 6px; }
+.ld-token-swap > span { flex: 1; min-width: 200px; }
+.ld-token-swap select { flex: 1; min-width: 0; height: 24px; }
+.ld-token-line { margin-bottom: 6px; color: #30f060; }
+.ld-token-line small, .ld-token-dim, .ld-token-fee { color: #c9b98a; }
+.ld-token-material [data-short] { color: #ff8a70; }
+.ld-equip-panel .ld-token-slots button { position: relative; width: 44px; height: 44px; padding: 0; }
+.ld-token-slots small { position: absolute; right: 2px; bottom: 0; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.ld-token-skills { display: grid; grid-template-columns: 180px 1fr; gap: 10px; margin-bottom: 6px; }
+.ld-token-skills ul { max-height: 170px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.ld-equip-panel .ld-token-skills li button { width: 100%; text-align: left; }
+.ld-equip-panel .ld-token-skills li button[data-known="false"] { color: #a99a72; }
+.ld-token-answer { min-height: 18px; color: #ff8a70; }
+.ld-token-body .ld-token-answer { margin: 0; }
+.ld-token-answer[data-ok="true"] { color: #6ff08a; }
+@media (max-width: 480px) {
+  .ld-token-skills { grid-template-columns: 1fr; }
+  .ld-token-skills ul { max-height: 110px; }
+}
+.ld-token-short { color: #ff8a70; }
+.ld-token-body hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid #4b3a1e; }
+.ld-token-body ol { margin: 0 0 6px; padding-left: 20px; }

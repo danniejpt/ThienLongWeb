@@ -17,6 +17,8 @@ import { VAN_VUONG, createVanVuongAura } from "./van-vuong";
 import { PHOENIX_NPC } from "./phoenix-map";
 import { TONGLIEU_NPC } from "./tonglieu-map";
 import { STARTER_NPC } from "./starter-npc";
+import { TATTOO_NPC } from "./tattoo-npc";
+import { TOKEN_NPC } from "./token-npc";
 import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
 
@@ -125,7 +127,7 @@ export function createCityNpcs(scene: THREE.Scene, bounds: CityBounds, heightAt:
       const { id, name, title, point, heading, model } = VAN_VUONG;
       data.models[id] = model;
       data.placements.push({ id, model: id, name, title, heading, ...toWorldPoint(bounds, point) });
-      for (const { point: place, ...npc } of [WAR_NPC, PHOENIX_NPC, TONGLIEU_NPC, STARTER_NPC]) data.placements.push({ ...npc, ...toWorldPoint(bounds, place) });
+      for (const { point: place, ...npc } of [WAR_NPC, PHOENIX_NPC, TONGLIEU_NPC, STARTER_NPC, TOKEN_NPC, TATTOO_NPC]) data.placements.push({ ...npc, ...toWorldPoint(bounds, place) });
     }
     const ids = new Set<Placement["id"]>();
     data.placements = data.placements.filter(spot => {

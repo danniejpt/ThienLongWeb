@@ -43,6 +43,10 @@ function rewardType(item: HoaDangDrop) {
     assert.ok(item.affixes.length > 0);
     return "equipment";
   }
+  if ("kind" in item && item.kind === "material") {
+    assert.ok(item.quantity > 1);
+    return "material";
+  }
   if ("kind" in item) return "gem" + GEM_ITEMS.get(item.itemId)?.level;
   if ("knbValue" in item) return "knb" + item.knbValue;
   if ("goldValue" in item) {
@@ -55,8 +59,8 @@ function rewardType(item: HoaDangDrop) {
 }
 
 test("every flight reward has its own roll with the exact configured threshold", () => {
-  const rewards = ["equipment", "charm", "gem8", "gem9", "knb10000", "gold10", "hammer"];
-  const chances = [20, 30, 20, 10, 50, 50, 70];
+  const rewards = ["equipment", "charm", "gem8", "gem9", "knb10000", "gold10", "hammer", "material"];
+  const chances = [20, 30, 20, 10, 50, 50, 70, 20];
   assert.deepEqual(rollFlightRewards(() => 0).map(rewardType), rewards);
   for (const [index, percent] of chances.entries()) {
     function rolls(target: number) {

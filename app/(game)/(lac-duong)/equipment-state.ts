@@ -6,11 +6,26 @@ import { AUTO_RONG_VIET_VOUCHER_ID, AUTO_RONG_VIET_VOUCHER_NAME, AUTO_RONG_VIET_
   isAutoRongVietVoucherSerial, type AutoRongVietVoucherSerial } from "@/lib/lac-duong-combat/auto-rong-viet-voucher";
 import { HOA_DANG_DAILY_COUNT, HOA_DANG_ITEM, HOA_DANG_ITEMS, HOA_DANG_PROTECTION, HOA_DANG_PROTECTION_PRICE,
   isHoaDangItem, type HoaDangDrop, type HoaDangItemId } from "@/lib/hoa-dang";
-import { schoolAttributeRates } from "@/lib/lac-duong-combat/catalog";
+import { schoolAttributeRates } from "@/lib/lac-duong-combat/school-attributes";
+import { newToken, rollTokenLine, TOKEN_CLAIM_KNB, TOKEN_FREE_SKILLS, TOKEN_GRADES, TOKEN_JEWEL_COLORS, TOKEN_JEWEL_FEE, TOKEN_JEWEL_KNB,
+  TOKEN_JEWEL_MAX_LEVEL, TOKEN_JEWEL_UP_FEE, TOKEN_JEWELS, TOKEN_LEARN_KNB, TOKEN_LEVEL, TOKEN_MATERIAL_STACK, TOKEN_MATERIALS, TOKEN_MAX_STARS,
+  TOKEN_MAX_TRIES, TOKEN_REFORGE_FEE, TOKEN_SKILL_FEE, TOKEN_SKILLS, TOKEN_SLOT, TOKEN_STAR_FEE, TOKEN_STARS, tokenGrade, tokenJewelCost,
+  tokenJewelRefund, tokenStats, validToken, type TokenData, type TokenGrade, type TokenStars } from "@/lib/lac-duong-combat/command-token";
+import { growTattoo, newTattoo, rollTattooLines, TATTOO_BRUSH_TRADE, TATTOO_BRUSHES, TATTOO_EXTENDED, TATTOO_EXTENDED_MAX, TATTOO_FEE, TATTOO_FEED_MAX,
+  TATTOO_GROWTH, TATTOO_ITEM_ID, TATTOO_KNB, TATTOO_LEVEL, TATTOO_MATERIALS, TATTOO_MAX_LEVEL, TATTOO_MAX_STARS, TATTOO_NAME, TATTOO_SLOT, TATTOO_STARS,
+  tattooExtendedCost, tattooGrowthLeft, tattooStats, validTattoo, type TattooData, type TattooExtendedKind,
+} from "@/lib/lac-duong-combat/dragon-tattoo";
+import { breakHiddenWeapon, HIDDEN_WEAPON_EXP_FEE, HIDDEN_WEAPON_FINE_ROLLS, HIDDEN_WEAPON_MATERIALS, HIDDEN_WEAPON_MAX_LEVEL, HIDDEN_WEAPON_MAX_STARS,
+  HIDDEN_WEAPON_MAX_TRIES, HIDDEN_WEAPON_POISON_FEE, HIDDEN_WEAPON_POISON_MAX, HIDDEN_WEAPON_PRICES, HIDDEN_WEAPON_QUALITY_FEE, HIDDEN_WEAPON_REBIRTH_FEE,
+  HIDDEN_WEAPON_REFINE_FEE, HIDDEN_WEAPON_SKILL_FEE, HIDDEN_WEAPON_SLOT, HIDDEN_WEAPON_STAR_FEE, HIDDEN_WEAPON_STARS, HIDDEN_WEAPON_UPGRADES,
+  HIDDEN_WEAPON_WASH_FEE, HIDDEN_WEAPONS, hiddenWeaponBlocked, hiddenWeaponBreakFee, hiddenWeaponExp, hiddenWeaponExpToStop, hiddenWeaponGrade,
+  hiddenWeaponPoisonCost, hiddenWeaponQualityMax, hiddenWeaponStats, hiddenWeaponWashLimit, newHiddenWeapon, newHiddenWeaponPoison,
+  refineHiddenWeaponPoison, rollHiddenWeaponCombo, rollHiddenWeaponQuality, rollHiddenWeaponSkill, trainHiddenWeapon, validHiddenWeapon,
+  type HiddenWeaponData, type HiddenWeaponGrade, type HiddenWeaponPoisonLine } from "@/lib/lac-duong-combat/hidden-weapon";
 import { EQUIPMENT_EFFECTS } from "@/lib/lac-duong-combat/equipment-effects";
-import type { CombatState } from "@/lib/lac-duong-combat/model";
+import type { CombatState, Elements } from "@/lib/lac-duong-combat/model";
 import { RECOVERY_ITEMS, recoveryItemBlocker } from "@/lib/lac-duong-combat/recovery-items";
-import { SONGSHAN_CHARM, SONGSHAN_GOLD, SONGSHAN_KNB, type BossEquipmentDrop, type SongshanLootItem } from "@/lib/lac-duong-combat/songshan";
+import { SONGSHAN_CHARM, SONGSHAN_GOLD, SONGSHAN_KNB, type BossEquipmentDrop, type HiddenWeaponDrop, type SongshanLootItem } from "@/lib/lac-duong-combat/songshan";
 import { PET_FOOD, PET_SHOP_ITEMS } from "@/lib/lac-duong-pets/catalog";
 import { medicineBlocker, npcMedicine, npcResalePrice, NPC_SHOP_BUYBACK_SLOTS, NPC_SHOP_MAX_PURCHASE } from "@/lib/npc-pharmacy";
 import { normalizeZaloPhoneNumber } from "@/lib/zalo-phone";
@@ -28,6 +43,11 @@ type EquipmentTemplate = {
   artifact?: true;
   /** One of the Trùng Lâu treasures, which always carry every line. */
   trungLau?: true;
+  /** A command token. It grows through its own actions and never rolls lines. */
+  token?: true;
+  /** A hidden weapon and a dragon tattoo grow in the same way. */
+  hiddenWeapon?: true;
+  tattoo?: true;
   fixedStats?: Stats;
   icon: string;
   requiredLevel: number;
@@ -62,7 +82,7 @@ type Material = {
   name: string;
   icon: string;
   level: number;
-  service: "socket" | "remove";
+  service: "socket" | "remove" | "token" | "hiddenWeapon" | "tattoo";
 };
 
 type ItemIdentity = {
@@ -77,6 +97,10 @@ export type EquipmentItem = ItemIdentity & {
   stars: Stars;
   affixes: { stat: string; value: number }[];
   sockets: [] | [number | null, number | null, number | null, number | null];
+  /** Only a command token, a hidden weapon or a dragon tattoo has its own one of these. */
+  token?: TokenData;
+  hiddenWeapon?: HiddenWeaponData;
+  tattoo?: TattooData;
 };
 
 export type StackItem = ItemIdentity & {
@@ -119,6 +143,8 @@ export type EquipmentState = {
   bag: Record<BagTab, (BagItem | null)[]>;
   equipped: Partial<Record<number, EquipmentItem>>;
   npcShopBuyback?: NpcShopBuybackEntry[];
+  /** Command token skills this character has learned. */
+  tokenSkills?: number[];
 };
 
 export type EquipmentAction = (
@@ -146,13 +172,39 @@ export type EquipmentAction = (
   | { type: "socket"; equipmentId: string; gemId: string; materialId?: string }
   | { type: "removeGem"; equipmentId: string; socket: number; materialId?: string }
   | { type: "composeGem"; gemIds: readonly string[]; charmId?: string; confirmed: boolean }
+  | { type: "tokenClaim" }
+  | { type: "tokenUpgrade"; itemId: string }
+  | { type: "tokenStar"; itemId: string; tries: number }
+  | { type: "tokenReforge"; itemId: string; lines: readonly number[] }
+  | { type: "tokenJewel"; itemId: string; slot: number; jewel: string }
+  | { type: "tokenJewelUp"; itemId: string; slot: number; levels: number }
+  | { type: "tokenShatter"; itemId: string; slot: number }
+  | { type: "tokenLearn"; skill: number }
+  | { type: "tokenSkill"; itemId: string; skill: number }
+  | { type: "hiddenWeaponTrain"; itemId: string; full: boolean }
+  | { type: "hiddenWeaponBreak"; itemId: string }
+  | { type: "hiddenWeaponWash"; itemId: string; stat: number; tries: number }
+  | { type: "hiddenWeaponSkill"; itemId: string }
+  | { type: "hiddenWeaponQuality"; itemId: string; fine: boolean; tries: number }
+  | { type: "hiddenWeaponRebirth"; itemId: string }
+  | { type: "hiddenWeaponUpgrade"; itemId: string }
+  | { type: "hiddenWeaponStar"; itemId: string }
+  | { type: "hiddenWeaponCombo"; itemId: string }
+  | { type: "hiddenWeaponPoison"; itemId: string; element: Elements }
+  | { type: "hiddenWeaponRefine"; itemId: string; line: HiddenWeaponPoisonLine; tries: number }
+  | { type: "tattooGrow"; itemId: string; material: keyof typeof TATTOO_GROWTH; count: number }
+  | { type: "tattooFeed"; itemId: string; foodId: string }
+  | { type: "tattooStar"; itemId: string }
+  | { type: "tattooReroll"; itemId: string }
+  | { type: "tattooExtend"; itemId: string; kind: TattooExtendedKind; element: Elements | null }
+  | { type: "tattooBrush"; count: number }
 ) & { expectedRevision?: number };
 
 export type ShopOffer = {
   id: string;
   itemId: number;
   kind: Exclude<BagItem["kind"], "voucher" | "medicine">;
-  category?: ShopAppearanceCategory | "petEgg" | "petSkill" | "petChest";
+  category?: ShopAppearanceCategory | "token" | "hiddenWeapon" | "tattoo" | "petEgg" | "petSkill" | "petChest";
   price: number;
   name: string;
   level: number;
@@ -232,6 +284,9 @@ export const EQUIP_SLOTS = [
   { id: OUTFIT_SLOT, name: "Thời trang" },
   { id: MOUNT_SLOT, name: "Kỵ" },
   { id: WEAPON_SKIN_SLOT, name: "Huyễn sắc vũ khí" },
+  { id: TOKEN_SLOT, name: "Lệnh bài" },
+  { id: HIDDEN_WEAPON_SLOT, name: "Ám khí" },
+  { id: TATTOO_SLOT, name: "Long văn" },
 ];
 
 function catalogStats(source: Record<string, number | undefined>): Stats {
@@ -273,9 +328,26 @@ export const EQUIPMENT_TEMPLATES: ReadonlyMap<number, EquipmentTemplate> = new M
     durability: item.durability ?? 0, initialValueSegment: 0, minimumAttributeCount: 7, maximumAttributeCount: 7,
     baseStats: {}, rollOptions: {}, fixedStats: item.stats, visualId: item.visualId,
   }]),
+  ...Object.values(TOKEN_GRADES).map((grade): [number, EquipmentTemplate] => [grade.itemId, {
+    itemId: grade.itemId, name: grade.name, icon: grade.icon, token: true, requiredLevel: TOKEN_LEVEL, equipPoint: TOKEN_SLOT,
+    equipmentType: 20, equipmentTypeName: "Bang Hội Lệnh Bài", durability: 200, initialValueSegment: 0,
+    minimumAttributeCount: 0, maximumAttributeCount: 0, baseStats: { accuracy: grade.accuracy }, rollOptions: {}, visualId: null,
+  }]),
+  ...Object.values(HIDDEN_WEAPONS).map(({ itemId, name, icon, level }): [number, EquipmentTemplate] => [itemId, {
+    itemId, name, icon, hiddenWeapon: true, requiredLevel: level, equipPoint: HIDDEN_WEAPON_SLOT,
+    equipmentType: 42, equipmentTypeName: "Ám Khí", durability: 200, initialValueSegment: 0,
+    minimumAttributeCount: 0, maximumAttributeCount: 0, baseStats: {}, rollOptions: {}, visualId: null,
+  }]),
+  [TATTOO_ITEM_ID, {
+    itemId: TATTOO_ITEM_ID, name: TATTOO_NAME, icon: "LongVan", tattoo: true, requiredLevel: TATTOO_LEVEL, equipPoint: TATTOO_SLOT,
+    equipmentType: 43, equipmentTypeName: TATTOO_NAME, durability: 200, initialValueSegment: 0,
+    minimumAttributeCount: 0, maximumAttributeCount: 0, baseStats: {}, rollOptions: {}, visualId: null,
+  }],
 ]);
+/** These items keep their strength in data of their own, not in stars and rolled lines. */
+const growsAlone = (template: EquipmentTemplate) => !!(template.token || template.hiddenWeapon || template.tattoo);
 const LEVEL_8X_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
-  !template.fixedStats && template.requiredLevel >= 80 && template.requiredLevel <= 89);
+  !template.fixedStats && !growsAlone(template) && template.requiredLevel >= 80 && template.requiredLevel <= 89);
 /** Only bosses drop gear above 8x and Trùng Lâu. */
 const BOSS_ONLY_EQUIPMENT = [...EQUIPMENT_TEMPLATES.values()].filter(template =>
   !template.fixedStats && (template.requiredLevel >= 100 || template.trungLau));
@@ -328,17 +400,28 @@ export const MATERIAL_ITEMS: ReadonlyMap<number, Material> = new Map(
     const level = item.itemId - FIRST_REMOVE_CHARM + 1;
     if (level < 1 || level > 9) return [];
     return [[item.itemId, { ...item, service: "remove", level }]];
-  }),
+  }).concat(([["token", TOKEN_MATERIALS], ["hiddenWeapon", HIDDEN_WEAPON_MATERIALS], ["tattoo", TATTOO_MATERIALS]] as const).flatMap(([service, items]) =>
+    Object.values(items).map((item): [number, Material] => [item.itemId, { ...item, service, level: 0 }]))),
 );
+/** What the shop asks for upgrade materials. The best ones have no price: only bosses and events give them. */
+const UPGRADE_MATERIAL_PRICES: ReadonlyMap<number, number | undefined> = new Map([TOKEN_MATERIALS, HIDDEN_WEAPON_MATERIALS, TATTOO_MATERIALS].flatMap(items =>
+  Object.values(items).map((item: { itemId: number; price?: number }): [number, number | undefined] => [item.itemId, item.price])));
 export const STAT_LABELS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(Object.entries(equipmentCatalog.attributeDefinitions).map(([key, value]) => [key, value.label])),
   iceResistanceReduction: "Giảm kháng băng",
   fireResistanceReduction: "Giảm kháng hỏa",
   mysticResistanceReduction: "Giảm kháng huyền",
   poisonResistanceReduction: "Giảm kháng độc",
+  iceResistanceFloor: "Giảm kháng âm băng",
+  fireResistanceFloor: "Giảm kháng âm hỏa",
+  mysticResistanceFloor: "Giảm kháng âm huyền",
+  poisonResistanceFloor: "Giảm kháng âm độc",
   maxHpPercent: "Giới hạn huyết",
+  externalAttackPercent: "Ngoại công",
+  internalAttackPercent: "Nội công",
 };
-const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = gemCatalog.uiGemTypesByEquipPoint;
+// The gem tooltips allow every family on a token, as on a dragon tattoo (point 18). The table itself has no row for it.
+const ALLOWED_GEM_TYPES: Readonly<Record<number, number[]>> = { ...gemCatalog.uiGemTypesByEquipPoint, [TOKEN_SLOT]: gemCatalog.uiGemTypesByEquipPoint[18] };
 const GEM_PRICES = [0, 20, 70, 200, 440, 900, 1800, 3600, 7200, 14400];
 const REMOVE_PRICES = [0, 4, 8, 16, 24, 40, 80, 150, 300, 600];
 const SHOP_GEM_LEVEL = 6;
@@ -352,11 +435,16 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
   { id: "knb-" + HOA_DANG_PROTECTION, itemId: HOA_DANG_PROTECTION, kind: "loot", level: 1,
     ...HOA_DANG_ITEMS[HOA_DANG_PROTECTION], price: HOA_DANG_PROTECTION_PRICE },
   ...Array.from(EQUIPMENT_TEMPLATES.values())
-    .filter(item => !item.fixedStats && (item.equipPoint !== 0 || item.artifact) && !BOSS_ONLY_EQUIPMENT.includes(item))
+    .filter(item => !item.fixedStats && !growsAlone(item) && (item.equipPoint !== 0 || item.artifact) && !BOSS_ONLY_EQUIPMENT.includes(item))
     .map(item => ({
       id: "knb-" + item.itemId, itemId: item.itemId, name: item.name, icon: item.icon,
       price: 350, kind: "equipment" as const, level: item.requiredLevel,
     })),
+  ...(Object.entries(HIDDEN_WEAPON_PRICES) as unknown as [HiddenWeaponGrade, number][]).map(([grade, price]): ShopOffer => {
+    const { itemId, name, icon, level } = HIDDEN_WEAPONS[grade];
+    return { id: "knb-" + itemId, itemId, name, icon, price, kind: "equipment", category: "hiddenWeapon", level };
+  }),
+  { id: "knb-" + TATTOO_ITEM_ID, itemId: TATTOO_ITEM_ID, name: TATTOO_NAME, icon: "LongVan", price: TATTOO_KNB, kind: "equipment", category: "tattoo", level: TATTOO_LEVEL },
   ...SHOP_APPEARANCE.map(item => ({
     id: "knb-" + item.itemId, itemId: item.itemId, name: item.name, icon: item.icon,
     kind: "equipment" as const, category: item.category, price: item.price, level: item.requiredLevel,
@@ -368,10 +456,10 @@ export const SHOP_OFFERS: readonly ShopOffer[] = [
       id: "knb-" + gem.itemId, itemId: gem.itemId, name: gem.name, icon: gem.icon,
       price: gemPrice(gem), kind: "gem" as const, level: gem.level,
     })),
-  ...Array.from(MATERIAL_ITEMS.values(), material => ({
+  ...Array.from(MATERIAL_ITEMS.values()).filter(({ itemId }) => !UPGRADE_MATERIAL_PRICES.has(itemId) || UPGRADE_MATERIAL_PRICES.get(itemId) !== undefined).map(material => ({
     id: "knb-" + material.itemId, itemId: material.itemId, name: material.name, icon: material.icon,
-    price: material.service === "socket" ? 16 : REMOVE_PRICES[material.level],
-    kind: "material" as const, level: material.level,
+    price: UPGRADE_MATERIAL_PRICES.get(material.itemId) ?? (material.service === "socket" ? 16 : REMOVE_PRICES[material.level]),
+    kind: "material" as const, level: material.level, ...(material.service !== "socket" && material.service !== "remove" && { category: material.service }),
   })),
   ...Array.from(RECOVERY_ITEMS.values(), item => ({
     id: "knb-" + item.id, itemId: item.id, name: item.name, icon: item.icon,
@@ -533,6 +621,12 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
         addMastery(itemStats, "internalAttack", internal);
       }
     }
+    const grown = equipment.token ? tokenStats(equipment.token) : equipment.hiddenWeapon ? hiddenWeaponStats(equipment.hiddenWeapon)
+      : equipment.tattoo ? tattooStats(equipment.tattoo) : undefined;
+    if (grown) {
+      collectStats(itemStats, grown);
+      collectStats(primaryBonuses, grown);
+    }
     collectStats(totals, itemStats);
     totals.maxHpPercent += EQUIPMENT_EFFECTS[equipment.itemId]?.maxHpPercent ?? 0;
     if (template?.fixedStats) collectStats(primaryBonuses, itemStats);
@@ -551,6 +645,8 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
   });
 
   totals.maxHp += Math.round(totals.maxHp * totals.maxHpPercent / 100);
+  totals.externalAttack += Math.round(totals.externalAttack * totals.externalAttackPercent / 100);
+  totals.internalAttack += Math.round(totals.internalAttack * totals.internalAttackPercent / 100);
 
   totals.combatPower = Math.round(
     (totals.maxHp + totals.maxMp) / 20 + totals.externalAttack + totals.internalAttack +
@@ -559,7 +655,8 @@ export function getCharacterStats(state: EquipmentState, schoolId?: number | nul
     (totals.iceAttack + totals.fireAttack + totals.mysticAttack + totals.poisonAttack) * 6 +
     (totals.iceResistance + totals.fireResistance + totals.mysticResistance + totals.poisonResistance) * 4 +
     (totals.iceResistanceReduction + totals.fireResistanceReduction +
-      totals.mysticResistanceReduction + totals.poisonResistanceReduction) * 4 +
+      totals.mysticResistanceReduction + totals.poisonResistanceReduction +
+      totals.iceResistanceFloor + totals.fireResistanceFloor + totals.mysticResistanceFloor + totals.poisonResistanceFloor) * 4 +
     PRIMARY_STATS.reduce((sum, stat) => sum + totals[stat], 0) * 5,
   );
   return totals;
@@ -620,6 +717,9 @@ function rollEquipment(template: EquipmentTemplate, state: EquipmentState, rando
     affixes: Object.entries(template.fixedStats).map(([stat, value]) => ({ stat, value })),
     sockets: [],
   };
+  const grade = hiddenWeaponGrade(template.itemId);
+  if (grade) return hiddenWeaponItem(template.itemId, newHiddenWeapon(grade, random), issueId(state));
+  if (template.tattoo) return { ...growingItem(template.itemId, issueId(state)), tattoo: newTattoo(random) };
   let stars = shopEquipmentStars(template.itemId);
   if (stars === undefined) {
     const chance = random();
@@ -631,14 +731,37 @@ function rollEquipment(template: EquipmentTemplate, state: EquipmentState, rando
   };
 }
 
+const growingItem = (itemId: number, id: string): EquipmentItem => ({ kind: "equipment", id, itemId, bound: false, locked: false, stars: 9,
+  affixes: [], sockets: [null, null, null, null] });
+const hiddenWeaponItem = (itemId: number, weapon: HiddenWeaponData, id: string): EquipmentItem =>
+  ({ ...growingItem(itemId, id), hiddenWeapon: structuredClone(weapon) });
+
 const gemsAtLevel = (level: 8 | 9) => [...GEM_ITEMS.values()].filter(gem =>
   gem.catalogVariant === "standard" && gem.level === level && (gem.secondaryLevel ?? level) === level);
 const HIGH_LEVEL_GEMS = { 8: gemsAtLevel(8), 9: gemsAtLevel(9) };
 
-/** Chances, in percent, that the player who holds the claim on a boss also gets an 11x item, a level 102 artifact or a Trùng Lâu treasure. */
+/** Chances, in percent, that the player who holds the claim on a boss also gets an 11x item, a level 102 artifact, a Trùng Lâu treasure or a Kim Sí Linh Vũ. */
 export const BOSS_11X_DROP_PERCENT = 10;
 export const BOSS_ARTIFACT_DROP_PERCENT = 3;
 export const BOSS_TRUNG_LAU_DROP_PERCENT = 1;
+export const BOSS_KIM_SI_DROP_PERCENT = 3;
+
+export function rollKimSiLoot(random: () => number): HiddenWeaponDrop {
+  return { itemId: HIDDEN_WEAPONS[4].itemId, quantity: 1, hiddenWeapon: newHiddenWeapon(4, random) };
+}
+
+/** Upgrade materials the shop does not sell. Every bundle is equally likely. The sizes are ours. */
+export const UPGRADE_BUNDLES = [
+  [TATTOO_MATERIALS.brush3, 20], [TATTOO_MATERIALS.brush4, 10], [TATTOO_MATERIALS.life, 40], [TATTOO_MATERIALS.pierce, 40], [TATTOO_MATERIALS.attack, 40],
+  [TATTOO_MATERIALS.fineGrowth, 10], [HIDDEN_WEAPON_MATERIALS.fineQuality, 3], [HIDDEN_WEAPON_MATERIALS.combo, 3],
+  [HIDDEN_WEAPON_MATERIALS.poison, 10], [HIDDEN_WEAPON_MATERIALS.star, 20], [TOKEN_MATERIALS.star, 20],
+] as const;
+export function rollUpgradeLoot(random: () => number): Extract<SongshanLootItem, { kind: "material" }> {
+  const [{ itemId }, quantity] = UPGRADE_BUNDLES[randomInt(0, UPGRADE_BUNDLES.length - 1, random)];
+  return { kind: "material", itemId, quantity };
+}
+/** Bundles the player who holds the claim on a boss always gets. */
+export const BOSS_UPGRADE_BUNDLES = 3;
 
 export function rollTenStarLoot(random: () => number, pool = LEVEL_8X_EQUIPMENT): BossEquipmentDrop {
   const template = pool[randomInt(0, pool.length - 1, random)];
@@ -666,6 +789,8 @@ export function rollBachLamHyLoot(random: () => number, { owner, damageShare }: 
     const best = random() < 0.2;
     items.push(rollTenStarLoot(random, TRUNG_LAU_EQUIPMENT.filter(({ itemId }) => TRUE_TRUNG_LAU.has(itemId) === best)));
   }
+  if (random() < chance * BOSS_KIM_SI_DROP_PERCENT / BOSS_11X_DROP_PERCENT) items.push(rollKimSiLoot(random));
+  for (let left = owner ? BOSS_UPGRADE_BUNDLES : roll(0.2, 0.7) ? 1 : 0; left > 0; left--) items.push(rollUpgradeLoot(random));
   return items;
 }
 
@@ -677,9 +802,9 @@ export function bossEquipmentItem(item: BossEquipmentDrop, id: string): Equipmen
 export function describeLootDrop(item: HoaDangDrop, id: string) {
   const { itemId } = item;
   const denomination = "goldValue" in item ? item.goldValue : "knbValue" in item ? item.knbValue : undefined;
-  const equipment = "affixes" in item ? bossEquipmentItem(item, id) : undefined;
+  const equipment = "affixes" in item ? bossEquipmentItem(item, id) : "hiddenWeapon" in item ? hiddenWeaponItem(itemId, item.hiddenWeapon, id) : undefined;
   const kind: BagItem["kind"] = equipment ? "equipment" : "kind" in item ? item.kind : "voucherSerial" in item ? "voucher" : "loot";
-  const name = equipment ? getBagItemName(equipment) + " (10 sao)" : kind === "gem" ? GEM_ITEMS.get(itemId)?.name ?? "Bảo thạch"
+  const name = equipment ? getBagItemName(equipment) + (equipment.hiddenWeapon ? "" : " (10 sao)") : kind === "material" ? MATERIAL_ITEMS.get(itemId)?.name ?? "Nguyên liệu" : kind === "gem" ? GEM_ITEMS.get(itemId)?.name ?? "Bảo thạch"
     : kind === "voucher" ? AUTO_RONG_VIET_VOUCHER_NAME : getLootItemName(itemId, denomination);
   return { denomination, equipment, kind, name };
 }
@@ -735,6 +860,7 @@ function addStack(state: EquipmentState, kind: StackItem["kind"], itemId: number
 }
 
 function stackLimit(kind: StackItem["kind"], itemId: number) {
+  if (kind === "material" && UPGRADE_MATERIAL_PRICES.has(itemId)) return TOKEN_MATERIAL_STACK;
   const petItem = kind === "loot" ? PET_SHOP_ITEMS.get(itemId) : undefined;
   if (petItem) return petItem.kind === "reset" ? petItem.maxStack : 1;
   return kind === "medicine" ? npcMedicine(itemId)?.maxStack ?? STACK_LIMIT : STACK_LIMIT;
@@ -772,6 +898,76 @@ function consumeStack(state: EquipmentState, item: StackItem, quantity = 1) {
   }
 }
 
+/** Equipment that is worn or in the bag, and open for changes. */
+function findOwnEquipment(state: EquipmentState, id: string) {
+  const item = Object.values(state.equipped).find(worn => worn?.id === id) ?? findBagItem(state, id)?.item;
+  if (item?.kind === "equipment" && !item.locked) return item;
+}
+
+function findToken(state: EquipmentState, id: string) {
+  const item = findOwnEquipment(state, id);
+  if (!item?.token) return;
+  return { item, token: item.token, grade: tokenGrade(item.itemId)! };
+}
+
+function ownedWith<K extends "token" | "hiddenWeapon" | "tattoo">({ bag, equipped }: EquipmentState, key: K) {
+  return [...Object.values(equipped), ...bag.items].filter((item): item is EquipmentItem & Required<Pick<EquipmentItem, K>> =>
+    item?.kind === "equipment" && !!item[key]);
+}
+export const ownedTokens = (state: EquipmentState) => ownedWith(state, "token");
+export const ownedHiddenWeapons = (state: EquipmentState) => ownedWith(state, "hiddenWeapon");
+export const ownedTattoos = (state: EquipmentState) => ownedWith(state, "tattoo");
+
+export type TokenMaterial = keyof typeof TOKEN_MATERIALS;
+
+type NamedMaterial = { itemId: number; name: string };
+
+export function materialCount(state: EquipmentState, { itemId }: Pick<NamedMaterial, "itemId">) {
+  return state.bag.materials.reduce((sum, item) => sum +
+    (item?.kind === "material" && !item.locked && item.itemId === itemId ? item.quantity : 0), 0);
+}
+export const tokenMaterialCount = (state: EquipmentState, material: TokenMaterial) => materialCount(state, TOKEN_MATERIALS[material]);
+
+function spendMaterial(state: EquipmentState, { itemId }: Pick<NamedMaterial, "itemId">, amount: number) {
+  if (materialCount(state, { itemId }) < amount) return false;
+  for (const item of [...state.bag.materials]) {
+    if (!amount) break;
+    if (item?.kind !== "material" || item.locked || item.itemId !== itemId) continue;
+    const used = Math.min(amount, item.quantity);
+    consumeStack(state, item, used);
+    amount -= used;
+  }
+  return true;
+}
+
+const spendTokenMaterial = (state: EquipmentState, material: TokenMaterial, amount: number) => spendMaterial(state, TOKEN_MATERIALS[material], amount);
+
+export function knowsTokenSkill(state: Pick<EquipmentState, "tokenSkills">, skill: number) {
+  return TOKEN_SKILLS.has(skill) && (skill <= TOKEN_FREE_SKILLS || !!state.tokenSkills?.includes(skill));
+}
+
+const TOKEN_FAR = "Hãy đến gặp Khổng Tướng Như ở lôi đài.";
+const TOKEN_MISSING = "Hãy chọn một Lệnh Bài đang mở khóa.";
+const lackingItem = ({ name }: NamedMaterial, amount: number) => `Cần ${amount} ${name}.`;
+const lacking = (material: TokenMaterial, amount: number) => lackingItem(TOKEN_MATERIALS[material], amount);
+const HIDDEN_WEAPON_FAR = "Hãy đến gần Yến Thanh.";
+const HIDDEN_WEAPON_MISSING = "Hãy chọn một Ám Khí đang mở khóa.";
+const KIM_SI_ONLY = "Chỉ Kim Sí Linh Vũ mới có chức năng này.";
+const TATTOO_FAR = "Hãy đến gặp Tiêu Ưng ở lôi đài.";
+const TATTOO_MISSING = "Hãy chọn một Long Văn đang mở khóa.";
+const NO_GOLD = "Không đủ tiền.";
+const validTries = (tries: number) => Number.isInteger(tries) && tries >= 1 && tries <= HIDDEN_WEAPON_MAX_TRIES;
+
+/** Training from kills. Only the worn weapon learns. */
+export function trainWornHiddenWeapon(state: EquipmentState, exp: number, random: () => number) {
+  const worn = state.equipped[HIDDEN_WEAPON_SLOT]?.hiddenWeapon;
+  if (!worn || worn.level >= HIDDEN_WEAPON_MAX_LEVEL || hiddenWeaponBlocked(worn.level)) return;
+  const next = structuredClone(state);
+  const levels = trainHiddenWeapon(next.equipped[HIDDEN_WEAPON_SLOT]!.hiddenWeapon!, exp, random);
+  next.revision++;
+  return { state: next, levels };
+}
+
 export function consumePetItem(state: EquipmentState, itemId: string | number) {
   const item = typeof itemId === "number"
     ? state.bag.items.find(item => item?.kind === "loot" && !item.locked && item.itemId === itemId)
@@ -787,6 +983,10 @@ export function consumePetItem(state: EquipmentState, itemId: string | number) {
   return { state: next, templateId: item.itemId };
 }
 
+export function purchaseLimit(offer: Pick<ShopOffer, "kind" | "itemId">) {
+  return offer.kind === "material" ? stackLimit("material", offer.itemId) : STACK_LIMIT;
+}
+
 type RecoveryEffect = { itemId: number; amount: number };
 type ActionOutcome = { state: EquipmentState; ok: boolean; message: string; recovery?: RecoveryEffect; medicineId?: number;
   voucherContact?: { serial: AutoRongVietVoucherSerial; zaloPhone: string } };
@@ -794,7 +994,7 @@ type ActionOutcome = { state: EquipmentState; ok: boolean; message: string; reco
 export function applyEquipmentAction(
   state: EquipmentState,
   action: EquipmentAction,
-  context: { nearGemNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
+  context: { nearGemNpc?: boolean; nearTokenNpc?: boolean; nearHiddenWeaponNpc?: boolean; nearTattooNpc?: boolean; nearHealer?: boolean; nearPharmacy?: boolean;
     random?: () => number; combat?: CombatState; schoolId?: number | null } = {},
 ): ActionOutcome {
   const reject = (message: string) => ({ state, ok: false, message });
@@ -924,6 +1124,22 @@ export function applyEquipmentAction(
         draft.bag.items[slot] = gear;
         return accept("Đã nhặt " + getBagItemName(gear) + " (10 sao).");
       }
+      if ("hiddenWeapon" in item) {
+        const weapon = hiddenWeaponItem(item.itemId, item.hiddenWeapon, issueId(draft));
+        if (item.quantity !== 1 || !validateSavedItem(weapon)) return reject("Vật phẩm rơi không hợp lệ.");
+        const slot = draft.bag.items.indexOf(null);
+        if (slot < 0) return reject(insufficientBagSpace("items"));
+        draft.bag.items[slot] = weapon;
+        return accept("Đã nhặt " + getBagItemName(weapon) + ".");
+      }
+      if ("kind" in item && item.kind === "material") {
+        const material = MATERIAL_ITEMS.get(item.itemId);
+        if (!material || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > stackLimit("material", item.itemId)) {
+          return reject("Vật phẩm rơi không hợp lệ.");
+        }
+        if (!addStack(draft, "material", item.itemId, item.quantity, false)) return reject(insufficientBagSpace("materials"));
+        return accept(`Đã nhặt ${item.quantity} ${material.name}.`);
+      }
       if ("kind" in item && item.kind === "gem") {
         const gem = GEM_ITEMS.get(item.itemId);
         if (!gem || item.quantity !== 1) return reject("Bảo thạch rơi không hợp lệ.");
@@ -1013,7 +1229,7 @@ export function applyEquipmentAction(
     case "purchase": {
       const offer = offersById.get(action.offerId);
       const quantity = action.quantity ?? 1;
-      if (!offer || !Number.isInteger(quantity) || quantity < 1 || quantity > STACK_LIMIT) {
+      if (!offer || !Number.isInteger(quantity) || quantity < 1 || quantity > purchaseLimit(offer)) {
         return reject("Mặt hàng hoặc số lượng không hợp lệ.");
       }
 
@@ -1237,6 +1453,403 @@ export function applyEquipmentAction(
       if (!addStack(draft, "gem", recipe.result.itemId, 1, bound)) return reject("Ngăn NL đã đầy.");
       return accept(text.success);
     }
+
+    case "tokenClaim": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      if (draft.character.level < TOKEN_LEVEL) return reject(`Cần đạt cấp ${TOKEN_LEVEL} để nhận Lệnh Bài.`);
+      if (ownedTokens(draft).length) return reject("Các hạ đã có Lệnh Bài.");
+      if (draft.wallet.knb < TOKEN_CLAIM_KNB) return reject("Không đủ KNB.");
+      const { itemId, name } = TOKEN_GRADES[1];
+      const token: EquipmentItem = { kind: "equipment", id: issueId(draft), itemId, bound: true, locked: false, stars: 9,
+        affixes: [], sockets: [null, null, null, null], token: newToken() };
+      draft.wallet.knb -= TOKEN_CLAIM_KNB;
+      if (!draft.equipped[TOKEN_SLOT]) {
+        draft.equipped[TOKEN_SLOT] = token;
+        return accept(`Đã nhận và đeo ${name}.`);
+      }
+      const slot = draft.bag.items.indexOf(null);
+      if (slot < 0) return reject(insufficientBagSpace("items"));
+      draft.bag.items[slot] = token;
+      return accept(`Đã nhận ${name}.`);
+    }
+
+    case "tokenUpgrade": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const price = TOKEN_GRADES[found.grade].upgradeKnb;
+      if (price === undefined) return reject("Lệnh Bài đã đạt cấp cao nhất.");
+      if (draft.wallet.knb < price) return reject("Không đủ KNB.");
+      const next = TOKEN_GRADES[found.grade + 1 as TokenGrade];
+      draft.wallet.knb -= price;
+      found.item.itemId = next.itemId;
+      while (found.token.lines.length < next.lines) found.token.lines.push(null);
+      while (found.token.jewels.length < next.jewels) found.token.jewels.push(null);
+      return accept(`Lệnh Bài đã thăng lên ${next.name}.`);
+    }
+
+    case "tokenStar": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      if (!Number.isInteger(action.tries) || action.tries < 1 || action.tries > TOKEN_MAX_TRIES) return reject("Số lần không hợp lệ.");
+      const { token } = found;
+      if (token.stars === TOKEN_MAX_STARS) return reject("Lệnh Bài đã đạt 8 sao.");
+      if (draft.wallet.gold < TOKEN_STAR_FEE) return reject("Không đủ tiền.");
+      const affordable = Math.min(action.tries, Math.floor(draft.wallet.gold / TOKEN_STAR_FEE), tokenMaterialCount(draft, "star"));
+      if (!affordable) return reject(lacking("star", 1));
+      const { chance, sure } = TOKEN_STARS[token.stars];
+      let used = 0, raised = false;
+      while (used < affordable && !raised) {
+        used++;
+        raised = (context.random ?? Math.random)() < chance || token.fails + 1 >= sure;
+        token.fails = raised ? 0 : token.fails + 1;
+      }
+      if (raised) token.stars = token.stars + 1 as TokenStars;
+      spendTokenMaterial(draft, "star", used);
+      draft.wallet.gold -= used * TOKEN_STAR_FEE;
+      return accept(raised ? `Thành công sau ${used} lần, Lệnh Bài đạt ${token.stars} sao.`
+        : `${used} lần chưa thành công. Còn tối đa ${sure - token.fails} lần nữa sẽ lên sao.`);
+    }
+
+    case "tokenReforge": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const { lines } = found.token;
+      const picked = new Set(action.lines);
+      if (!lines.length) return reject("Kim Lan Lệnh trở lên mới có thuộc tính mở rộng.");
+      if (!picked.size || picked.size !== action.lines.length || [...picked].some(line => !Number.isInteger(line) || line < 0 || line >= lines.length)) {
+        return reject("Hãy chọn dòng cần tẩy luyện.");
+      }
+      const fee = picked.size * TOKEN_REFORGE_FEE;
+      if (draft.wallet.gold < fee) return reject("Không đủ tiền.");
+      if (!spendTokenMaterial(draft, "reforge", picked.size)) return reject(lacking("reforge", picked.size));
+      draft.wallet.gold -= fee;
+      for (const line of picked) lines[line] = rollTokenLine(context.random ?? Math.random);
+      return accept(`Đã tẩy luyện: ${[...picked].map(line => STAT_LABELS[lines[line]!]).join(", ")}.`);
+    }
+
+    case "tokenJewel": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const { jewels } = found.token;
+      if (!Number.isInteger(action.slot) || action.slot < 0 || action.slot >= jewels.length) return reject("Lỗ bảo châu chưa mở.");
+      if (!Object.hasOwn(TOKEN_JEWELS, action.jewel)) return reject("Bảo châu không hợp lệ.");
+      const current = jewels[action.slot];
+      if (current?.id === action.jewel) return reject("Lỗ này đang khảm chính bảo châu đó.");
+      if (current && current.level > 1) return reject("Hãy kích toái bảo châu trước để nhận lại Phỉ Thúy Tâm Tinh.");
+      const { color } = TOKEN_JEWELS[action.jewel];
+      const { name } = TOKEN_JEWEL_COLORS[color];
+      if (jewels.some((jewel, index) => jewel && index !== action.slot && TOKEN_JEWELS[jewel.id].color === color)) {
+        return reject(`Lệnh Bài chỉ nhận một ${name}.`);
+      }
+      // Taking the old jewel out costs the same as putting the new one in.
+      const fee = TOKEN_JEWEL_FEE * (current ? 2 : 1);
+      if (draft.wallet.gold < fee) return reject("Không đủ tiền.");
+      if (draft.wallet.knb < TOKEN_JEWEL_KNB) return reject("Không đủ KNB.");
+      draft.wallet.gold -= fee;
+      draft.wallet.knb -= TOKEN_JEWEL_KNB;
+      jewels[action.slot] = { id: action.jewel, level: 1 };
+      return accept(`Đã khảm ${name} (${STAT_LABELS[action.jewel]}).`);
+    }
+
+    case "tokenJewelUp": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const jewel = found.token.jewels[action.slot];
+      if (!jewel) return reject("Lỗ này chưa có bảo châu.");
+      if (jewel.level === TOKEN_JEWEL_MAX_LEVEL) return reject("Bảo châu đã đạt cấp cao nhất.");
+      if (!Number.isInteger(action.levels) || action.levels < 1 || jewel.level + action.levels > TOKEN_JEWEL_MAX_LEVEL) {
+        return reject("Số cấp không hợp lệ.");
+      }
+      const stones = tokenJewelCost(jewel.level, action.levels);
+      const fee = action.levels * TOKEN_JEWEL_UP_FEE;
+      if (draft.wallet.gold < fee) return reject("Không đủ tiền.");
+      if (!spendTokenMaterial(draft, "jewel", stones)) return reject(lacking("jewel", stones));
+      draft.wallet.gold -= fee;
+      jewel.level += action.levels;
+      return accept(`Bảo châu đã thăng lên cấp ${jewel.level}.`);
+    }
+
+    case "tokenShatter": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const jewel = found.token.jewels[action.slot];
+      if (!jewel) return reject("Lỗ này chưa có bảo châu.");
+      if (jewel.level === 1) return reject("Bảo châu cấp 1 không có Phỉ Thúy Tâm Tinh để hoàn trả.");
+      if (draft.wallet.gold < TOKEN_JEWEL_FEE) return reject("Không đủ tiền.");
+      const stones = tokenJewelRefund(jewel.level);
+      if (!addStack(draft, "material", TOKEN_MATERIALS.jewel.itemId, stones, true)) return reject(insufficientBagSpace("materials"));
+      draft.wallet.gold -= TOKEN_JEWEL_FEE;
+      jewel.level = 1;
+      return accept(`Bảo châu trở về cấp 1, hoàn lại ${stones} ${TOKEN_MATERIALS.jewel.name}.`);
+    }
+
+    case "tokenLearn": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const skill = TOKEN_SKILLS.get(action.skill);
+      if (!skill) return reject("Kỹ năng không hợp lệ.");
+      if (knowsTokenSkill(draft, skill.id)) return reject("Các hạ đã học kỹ năng này.");
+      if (draft.wallet.knb < TOKEN_LEARN_KNB) return reject("Không đủ KNB.");
+      draft.wallet.knb -= TOKEN_LEARN_KNB;
+      draft.tokenSkills = [...draft.tokenSkills ?? [], skill.id].sort((left, right) => left - right);
+      return accept(`Đã học ${skill.name}.`);
+    }
+
+    case "tokenSkill": {
+      if (!context.nearTokenNpc) return reject(TOKEN_FAR);
+      const found = findToken(draft, action.itemId);
+      if (!found) return reject(TOKEN_MISSING);
+      const skill = TOKEN_SKILLS.get(action.skill);
+      if (!skill) return reject("Kỹ năng không hợp lệ.");
+      if (found.grade !== 5) return reject("Chỉ Bá Vương Lệnh mới có kỹ năng bị động.");
+      if (!knowsTokenSkill(draft, skill.id)) return reject("Các hạ chưa học kỹ năng này.");
+      if (found.token.skill === skill.id) return reject("Lệnh Bài đang dùng kỹ năng này.");
+      if (draft.wallet.gold < TOKEN_SKILL_FEE) return reject("Không đủ tiền.");
+      draft.wallet.gold -= TOKEN_SKILL_FEE;
+      found.token.skill = skill.id;
+      return accept(`Lệnh Bài đã đổi sang ${skill.name}.`);
+    }
+
+    case "hiddenWeaponTrain": case "hiddenWeaponBreak": case "hiddenWeaponWash": case "hiddenWeaponSkill": case "hiddenWeaponQuality":
+    case "hiddenWeaponRebirth": case "hiddenWeaponUpgrade": case "hiddenWeaponStar": case "hiddenWeaponCombo": case "hiddenWeaponPoison":
+    case "hiddenWeaponRefine": {
+      if (!context.nearHiddenWeaponNpc) return reject(HIDDEN_WEAPON_FAR);
+      const item = findOwnEquipment(draft, action.itemId);
+      if (!item?.hiddenWeapon) return reject(HIDDEN_WEAPON_MISSING);
+      const { ok, message } = improveHiddenWeapon(draft, item, item.hiddenWeapon, action, context.random ?? Math.random);
+      return ok ? accept(message) : reject(message);
+    }
+
+    case "tattooBrush": {
+      if (!context.nearTattooNpc) return reject(TATTOO_FAR);
+      const cost = action.count * TATTOO_BRUSH_TRADE;
+      if (!Number.isInteger(action.count) || action.count < 1) return reject("Số lượng không hợp lệ.");
+      if (!spendMaterial(draft, TATTOO_MATERIALS.brush3, cost)) return reject(lackingItem(TATTOO_MATERIALS.brush3, cost));
+      if (!addStack(draft, "material", TATTOO_MATERIALS.brush4.itemId, action.count, false)) return reject(insufficientBagSpace("materials"));
+      return accept(`Đã đổi được ${action.count} ${TATTOO_MATERIALS.brush4.name}.`);
+    }
+
+    case "tattooGrow": case "tattooFeed": case "tattooStar": case "tattooReroll": case "tattooExtend": {
+      if (!context.nearTattooNpc) return reject(TATTOO_FAR);
+      const item = findOwnEquipment(draft, action.itemId);
+      if (!item?.tattoo) return reject(TATTOO_MISSING);
+      const { ok, message } = improveTattoo(draft, item.tattoo, action, context.random ?? Math.random);
+      return ok ? accept(message) : reject(message);
+    }
+  }
+}
+
+type Improvement = { ok: boolean; message: string };
+const refuse = (message: string): Improvement => ({ ok: false, message });
+const done = (message: string): Improvement => ({ ok: true, message });
+
+/** Works on a draft, so a refusal may leave it half changed. */
+function improveHiddenWeapon(draft: EquipmentState, item: EquipmentItem, weapon: HiddenWeaponData,
+  action: Extract<EquipmentAction, { type: `hiddenWeapon${string}` }>, random: () => number): Improvement {
+  const { wallet } = draft, material = HIDDEN_WEAPON_MATERIALS;
+  const grade = hiddenWeaponGrade(item.itemId)!;
+  const pay = (fee: number) => { const enough = wallet.gold >= fee; if (enough) wallet.gold -= fee; return enough; };
+  switch (action.type) {
+    case "hiddenWeaponTrain": {
+      if (weapon.level >= HIDDEN_WEAPON_MAX_LEVEL) return refuse("Ám Khí đã tu luyện đến cấp cao nhất.");
+      if (hiddenWeaponBlocked(weapon.level)) return refuse("Ám Khí đang ở bình cảnh. Hãy đột phá trước.");
+      const exp = action.full ? hiddenWeaponExpToStop(weapon) : hiddenWeaponExp(weapon.level) - weapon.exp;
+      if (!pay(exp * HIDDEN_WEAPON_EXP_FEE)) return refuse(NO_GOLD);
+      trainHiddenWeapon(weapon, exp, random);
+      return done(`Ám Khí đã tu luyện đến cấp ${weapon.level}.`);
+    }
+    case "hiddenWeaponBreak": {
+      if (!hiddenWeaponBlocked(weapon.level)) return refuse("Ám Khí chưa đến bình cảnh.");
+      if (!pay(hiddenWeaponBreakFee(weapon.level))) return refuse(NO_GOLD);
+      const known = weapon.skills.filter(kind => kind !== null).length;
+      breakHiddenWeapon(weapon, random);
+      return done(`Đột phá thành công, Ám Khí đạt cấp ${weapon.level}` +
+        (weapon.skills.filter(kind => kind !== null).length > known ? " và lĩnh ngộ kỹ năng mới." : "."));
+    }
+    case "hiddenWeaponWash": {
+      if (!validTries(action.tries) || !Number.isInteger(action.stat) || action.stat < 0 || action.stat > 4) return refuse("Lựa chọn không hợp lệ.");
+      const left = hiddenWeaponWashLimit(weapon.level) - weapon.washes;
+      if (left <= 0) return refuse("Ám Khí đã dùng hết số lần tẩy điểm ở cấp này.");
+      if (weapon.points[action.stat] <= 1) return refuse("Thuộc tính này không còn điểm để chuyển.");
+      const count = Math.min(action.tries, left, weapon.points[action.stat] - 1);
+      if (!spendMaterial(draft, material.wash, count)) return refuse(lackingItem(material.wash, count));
+      if (!pay(count * HIDDEN_WEAPON_WASH_FEE)) return refuse(NO_GOLD);
+      for (let index = 0; index < count; index++) {
+        const others = PRIMARY_STATS.map((_, stat) => stat).filter(stat => stat !== action.stat);
+        weapon.points[action.stat]--;
+        weapon.points[others[randomInt(0, 3, random)]]++;
+      }
+      weapon.washes += count;
+      return done(`Đã chuyển ${count} điểm ${STAT_LABELS[PRIMARY_STATS[action.stat]]} sang thuộc tính khác.`);
+    }
+    case "hiddenWeaponSkill": {
+      if (weapon.skills.every(kind => kind === null)) return refuse("Ám Khí chưa lĩnh ngộ kỹ năng nào.");
+      if (!spendMaterial(draft, material.skill, 1)) return refuse(lackingItem(material.skill, 1));
+      if (!pay(HIDDEN_WEAPON_SKILL_FEE)) return refuse(NO_GOLD);
+      weapon.skills = weapon.skills.map((kind, slot) => kind === null ? null : rollHiddenWeaponSkill(slot, random));
+      return done("Ám Khí đã lĩnh ngộ lại kỹ năng.");
+    }
+    case "hiddenWeaponQuality": {
+      if (!validTries(action.tries)) return refuse("Số lần không hợp lệ.");
+      const best = hiddenWeaponQualityMax(grade), jade = action.fine ? material.fineQuality : material.quality;
+      if (weapon.quality >= best) return refuse("Phẩm chất đã đạt mức cao nhất.");
+      const affordable = Math.min(action.tries, materialCount(draft, jade), Math.floor(wallet.gold / HIDDEN_WEAPON_QUALITY_FEE));
+      if (affordable < 1) return refuse(materialCount(draft, jade) ? NO_GOLD : lackingItem(jade, 1));
+      const before = weapon.quality;
+      let used = 0;
+      while (used < affordable && weapon.quality < best) {
+        used++;
+        for (let rolls = action.fine ? HIDDEN_WEAPON_FINE_ROLLS : 1; rolls > 0; rolls--) {
+          weapon.quality = Math.max(weapon.quality, rollHiddenWeaponQuality(grade, random));
+        }
+      }
+      spendMaterial(draft, jade, used);
+      pay(used * HIDDEN_WEAPON_QUALITY_FEE);
+      return done(weapon.quality > before ? `Phẩm chất tăng từ ${before} lên ${weapon.quality} sau ${used} lần tẩy.`
+        : `${used} lần tẩy chưa ra phẩm chất cao hơn ${before}. Phẩm chất cũ được giữ nguyên.`);
+    }
+    case "hiddenWeaponRebirth": {
+      if (weapon.level === 1) return refuse("Ám Khí đang ở cấp 1.");
+      if (!spendMaterial(draft, material.rebirth, 1)) return refuse(lackingItem(material.rebirth, 1));
+      if (!pay(HIDDEN_WEAPON_REBIRTH_FEE)) return refuse(NO_GOLD);
+      Object.assign(weapon, { level: 1, exp: 0, points: [1, 1, 1, 1, 1], washes: 0, skills: [null, null, null] });
+      return done("Ám Khí đã về tu luyện cấp 1.");
+    }
+    case "hiddenWeaponUpgrade": {
+      const rule = HIDDEN_WEAPON_UPGRADES[grade];
+      if (!rule) return refuse(grade === 1 ? "Phi Hoàng Thạch không thể thăng cấp." : "Ám Khí đã đạt loại cao nhất.");
+      const next = HIDDEN_WEAPONS[grade + 1 as HiddenWeaponGrade];
+      if (weapon.level < rule.level) return refuse(`Ám Khí cần tu luyện đến cấp ${rule.level}.`);
+      if (draft.character.level < next.level) return refuse(`Cần đạt cấp ${next.level} để dùng ${next.name}.`);
+      if (!spendMaterial(draft, material[rule.material], rule.count)) return refuse(lackingItem(material[rule.material], rule.count));
+      if (!pay(rule.fee)) return refuse(NO_GOLD);
+      // The part of the quality above the lowest roll carries over.
+      weapon.quality += next.quality - HIDDEN_WEAPONS[grade].quality;
+      item.itemId = next.itemId;
+      if (grade === 3) weapon.combo = rollHiddenWeaponCombo(random);
+      return done(`Ám Khí đã luyện thành ${next.name}.`);
+    }
+  }
+  if (grade !== 4) return refuse(KIM_SI_ONLY);
+  switch (action.type) {
+    case "hiddenWeaponStar": {
+      if (weapon.stars >= HIDDEN_WEAPON_MAX_STARS) return refuse("Kim Sí Linh Vũ đã đạt 8 sao.");
+      const { cost } = HIDDEN_WEAPON_STARS[weapon.stars];
+      if (!spendMaterial(draft, material.star, cost)) return refuse(lackingItem(material.star, cost));
+      if (!pay(HIDDEN_WEAPON_STAR_FEE)) return refuse(NO_GOLD);
+      weapon.stars++;
+      return done(`Kim Sí Linh Vũ đã lên ${weapon.stars} sao.`);
+    }
+    case "hiddenWeaponCombo": {
+      if (!spendMaterial(draft, material.combo, 1)) return refuse(lackingItem(material.combo, 1));
+      if (!pay(HIDDEN_WEAPON_SKILL_FEE)) return refuse(NO_GOLD);
+      weapon.combo = rollHiddenWeaponCombo(random);
+      return done("Kỹ năng Liên Kích đã đổi thuộc tính.");
+    }
+    case "hiddenWeaponPoison": {
+      if (weapon.poison?.element === action.element) return refuse("Ám Khí đang tôi độc thuộc tính này.");
+      if (!pay(HIDDEN_WEAPON_POISON_FEE)) return refuse(NO_GOLD);
+      // Another element keeps what was refined.
+      weapon.poison = weapon.poison ? { ...weapon.poison, element: action.element } : newHiddenWeaponPoison(action.element);
+      return done(`Đã tôi độc: ${STAT_LABELS[`${action.element}Attack`]}.`);
+    }
+    case "hiddenWeaponRefine": {
+      const { poison } = weapon, { line } = action;
+      if (!poison) return refuse("Hãy tôi độc cho Kim Sí Linh Vũ trước.");
+      if (!validTries(action.tries) || !Object.hasOwn(HIDDEN_WEAPON_POISON_MAX, line)) return refuse("Lựa chọn không hợp lệ.");
+      if (poison[line] >= HIDDEN_WEAPON_POISON_MAX[line]) return refuse("Thuộc tính này đã đạt mức cao nhất.");
+      let used = 0, gained = 0;
+      while (used < action.tries && poison[line] < HIDDEN_WEAPON_POISON_MAX[line]) {
+        const cost = hiddenWeaponPoisonCost(poison, line);
+        if (materialCount(draft, material.poison) < cost || wallet.gold < HIDDEN_WEAPON_REFINE_FEE) break;
+        spendMaterial(draft, material.poison, cost);
+        pay(HIDDEN_WEAPON_REFINE_FEE);
+        gained += refineHiddenWeaponPoison(poison, line, random);
+        used++;
+      }
+      if (!used) {
+        const cost = hiddenWeaponPoisonCost(poison, line);
+        return refuse(materialCount(draft, material.poison) < cost ? lackingItem(material.poison, cost) : NO_GOLD);
+      }
+      return done(`Luyện độc ${used} lần, tăng ${gained.toLocaleString("vi-VN")} điểm.`);
+    }
+  }
+}
+
+function improveTattoo(draft: EquipmentState, tattoo: TattooData,
+  action: Extract<EquipmentAction, { type: "tattooGrow" | "tattooFeed" | "tattooStar" | "tattooReroll" | "tattooExtend" }>, random: () => number): Improvement {
+  const { wallet } = draft;
+  switch (action.type) {
+    case "tattooGrow": {
+      if (tattoo.level >= TATTOO_MAX_LEVEL) return refuse("Long Văn đã đạt cấp cao nhất.");
+      if (!Object.hasOwn(TATTOO_GROWTH, action.material) || !Number.isInteger(action.count) || action.count < 1 || action.count > TATTOO_FEED_MAX) {
+        return refuse("Số lượng không hợp lệ.");
+      }
+      const points = TATTOO_GROWTH[action.material], material = TATTOO_MATERIALS[action.material];
+      const count = Math.min(action.count, Math.ceil(tattooGrowthLeft(tattoo) / points));
+      if (!spendMaterial(draft, material, count)) return refuse(lackingItem(material, count));
+      growTattoo(tattoo, count * points);
+      return done(`Đã dùng ${count} ${material.name}. Long Văn đang ở cấp ${tattoo.level}.`);
+    }
+    case "tattooFeed": {
+      if (tattoo.level >= TATTOO_MAX_LEVEL) return refuse("Long Văn đã đạt cấp cao nhất.");
+      const food = findBagItem(draft, action.foodId);
+      if (action.foodId === action.itemId || food?.item.kind !== "equipment" || !food.item.tattoo || food.item.locked) {
+        return refuse("Hãy chọn một Long Văn khác đang mở khóa trong Tay nải.");
+      }
+      if (food.item.sockets.some(gem => gem !== null)) return refuse("Hãy tháo bảo thạch khỏi Long Văn đó trước.");
+      const { level, growth } = food.item.tattoo;
+      // A tattoo gives back everything it took in, and one point for itself.
+      const points = 1 + tattooGrowthLeft({ level: 1, growth: 0 }) - tattooGrowthLeft({ level, growth });
+      food.slots[food.index] = null;
+      growTattoo(tattoo, points);
+      return done(`Long Văn nhận ${points} điểm trưởng thành, đang ở cấp ${tattoo.level}.`);
+    }
+    case "tattooStar": {
+      if (tattoo.stars >= TATTOO_MAX_STARS) return refuse("Long Văn đã đạt 9 sao.");
+      const { jade, brush, brushes = 0 } = TATTOO_STARS[tattoo.stars];
+      if (wallet.gold < TATTOO_FEE) return refuse(NO_GOLD);
+      if (!spendMaterial(draft, TATTOO_MATERIALS.star, jade)) return refuse(lackingItem(TATTOO_MATERIALS.star, jade));
+      if (brush) {
+        // A finer brush also works. The plainest ones go first.
+        let left = brushes;
+        for (const kind of TATTOO_BRUSHES.slice(TATTOO_BRUSHES.findIndex(entry => entry === brush))) {
+          const used = Math.min(left, materialCount(draft, TATTOO_MATERIALS[kind]));
+          spendMaterial(draft, TATTOO_MATERIALS[kind], used);
+          left -= used;
+        }
+        if (left) return refuse(lackingItem(TATTOO_MATERIALS[brush], brushes));
+      }
+      wallet.gold -= TATTOO_FEE;
+      tattoo.stars++;
+      return done(`Long Văn đã lên ${tattoo.stars} sao.`);
+    }
+    case "tattooReroll": {
+      if (wallet.gold < TATTOO_FEE) return refuse(NO_GOLD);
+      if (!spendMaterial(draft, TATTOO_MATERIALS.reroll, 1)) return refuse(lackingItem(TATTOO_MATERIALS.reroll, 1));
+      wallet.gold -= TATTOO_FEE;
+      tattoo.lines = rollTattooLines(tattoo.level, random);
+      return done(`Long Văn có ${tattoo.lines.length} thuộc tính chính mới.`);
+    }
+    case "tattooExtend": {
+      if (!Object.hasOwn(TATTOO_EXTENDED, action.kind)) return refuse("Thuộc tính không hợp lệ.");
+      const { name, elements } = TATTOO_EXTENDED[action.kind];
+      if (elements !== (action.element !== null)) return refuse("Hãy chọn thuộc tính băng, hỏa, huyền hoặc độc.");
+      const current = tattoo.extended[action.kind];
+      const level = current && current.element === action.element ? current.level : 0;
+      if (level >= TATTOO_EXTENDED_MAX) return refuse("Thuộc tính mở rộng này đã đạt cấp cao nhất.");
+      const cost = tattooExtendedCost(level), material = TATTOO_MATERIALS[action.kind];
+      if (wallet.gold < TATTOO_FEE) return refuse(NO_GOLD);
+      if (!spendMaterial(draft, material, cost)) return refuse(lackingItem(material, cost));
+      wallet.gold -= TATTOO_FEE;
+      tattoo.extended[action.kind] = { element: action.element, level: level + 1 };
+      return done(`${name} của Long Văn đạt cấp ${level + 1}.`);
+    }
   }
 }
 
@@ -1251,7 +1864,7 @@ function validateSavedItem(value: unknown): value is BagItem {
     typeof item.locked !== "boolean" || !isCount(item.itemId)) return false;
   if (item.kind === "gem" || item.kind === "material") {
     const catalog = item.kind === "gem" ? GEM_ITEMS : MATERIAL_ITEMS;
-    return catalog.has(item.itemId) && isCount(item.quantity) && item.quantity > 0 && item.quantity <= STACK_LIMIT;
+    return catalog.has(item.itemId) && isCount(item.quantity) && item.quantity > 0 && item.quantity <= stackLimit(item.kind, item.itemId);
   }
   if (item.kind === "loot") {
     if (item.itemId === PET_FOOD.itemId) {
@@ -1281,6 +1894,10 @@ function validateSavedItem(value: unknown): value is BagItem {
 
   const template = EQUIPMENT_TEMPLATES.get(item.itemId);
   if (!template) return false;
+  if (growsAlone(template) && (item.stars !== 9 || item.affixes.length > 0 || item.sockets.length !== 4)) return false;
+  if (template.token ? !validToken(item.token, tokenGrade(item.itemId)!) : item.token !== undefined) return false;
+  if (template.hiddenWeapon ? !validHiddenWeapon(item.hiddenWeapon, hiddenWeaponGrade(item.itemId)!) : item.hiddenWeapon !== undefined) return false;
+  if (template.tattoo ? !validTattoo(item.tattoo) : item.tattoo !== undefined) return false;
   const affixes = new Set<string>();
   if (template.fixedStats) {
     const fixed = template.fixedStats;
@@ -1291,7 +1908,7 @@ function validateSavedItem(value: unknown): value is BagItem {
       affixes.add(affix.stat);
     }
     return item.sockets.length === 0 || (item.sockets.length === 4 && item.sockets.every(gem => gem === null));
-  } else {
+  } else if (!growsAlone(template)) {
     const stars = item.stars;
     if (item.sockets.length !== 4 || !STAR_VALUES.includes(stars) ||
       (stars >= 9 && !NINE_STAR_EQUIPMENT_IDS.has(item.itemId))) return false;
@@ -1336,6 +1953,9 @@ function validateSavedState(data: unknown): data is EquipmentState {
   }
   for (const key of ["knb", "gold"] as const) if (!isCount(state.wallet[key])) return false;
   if (state.wallet.jiaozi !== undefined && !isCount(state.wallet.jiaozi)) return false;
+
+  if (state.tokenSkills !== undefined && (!Array.isArray(state.tokenSkills) || new Set(state.tokenSkills).size !== state.tokenSkills.length ||
+    !state.tokenSkills.every(skill => skill > TOKEN_FREE_SKILLS && TOKEN_SKILLS.has(skill)))) return false;
 
   const instanceIds = new Set<string>();
   function addToIds(item: BagItem) {

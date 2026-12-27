@@ -15,7 +15,7 @@ import { LUOYANG_PATH, luoyangPortrait, type LuoyangAppearance, type LuoyangChar
 import { appearanceServiceAtNpc, PHARMACY_NPC_ID, VAN_DIEU_DIEU_NPC_ID, type ServiceNpcId } from "@/lib/luoyang-npc-services";
 import { ELEMENTAL_MEDICINE_GROUP, NPC_PHARMACY_MENU } from "@/lib/npc-pharmacy";
 import type { ChatRequest } from "@/lib/luoyang-online/chat";
-import type { ActionResult, GameAction, PetIntent, WorldView } from "@/lib/luoyang-online/protocol";
+import type { ActionResult, EquipmentIntent, GameAction, PetIntent, WorldView } from "@/lib/luoyang-online/protocol";
 import { INITIAL_AUTO_SETTINGS, type AutoRongVietSettings } from "./auto-rong-viet";
 import { AutoRongVietDialog } from "./auto-rong-viet-dialog";
 import { AutoRongVietVoucherDialog } from "./auto-rong-viet-voucher-dialog";
@@ -76,6 +76,9 @@ import { VanVuongDialog } from "./van-vuong-dialog";
 import { PhoenixDialog, PhoenixPanel, phoenixMarkers } from "./phoenix-panel";
 import { TongLieuDialog, tongLieuMarkers, TongLieuPanel } from "./tonglieu-panel";
 import { StarterDialog } from "./starter-dialog";
+import { HiddenWeaponDialog } from "./hidden-weapon-dialog";
+import { TattooDialog } from "./tattoo-dialog";
+import { TokenDialog } from "./token-dialog";
 import { WarDialog, WarPanel } from "./war-panel";
 import { startWorld, type HuntSpeech } from "./world";
 import { useGameAudio } from "./use-game-audio";
@@ -221,6 +224,9 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const [tongLieuOpen, setTongLieuOpen] = useState(false);
   const [tongLieu, setTongLieu] = useState<{ view: TongLieuView; clockOffset: number }>();
   const [starterOpen, setStarterOpen] = useState(false);
+  const [tokenOpen, setTokenOpen] = useState(false);
+  const [tattooOpen, setTattooOpen] = useState(false);
+  const [hiddenWeaponOpen, setHiddenWeaponOpen] = useState(false);
   const [starterTaken, setStarterTaken] = useState(false);
   const [guild, setGuild] = useState<GuildId>();
   const [war, setWar] = useState<{ view: WarView; clockOffset: number }>();
@@ -360,6 +366,7 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
   const sendPhoenix = useCallback((intent: PhoenixIntent) => { void sendAction({ type: "phoenix", intent }); }, [sendAction]);
   const sendTongLieu = useCallback((intent: TongLieuIntent) => { void sendAction({ type: "tonglieu", intent }); }, [sendAction]);
   const sendWar = useCallback((intent: WarIntent) => { void sendAction({ type: "war", intent }); }, [sendAction]);
+  const sendUpgrade = useCallback((intent: EquipmentIntent) => sendAction({ type: "equipment", intent }), [sendAction]);
   const takeStarterSet = useCallback(() => sendAction({ type: "starterSet" }), [sendAction]);
   const sendChat = useCallback((request: ChatRequest): Promise<ActionResult> =>
     (!connectionPaused.current ? connection.current?.sendChat(request) : undefined) ??
@@ -836,6 +843,9 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onPhoenixHerald: setPhoenixOpen,
           onTongLieuEnvoy: setTongLieuOpen,
           onStarterNpc: setStarterOpen,
+          onTokenNpc: setTokenOpen,
+          onTattooNpc: setTattooOpen,
+          onHiddenWeaponNpc: setHiddenWeaponOpen,
           onServiceNpc(id, open) {
             closeServiceNpc();
             if (!open) return;
@@ -1425,6 +1435,9 @@ export default function LuoyangGame({ profile, gameUrl }: { profile: LuoyangChar
           onConfirm={() => send({ type: "confirmThienTuVictory" })} />}
         {ready && vanVuongOpen && !rankingOpen && !victoryOpen && <VanVuongDialog bachLamHyMap={bachLamHyMap}
           onRanking={() => setRankingOpen(true)} onClose={() => setVanVuongOpen(false)} />}
+        {ready && tokenOpen && !victoryOpen && <TokenDialog state={equipmentState} send={sendUpgrade} onClose={() => setTokenOpen(false)} />}
+        {ready && tattooOpen && !victoryOpen && <TattooDialog state={equipmentState} send={sendUpgrade} onClose={() => setTattooOpen(false)} />}
+        {ready && hiddenWeaponOpen && !victoryOpen && <HiddenWeaponDialog state={equipmentState} send={sendUpgrade} onClose={() => setHiddenWeaponOpen(false)} />}
         {ready && starterOpen && !victoryOpen && <StarterDialog taken={starterTaken} take={takeStarterSet} onClose={() => setStarterOpen(false)}
           school={school?.name} />}
         {ready && warOpen && !victoryOpen && <WarDialog guild={guild} war={war?.view} send={sendWar} onClose={() => setWarOpen(false)} />}

@@ -1,3 +1,4 @@
+import { HIDDEN_WEAPON_NPC_ID } from "../lac-duong-combat/hidden-weapon";
 import { EQUIPMENT_EFFECTS } from "../lac-duong-combat/equipment-effects";
 import { randomInt, randomUUID } from "node:crypto";
 import { AUTO_SCAN_RANGE, autoAttackOptions, autoRecoveryItem, INITIAL_AUTO_SETTINGS, nearbyAutoTargets, shouldCheckAuto } from "../../app/(game)/(lac-duong)/auto-rong-viet";
@@ -6,7 +7,7 @@ import { canTraverseChallenge, CHALLENGE_STAIRS_OUTSIDE, isChallengePosition, st
 import { createCityCombatSession } from "../../app/(game)/(lac-duong)/combat-session";
 import { DUEL_CORNERS } from "../../app/(game)/(lac-duong)/duel-arena";
 import { equipmentAppearance, type EquippedAppearance } from "../../app/(game)/(lac-duong)/equipped-appearance";
-import { applyEquipmentAction, consumePetItem, raiseCharacterLevel, rollBachLamHyLoot, upgradeWeaponSkinStats,
+import { applyEquipmentAction, consumePetItem, raiseCharacterLevel, rollBachLamHyLoot, trainWornHiddenWeapon, upgradeWeaponSkinStats,
   type EquipmentAction, type EquipmentState } from "../../app/(game)/(lac-duong)/equipment-state";
 import { GAME_MAPS, GEM_NPC_ID, isBattleMap, PORTAL_RADIUS, RELIVE_POINT, RELIVE_WAIT_MS, type GameMapId } from "../../app/(game)/(lac-duong)/game-maps";
 import { LONG_BA_THIEN, quoteTreatment } from "../../app/(game)/(lac-duong)/long-ba-thien";
@@ -14,6 +15,8 @@ import { advanceWalkPath, clearsWalkCircle, walkGoalsMatch, type WalkClearance }
 import petNpcUi from "../../app/(game)/(lac-duong)/pet-npc-ui.generated.json";
 import { MOUNT_SLOT, WEAPON_SKIN_SLOT, shopAppearance } from "../../app/(game)/(lac-duong)/shop-appearance";
 import { STARTER_NPC, STARTER_NPC_RANGE } from "../../app/(game)/(lac-duong)/starter-npc";
+import { TATTOO_NPC, TATTOO_NPC_RANGE } from "../../app/(game)/(lac-duong)/tattoo-npc";
+import { TOKEN_NPC, TOKEN_NPC_RANGE } from "../../app/(game)/(lac-duong)/token-npc";
 import { PHOENIX_CORNER_OF_GUILD, PHOENIX_NPC, PHOENIX_NPC_RANGE } from "../../app/(game)/(lac-duong)/phoenix-map";
 import { TONGLIEU_NPC, TONGLIEU_NPC_RANGE } from "../../app/(game)/(lac-duong)/tonglieu-map";
 import { WAR_NPC, WAR_NPC_RANGE } from "../../app/(game)/(lac-duong)/war-map";
@@ -79,6 +82,9 @@ import { ActiveWorldPet, petFollowSpacing, petMotion, petOwnerAura, PET_FOLLOW_G
 export const DISCONNECT_GRACE_MS = 15_000;
 export const CONTROL_TIMEOUT_MS = 650;
 const STEP_MS = 50;
+/** As generous as pet training, so that a full training is a few thousand kills. */
+const HIDDEN_WEAPON_KILL_EXP = 30;
+const HIDDEN_WEAPON_TRAIN_MS = 5_000;
 const PEER_JUMP_WINDOW_MS = 2_000;
 const PEER_JUMP_INTERVAL_MS = 350;
 const MAX_PEER_EVENTS = 80;
@@ -174,6 +180,7 @@ export class GameWorld {
   private lastPosition: ArenaPoint;
   private changes: WorldChange[] = [];
   private petExperience?: number[];
+  private weaponExp = { amount: 0, flushAt: 0 };
   private pickups = new Set<string>();
   private huntHits: { amount: number; id: string; skillId?: number; pet?: ActiveWorldPet }[] = [];
   private incomingSupport: { from: GameWorld; support: PeerSupport }[] = [];
@@ -241,7 +248,7 @@ export class GameWorld {
     if (upgradeWeaponSkinStats(equipment)) {
       this.combat.syncEquipment(equipment);
       this.dirty = true;
-    } else if (Object.values(equipment.equipped).some(item => item && (item.stars === 10 || item.itemId in EQUIPMENT_EFFECTS))) this.combat.syncEquipment(equipment);
+    } else if (Object.values(equipment.equipped).some(item => item && (item.stars === 10 || item.token || item.hiddenWeapon || item.tattoo || item.itemId in EQUIPMENT_EFFECTS))) this.combat.syncEquipment(equipment);
     this.lastPosition = state.combat.position;
     const hunts = multiplayer ?? createGameHunts(geography, random);
     this.songshan = hunts.songshan;
@@ -911,6 +918,7 @@ export class GameWorld {
           this.changes.push({ type: "loot_created", lootId: bag.id, itemId: bag.item.itemId });
           if (owner === playerId) groupId = bag.groupId ?? bag.id;
         }, attacker);
+        if (killed && (!priorOwner || priorOwner === playerId)) this.trainHiddenWeapon(mob.spawn.experience);
         if (killed && pet && pet.hp > 0 && (!priorOwner || priorOwner === playerId)) {
           const xp = petExperienceForKill(mob.spawn.experience, mob.spawn.level, pet.record.level);
           const { record, gained } = awardPetExperience(pet.record, xp, this.equipment.character.level, this.random);
@@ -1627,11 +1635,29 @@ export class GameWorld {
     return { ok: true, message: "Đã thay đổi diện mạo." };
   }
 
+  /** Kills add up for a few seconds, so that hunting does not send the whole bag on every kill. */
+  private trainHiddenWeapon(experience: number) {
+    this.weaponExp.amount += experience * HIDDEN_WEAPON_KILL_EXP;
+    if (this.now < this.weaponExp.flushAt) return;
+    const trained = trainWornHiddenWeapon(this.equipment, this.weaponExp.amount, this.random);
+    this.weaponExp = { amount: 0, flushAt: this.now + HIDDEN_WEAPON_TRAIN_MS };
+    if (!trained) return;
+    this.equipment = trained.state;
+    if (trained.levels) {
+      this.combat.syncEquipment(this.equipment);
+      this.syncOwnerPetAuras();
+    }
+    this.dirty = true;
+  }
+
   private equipmentAction(action: EquipmentAction) {
     if (this.state.player.hp <= 0) return reject("player_defeated");
     // An idle combat session can lag behind the world clock between status deadlines.
     const combat = this.state.now === this.now ? this.state : { ...this.state, now: this.now };
     const result = applyEquipmentAction(this.equipment, action, {
+      nearTokenNpc: this.town && !this.data.challengeEntry && withinRange(this.state.position, TOKEN_NPC.point, TOKEN_NPC_RANGE),
+      nearTattooNpc: this.town && !this.data.challengeEntry && withinRange(this.state.position, TATTOO_NPC.point, TATTOO_NPC_RANGE),
+      nearHiddenWeaponNpc: this.nearNpc(HIDDEN_WEAPON_NPC_ID),
       nearGemNpc: this.nearNpc(GEM_NPC_ID), nearHealer: this.nearNpc(LONG_BA_THIEN.id), nearPharmacy: this.nearNpc(PHARMACY_NPC_ID),
       random: this.random, combat, schoolId: combat.schoolId });
     if (!result.ok) return reject("equipment_rejected", result.message);
@@ -1639,7 +1665,7 @@ export class GameWorld {
       this.equipment = result.state;
       this.combat.syncEquipment(this.equipment);
       if (action.type === "equip" || action.type === "unequip" || action.type === "allocatePoints" ||
-          action.type === "socket" || action.type === "removeGem" || action.type === "grantSet") this.syncOwnerPetAuras();
+          action.type === "socket" || action.type === "removeGem" || action.type === "grantSet" || /^(?:token|hiddenWeapon|tattoo)/.test(action.type)) this.syncOwnerPetAuras();
       if (!this.equipment.equipped[MOUNT_SLOT]) this.combat.dismount(this.now);
       if (result.recovery) this.combat.command({ type: "useRecovery", ...result.recovery }, this.now);
       if (result.medicineId !== undefined) this.combat.command({ type: "useMedicine", itemId: result.medicineId }, this.now);

@@ -638,6 +638,7 @@
 .ld-equip-gear-grid [data-slot="17"] { --slot-x: 146px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-hidden.png"); }
 .ld-equip-gear-grid [data-slot="18"] { --slot-x: 180px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-dragon.png"); }
 .ld-equip-gear-grid [data-slot="19"] { --slot-x: 238px; --equip-empty: url("/assets/lac-duong-local/equipment-ui/equip-weapon.png"); }
+.ld-equip-gear-grid [data-slot="20"] { --slot-x: 276px; --slot-y: 106px; z-index: 2; }
 
 .ld-equip-character-preview {
   position: absolute;

@@ -16,6 +16,7 @@ import { BACH_LAM_HY_ID } from "@/lib/lac-duong-combat/bach-lam-hy";
 import { PET_SUMMON_SKILL } from "@/lib/lac-duong-combat/basic-skills";
 import { canStartSkill, combatAllowsBlindWalk, combatDisorientation, combatIsStealthed, combatStanceActive,
   combatStatsFor, isHostileTarget } from "@/lib/lac-duong-combat/engine";
+import { HIDDEN_WEAPON_NPC_ID } from "@/lib/lac-duong-combat/hidden-weapon";
 import { DEFAULT_CLIENT_MOVE_SPEED } from "@/lib/lac-duong-combat/light-step";
 import type { CityCombatSession } from "./combat-session";
 import { disposeScene, loadMountResource, loadPlayerOutfit, prepareModelTextures as uploadModelTextures,
@@ -73,6 +74,8 @@ import { TONGLIEU_NPC } from "./tonglieu-map";
 import { TONGLIEU_MODELS } from "./tonglieu-models";
 import { createTongLieuScene } from "./tonglieu-scene";
 import { STARTER_NPC } from "./starter-npc";
+import { TATTOO_NPC } from "./tattoo-npc";
+import { TOKEN_NPC } from "./token-npc";
 import { WAR_NPC } from "./war-map";
 import { projectLabel } from "./world-label";
 import { createWorldLighting } from "./world-lighting";
@@ -151,6 +154,9 @@ type Feedback = {
   onPhoenixHerald?: (open: boolean) => void;
   onTongLieuEnvoy?: (open: boolean) => void;
   onStarterNpc?: (open: boolean) => void;
+  onTokenNpc?: (open: boolean) => void;
+  onTattooNpc?: (open: boolean) => void;
+  onHiddenWeaponNpc?: (open: boolean) => void;
   onServiceNpc?: (id: ServiceNpcId, open: boolean) => void;
   onHoanini?: (open: boolean) => void;
   onHoaDangTarget?: (target: HoaDangTarget) => void;
@@ -524,6 +530,9 @@ export function startWorld(
   let interactingWithPhoenixHerald = false;
   let interactingWithTongLieuEnvoy = false;
   let interactingWithStarterNpc = false;
+  let interactingWithTokenNpc = false;
+  let interactingWithTattooNpc = false;
+  let interactingWithHiddenWeaponNpc = false;
   let activeServiceNpc: ServiceNpcId | undefined;
   let appearanceRequest: AbortController | undefined;
   let interactingWithHoanini = false;
@@ -963,6 +972,9 @@ export function startWorld(
   const isNearPhoenixHerald = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(PHOENIX_NPC.id);
   const isNearTongLieuEnvoy = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TONGLIEU_NPC.id);
   const isNearStarterNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(STARTER_NPC.id);
+  const isNearTokenNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TOKEN_NPC.id);
+  const isNearTattooNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(TATTOO_NPC.id);
+  const isNearHiddenWeaponNpc = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(HIDDEN_WEAPON_NPC_ID);
   const isNearServiceNpc = (id: ServiceNpcId) => inTown && combat?.current().defeatedAt === undefined &&
     !paused && !networkPaused && isNearNpc(id);
   const isNearHoanini = () => combat?.current().defeatedAt === undefined && !paused && !networkPaused && isNearNpc(HOANINI_ID);
@@ -1084,6 +1096,15 @@ export function startWorld(
     } else if (npc.id === STARTER_NPC.id && isNearStarterNpc()) {
       interactingWithStarterNpc = true;
       feedback.onStarterNpc?.(true);
+    } else if (npc.id === TOKEN_NPC.id && isNearTokenNpc()) {
+      interactingWithTokenNpc = true;
+      feedback.onTokenNpc?.(true);
+    } else if (npc.id === TATTOO_NPC.id && isNearTattooNpc()) {
+      interactingWithTattooNpc = true;
+      feedback.onTattooNpc?.(true);
+    } else if (npc.id === HIDDEN_WEAPON_NPC_ID && isNearHiddenWeaponNpc()) {
+      interactingWithHiddenWeaponNpc = true;
+      feedback.onHiddenWeaponNpc?.(true);
     } else if (isServiceNpc(npc.id) && isNearServiceNpc(npc.id)) {
       activeServiceNpc = npc.id;
       feedback.onServiceNpc?.(npc.id, true);
@@ -1997,6 +2018,18 @@ export function startWorld(
       interactingWithStarterNpc = false;
       feedback.onStarterNpc?.(false);
     }
+    if (interactingWithTokenNpc && !isNearTokenNpc()) {
+      interactingWithTokenNpc = false;
+      feedback.onTokenNpc?.(false);
+    }
+    if (interactingWithTattooNpc && !isNearTattooNpc()) {
+      interactingWithTattooNpc = false;
+      feedback.onTattooNpc?.(false);
+    }
+    if (interactingWithHiddenWeaponNpc && !isNearHiddenWeaponNpc()) {
+      interactingWithHiddenWeaponNpc = false;
+      feedback.onHiddenWeaponNpc?.(false);
+    }
     if (activeServiceNpc !== undefined && !isNearServiceNpc(activeServiceNpc)) {
       const id = activeServiceNpc;
       activeServiceNpc = undefined;
@@ -2365,7 +2398,7 @@ export function startWorld(
       encounter?.select(null);
       cityNpcs.select(npc.actor);
       if (npc.actor.placement.id === LONG_BA_THIEN.id || npc.actor.placement.id === VAN_VUONG.id ||
-          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === PHOENIX_NPC.id || npc.actor.placement.id === TONGLIEU_NPC.id || npc.actor.placement.id === STARTER_NPC.id ||
+          npc.actor.placement.id === HOANINI_ID || npc.actor.placement.id === WAR_NPC.id || npc.actor.placement.id === PHOENIX_NPC.id || npc.actor.placement.id === TONGLIEU_NPC.id || npc.actor.placement.id === STARTER_NPC.id || npc.actor.placement.id === TOKEN_NPC.id || npc.actor.placement.id === TATTOO_NPC.id || npc.actor.placement.id === HIDDEN_WEAPON_NPC_ID ||
           isServiceNpc(npc.actor.placement.id)) suspendWalkingKeys();
       if (!npc.actor.placement.patrol) approachNpc(npc.actor.placement);
       return;

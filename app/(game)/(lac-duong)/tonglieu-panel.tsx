@@ -46,7 +46,7 @@ function rewardLines(items: readonly SongshanLootItem[]) {
   for (const item of items) {
     if ("knbValue" in item) { knb += item.knbValue; continue; }
     const { name } = describeLootDrop(item, "reward");
-    names.set(name, (names.get(name) ?? 0) + 1);
+    names.set(name, (names.get(name) ?? 0) + item.quantity);
   }
   return [`${NUMBER.format(knb)} KNB`, ...[...names].map(([name, count]) => count > 1 ? `${name} x${count}` : name)];
 }

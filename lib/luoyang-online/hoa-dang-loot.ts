@@ -1,4 +1,4 @@
-import { rollHighLevelGemLoot, rollTenStarLoot } from "../../app/(game)/(lac-duong)/equipment-state";
+import { rollHighLevelGemLoot, rollTenStarLoot, rollUpgradeLoot } from "../../app/(game)/(lac-duong)/equipment-state";
 import { HOA_DANG_HAMMER, type HoaDangDrop } from "../hoa-dang";
 import { SONGSHAN_CHARM, SONGSHAN_GOLD, SONGSHAN_KNB } from "../lac-duong-combat/songshan";
 
@@ -18,6 +18,7 @@ const FLIGHT_REWARDS: readonly RewardEntry[] = [
   [50, { itemId: SONGSHAN_KNB, quantity: 1, knbValue: 10_000 }],
   [50, tenGold],
   [70, { itemId: HOA_DANG_HAMMER, quantity: 1 }],
+  [20, rollUpgradeLoot],
 ];
 
 const BREAK_REWARDS: readonly RewardEntry[] = [

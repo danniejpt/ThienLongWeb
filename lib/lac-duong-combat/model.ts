@@ -62,6 +62,10 @@ export interface CombatStats {
   evasion: number;
   critical: number;
   criticalDefense: number;
+  /** How far below zero this attacker can push the resistance of a target. */
+  resistanceFloor?: Readonly<Record<Elements, number>>;
+  /** Channels that do no damage to this fighter. */
+  immune?: readonly DamageChannel[];
 }
 
 export interface CombatMobTarget {
@@ -170,6 +174,15 @@ export interface CombatStatus {
   ignoreDisturbance?: boolean;
   immuneToDamage?: boolean;
   absorb?: { amount: number; percent: number };
+  immuneChannels?: readonly DamageChannel[];
+  accuracyPercent?: number;
+  evasionPercent?: number;
+  /** All four elemental attacks add up into this one. */
+  convertElements?: Elements;
+  /** Changes the health received from healing skills. */
+  healingPercent?: number;
+  /** This many attacks are sure to be critical. */
+  criticalHits?: number;
   petSource?: PetRecipient;
   petAura?: true;
   redirectToPet?: true;
@@ -235,6 +248,8 @@ export type CombatEffect = (
   | { kind: "randomStatus"; choices: readonly CombatStatus[] }
   | { kind: "resetCooldowns"; exceptGroups: number[] }
   | { kind: "status"; status: CombatStatus }
+  /** Becomes whatever the worn hidden weapon has learned for this skill. */
+  | { kind: "hiddenWeapon" }
   | { kind: "cleanse"; groups: string[]; limit: number; maximumPriority?: number }
   | { kind: "sequence"; effects: CombatEffect[]; times?: number }
 ) & { recipient: Recipient; chancePercent?: number };
@@ -294,7 +309,7 @@ export interface CombatSkill {
   actionRestrictions: [boolean, boolean];
   requiredGroups?: string[];
   removeGroups?: string[];
-  cost: { hp?: number; hpPercent?: number; mp?: number; rage?: number; ragePercent?: number };
+  cost: { hp?: number; hpPercent?: number; mp?: number; mpPercent?: number; rage?: number; ragePercent?: number };
   minimumHpPercent?: number;
   maximumEnemyLevel?: number;
   disturbance: { fraction: number; chancePercent: number; variancePercent: number };
@@ -422,7 +437,7 @@ export interface CombatState {
     armed: boolean;
     stats: CombatStats;
     proficiency: CombatProficiency;
-    /** Worn items that have an entry in EQUIPMENT_EFFECTS. */
+    /** Worn items that have an entry in EQUIPMENT_EFFECTS, the passive skill of a worn command token and the skills of a worn hidden weapon. */
     equipmentEffects?: readonly number[];
   };
   baseResourceLimits: CombatResourceLimits;
