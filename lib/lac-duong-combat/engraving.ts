@@ -98,6 +98,7 @@ export const ENGRAVING_FEATURES: Readonly<Record<number, { id: number; name: str
     [10, "Phần Nội", v => `Mỗi lần mục tiêu mất Huyết vì thiêu đốt mất thêm ${v}`],
     [11, "Tật Hành", v => `Tốc độ di chuyển tăng ${v}%, không tính khi cưỡi thú`],
     [13, "Ngự Kháng", v => `${v}% cơ hội miễn sát thương phải nhận`],
+    // Nội suy: the fifth against monsters is known from a rebuilt server only.
     [14, "Cấp Thủ", v => `Khi gây sát thương, 6% cơ hội hồi Huyết bằng ${v}% sát thương, tối đa 5% giới hạn Huyết mỗi chiêu. Đánh quái chỉ hồi một phần năm`],
     [15, "Vụ Viễn", v => `Chiêu đầu của tâm pháp 1 đánh xa thêm ${v} mét, không quá 15 mét`],
     [16, "Thừa Hư", (v, raw) => `Khi gây sát thương, 10% cơ hội làm mục tiêu mất thêm ${v}% sát thương đó vào Huyết và ${format(raw / 3)}% vào Khí`],

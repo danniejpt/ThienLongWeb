@@ -29,7 +29,7 @@ export const enhanceEssence = (gearLevel: number, enhance: number) =>
 export const ENHANCE_MAX_TRIES = 500;
 /** Fee and chance in 10,000 by the current level. A failure keeps the level. */
 export const ENHANCE_STEPS = enhancement.fee.map((fee, level) => ({ fee, chance: enhancement.chance[level] }));
-/** Each failure adds the chance of the step once more, until it is certain. The client tables do not hold this. Players of the original
+/** Each failure adds the chance of the step once more, until it is certain. Nội suy: the client tables do not hold this. Players of the original
  * report 1% more per failure and certainty after 99 of them on the way to +8, and certainty after 200 on the way to +9. */
 export const enhanceChance = (level: number, fails: number) => Math.min(10_000, ENHANCE_STEPS[level].chance * (fails + 1));
 export const enhanceSure = (level: number) => Math.ceil(10_000 / ENHANCE_STEPS[level].chance);

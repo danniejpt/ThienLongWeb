@@ -61,6 +61,9 @@ export function skillReleasePose(skill: CombatSkill | undefined, now: number, re
   return { actionGroup, elapsedMs, maxReleaseMs: actionType === 0 ? skill.actionMs : undefined };
 }
 
+/** Time since a skill was released, for what strikes along with the body. Charging and channelling poses repeat. */
+export const releaseElapsed = (pose: ActorPoseSample | undefined) => pose && "actionGroup" in pose && !pose.repeat ? pose.elapsedMs : undefined;
+
 export function createFighterReleasePlayback() {
   let latest: CombatEvent | undefined;
   let previousPosition: ArenaPoint | undefined;

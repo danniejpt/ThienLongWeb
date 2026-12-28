@@ -21,7 +21,7 @@ export const PROVISION_STACK = 250;
 export const SECRET_FOOD_GROUP = "secretFood";
 export const SECRET_MEDICINE_GROUP = "secretMedicine";
 const FOOD_MINUTES = 60;
-/** The one who sets the feast counts too. The original names the number of guests; the distance is ours. */
+/** The one who sets the feast counts too. The original names the number of guests; the distance is ours, nội suy. */
 export const FEAST_GUESTS = 30;
 export const FEAST_RANGE = 10;
 export const FEAST_COOLDOWN_MS = 20_000;

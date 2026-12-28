@@ -5,7 +5,7 @@ import type { LuoyangAppearance } from "@/lib/luoyang-character";
 import { guildName, type GuildId } from "@/lib/luoyang-online/guilds";
 import { sideName, type SideId } from "./tonglieu-map";
 import { CHALLENGING_TITLE, type OnlinePlayer } from "@/lib/luoyang-online/presence";
-import { createActor, hoaDangDiggingPose, hoaDangPlacePose, type ActorPoseSample } from "./actor";
+import { createActor, hoaDangDiggingPose, hoaDangPlacePose, releaseElapsed, type ActorPoseSample } from "./actor";
 import { applyHairColor, fitPlayerActions, playerJoint } from "./character-model";
 import { disposeScene, loadMountResource, loadPlayerOutfit, registerRoleBody, loadPlayerResource, loadPlayerStealthClips, type ActorResource, type HoaDangDiggingAsset,
   type LightStepAsset } from "./client-assets";
@@ -673,7 +673,7 @@ export function createOnlinePlayers({ scene, bounds, heightAt, canStand, avatarA
       ? player.weaponShowcase : undefined, serverNow);
     active.actor.update(delta, peer.walkWeight, !!ridden, moving, pose ?? showcase, stealthed, inCombat, ridden?.actor.riderRelaxation());
     active.weapon?.setWeaponVisible(active.actor.weaponVisible() && (!ridden || active.actor.riderWeaponVisible()));
-    active.weapon?.update(delta, effectsEnabled, camera, weaponEffectPeers.has(peer) && !stealthed);
+    active.weapon?.update(delta, effectsEnabled, camera, weaponEffectPeers.has(peer) && !stealthed, { strikeMs: releaseElapsed(pose), stealthed });
     const clothing = peer.outfit?.clothing;
     const night = stealthed ? 0 : presentation.nightAmount ?? 0;
     ridden?.actor.setNightLighting(night);

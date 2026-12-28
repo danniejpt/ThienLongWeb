@@ -89,6 +89,21 @@ Ba NPC ở lôi đài Lạc Dương được khai báo trong [forge-npcs.ts](app
 - Vũ Đồng: Võ Hồn 119 cấp, hợp thành 7 cấp, 16 dòng mở rộng và 44 kỹ năng. Quy tắc nằm trong [martial-soul.ts](lib/lac-duong-combat/martial-soul.ts), bảng số nằm trong [martial-soul.json](research/lac-duong-equipment/martial-soul.json). Hệ số kinh nghiệm khi diệt quái là `SOUL_KILL_EXP` trong `lib/luoyang-online/world.ts`, tốc độ hao tuổi thọ là `SOUL_LIFE_HITS` (số đòn đánh trúng cho mỗi điểm).
 - Huyễn Hồn nằm trong cửa sổ của Vũ Đồng: 6 loại, 10 bậc, mỗi bậc 10 cấp, hai vị Càn và Khôn, tối đa 100 lần nâng mỗi ngày. Quy tắc nằm trong [phantom-soul.ts](lib/lac-duong-combat/phantom-soul.ts), bảng số nằm trong [phantom-soul.json](research/lac-duong-equipment/phantom-soul.json). Mô hình trên người là mô hình gốc: Võ Hồn đổi hình từ cấp hợp thành 5, Huyễn Hồn đổi hình ở bậc 5 và bậc 8. Chúng nằm trong `public/assets/lac-duong-local/souls`, xuất bằng [import-tlbb-souls.ts](scripts/lac-duong/import-tlbb-souls.ts) từ gói dữ liệu kiểm thử của kho `vubach2912/372dragon`. Gói đó thiếu bảng vị trí gắn và biểu tượng, nên chỗ đứng sau vai là số tự đặt và biểu tượng được dựng từ mô hình.
 
+### Phần nội suy
+
+Những phần dưới đây không có trong bảng client gốc. Khi tìm được nguồn chính thức thì sửa tại tệp ghi kèm.
+
+| Phần | Giá trị đang dùng | Dựa vào | Nơi sửa |
+| --- | --- | --- | --- |
+| Tỷ lệ cường hóa sau thất bại | Mỗi lần thất bại cộng thêm một lần tỷ lệ của bậc | Người chơi bản gốc kể lại | `enhanceChance` trong [refinement.ts](lib/lac-duong-combat/refinement.ts) |
+| Xuyên Thích lên quái | Gấp 5 lần so với lên người | Máy chủ dựng lại và một bài thử của người chơi | `pierceDamage` trong [math.ts](lib/lac-duong-combat/math.ts) |
+| Cấp Thủ khi đánh quái | Hồi một phần năm | Máy chủ dựng lại | [engraving.ts](lib/lac-duong-combat/engraving.ts), [engine.ts](lib/lac-duong-combat/engine.ts) |
+| Hiệu ứng hạt, màu và chuyển động của Võ Hồn, Huyễn Hồn | Màu theo hệ, nhiều hạt hơn khi đổi hình, lao lên khi ra chiêu | Tự đặt, chỉ là hình ảnh | [soul-aura.ts](app/(game)/(lac-duong)/soul-aura.ts) |
+| Vị trí Võ Hồn trên người | Sau vai phải | Tự đặt, chỉ là hình ảnh | [soul-appearance.ts](app/(game)/(lac-duong)/soul-appearance.ts) |
+| Kinh nghiệm Võ Hồn khi diệt quái | `SOUL_KILL_EXP` | Tự đặt để cày nhanh | [world.ts](lib/luoyang-online/world.ts) |
+| Tầm của tiệc bang | 10 m | Tự đặt | `FEAST_RANGE` trong [secret-provisions.ts](lib/secret-provisions.ts) |
+| Giá KNB và tỷ lệ rơi nguyên liệu | Theo từng món | Tự đặt | [equipment-state.ts](app/(game)/(lac-duong)/equipment-state.ts) và các tệp bảng ở trên |
+
 Ngăn Nguyên liệu có 90 ô. Dữ liệu cũ 45 ô tự mở rộng khi nạp, không cần cập nhật database.
 
 ## Bot và bang chiến

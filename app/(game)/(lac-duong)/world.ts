@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CHARACTER_LEVEL } from "./equipment-state";
-import { createActor, hoaDangDiggingPose, hoaDangPlacePose, type ActorPoseSample } from "./actor";
+import { createActor, hoaDangDiggingPose, hoaDangPlacePose, releaseElapsed, type ActorPoseSample } from "./actor";
 import { autoAttackOptions, nearbyAutoTargets, shouldCheckAuto, type AutoRongVietSettings } from "./auto-rong-viet";
 import { BLIND_WALK_SPEED_MULTIPLIER, createBlindWalk } from "./blind-walk";
 import { createCameraOcclusion } from "./camera-clearance";
@@ -662,7 +662,7 @@ export function startWorld(
       movingOnFoot: moving && !mounted && !jump && !combatState?.flight, weaponVariant: avatar.skillVariant(),
       defaultAttackId: combat?.defaultAttackSkill()?.id, comboPhase: avatar.skillComboPhase() });
     avatarAppearance.setWeaponVisible(avatar.weaponVisible() && (!ridden || avatar.riderWeaponVisible()));
-    avatarAppearance.update(delta, effects.actorEffects, camera);
+    avatarAppearance.update(delta, effects.actorEffects, camera, true, { strikeMs: releaseElapsed(action), stealthed });
     playerStealth.update(stealthed, now);
   }
 

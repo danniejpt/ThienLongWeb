@@ -5,7 +5,7 @@ import { playerJoint } from "./character-model";
 import { disposeScene } from "./client-assets";
 import type { EffectLightSample } from "./effect-lighting";
 import type { EquippedAppearance } from "./equipped-appearance";
-import { createSoulAppearance } from "./soul-appearance";
+import { createSoulAppearance, type SoulMoment } from "./soul-appearance";
 import type { ModelStore } from "./shared-models";
 import { shopAppearance } from "./shop-appearance";
 import { loadWeaponEffect } from "./weapon-effects";
@@ -221,13 +221,13 @@ export function createEquipmentAppearance(root: THREE.Object3D, { models, prepar
     if (visible && camera) playback.particles?.update(playback.elapsedMs / 1000, camera);
   }
 
-  function update(delta: number, effectsEnabled?: boolean, camera?: THREE.Camera, showSkinEffects?: boolean): void;
+  function update(delta: number, effectsEnabled?: boolean, camera?: THREE.Camera, showSkinEffects?: boolean, soulMoment?: SoulMoment): void;
   function update(appearance: EquippedAppearance): Promise<void> | undefined;
-  function update(value: EquippedAppearance | number, enableEffects = true, camera?: THREE.Camera, showSkinEffects = true) {
+  function update(value: EquippedAppearance | number, enableEffects = true, camera?: THREE.Camera, showSkinEffects = true, soulMoment?: SoulMoment) {
     if (typeof value === "number") {
       effectsEnabled = enableEffects;
       skinDetail = showSkinEffects;
-      soul.update(value);
+      soul.update(value, enableEffects, camera, soulMoment);
       const animate = effectsEnabled && weaponVisible;
       weaponEffect?.update(value, animate);
       gemGlow?.update(value, animate);

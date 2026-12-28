@@ -30,7 +30,7 @@ export const SOULS: Readonly<Record<number, { itemId: number; name: string; icon
   10156002: { itemId: 10156002, name: "Ngự Dao Bàn", icon: "Fabao_5", side: "internal" },
 };
 /** The original visuals of each soul, plain and composed to level 5 or more. */
-const SOUL_VISUALS: Readonly<Record<number, readonly [number, number]>> = { 10156001: [699, 703], 10156002: [704, 705] };
+export const SOUL_VISUALS: Readonly<Record<number, readonly [number, number]>> = { 10156001: [699, 703], 10156002: [704, 705] };
 export const soulVisual = (itemId: number, { compose }: SoulData) => SOUL_VISUALS[itemId]?.[compose >= 5 ? 1 : 0];
 export const isSoul = (itemId: number) => Object.hasOwn(SOULS, itemId);
 

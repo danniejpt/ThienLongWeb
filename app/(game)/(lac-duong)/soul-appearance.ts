@@ -3,16 +3,26 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { playerJoint } from "./character-model";
 import { disposeScene } from "./client-assets";
 import type { ModelStore } from "./shared-models";
+import { createSoulAura, soulAuraStyle, soulStrike } from "./soul-aura";
 
 const SOUL_ASSETS = "/assets/lac-duong-local/souls/";
 /** Metres per unit of the original models, the same as in the skeleton of the characters. */
 const SCALE = 0.009;
-/** The original table of places on the body is missing, so this one is ours: behind the right shoulder, in metres from between both. */
+/** The original table of places on the body is missing, so this one is ours (nội suy): behind the right shoulder, in metres from between both. */
 const RIGHT = 0.45, BACK = 0.24, UP = 0.2;
 /** How quickly it follows when the body turns. */
 const FOLLOW_SECONDS = 0.18;
 const Y = new THREE.Vector3(0, 1, 0);
 const BOB_SECONDS = 3.2, BOB_METRES = 0.035, SWAY_SECONDS = 7, SWAY_RADIANS = 0.35;
+/** Where a strike carries it, in metres in front of its owner. The shoulders twist with the weapon, so they do not steer it. Nội suy too. */
+const STRIKE = new THREE.Vector3(0, 1.35, 1.35);
+
+export type SoulMoment = {
+  /** Time since the owner released a skill. */
+  strikeMs?: number;
+  /** The model stays, but nothing shines around it. */
+  stealthed?: boolean;
+};
 
 export function createSoulAppearance(root: THREE.Object3D, { models, prepare }: { models?: ModelStore; prepare?: (model: THREE.Object3D, signal: AbortSignal) => Promise<void> } = {}) {
   const leftArm = playerJoint(root, "m_Bip01_L_UpperArm"), rightArm = playerJoint(root, "m_Bip01_R_UpperArm");
@@ -22,13 +32,15 @@ export function createSoulAppearance(root: THREE.Object3D, { models, prepare }: 
   let heading = 0;
   let current: number | undefined;
   let holder: THREE.Group | undefined;
+  let aura: ReturnType<typeof createSoulAura> | undefined;
   let pending: AbortController | undefined;
-  let visible = true;
   let time = 0;
 
   function clear() {
     if (holder) disposeScene(holder.removeFromParent());
     holder = undefined;
+    aura?.dispose();
+    aura = undefined;
   }
 
   async function read(url: string, signal: AbortSignal) {
@@ -50,9 +62,11 @@ export function createSoulAppearance(root: THREE.Object3D, { models, prepare }: 
     clear();
     holder = model.scene;
     holder.scale.setScalar(SCALE);
-    holder.visible = visible;
-    move(0);
+    const style = soulAuraStyle(visual);
+    if (style) aura = createSoulAura(style);
+    move(0, false);
     root.add(holder);
+    if (aura) root.add(aura.points);
   }
 
   /** Riding turns the body away from the root, so the place follows the shoulders of the last drawn frame. */
@@ -74,13 +88,21 @@ export function createSoulAppearance(root: THREE.Object3D, { models, prepare }: 
     heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * share;
   }
 
-  function move(delta: number) {
+  function move(delta: number, effectsEnabled = true, camera?: THREE.Camera, { strikeMs, stealthed }: SoulMoment = {}) {
     if (!holder) return;
     time += delta;
     follow(delta);
     holder.position.copy(place);
     holder.position.y += Math.sin(time * Math.PI * 2 / BOB_SECONDS) * BOB_METRES;
     holder.rotation.y = heading + Math.sin(time * Math.PI * 2 / SWAY_SECONDS) * SWAY_RADIANS;
+    const strike = effectsEnabled ? soulStrike(strikeMs) : undefined;
+    if (strike) {
+      holder.position.lerp(STRIKE, strike.reach);
+      holder.rotation.y += strike.turn;
+    }
+    if (!aura) return;
+    aura.points.position.copy(holder.position);
+    aura.update(delta, effectsEnabled && !stealthed, strike?.reach ?? 0, camera);
   }
 
   return {
@@ -96,10 +118,6 @@ export function createSoulAppearance(root: THREE.Object3D, { models, prepare }: 
       return load(visual, signal).catch(() => { if (!signal.aborted) clear(); });
     },
     update: move,
-    setVisible(next: boolean) {
-      visible = next;
-      if (holder) holder.visible = next;
-    },
     dispose() {
       pending?.abort();
       clear();

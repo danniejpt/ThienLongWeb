@@ -30,7 +30,8 @@ export function snapshotCriticalChance(critical: number, criticalDefense: number
   return Math.min(100, Math.round(numerator / denominator / 0.25));
 }
 
-/** What piercing adds to a skill that lands: five times as much on anything that is not a player. */
+/** What piercing adds to a skill that lands: five times as much on anything that is not a player.
+ * Nội suy: the five comes from a rebuilt server and a player's test, not from an official table. */
 export function pierceDamage(attacker: CombatStats, defender: CombatStats, player: boolean, critical: boolean) {
   return Math.max(0, (attacker.pierce?.damage ?? 0) - (defender.pierce?.defense ?? 0)) * (player ? 1 : 5) * (critical ? 2 : 1);
 }

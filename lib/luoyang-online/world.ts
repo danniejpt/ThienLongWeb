@@ -90,7 +90,7 @@ const STEP_MS = 50;
 /** A full training needs 17.5 million points, about 120 kills in Tung Sơn. Players train many weapons, so this is generous on purpose. */
 const HIDDEN_WEAPON_KILL_EXP = 1_000;
 const HIDDEN_WEAPON_TRAIN_MS = 5_000;
-/** The worn martial soul learns at our own rate too. */
+/** The worn martial soul learns at our own rate too, nội suy. */
 const SOUL_KILL_EXP = 100;
 const PEER_JUMP_WINDOW_MS = 2_000;
 const PEER_JUMP_INTERVAL_MS = 350;

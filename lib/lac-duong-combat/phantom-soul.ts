@@ -71,7 +71,7 @@ export const phantomRate = (rank: number) => table.rows[rank][2];
 /** Which soul shows on the body: the phantom in Càn unless chosen otherwise. */
 export type SoulLook = "can" | "khon" | "hidden";
 /** The original visuals of each phantom at grades 1, 5 and 8. Those of Khôn are the same models under numbers 18 higher. */
-const PHANTOM_VISUALS: Readonly<Record<number, number>> = { 1: 744, 2: 741, 3: 732, 4: 735, 5: 738, 6: 729 };
+export const PHANTOM_VISUALS: Readonly<Record<number, number>> = { 1: 744, 2: 741, 3: 732, 4: 735, 5: 738, 6: 729 };
 export function phantomVisual({ ranks, can, khon }: PhantomData, look: SoulLook = "can") {
   // An empty place shows the phantom of the other one.
   const id = look === "khon" ? khon ?? can : can ?? khon;
